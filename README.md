@@ -81,3 +81,10 @@ Typical usage: `trexselector.TRexSelector(X, y, tFDR=0.1, trex_control=ctrl).sel
 The C++ library `TRexSelector` is consumed via CMake (`find_package(TRexSelector REQUIRED)`).
 The [cpp/](cpp/) folder is a standalone CMake project. Build it with the provided presets
 (see [cpp/README.md](cpp/README.md)) and run the demo executables from `bin/`.
+
+---
+
+## License
+
+The examples are free software under the GNU General Public License (GPL), version 3 or any later version, the same
+license as the TRexSelector library. See [LICENSE](LICENSE).
