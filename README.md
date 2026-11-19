@@ -1,8 +1,8 @@
 # T-Rex Selector Demos and Simulations
 
 This repository contains runnable examples, demos, and Monte Carlo simulation studies for the
-[TRexSelector](https://github.com/G4Lactus/TRexSelector) software — a high-performance C++ implementation of the T-Rex
-selector family with R and Python bindings. The examples are organized per language and are
+[TRexSelector](https://github.com/trexselector/TRexSelector) software — a high-performance C++ implementation of the
+T-Rex selector family with R and Python bindings. The examples are organized per language and are
 intended as the first stop for new users.
 Each demo is a small, self-contained script or program that generates data, runs a selector
 (or building block), and explains the output.
