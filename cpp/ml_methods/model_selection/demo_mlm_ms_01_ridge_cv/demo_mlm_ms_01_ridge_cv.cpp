@@ -1,17 +1,17 @@
 // ===================================================================================
-// demo_mlm_ms_01_ridge_cv_svd.cpp
+// demo_mlm_ms_01_ridge_cv.cpp
 // ===================================================================================
 /**
- * @file demo_mlm_ms_01_ridge_cv_svd.cpp
+ * @file demo_mlm_ms_01_ridge_cv.cpp
  *
  * @brief Demo of Ridge Regression K-Fold Cross-Validation via JacobiSVD
- *        (`ridge_cv_svd`).
+ *        (`RidgeCV`).
  *
  * Organization:
  * -------------
  * |-- ml_methods/
  * |   |-- model_selection/
- * |       |-- demo_mlm_ms_01_ridge_cv_svd.cpp
+ * |       |-- demo_mlm_ms_01_ridge_cv.cpp
  *
  * Scenarios covered:
  * ------------------
@@ -24,7 +24,7 @@
  *
  * Algorithm notes:
  * ----------------
- *   `ridge_cv_svd` uses `Eigen::JacobiSVD` per fold with per-fold centering
+ *   `RidgeCV` uses `Eigen::JacobiSVD` per fold with per-fold centering
  *   and column L2-normalisation.  The lambda grid is anchored at
  *   c_max = max_j |X_{s,c}^T y_c|_j (unit-L2 scale); 100 lambdas, 1e3 range.
  *   JacobiSVD is chosen over BDCSVD for numerical safety under -O3/-march=native.
@@ -104,20 +104,20 @@ void generate_regression_data(
 // ===================================================================================
 
 /**
- * @brief Print a condensed summary of K-fold CV results from a ridge_cv_svd fit.
+ * @brief Print a condensed summary of K-fold CV results from a RidgeCV fit.
  */
-void print_cv_summary(const ms::ridge_cv_svd& cv, Eigen::Index step_size = 10) {
-    const Eigen::VectorXd& lambdas = cv.lambdas();
-    const Eigen::VectorXd& mse     = cv.cv_mse();
-    const Eigen::VectorXd& sem     = cv.cv_sem();
+void print_cv_summary(const ms::RidgeCV& cv, Eigen::Index step_size = 10) {
+    const Eigen::VectorXd& lambdas = cv.get_lambdas();
+    const Eigen::VectorXd& mse     = cv.get_cv_mse();
+    const Eigen::VectorXd& sem     = cv.get_cv_sem();
     const Eigen::Index     K       = lambdas.size();
-    const Eigen::Index     i_min   = cv.index_min();
-    const Eigen::Index     i_1se   = cv.index_1se();
+    const Eigen::Index     i_min   = cv.get_index_min();
+    const Eigen::Index     i_1se   = cv.get_index_1se();
 
     std::cout << std::fixed << std::setprecision(4);
-    std::cout << "  lambda.min : " << cv.cv_min()
+    std::cout << "  lambda.min : " << cv.get_cv_min()
               << "  (CV-MSE=" << mse(i_min) << " +/- " << sem(i_min) << ")\n";
-    std::cout << "  lambda.1se : " << cv.cv_1se()
+    std::cout << "  lambda.1se : " << cv.get_cv_1se()
               << "  (CV-MSE=" << mse(i_1se) << " +/- " << sem(i_1se) << ")\n\n";
 
     std::cout << "  CV-MSE curve (every " << step_size << " steps):\n";
@@ -155,7 +155,7 @@ void print_cv_summary(const ms::ridge_cv_svd& cv, Eigen::Index step_size = 10) {
 }
 
 /**
- * @brief Fit ridge_cv_svd, print the CV summary and run the two checks.
+ * @brief Fit RidgeCV, print the CV summary and run the two checks.
  *
  * @param X            Design matrix (n x p); a mapped matrix binds without a copy.
  * @param y            Response vector (n).
@@ -170,17 +170,17 @@ void fit_and_report(const Eigen::Ref<const Eigen::MatrixXd>& X,
     // 100-lambda grid, as in the Python and R demos.
     constexpr Eigen::Index n_lambda = 100;
 
-    ms::ridge_cv_svd cv;
+    ms::RidgeCV cv;
     cv.fit(X, y, n_folds, n_lambda, lambda_ratio);
 
     print_cv_summary(cv, 10);
 
-    const bool order_ok = cv.cv_min() <= cv.cv_1se();
+    const bool order_ok = cv.get_cv_min() <= cv.get_cv_1se();
     std::cout << "  Ordering check (lambda.min <= lambda.1se): "
               << (order_ok ? "PASS" : "FAIL") << "\n";
     // A pick on the first or last grid point is the grid boundary, not a minimum.
     std::cout << "  Grid-edge check (both picks inside the grid): "
-              << (cv.selection_at_grid_edge() ? "FAIL" : "PASS") << "\n\n";
+              << (cv.is_selection_at_grid_edge() ? "FAIL" : "PASS") << "\n\n";
 }
 
 
@@ -190,7 +190,7 @@ void fit_and_report(const Eigen::Ref<const Eigen::MatrixXd>& X,
 
 void demo_kfold_low_dim() {
     cdiagnostics::print_section_header(
-        "Demo MS-01 | ridge_cv_svd | Low-Dimensional (n=1000, p=500, 10-fold)");
+        "Demo MS-01 | RidgeCV | Low-Dimensional (n=1000, p=500, 10-fold)");
 
     constexpr Eigen::Index n = 1'000;
     constexpr Eigen::Index p = 500;
@@ -215,7 +215,7 @@ void demo_kfold_low_dim() {
 
 void demo_kfold_high_dim() {
     cdiagnostics::print_section_header(
-        "Demo MS-01 | ridge_cv_svd | High-Dimensional (n=300, p=500, 10-fold)");
+        "Demo MS-01 | RidgeCV | High-Dimensional (n=300, p=500, 10-fold)");
 
     constexpr Eigen::Index n = 300;
     constexpr Eigen::Index p = 500;
@@ -240,7 +240,7 @@ void demo_kfold_high_dim() {
 
 void demo_kfold_very_high_dim() {
     cdiagnostics::print_section_header(
-        "Demo MS-01 | ridge_cv_svd | Very High-Dimensional (n=300, p=1000, 5-fold)");
+        "Demo MS-01 | RidgeCV | Very High-Dimensional (n=300, p=1000, 5-fold)");
 
     constexpr Eigen::Index n = 300;
     constexpr Eigen::Index p = 1000;
@@ -281,14 +281,14 @@ static std::string display_path(const std::string& path) {
 /**
  * @brief Demonstrates K-fold CV when the design matrix is backed by a mmap file.
  *
- * @details `ridge_cv_svd::fit()` accepts `Eigen::Ref<const MatrixXd>`, which binds
+ * @details `RidgeCV::fit()` accepts `Eigen::Ref<const MatrixXd>`, which binds
  *          to `MemoryMappedMatrix::ConstMapType` without copying the full matrix.
  *          Internally each fold materialises dense X_train / X_test sub-matrices in
  *          RAM, so there is no out-of-core streaming path.
  */
 void demo_kfold_mmap() {
     cdiagnostics::print_section_header(
-        "Demo MS-01 | ridge_cv_svd | Memory-Mapped Dataset (n=5000, p=500, 10-fold)");
+        "Demo MS-01 | RidgeCV | Memory-Mapped Dataset (n=5000, p=500, 10-fold)");
 
     constexpr Eigen::Index n = 5000;
     constexpr Eigen::Index p = 500;
@@ -319,20 +319,20 @@ void demo_kfold_mmap() {
         MmapMatrix mmap_w(MMAP_PATH_X,
                           static_cast<std::size_t>(n),
                           static_cast<std::size_t>(p),
-                          memmap::AccessMode::ReadWrite);
-        EigenMap X_rw = mmap_w.getMap();
+                          memmap::AccessMode::READ_WRITE);
+        EigenMap X_rw = mmap_w.get_map();
         X_rw = X_dense;
     }
 
-    std::cout << "Re-opening mmap read-only and fitting ridge_cv_svd ("
+    std::cout << "Re-opening mmap read-only and fitting RidgeCV ("
               << n_folds << "-fold)...\n\n";
 
     {
         const MmapMatrix mmap_r(MMAP_PATH_X,
                                 static_cast<std::size_t>(n),
                                 static_cast<std::size_t>(p),
-                                memmap::AccessMode::ReadOnly);
-        const ConstEigenMap X_ro = mmap_r.getMap();
+                                memmap::AccessMode::READ_ONLY);
+        const ConstEigenMap X_ro = mmap_r.get_map();
 
         fit_and_report(X_ro, y, n_folds, lambda_ratio);
     }
@@ -358,13 +358,13 @@ int main() {
     std::cout << std::unitbuf;
 
     cdiagnostics::print_section_header(
-        "ridge_cv_svd Demo Suite  (demo_mlm_ms_01_ridge_cv_svd)");
+        "RidgeCV Demo Suite  (demo_mlm_ms_01_ridge_cv)");
 
     demo_kfold_low_dim();
     demo_kfold_high_dim();
     demo_kfold_very_high_dim();
     demo_kfold_mmap();
 
-    std::cout << "\nAll ridge_cv_svd demos complete.\n\n";
+    std::cout << "\nAll RidgeCV demos complete.\n\n";
     return 0;
 }

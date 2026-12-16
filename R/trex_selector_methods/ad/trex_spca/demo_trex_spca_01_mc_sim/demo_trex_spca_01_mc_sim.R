@@ -9,20 +9,20 @@
 #      n=50, p=100, M=3 latent factors, p1=5 active loadings per factor,
 #      overlap_pool_size=30 (shared candidate-index pool across factors).
 #
-# Section 1: SNR sweep over the legacy CRAN reference grid
+# Section 1: SNR sweep over the reference grid
 #            {-10, -7, -5, -3, 0, 3, 5, 7, 10} dB, num_MC=200.
 #   Methods compared:
 #     1. OrdPCA             — ordinary PCA (baseline; no sparsity constraint)
 #     2. OraclePCA          — thresholded PCA with known support cardinality p1
-#     3. TRexSPCA-EN-Act    — T-Rex+GVS(EN/TENET, Gram-based) + ActiveSet
-#     4. TRexSPCA-ENaug-Act — T-Rex+GVS(EN/TENETAug, augmented) + ActiveSet
-#     5. TRexSPCA-EN-Thr    — T-Rex+GVS(EN/TENET, Gram-based) + Thresholded
-#     6. TRexSPCA-ENaug-Thr — T-Rex+GVS(EN/TENETAug, augmented) + Thresholded
+#     3. TRexSPCA-EN-Act    — T-Rex+GVS(EN/TENET, Gram-based) + ACTIVE_SET
+#     4. TRexSPCA-ENaug-Act — T-Rex+GVS(EN/TENET_AUG, augmented) + ACTIVE_SET
+#     5. TRexSPCA-EN-Thr    — T-Rex+GVS(EN/TENET, Gram-based) + THRESHOLDED
+#     6. TRexSPCA-ENaug-Thr — T-Rex+GVS(EN/TENET_AUG, augmented) + THRESHOLDED
 #
-#   All methods see the same center-only X (covariance-PCA footing, as in the
-#   legacy R reference); the per-PC selector uses the default L2 scaling.
+#   All methods see the same center-only X (covariance-PCA footing); the
+#   per-PC selector uses the default L2 scaling.
 #
-# Section 2: union-support FDR per PC (ActiveSet/TENET) over the same grid —
+# Section 2: union-support FDR per PC (ACTIVE_SET/TENET) over the same grid —
 #            does the selector start harvesting pure-noise variables on
 #            components beyond the first?
 #
@@ -70,7 +70,7 @@ source(file.path(this_dir_, "..", "trex_spca_sim_utils.R"))
 #' Run the SNR-sweep MC simulation and save results.
 #'
 #' @param cfg        List of simulation parameters (n, p, p1, M,
-#'                   overlap_pool_size, tFDR, lambda_2, num_MC, base_seed).
+#'                   overlap_pool_size, tFDR, lambda2, num_MC, base_seed).
 #' @param snr_values SNR grid in dB.
 #' @param stem       Output file stem (no folder, no extension).
 demo_trex_spca_mc_snr_sweep <- function(cfg, snr_values, stem) {
@@ -113,11 +113,11 @@ demo_trex_spca_mc_snr_sweep <- function(cfg, snr_values, stem) {
     cell <- function(name, compute) {
       store(name, cell_cached(sprintf("s1|snr=%.1f|%s", snr, name), compute))
     }
-    trex_spca <- function(name, mode, en_solver) {
+    trex_spca <- function(name, spca_mode, solver_type) {
       cell(name, function() {
         run_mc_trials_trex_spca(cfg$num_MC, paste0(snr_lbl, " [", name, "]"),
-                                make_data, cfg$tFDR, mode, offset,
-                                lambda_2 = cfg$lambda_2, en_solver = en_solver,
+                                make_data, cfg$tFDR, spca_mode, offset,
+                                lambda2 = cfg$lambda2, solver_type = solver_type,
                                 num_cores = num_cores)
       })
     }
@@ -135,11 +135,11 @@ demo_trex_spca_mc_snr_sweep <- function(cfg, snr_values, stem) {
     })
 
     # 3.-6. T-Rex SPCA — EN (Gram-based TENET) / ENaug (augmented TENET),
-    # each with the ActiveSet and the Thresholded loading assembly
-    trex_spca("TRexSPCA-EN-Act", "ActiveSet", "TENET")
-    trex_spca("TRexSPCA-ENaug-Act", "ActiveSet", "TENET_AUG")
-    trex_spca("TRexSPCA-EN-Thr", "Thresholded", "TENET")
-    trex_spca("TRexSPCA-ENaug-Thr", "Thresholded", "TENET_AUG")
+    # each with the ACTIVE_SET and the THRESHOLDED loading assembly
+    trex_spca("TRexSPCA-EN-Act", "ACTIVE_SET", "TENET")
+    trex_spca("TRexSPCA-ENaug-Act", "ACTIVE_SET", "TENET_AUG")
+    trex_spca("TRexSPCA-EN-Thr", "THRESHOLDED", "TENET")
+    trex_spca("TRexSPCA-ENaug-Thr", "THRESHOLDED", "TENET_AUG")
   }
 
   save_and_print_spca_mc_results(
@@ -170,14 +170,14 @@ demo_trex_spca_mc_snr_sweep <- function(cfg, snr_values, stem) {
 #' asked cleanly: does the selector start harvesting pure-noise variables on
 #' components beyond the first?
 #'
-#' One variant is run: ActiveSet + TENET — the selector's own support (the
-#' Thresholded mode rebuilds loadings at the same cardinality). Reported per
+#' One variant is run: ACTIVE_SET + TENET — the selector's own support (the
+#' THRESHOLDED mode rebuilds loadings at the same cardinality). Reported per
 #' PC m: mean union-FDR and mean support size |A_m|.
 #'
 #' Output: tidy CSV "pc,metric,snr_db,value" (metrics FDRunion / k).
 demo_trex_spca_union_fdr_sweep <- function(cfg, snr_values, stem) {
   cat("================================================================\n")
-  cat("  T-Rex SPCA — union-support FDR per PC (ActiveSet/TENET)\n")
+  cat("  T-Rex SPCA — union-support FDR per PC (ACTIVE_SET/TENET)\n")
   cat("================================================================\n")
   cat(sprintf("  n=%d  p=%d  M=%d  p1=%d  tFDR=%g  num_MC=%d  (%d cores)\n\n",
               cfg$n, cfg$p, cfg$M, cfg$p1, cfg$tFDR, cfg$num_MC, num_cores))
@@ -195,14 +195,12 @@ demo_trex_spca_union_fdr_sweep <- function(cfg, snr_values, stem) {
     # Union of the true factor supports (per variable / row of V).
     in_union <- rowSums(dat$V != 0) > 0
 
-    sel <- TRexSPCASelector$new(
-      X + 0, M = M, tFDR = cfg$tFDR,
-      control = trex_spca_control(mode = "ActiveSet", gvs_type = "EN",
-                                  en_solver = "TENET",
-                                  lambda_2 = cfg$lambda_2,
-                                  lambda2_method = "CV_1SE_CCD"),
-      seed = -1L, verbose = FALSE
-    )
+    ctrl <- trex_spca_control(tFDR = cfg$tFDR, M = M, spca_mode = "ACTIVE_SET",
+                              gvs_type = "EN", lambda2 = cfg$lambda2,
+                              lambda2_method = "CV_1SE_CCD",
+                              solver_type = "TENET",
+                              seed = -1L, verbose = FALSE)
+    sel <- trex_spca_selector(X + 0, ctrl)
     sel$select()
 
     fdr <- numeric(M)
@@ -282,14 +280,14 @@ cfg <- list(
   tFDR              = 0.10,
   num_MC            = 200L,
   base_seed         = 42L,
-  lambda_2          = -1.0  # -1 triggers k-fold CV for lambda_2 selection
+  lambda2           = -1.0  # -1 triggers k-fold CV for lambda2 selection
 )
 # Optional pilot-run override, e.g. TREX_SPCA_NUM_MC=10 Rscript demo_...
 if (nzchar(Sys.getenv("TREX_SPCA_NUM_MC"))) {
   cfg$num_MC <- as.integer(Sys.getenv("TREX_SPCA_NUM_MC"))
 }
 
-# Legacy CRAN reference grid, mirroring the cpp demo exactly.
+# Reference grid, mirroring the cpp demo exactly.
 snr_values <- c(-10.0, -7.0, -5.0, -3.0, 0.0, 3.0, 5.0, 7.0, 10.0)
 
 # Part selection, e.g. TREX_SPCA_PARTS=2 runs only the union-FDR sweep.

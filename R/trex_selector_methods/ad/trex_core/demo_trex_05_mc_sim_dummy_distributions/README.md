@@ -19,7 +19,7 @@ High-dimensional config: `n = 300`, `p = 1000`, `s = 10`, `tFDR = 0.1`, fixed
 coefficients `beta_j = 1`. The support is a random size-`s` subset redrawn per trial
 via `make_support_random(s, p, seed = trial_seed)` (the `block_support = TRUE`
 contiguous-block variant is available but its call is commented out). SNR grid
-`{0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0}` (7 values, mirrors the current C++ grid),
+`{0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0}` (7 values, as the C++ demo),
 `num_MC = 200` per solver x distribution x SNR.
 
 The *design* is the suite's shared one and stays fixed across the sweep —
@@ -50,12 +50,12 @@ to `trex_control(dummy_distribution = ...)`:
 - UnifSphere_d5 — uniform on the unit 5-sphere, so consecutive 5-column groups are
   dependent (norm constraint), a deliberate probe of the exchangeability axis.
 
-**Note on UniformSphere**: the library requests dummies in multiples of `p`, so the
+**Note on the uniform sphere**: the library requests dummies in multiples of `p`, so the
 sphere dimension must divide `p`. The default `dim = 3` would throw at `p = 1000`,
 hence `dim = 5`.
 
 Shared control per solver x distribution: `K = 20`, `max_dummy_multiplier = 10`,
-`use_max_T_stop = TRUE`, `opt_threshold = 0.75`, `lloop_strategy = "STANDARD"`,
+`use_max_T_stop = TRUE`, `opt_thresh = 0.75`, `lloop_strategy = "STANDARD"`,
 `tloop_max_stagnant_steps = 5`, `parallel_rnd_experiments = FALSE`, `use_memory_mapping = FALSE`,
 `dummy_distribution` swept. The `tloop_stagnation_stop` option is left unset (AUTO — the
 per-solver-family default). Reports averaged FDR, TPR, Avg L, Avg T per distribution x

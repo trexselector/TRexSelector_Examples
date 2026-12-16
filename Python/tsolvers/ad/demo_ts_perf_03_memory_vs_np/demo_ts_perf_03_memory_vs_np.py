@@ -9,7 +9,7 @@
 # coefficients equal to 3 on a fixed random support, noise sigma about 1,
 # T = 10. Per run and n the data are drawn and scaled once, and every solver
 # runs on them as a precentered reader. The solver memory is the library's
-# memory report getMemoryBytes() after T = 10, the heap bytes the C++ solver
+# memory report get_memory_bytes() after T = 10, the heap bytes the C++ solver
 # holds without the borrowed X and D (the binding and the interpreter are not
 # counted). Unlike the peak resident set of a forked child, the report is
 # portable (no fork, no getrusage()) and deterministic for given data, so the
@@ -30,9 +30,9 @@ _PARENT_DIR = os.path.dirname(os.path.dirname(_THIS_DIR))  # tsolvers/, the shar
 if _PARENT_DIR not in sys.path:
     sys.path.insert(0, _PARENT_DIR)
 
-from ts_demo_utils import display_path, output_dir, print_section_header
-from ts_perf_solvers import demo_solvers, file_suffix
-from ts_perf_utils import (
+from ts_demo_utils import display_path, output_dir, print_section_header  # noqa: E402
+from ts_perf_solvers import demo_solvers, file_suffix  # noqa: E402
+from ts_perf_utils import (  # noqa: E402
     draw_support,
     parse_positive,
     reader_data,
@@ -68,9 +68,9 @@ def run_one(mc):
         for s, spec in enumerate(solvers):
             try:
                 solver = spec.make(X, D, y)
-                solver.setTieSeed(seed)
-                solver.executeStep(T_stop, True)
-                records[s][k] = (solver.getMemoryBytes() / BYTES_PER_MIB, float(solver.getNumSteps()))
+                solver.set_tie_seed(seed)
+                solver.execute_step(T_stop, True)
+                records[s][k] = (solver.get_memory_bytes() / BYTES_PER_MIB, float(solver.get_num_steps()))
             except (RuntimeError, ValueError):  # a failing solver is left out of its medians
                 records[s][k] = None
     return records
@@ -86,7 +86,7 @@ def main():
     print_section_header("T-Solver Performance: Memory vs. n/p")
     print(f"p = {p}, L = p, n in {{50, 100, 200, 500, 1000, 2000}}, T = {T_stop}, true coefficients: "
           f"{num_active} x {beta_active:g}, SNR = {snr:g}")
-    print(f"Solver memory: held heap bytes after T = {T_stop} (getMemoryBytes; X, D borrowed, not counted)")
+    print(f"Solver memory: held heap bytes after T = {T_stop} (get_memory_bytes; X, D borrowed, not counted)")
     print(f"{S} solvers, {num_MC} runs on {workers} worker processes (single-threaded solvers)\n")
 
     t_start = time.perf_counter()

@@ -66,11 +66,11 @@ void demo_DA_AR1_MonteCarlo(std::size_t num_MC,
 
     // Methods to compare
     const std::vector<ScreenMethodInfo> methods = {
-        {"Screen-TRex Ordinary: TLARS", ScreenTRexMethod::TREX, false},
-        {"Screen-TRex Bootstrap-CI: TLARS", ScreenTRexMethod::TREX, true},
-        {"Screen-TRex Ordinary+DA-AR1: TLARS", ScreenTRexMethod::TREX_DA_AR1,
+        {"Screen-TRex Ordinary: TLARS", ScreeningMethod::TREX, false},
+        {"Screen-TRex Bootstrap-CI: TLARS", ScreeningMethod::TREX, true},
+        {"Screen-TRex Ordinary+DA-AR1: TLARS", ScreeningMethod::TREX_DA_AR1,
             false},
-        {"Screen-TRex Bootstrap-CI+DA-AR1: TLARS", ScreenTRexMethod::TREX_DA_AR1,
+        {"Screen-TRex Bootstrap-CI+DA-AR1: TLARS", ScreeningMethod::TREX_DA_AR1,
             true}
     };
 
@@ -92,7 +92,7 @@ void demo_DA_AR1_MonteCarlo(std::size_t num_MC,
         std::cout << "Method: " << method.name << "\n";
         std::cout << std::string(70, '=') << "\n";
 
-        auto screen_ctrl = make_screen_control(method.method, method.bootstrap);
+        auto screen_ctrl = make_screen_control(method.screening_method, method.bootstrap);
 
         // SNR loop -------------------------------------------------------
         for (std::size_t snr_idx = 0; snr_idx < snr_values.size(); ++snr_idx) {
@@ -154,11 +154,11 @@ void demo_DA_Equi_MonteCarlo(std::size_t num_MC,
 
     // Methods to compare
     const std::vector<ScreenMethodInfo> methods = {
-        {"Screen-TRex Ordinary: TLARS", ScreenTRexMethod::TREX, false},
-        {"Screen-TRex Bootstrap-CI: TLARS", ScreenTRexMethod::TREX, true},
-        {"Screen-TRex Ordinary+DA-EQUI: TLARS", ScreenTRexMethod::TREX_DA_EQUI,
+        {"Screen-TRex Ordinary: TLARS", ScreeningMethod::TREX, false},
+        {"Screen-TRex Bootstrap-CI: TLARS", ScreeningMethod::TREX, true},
+        {"Screen-TRex Ordinary+DA-EQUI: TLARS", ScreeningMethod::TREX_DA_EQUI,
              false},
-        {"Screen-TRex Bootstrap-CI+DA-EQUI: TLARS", ScreenTRexMethod::TREX_DA_EQUI,
+        {"Screen-TRex Bootstrap-CI+DA-EQUI: TLARS", ScreeningMethod::TREX_DA_EQUI,
             true}
     };
 
@@ -180,7 +180,7 @@ void demo_DA_Equi_MonteCarlo(std::size_t num_MC,
         std::cout << "Method: " << method.name << "\n";
         std::cout << std::string(70, '=') << "\n";
 
-        auto screen_ctrl = make_screen_control(method.method, method.bootstrap);
+        auto screen_ctrl = make_screen_control(method.screening_method, method.bootstrap);
 
         // SNR loop -------------------------------------------------------
         for (std::size_t snr_idx = 0; snr_idx < snr_values.size(); ++snr_idx) {
@@ -241,13 +241,13 @@ void demo_DA_AR1_RhoSweep_MonteCarlo(std::size_t num_MC,
         {0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9};
 
     const std::vector<ScreenMethodInfo> methods = {
-        {"Screen-TRex Ordinary: TLARS",         ScreenTRexMethod::TREX,
+        {"Screen-TRex Ordinary: TLARS",         ScreeningMethod::TREX,
             false},
-        {"Screen-TRex Bootstrap-CI: TLARS",        ScreenTRexMethod::TREX,
+        {"Screen-TRex Bootstrap-CI: TLARS",        ScreeningMethod::TREX,
             true },
-        {"Screen-TRex Ordinary+DA-AR1: TLARS",  ScreenTRexMethod::TREX_DA_AR1,
+        {"Screen-TRex Ordinary+DA-AR1: TLARS",  ScreeningMethod::TREX_DA_AR1,
             false},
-        {"Screen-TRex Bootstrap-CI+DA-AR1: TLARS", ScreenTRexMethod::TREX_DA_AR1,
+        {"Screen-TRex Bootstrap-CI+DA-AR1: TLARS", ScreeningMethod::TREX_DA_AR1,
             true }
     };
 
@@ -266,7 +266,7 @@ void demo_DA_AR1_RhoSweep_MonteCarlo(std::size_t num_MC,
         std::cout << "Method: " << method.name << "\n";
         std::cout << std::string(70, '=') << "\n";
 
-        auto screen_ctrl = make_screen_control(method.method, method.bootstrap);
+        auto screen_ctrl = make_screen_control(method.screening_method, method.bootstrap);
 
         for (std::size_t rho_idx = 0; rho_idx < rho_values.size(); ++rho_idx) {
             const double rho = rho_values[rho_idx];
@@ -327,13 +327,13 @@ void demo_DA_Equi_RhoSweep_MonteCarlo(
         {0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9};
 
     const std::vector<ScreenMethodInfo> methods = {
-        {"Screen-TRex Ordinary: TLARS",          ScreenTRexMethod::TREX,
+        {"Screen-TRex Ordinary: TLARS",          ScreeningMethod::TREX,
             false},
-        {"Screen-TRex Bootstrap-CI: TLARS",         ScreenTRexMethod::TREX,
+        {"Screen-TRex Bootstrap-CI: TLARS",         ScreeningMethod::TREX,
             true },
-        {"Screen-TRex Ordinary+DA-EQUI: TLARS",  ScreenTRexMethod::TREX_DA_EQUI,
+        {"Screen-TRex Ordinary+DA-EQUI: TLARS",  ScreeningMethod::TREX_DA_EQUI,
              false},
-        {"Screen-TRex Bootstrap-CI+DA-EQUI: TLARS", ScreenTRexMethod::TREX_DA_EQUI,
+        {"Screen-TRex Bootstrap-CI+DA-EQUI: TLARS", ScreeningMethod::TREX_DA_EQUI,
              true }
     };
 
@@ -352,7 +352,7 @@ void demo_DA_Equi_RhoSweep_MonteCarlo(
         std::cout << "Method: " << method.name << "\n";
         std::cout << std::string(70, '=') << "\n";
 
-        auto screen_ctrl = make_screen_control(method.method, method.bootstrap);
+        auto screen_ctrl = make_screen_control(method.screening_method, method.bootstrap);
 
         for (std::size_t rho_idx = 0; rho_idx < rho_values.size(); ++rho_idx) {
             const double rho = rho_values[rho_idx];
@@ -416,13 +416,13 @@ void demo_DA_BlockEqui_RhoSweep_MonteCarlo(
         {0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9};
 
     const std::vector<ScreenMethodInfo> methods = {
-        {"Screen-TRex Ordinary: TLARS",          ScreenTRexMethod::TREX,
+        {"Screen-TRex Ordinary: TLARS",          ScreeningMethod::TREX,
             false},
-        {"Screen-TRex Bootstrap-CI: TLARS",         ScreenTRexMethod::TREX,
+        {"Screen-TRex Bootstrap-CI: TLARS",         ScreeningMethod::TREX,
             true },
-        {"Screen-TRex Ordinary+DA-BLOCK-EQUI: TLARS", ScreenTRexMethod::TREX_DA_BLOCK_EQUI,
+        {"Screen-TRex Ordinary+DA-BLOCK-EQUI: TLARS", ScreeningMethod::TREX_DA_BLOCK_EQUI,
             false},
-        {"Screen-TRex Bootstrap-CI+DA-BLOCK-EQUI: TLARS", ScreenTRexMethod::TREX_DA_BLOCK_EQUI,
+        {"Screen-TRex Bootstrap-CI+DA-BLOCK-EQUI: TLARS", ScreeningMethod::TREX_DA_BLOCK_EQUI,
             true }
     };
 
@@ -441,7 +441,7 @@ void demo_DA_BlockEqui_RhoSweep_MonteCarlo(
         std::cout << "Method: " << method.name << "\n";
         std::cout << std::string(70, '=') << "\n";
 
-        auto screen_ctrl = make_screen_control(method.method, method.bootstrap,
+        auto screen_ctrl = make_screen_control(method.screening_method, method.bootstrap,
                                                n_blocks);
 
         for (std::size_t rho_idx = 0; rho_idx < rho_values.size(); ++rho_idx) {

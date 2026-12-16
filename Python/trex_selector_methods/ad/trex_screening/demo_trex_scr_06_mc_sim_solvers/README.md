@@ -85,7 +85,7 @@ Note that Screen-TRex has **no target-FDR parameter**, because unlike the classi
 
 ## Methods Compared
 
-Three T-Rex solver backends [[1]](#references), all driving `ScreenTRexMethod.TREX`:
+Three T-Rex solver backends [[1]](#references), all driving `ScreeningMethod.TREX`:
 
 - **TLARS** — terminating LARS, the default backend, which follows the least-angle regression path until the
    dummy-based stopping criterion fires.
@@ -140,8 +140,7 @@ python demo_trex_scr_06_mc_sim_solvers.py   # full run (~7 min with 8 workers)
 ```
 
 Monte Carlo trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
-(default 8, capped at the usable cores, and `0` uses all of them). The suite's older `SCR_NUM_WORKERS` still
-works and takes precedence.
+(default 8, capped at the usable cores, and `0` uses all of them).
 
 ---
 

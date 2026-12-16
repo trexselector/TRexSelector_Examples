@@ -12,7 +12,7 @@ Both follow the `center` and `scale` switches of R's `scale()`. Beyond the in-me
 the demo covers inverse-transform accuracy, serialization of fitted scaler parameters and scaling on a memory-mapped
 matrix. The same workflow runs in [C++](../../../../cpp/ml_methods/scaler_methods/demo_mlm_scaler_01/) and
 [Python](../../../../Python/ml_methods/scaler_methods/demo_mlm_scaler_01/). The R version replaces the Eigen matrices
-with ordinary double-storage R matrices and runs the memory-mapped subproblem at a twentieth of the C++ size in each
+with ordinary double-storage R matrices and runs the memory-mapped subproblem at a tenth of the C++ size in each
 dimension. It also measures the round-trip error on the mapped matrix, where the C++ and Python demos only list the
 steps.
 
@@ -48,7 +48,7 @@ multiplies by $s_j$ and adds $c_j$ back.
 
 ## Running the demo
 
-From the repository root, with the TRexSelector R package 2.0.0 installed:
+From the repository root, with the TRexSelector R package 2.1.0 installed:
 
 ```bash
 Rscript R/ml_methods/scaler_methods/demo_mlm_scaler_01/demo_mlm_scaler_01.R
@@ -163,14 +163,14 @@ Verification:
 
 ### Subproblem 4: Memory-mapped matrix
 
-The demo creates a writable $1{,}000 \times 5{,}000$ `mmap_matrix` of 40 MB with `mem_matrix()` and fills it column by
+The demo creates a writable $2{,}000 \times 10{,}000$ `mmap_matrix` of 160 MB with `mem_matrix()` and fills it column by
 column through the handle with $x_{ij} = 2(i-1) + (j-1)/100$ for the 1-based indices of R. This is the pattern
 $2i + j/100$ of the C++ demo in its 0-based indices. `$fit()`, `$transform_inplace()` and
 `$inverse_transform_inplace()` of the centered $L_2$ `MLLpNormScaler` then run directly on the handle, which the
 binding maps without a copy, while the C++ demo runs the same steps on a $20{,}000 \times 100{,}000$ matrix of 16 GB.
 
 As an R addition, the demo compares column 1 after the round trip with its analytic values $2(i-1)$, which range from
-0 to 1,998. The largest deviation of $1.1 \cdot 10^{-13}$ is one unit in the last place of the entries between 512 and
+0 to 3,998. The largest deviation of $1.1 \cdot 10^{-13}$ is one unit in the last place of the entries between 512 and
 1,024, so the round trip on disk is exact up to rounding. At the end, the demo removes the file.
 
 ```text
@@ -200,15 +200,17 @@ The suite closes with its final banner.
 
 ## Technical notes
 
-- The constructors are `MLZScoreScaler$new(center = TRUE, scale = TRUE)` and
-  `MLLpNormScaler$new(norm_type = 2, center = TRUE, scale = TRUE)`, shown here with their defaults.
-- `$fit()` leaves `X` unchanged. The R classes offer only in-place transforms (`$transform_inplace()`,
+- The constructors are `ml_zscore_scaler(center = TRUE, scale = TRUE)` and
+  `ml_lp_norm_scaler(norm_type = "L2", center = TRUE, scale = TRUE)`, shown here with their defaults.
+- `$fit()` leaves `X` unchanged. The demo uses the in-place transforms (`$transform_inplace()`,
   `$inverse_transform_inplace()` and `$fit_transform_inplace()`), which write into a double-storage R matrix without a
-  copy and return it. A plain alias (`X2 <- X`) shares that buffer, so the demo takes a deep copy with `X + 0` before
-  each in-place transform, and the original data survive for the comparison. A matrix of another storage mode is
-  converted to a double copy first, and that copy is modified and returned.
-- An `mmap_matrix` handle binds zero-copy through the same `Eigen::Map` interface as in the C++ demo. All scaler
-  methods, `$fit()` included, need the handle open in `"readwrite"` mode because the scaler core binds a mutable map.
+  copy and return nothing of it, while `$transform()`, `$fit_transform()` and `$inverse_transform()` return a scaled
+  copy. A plain alias (`X2 <- X`) shares that buffer, so the demo takes a deep copy with `X + 0` before each in-place
+  transform, and the original data survive for the comparison. The in-place transforms stop for a matrix of another
+  storage mode, such as integer, which the copying ones convert to double first.
+- An `mmap_matrix` handle binds zero-copy through the same `Eigen::Map` interface as in the C++ demo. The in-place
+  methods need the handle open in `"READ_WRITE"` mode because the scaler core binds a mutable map, while `$fit()`
+  also takes a `"READ_ONLY"` handle.
 - The serialization and memory-mapped files come from `tempfile()` and are removed through `on.exit()`. The C++ demo
   writes `scaler_test.bin` and `mmap_matrix.bin` unless the compile-time macros `TREX_DEMO_SCALER_SER_PATH` and
   `TREX_DEMO_MMAP_PATH` override them.

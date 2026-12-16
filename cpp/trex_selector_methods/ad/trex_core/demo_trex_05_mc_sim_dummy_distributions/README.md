@@ -39,7 +39,7 @@ calibrated dummy multiplier $L$ / stopping time $T$ — and whether any such eff
 
 ## Dummy Distributions Tested
 
-`make_dummy_distributions()` sweeps the distribution types defined by the library `dummygen::Distribution` factory
+`make_dummy_distributions()` sweeps the distribution types defined by the library `dummygen::DummyDistribution` factory
 (see `utils/datageneration/utils_dummygen.hpp`), with Student's t evaluated at two tail weights — **twelve rows** in
 total:
 

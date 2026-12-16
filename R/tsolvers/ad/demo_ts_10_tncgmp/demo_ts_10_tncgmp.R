@@ -13,9 +13,9 @@
 #           solver run with normalize = FALSE, intercept = FALSE.
 #   Demo 3: Serialization & warm start — save a partial path, reload,
 #           continue, and compare against a reference run.
-#   Demo 4: Memory-mapped X via mem_matrix_from(). The R binding
-#           accepts an mmap X (D and y stay in memory); cpp maps all three
-#           and generates p = 500,000 on disk — scaled to p = 5,000 here.
+#   Demo 4: Memory-mapped X and D via mem_matrix_from(); y stays a numeric
+#           vector (the R binding takes y in memory). cpp also maps y and
+#           generates p = 500,000 on disk, scaled to p = 5,000 here.
 #
 # ==============================================================================
 
@@ -57,9 +57,9 @@ demo_early_stopping <- function(high_dim, rnd_coef, T_stop) {
   dat <- gen_synthetic_data(n, p, num_dummies, true_support, true_coefs,
                             snr, seed = 42)
 
-  solver <- TNCGMP_Solver$new(
+  solver <- tsolver_ncgmp(
     dat$X, dat$D, dat$y,
-    options = tsolver_options(ncgmp_variant = "line_search", normalize = TRUE, intercept = TRUE, verbose = TRUE)
+    options = tsolver_options(ncgmp_variant = "LINE_SEARCH", normalize = TRUE, intercept = TRUE, verbose = TRUE)
   )
   solver$execute_step(T_stop, early_stop = TRUE)
 
@@ -93,11 +93,11 @@ demo_with_external_normalizer <- function(high_dim, rnd_coef, T_stop) {
 
   # External normalization: center + unit-L2 columns for X and D, center y.
   cat("Applying external L2 normalization...\n")
-  l2scaler_X <- MLLpNormScaler$new(norm_type = 2, center = TRUE)
+  l2scaler_X <- ml_lp_norm_scaler(norm_type = "L2", center = TRUE)
   l2scaler_X$fit(dat$X)
   l2scaler_X$transform_inplace(dat$X)
 
-  l2scaler_D <- MLLpNormScaler$new(norm_type = 2, center = TRUE)
+  l2scaler_D <- ml_lp_norm_scaler(norm_type = "L2", center = TRUE)
   l2scaler_D$fit(dat$D)
   l2scaler_D$transform_inplace(dat$D)
 
@@ -106,9 +106,9 @@ demo_with_external_normalizer <- function(high_dim, rnd_coef, T_stop) {
   # The data was already externally L2-normalized and y centered above, so
   # the solver's own normalization and intercept are disabled here —
   # enabling them would normalize twice and fit an intercept on centered y.
-  solver <- TNCGMP_Solver$new(
+  solver <- tsolver_ncgmp(
     dat$X, dat$D, dat$y,
-    options = tsolver_options(ncgmp_variant = "line_search", normalize = FALSE, intercept = FALSE, verbose = TRUE)
+    options = tsolver_options(ncgmp_variant = "LINE_SEARCH", normalize = FALSE, intercept = FALSE, verbose = TRUE)
   )
   solver$execute_step(T_stop, early_stop = TRUE)
 
@@ -142,26 +142,22 @@ demo_serialization <- function() {
   dat <- gen_synthetic_data(n, p, num_dummies, true_support, true_coefs,
                             snr, seed = 42)
 
-  # Normalize ONCE in front; the three solvers below are READERS.
-  # The reference, checkpoint and resumed solvers share dat$X and dat$D (the
-  # R6 solvers map the R matrices, no copy). A solver with normalize = TRUE /
-  # intercept = TRUE is a WRITER that preprocesses them in place, so three
-  # writers would center and scale the data three times, which moves it by
-  # rounding and made the paths differ (the 2026-09-25 finding; a second
-  # writer on a held matrix errors since the library's in-place contract).
-  # So: the statistics live in the scalers, the solvers run as constructed
-  # (normalize = FALSE, intercept = FALSE), no copies, bit-identical paths.
-  l2scaler_X <- MLLpNormScaler$new(norm_type = 2, center = TRUE)
+  # Normalize once in front, so the three solvers below are readers: they share
+  # dat$X and dat$D without a copy. A writer (normalize = TRUE or intercept =
+  # TRUE) preprocesses them in place, so three writers would scale the data three
+  # times, which moves it by rounding and makes the paths differ, and a second
+  # writer on a held matrix is an error. The statistics live in the scalers.
+  l2scaler_X <- ml_lp_norm_scaler(norm_type = "L2", center = TRUE)
   l2scaler_X$fit_transform_inplace(dat$X)
-  l2scaler_D <- MLLpNormScaler$new(norm_type = 2, center = TRUE)
+  l2scaler_D <- ml_lp_norm_scaler(norm_type = "L2", center = TRUE)
   l2scaler_D$fit_transform_inplace(dat$D)
   y_mean <- mean(dat$y)
   dat$y <- dat$y - y_mean
 
   # Reference solver: run until T_stop_final.
-  solver_ref <- TNCGMP_Solver$new(
+  solver_ref <- tsolver_ncgmp(
     dat$X, dat$D, dat$y,
-    options = tsolver_options(ncgmp_variant = "line_search", normalize = FALSE, intercept = FALSE, verbose = TRUE)
+    options = tsolver_options(ncgmp_variant = "LINE_SEARCH", normalize = FALSE, intercept = FALSE, verbose = TRUE)
   )
   solver_ref$execute_step(T_stop_final, early_stop = TRUE)
   cat(sprintf("\u2713 Reference completed with %d steps\n\n",
@@ -171,9 +167,9 @@ demo_serialization <- function() {
   filename <- relative_path(file.path(this_dir_, "tncgmp_checkpoint.bin"))
 
   # STEP 1: Run partial path and save checkpoint.
-  solver1 <- TNCGMP_Solver$new(
+  solver1 <- tsolver_ncgmp(
     dat$X, dat$D, dat$y,
-    options = tsolver_options(ncgmp_variant = "line_search", normalize = FALSE, intercept = FALSE, verbose = TRUE)
+    options = tsolver_options(ncgmp_variant = "LINE_SEARCH", normalize = FALSE, intercept = FALSE, verbose = TRUE)
   )
   solver1$execute_step(T_stop_partial, early_stop = TRUE)
   cat(sprintf("Checkpoint at partial stop: %d steps\n", solver1$get_num_steps()))
@@ -182,12 +178,12 @@ demo_serialization <- function() {
 
   # STEP 2: Load from checkpoint and continue.
   # The R binding hydrates an existing instance (cpp: static
-  # load(filename, X, D)); $new() re-binds the data views. The receiving
+  # load(filename, X, D)); tsolver_ncgmp() binds the data views. The receiving
   # solver is a reader on the pre-scaled data, the state the checkpoint
   # was saved in.
-  solver2 <- TNCGMP_Solver$new(
+  solver2 <- tsolver_ncgmp(
     dat$X, dat$D, dat$y,
-    options = tsolver_options(ncgmp_variant = "line_search", normalize = FALSE, intercept = FALSE, verbose = TRUE)
+    options = tsolver_options(ncgmp_variant = "LINE_SEARCH", normalize = FALSE, intercept = FALSE, verbose = TRUE)
   )
   solver2$load(filename)
   cat(sprintf("Loaded from checkpoint: %d steps\n", solver2$get_num_steps()))
@@ -235,6 +231,7 @@ demo_memory_mapped <- function(high_dim, rnd_coef, T_stop) {
 
   cat("Generating memory-mapped data...\n")
   X_file <- file.path(this_dir_, "demo_tncgmp_X.bin")
+  D_file <- file.path(this_dir_, "demo_tncgmp_D.bin")
 
   dat <- gen_synthetic_data(n, p, num_dummies, true_support, true_coefs,
                             snr, seed = 42)
@@ -242,20 +239,22 @@ demo_memory_mapped <- function(high_dim, rnd_coef, T_stop) {
   on.exit({
     cat("\nCleaning up files...\n")
     if (file.exists(X_file)) file.remove(X_file)
+    if (file.exists(D_file)) file.remove(D_file)
     cat("\u2713 All files removed\n\n")
   }, add = TRUE)
 
-  # Write X to disk and pass the mmap view to the solver. The R binding
-  # accepts an mmap_matrix for X only; D and y remain in memory (cpp maps
-  # all three via SyntheticDataMapped).
+  # Write X and D to disk and pass the mmap views to the solver; y stays in
+  # memory (cpp maps all three via SyntheticDataMapped).
   X_mmap <- mem_matrix_from(dat$X, X_file)
+  D_mmap <- mem_matrix_from(dat$D, D_file)
   dat$X <- NULL
+  dat$D <- NULL
   cat("\u2713 Data generated on disk\n\n")
 
   cat("Running T-NCGMP on memory-mapped data...\n")
-  solver <- TNCGMP_Solver$new(
-    X_mmap, dat$D, dat$y,
-    options = tsolver_options(ncgmp_variant = "line_search", normalize = TRUE, intercept = TRUE, verbose = TRUE)
+  solver <- tsolver_ncgmp(
+    X_mmap, D_mmap, dat$y,
+    options = tsolver_options(ncgmp_variant = "LINE_SEARCH", normalize = TRUE, intercept = TRUE, verbose = TRUE)
   )
   solver$execute_step(T_stop, early_stop = TRUE)
   cat("\u2713 T-NCGMP completed\n\n")
@@ -275,7 +274,7 @@ demo_memory_mapped <- function(high_dim, rnd_coef, T_stop) {
 # tncgmp_<variant>_terminated_paths_{path,actions}.csv to simulation_results/data/;
 # generate_plots.sh draws the path figure from them.
 demo_terminated_paths <- function(variant) {
-  line_search <- variant == "line_search"
+  line_search <- variant == "LINE_SEARCH"
   variant_label <- if (line_search) "line search" else "fully corrective"
   variant_stem <- if (line_search) "linesearch" else "fullycorrective"
   print_section_header(paste0("=== Demo 5: T-NCGMP Terminated Solution Paths (", variant_label, ") ==="))
@@ -295,7 +294,7 @@ demo_terminated_paths <- function(variant) {
                             snr, seed = 42)
 
   # One solver object; every execute_step() call continues its path
-  solver <- TNCGMP_Solver$new(
+  solver <- tsolver_ncgmp(
     dat$X, dat$D, dat$y,
     options = tsolver_options(ncgmp_variant = variant, normalize = TRUE, intercept = TRUE, verbose = FALSE)
   )
@@ -309,7 +308,7 @@ demo_terminated_paths <- function(variant) {
     cat(sprintf("T_stop = %d: steps = %2d, predictors = %2d, dummies = %d, FDP = %.3f, TPP = %.3f\n",
                 T_stop, solver$get_num_steps(), length(selected),
                 length(solver$get_active_dummy_indices()),
-                trex_fdp(selected, true_support), trex_tpp(selected, true_support)))
+                metric_fdp(selected, true_support), metric_tpp(selected, true_support)))
   }
 
   print_selection(solver, true_support)
@@ -355,7 +354,7 @@ if (run(4)) {
 
 # Demo 5: Terminated solution paths (data for the path figure)
 if (run(5)) {
-  for (variant in c("line_search", "fully_corrective")) demo_terminated_paths(variant)
+  for (variant in c("LINE_SEARCH", "FULLY_CORRECTIVE")) demo_terminated_paths(variant)
 }
 
 print_section_header("\u2713 All demos completed successfully")

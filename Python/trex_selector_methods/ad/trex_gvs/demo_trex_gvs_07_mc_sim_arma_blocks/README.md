@@ -48,9 +48,8 @@ Unlike Demo 06, the sweep parameter here is `ar_coef` (shared by the AR(1) and A
  the MA(3) block has no AR component at all, so it does not respond to the sweep.
 
 The two AR coefficients of the ARMA(2,1) block keep a ratio of 5 to 1 and sum to `ar_coef`, so the block is stationary
-for every `ar_coef` in $(0, 1)$. The former $\phi = (\texttt{ar\_coef}, \texttt{ar\_coef}/5)$ summed to
-$1.2 \cdot \texttt{ar\_coef}$ and turned the block explosive for `ar_coef` $\ge 5/6$, so at $0.9$ and $0.95$ its
-columns were nearly collinear.
+for every `ar_coef` in $(0, 1)$. AR coefficients that sum to more than 1 turn the recursion explosive, and
+standardization does not repair that.
 
 ![Design-matrix correlation — block-diagonal ARMA, natural order (no clustering)](../dgp_corr_plots/gvs_arma_blocks.png)
 
@@ -71,7 +70,7 @@ diagonal, since its correlation dies after 3 lags. One figure per DGP lives in
 K = 20                          # Random experiments per T-loop iteration
 tFDR = 0.1                      # Target FDR
 corr_max = 0.98                 # HAC auto-clustering correlation threshold
-hc_linkage = Single             # Single-linkage HAC
+hc_linkage = SINGLE            # Single-linkage HAC
 lambda2_method = CV_1SE_CCD     # Elastic-net penalty selection, EN rows (TENET, TENET_AUG)
 lambda2_method = CV_1SE_IEN_CCD # IEN rows (TIENET_AUG)
 cv_dfmax_ratio = 1.0            # IEN support cap 1.0 * n_train = 180 (default 0.8 gives 144)
@@ -127,7 +126,8 @@ python demo_trex_gvs_07_mc_sim_arma_blocks.py 8     # with 8 worker processes
 Monte Carlo trials are parallelized with `ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker processes (default 8,
 and `0` uses every usable core, see `resolve_workers()` in [`../gvs_sim_common.py`](../gvs_sim_common.py)). The
 optional first command-line interface (CLI) argument overrides this count. A full run takes about 2.1 hours on
-8 workers. For a quick smoke test, temporarily reduce `num_MC` and the sweep grids at the top of the script.
+8 workers. For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
+selects the methods.
 
 ---
 

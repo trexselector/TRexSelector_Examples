@@ -15,7 +15,7 @@ can recover an
 
 This is the R port of the C++ demo
 [demo_trex_gvs_04_mc_sim_neg_traps](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_04_mc_sim_neg_traps/README.md),
-using the `TRexGVSSelector` class of the TRexSelector package. It keeps the data-generating process (DGP), the
+using `trex_gvs_selector()` of the TRexSelector package. It keeps the data-generating process (DGP), the
 control parameters, the sweep grid, the console tables and the result-file naming of the C++ demo. Indices are 1-based
 (R convention).
 
@@ -74,7 +74,7 @@ DGP lives in [`../dgp_corr_plots/`](../dgp_corr_plots/). Regenerate the whole su
 K = 20                          # Random experiments per T-loop iteration
 tFDR = 0.1                      # Target FDR
 corr_max = 0.98                 # HAC auto-clustering correlation threshold
-hc_linkage = "Single"           # Single-linkage HAC
+hc_linkage = SINGLE             # Single-linkage HAC
 lambda2_method = "CV_1SE_CCD"   # Elastic-net penalty selection, EN rows (TENET, TENET_AUG)
 lambda2_method = "CV_1SE_IEN_CCD"  # IEN rows (TIENET_AUG)
 cv_dfmax_ratio = 1.0            # IEN support cap 1.0 * n_train = 180 (default 0.8 gives 144)
@@ -94,38 +94,34 @@ TIENET_AUG with `CV_1SE_IEN_CCD`, the rule built for the IEN geometry, with its 
 variables (see [Demo 01](../demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md), Part 2), as in the C++ and Python
 demos.
 
-- **TENET**: `GVS_type = "EN"`, `en_solver = "TENET"`
-- **TENET_AUG**: `GVS_type = "EN"`, `en_solver = "TENET_AUG"`
-- **TIENET_AUG**: `GVS_type = "IEN"`, `lambda2_method = "CV_1SE_IEN_CCD"`, `cv_dfmax_ratio = 1.0` (`en_solver` is
-  left at the library default and ignored on the IEN path)
+- **TENET**: `gvs_type = "EN"`, `solver_type = "TENET"`
+- **TENET_AUG**: `gvs_type = "EN"`, `solver_type = "TENET_AUG"`
+- **TIENET_AUG**: `gvs_type = "IEN"`, `lambda2_method = "CV_1SE_IEN_CCD"`, `cv_dfmax_ratio = 1.0`,
+  `solver_type = "TIENET_AUG"`
 
-Each Monte Carlo trial builds the selector through the TRexSelector class interface, here for TIENET_AUG:
+Each Monte Carlo trial builds the selector with `trex_gvs_selector()`, here for TIENET_AUG:
 
 ```r
 library(TRexSelector)
 
-ctrl <- trex_control(
-  solver = "TIENET_AUG", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
+ctrl <- trex_gvs_control(
+  tFDR = 0.1, gvs_type = "IEN", corr_max = 0.98, hc_linkage = "SINGLE",
+  lambda2_method = "CV_1SE_IEN_CCD", cv_dfmax_ratio = 1.0, cv_seed = trial_seed,
+  solver_type = "TIENET_AUG", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
   lloop_strategy = "HCONCAT", tloop_stagnation_stop = TRUE,
-  tloop_max_stagnant_steps = 5, use_memory_mapping = FALSE
+  tloop_max_stagnant_steps = 5, use_memory_mapping = FALSE,
+  seed = trial_seed, verbose = FALSE
 )
-sel <- TRexGVSSelector$new(
-  X, y, tFDR = 0.1, seed = trial_seed, verbose = FALSE,
-  gvs_control = trex_gvs_control(
-    gvs_type = "IEN", corr_max = 0.98, hc_linkage = "Single",
-    lambda2_method = "CV_1SE_IEN_CCD", cv_dfmax_ratio = 1.0, cv_seed = trial_seed
-  ),
-  control = ctrl
-)
+sel <- trex_gvs_selector(X, y, ctrl)
 sel$select()
-fdp <- trex_fdp(sel$selected_indices, true_support)
-tpp <- trex_tpp(sel$selected_indices, true_support)
+fdp <- metric_fdp(sel$selected_indices, true_support)
+tpp <- metric_tpp(sel$selected_indices, true_support)
 ```
 
 The adapter `.gvs_select()` in [`../../../simulation_utils.R`](../../../simulation_utils.R) sets every control field
-explicitly, so no R default can diverge from the C++ reference. The two EN rows use the base solver `"TLARS"` with
-`gvs_type = "EN"` and pass `en_solver = "TENET"` or `"TENET_AUG"` with `lambda2_method = "CV_1SE_CCD"`. The IEN row
-needs the base solver `"TIENET_AUG"` to run the augmented IEN solver of the C++ and Python demos. The selector seed
+explicitly, so no R default can diverge from the C++ reference. The two EN rows pass
+`gvs_type = "EN"` with `solver_type = "TENET"` or `"TENET_AUG"` and `lambda2_method = "CV_1SE_CCD"`. The IEN row
+sets `solver_type = "TIENET_AUG"`, the augmented IEN solver of the C++ and Python demos. The selector seed
 and the cross-validation fold seed both equal the trial seed.
 
 ---
@@ -168,10 +164,10 @@ Monte Carlo trials run in parallel on a parallel socket (PSOCK) cluster of spawn
 `simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the cache. The
 script also sources [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R), [`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R),
 [`../../../support_generators.R`](../../../support_generators.R) and
-[`../../../simulation_utils.R`](../../../simulation_utils.R). For a quick smoke test, reduce `num_MC` in `CFG` at the
-top of the script and the grids in `sim_neg_traps_part1()`. The recorded run (library commit `44cf1ab`, 8 workers)
-took about 2.9 hours. The TIENET_AUG rows come from a rerun of that solver alone on library commit `09debc6`, with
-the same trial seeds.
+[`../../../simulation_utils.R`](../../../simulation_utils.R). For a shorter run, set `TREX_NUM_MC` (for example
+`TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the methods. The recorded run (library commit `44cf1ab`, 8 workers) took
+about 2.9 hours. The TIENET_AUG rows come from a rerun of that solver alone on library commit `09debc6`, with the same
+trial seeds.
 
 Afterwards, regenerate the figure from the CSV file with [`generate_plots.sh`](generate_plots.sh), which drives the
 suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_utils.R) through `Rscript` (set `RSCRIPT`

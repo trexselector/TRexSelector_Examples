@@ -14,7 +14,8 @@
 #           AUTO-resolves to enabled).
 #
 # Mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions/
+#     demo_trex_05_mc_sim_dummy_distributions.cpp
 #
 # The T-Rex FDR calibration rests on exchangeability between real null
 # predictors and the injected dummy variables. Since dummies are centered and
@@ -26,28 +27,27 @@
 # Demo content (see trex_dummy_distribution()):
 # ----------------------------------------------------------------
 #
-#    Normal              — N(0, 1); the reference choice.
-#    Uniform             — U(-sqrt(3), sqrt(3)); bounded, light tails.
-#    Rademacher          — {-1, +1} equiprobable; discrete two-point.
-#    StudentT (df 3 / 5) — heavy tails (unit-variance scaled for df > 2).
-#    Laplace             — double exponential; heavier-than-normal tails.
-#    Gumbel              — extreme-value; skewed (centered at 0).
-#    Triangle            — bounded, symmetric; (-sqrt(6), 0, sqrt(6)).
-#    Logistic            — between normal and Laplace tails.
-#    Mammen              — asymmetric golden-ratio two-point distribution.
-#    SparseRademacher    — constrained sparse Rademacher, sparsity s = 0.1.
-#    UniformSphere       — uniform on the unit 5-sphere; consecutive 5-column
-#                          groups are dependent (norm constraint), a deliberate
-#                          probe of the exchangeability axis. The library
-#                          requests dummies in multiples of p, so dim must
-#                          divide p (the default dim = 3 would throw at
-#                          p = 1000, hence dim = 5).
+#    NORMAL                        — N(0, 1); the reference choice.
+#    UNIFORM                       — U(-sqrt(3), sqrt(3)); bounded, light tails.
+#    RADEMACHER                    — {-1, +1} equiprobable; discrete two-point.
+#    STUDENT_T (df 3 / 5)          — heavy tails (unit-variance scaled for df > 2).
+#    LAPLACE                       — double exponential; heavier-than-normal tails.
+#    GUMBEL                        — extreme-value; skewed (centered at 0).
+#    TRIANGLE                      — bounded, symmetric; (-sqrt(6), 0, sqrt(6)).
+#    LOGISTIC                      — between normal and Laplace tails.
+#    MAMMEN                        — asymmetric golden-ratio two-point distribution.
+#    CONSTRAINED_SPARSE_RADEMACHER — sparse Rademacher, sparsity s = 0.1.
+#    UNIFORM_SPHERE                — uniform on the unit 5-sphere; consecutive 5-column
+#                                    groups are dependent (norm constraint), a deliberate
+#                                    probe of the exchangeability axis. The library
+#                                    requests dummies in multiples of p, so dim must
+#                                    divide p (the default dim = 3 would throw at
+#                                    p = 1000, hence dim = 5).
 #
 #  Scenario:
 #  ----------
 #  High-dimensional  (n = 300, p = 1000, s = 10).
-#  SNR sweep: {0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0}  (7 values, mirrors the
-#  current C++ grid and its committed results).
+#  SNR sweep: {0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0}  (7 values, as the C++ demo).
 #
 #  Two support scenarios:
 #    random support  — redrawn per trial;
@@ -121,20 +121,20 @@ SOLVERS <- list(
 }
 
 DISTRIBUTIONS <- list(
-  .make_dist_entry("Normal",         trex_dummy_distribution("Normal")),
-  .make_dist_entry("Uniform",        trex_dummy_distribution("Uniform")),
-  .make_dist_entry("Rademacher",     trex_dummy_distribution("Rademacher")),
-  .make_dist_entry("StudentT_df3",   trex_dummy_distribution("StudentT", df = 3)),
-  .make_dist_entry("StudentT_df5",   trex_dummy_distribution("StudentT", df = 5)),
-  .make_dist_entry("Laplace",        trex_dummy_distribution("Laplace")),
-  .make_dist_entry("Gumbel",         trex_dummy_distribution("Gumbel")),
-  .make_dist_entry("Triangle",       trex_dummy_distribution("Triangle")),
-  .make_dist_entry("Logistic",       trex_dummy_distribution("Logistic")),
-  .make_dist_entry("Mammen",         trex_dummy_distribution("Mammen")),
+  .make_dist_entry("Normal",         trex_dummy_distribution("NORMAL")),
+  .make_dist_entry("Uniform",        trex_dummy_distribution("UNIFORM")),
+  .make_dist_entry("Rademacher",     trex_dummy_distribution("RADEMACHER")),
+  .make_dist_entry("StudentT_df3",   trex_dummy_distribution("STUDENT_T", df = 3)),
+  .make_dist_entry("StudentT_df5",   trex_dummy_distribution("STUDENT_T", df = 5)),
+  .make_dist_entry("Laplace",        trex_dummy_distribution("LAPLACE")),
+  .make_dist_entry("Gumbel",         trex_dummy_distribution("GUMBEL")),
+  .make_dist_entry("Triangle",       trex_dummy_distribution("TRIANGLE")),
+  .make_dist_entry("Logistic",       trex_dummy_distribution("LOGISTIC")),
+  .make_dist_entry("Mammen",         trex_dummy_distribution("MAMMEN")),
   .make_dist_entry("SparseRad_s0.1",
-                   trex_dummy_distribution("ConstrainedSparseRademacher", s = 0.1)),
+                   trex_dummy_distribution("CONSTRAINED_SPARSE_RADEMACHER", s = 0.1)),
   .make_dist_entry("UnifSphere_d5",
-                   trex_dummy_distribution("UniformSphere", dim = 5L))
+                   trex_dummy_distribution("UNIFORM_SPHERE", dim = 5L))
 )
 
 
@@ -149,7 +149,7 @@ trx_05_dummy_distributions <- function(num_MC = NUM_MC, rnd_coef = FALSE,
   p    <- 1000L
   s    <- 10L
   tFDR <- 0.10
-  snr_values <- c(0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0)  # mirrors current C++ grid
+  snr_values <- c(0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0)  # as the C++ grid
 
   cat("\n", strrep("=", 70L), "\n", sep = "")
   cat("MC Simulation \xe2\x80\x94 Dummy Distribution Comparison  |  TLARS / TOMP / TAFS\n")
@@ -185,14 +185,14 @@ trx_05_dummy_distributions <- function(num_MC = NUM_MC, rnd_coef = FALSE,
       # AUTO, C++ nullopt): resolved per solver family (disabled for TLARS,
       # enabled for the greedy TOMP/TAFS).
       ctrl <- TRexSelector::trex_control(
-        solver                   = solver_entry$solver,
+        solver_type              = solver_entry$solver,
         lambda2                  = solver_entry$lambda2,
         rho_afs                  = solver_entry$rho_afs,
         ncgmp_variant            = solver_entry$ncgmp_variant,
         K                        = 20L,
         max_dummy_multiplier     = 10L,
         use_max_T_stop           = TRUE,
-        opt_threshold            = 0.75,
+        opt_thresh               = 0.75,
         lloop_strategy           = "STANDARD",
         dummy_distribution       = dist_entry$dist,
         tloop_max_stagnant_steps = 5L,

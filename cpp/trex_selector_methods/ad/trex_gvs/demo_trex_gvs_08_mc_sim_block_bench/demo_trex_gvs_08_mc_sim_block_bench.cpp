@@ -184,7 +184,7 @@ static BlockGridResult run_block_bench_cell(
     std::size_t n_rho)
 {
     const BlockBenchConfig cfg = make_block_bench_cfg(preset, i_rho, i_snr);
-    const TRexControlParameter trex_ctrl = make_gvs_trex_control(cfg.K);
+    const TRexControl trex_ctrl = make_gvs_trex_control(cfg.K);
 
     auto dgp_fn = [&](unsigned seed) -> GVSDGPResult {
         return make_block_equicorr_dgp(
@@ -238,7 +238,7 @@ static void run_block_bench_scenario(
         " active=" + std::to_string(preset.n_active_blocks) +
         " tFDR=" + fmt_num(preset.tFDR) +
         " K=" + std::to_string(preset.K) +
-        " MC=" + std::to_string(preset.num_MC) +
+        " MC=" + std::to_string(num_mc(preset.num_MC)) +
         " corr_max=" + fmt_num(preset.corr_max));
 
     const std::size_t n_rho = rho_grid.size();

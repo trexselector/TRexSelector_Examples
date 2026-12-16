@@ -120,12 +120,11 @@ T-AFS (rho 0.5)          19.59    5.97   0.004   100.0 %
 T-AFS (rho 1)            19.64    6.09   0.007   100.0 %
 ```
 
-Every experiment reached $T = 20$ dummies, and all 15 configurations follow the NHG. Their means lie between
-19.51 and 19.69 against 19.60, their standard deviations between 5.97 and 6.13 against 6.01, and their Kolmogorov
-distances are at most 0.010, below the 5 % critical value of 0.014 for 10,000 independent counts. T-Stagewise
-follows the NHG since library 09debc6 (a mean of 19.69, a standard deviation of 6.12 and a distance of 0.009), because
-a dummy that its non-negative least squares (NNLS) step removes from the active set keeps its coefficient and now
-counts toward $T$, as the C++ README explains. Before, its count rose to a mean of 21.18 (distance 0.093).
+Every experiment reached $T = 20$ dummies, and all 15 configurations follow the NHG. Their means lie between 19.51 and
+19.69 against 19.60, their standard deviations between 5.97 and 6.13 against 6.01, and their Kolmogorov distances are at
+most 0.010, below the 5 % critical value of 0.014 for 10,000 independent counts. T-Stagewise follows the NHG as well (a
+mean of 19.69, a standard deviation of 6.12 and a distance of 0.009), because a dummy that its non-negative least
+squares (NNLS) step removes from the active set keeps its coefficient and counts toward $T$, as the C++ README explains.
 
 T-Stepwise and T-AFS ($\rho = 1$) repeat the rows of T-OMP, and T-NCGMP repeats T-MP, as the shared paths of the
 [folder README](../../README.md) predict. The C++ and Python runs give the same picture. Per configuration the means of
@@ -164,14 +163,13 @@ for T-ENET). The excesses sit in the lower tail, at 4 to 14 selected null variab
 where the NHG CDF lies slightly above the empirical CDF for $v = 0.5$ between 6 and 12. The one of T-ENET is the
 largest, with an empirical CDF of 0.116 against 0.153 at 13, which is 2.3 standard errors.
 
-The lower tail of T-ENET is not noise alone. All three languages show its excess at the same place, at 12 to 13
-selected null variables (0.023 in C++, 0.048 in Python and 0.037 in R). Pooled over the 1,500 runs of the three
-languages it reaches 0.033 (4.1 standard errors) at 12. Its $V_{T,L}(0.5)$ has a mean of 18.4 and a standard deviation
-of 4.3, against 19.60 and 6.01 for the NHG, so it is more concentrated than the NHG and rarely as small as the lower
-NHG tail. Its upper tail lies far below the NHG, so large numbers of selected null variables stay rarer than the NHG
-predicts. A-II thus holds in the mean and in the upper tail for all configurations, while T-ENET misses strict
-stochastic dominance by about 0.03 in the lower tail at $v = 0.5$. T-Stagewise missed it by the same margin before
-library 09debc6 (0.026, 3.2 standard errors) and stays at 0.006 (1.9) over the new runs.
+The lower tail of T-ENET is not noise alone. All three languages show its excess at the same place, at 12 to 13 selected
+null variables (0.023 in C++, 0.048 in Python and 0.037 in R). Pooled over the 1,500 runs of the three languages it
+reaches 0.033 (4.1 standard errors) at 12. Its $V_{T,L}(0.5)$ has a mean of 18.4 and a standard deviation of 4.3,
+against 19.60 and 6.01 for the NHG, so it is more concentrated than the NHG and rarely as small as the lower NHG tail.
+Its upper tail lies far below the NHG, so large numbers of selected null variables stay rarer than the NHG predicts.
+A-II thus holds in the mean and in the upper tail for all configurations, while T-ENET misses strict stochastic
+dominance by about 0.03 in the lower tail at $v = 0.5$. T-Stagewise stays at 0.006 (1.9 standard errors).
 
 The solver families differ in how close they come to the bound. The LARS family selects 17.2 to 18.4 null variables at
 $v = 0.5$, close to the NHG mean of 19.60, because its candidate sets repeat from one experiment to the next. The

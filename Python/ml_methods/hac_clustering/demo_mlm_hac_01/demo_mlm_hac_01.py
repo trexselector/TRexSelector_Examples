@@ -194,7 +194,8 @@ def cluster_and_score(objects, method, metric, true_labels, k_clusters):
     """Cluster the rows of `objects`, cut into k clusters, report time + ARI."""
     n_objs = objects.shape[0]
     t0 = time.perf_counter()
-    merges = agglomerative_cluster(objects, method=method, metric=metric)
+    # verbose: the backend prints the allocation line of a distance buffer
+    merges = agglomerative_cluster(objects, method=method, metric=metric, verbose=True)
     elapsed = time.perf_counter() - t0
     pred_labels = cut_tree(merges, n_objs, k_clusters)
     ari = compute_ari(true_labels, pred_labels)
@@ -228,7 +229,7 @@ def demo_slink_sample_clustering():
     # Samples are the rows, which is exactly what the binding clusters.
     print("Building Single Linkage tree (SLINK)...")
     elapsed, ari_score, pred_labels = cluster_and_score(
-        np.asfortranarray(X), LinkageMethod.Single, DistanceMetric.Euclidean,
+        np.asfortranarray(X), LinkageMethod.SINGLE, DistanceMetric.EUCLIDEAN,
         true_labels, k_clusters)
     print(f"✓ Tree built successfully in {elapsed:.6f} seconds.\n")
 
@@ -263,7 +264,7 @@ def demo_slink_variable_clustering():
     # Variables are the columns; transpose so they become the clustered rows.
     print("Building Single Linkage tree for Variables...")
     elapsed, ari_score, pred_labels = cluster_and_score(
-        np.asfortranarray(X.T), LinkageMethod.Single, DistanceMetric.Correlation,
+        np.asfortranarray(X.T), LinkageMethod.SINGLE, DistanceMetric.CORRELATION,
         true_labels, k_clusters)
     print(f"✓ Tree built successfully in {elapsed:.6f} seconds.\n")
 
@@ -298,17 +299,17 @@ def demo_slink_variable_clustering_lsh():
 
     tests = [
         ("[Test A] Exact Pearson Correlation (The Baseline)",
-         DistanceMetric.Correlation, False),
+         DistanceMetric.CORRELATION, False),
         ("[Test B] LSH Filter (Gatekeeper to Exact Dot Product)",
-         DistanceMetric.Correlation_LSH_Filter, False),
+         DistanceMetric.CORRELATION_LSH_FILTER, False),
         ("[Test C] LSH Approx (Pure O(1) SimHash Angular Estimation)",
-         DistanceMetric.Correlation_LSH_Approx, True),
+         DistanceMetric.CORRELATION_LSH_APPROX, True),
     ]
     for title, metric, show_sizes in tests:
         print("\n" + "-" * 60)
         print(title)
         elapsed, ari_score, pred_labels = cluster_and_score(
-            XT, LinkageMethod.Single, metric, true_labels, k_clusters)
+            XT, LinkageMethod.SINGLE, metric, true_labels, k_clusters)
         print(f"✓ Tree built successfully in {elapsed:.6f} seconds.")
         if show_sizes:
             print("\nResulting Variable Cluster Sizes (Approx):")
@@ -342,30 +343,30 @@ def demo_compare_linkage():
     # cpp runs Single linkage twice (direct SLINK and via the dispatcher);
     # the Python binding exposes one entry point, so it appears once here.
     corr_tests = [
-        ("[Test A] Single Linkage (SLINK)", LinkageMethod.Single),
-        ("[Test B] Complete Linkage (Disk/Matrix Bound)", LinkageMethod.Complete),
-        ("[Test C] UPGMA (RAM/Geometric Bound)", LinkageMethod.Average),
+        ("[Test A] Single Linkage (SLINK)", LinkageMethod.SINGLE),
+        ("[Test B] Complete Linkage (Disk/Matrix Bound)", LinkageMethod.COMPLETE),
+        ("[Test C] UPGMA (RAM/Geometric Bound)", LinkageMethod.AVERAGE),
         ("[Test D] WPGMA (Disk/Matrix Bound)", LinkageMethod.WPGMA),
     ]
     for title, method in corr_tests:
         print(f"\n{title}:")
         elapsed, ari, _ = cluster_and_score(
-            XT, method, DistanceMetric.Correlation, true_labels, k_clusters)
+            XT, method, DistanceMetric.CORRELATION, true_labels, k_clusters)
         print(f"Time: {elapsed:.6f} seconds")
         print(f"ARI:  {ari:.4f} / 1.0000")
 
     # Ward, Centroid, and Median require Euclidean geometry.
     euclid_tests = [
-        ("[Test E] WARD (RAM/Geometric Bound)", LinkageMethod.Ward),
-        ("[Test F] Centroid Linkage (Generic Linkage)", LinkageMethod.Centroid),
-        ("[Test G] Median Linkage (Generic Linkage)", LinkageMethod.Median),
+        ("[Test E] WARD (RAM/Geometric Bound)", LinkageMethod.WARD),
+        ("[Test F] Centroid Linkage (Generic Linkage)", LinkageMethod.CENTROID),
+        ("[Test G] Median Linkage (Generic Linkage)", LinkageMethod.MEDIAN),
     ]
     for title, method in euclid_tests:
         print(f"\n{title}:")
-        if method == LinkageMethod.Ward:
+        if method == LinkageMethod.WARD:
             print(" -> Note: Switching to Squared Euclidean Distance!")
         elapsed, ari, _ = cluster_and_score(
-            XT, method, DistanceMetric.Euclidean, true_labels, k_clusters)
+            XT, method, DistanceMetric.EUCLIDEAN, true_labels, k_clusters)
         print(f"Time: {elapsed:.6f} seconds")
         print(f"ARI:  {ari:.4f} / 1.0000")
 
@@ -399,15 +400,15 @@ def demo_lsh_linkage_comparison():
 
     print("3. Setting distance policy (Pure O(1) Correlation LSH Approx)...")
     tests = [
-        ("[Test A] Single Linkage (SLINK with LSH)", LinkageMethod.Single),
-        ("[Test B] Complete Linkage (Disk/Matrix Bound)", LinkageMethod.Complete),
-        ("[Test C] UPGMA (RAM/Geometric Bound)", LinkageMethod.Average),
+        ("[Test A] Single Linkage (SLINK with LSH)", LinkageMethod.SINGLE),
+        ("[Test B] Complete Linkage (Disk/Matrix Bound)", LinkageMethod.COMPLETE),
+        ("[Test C] UPGMA (RAM/Geometric Bound)", LinkageMethod.AVERAGE),
         ("[Test D] WPGMA (Disk/Matrix Bound)", LinkageMethod.WPGMA),
     ]
     for title, method in tests:
         print(f"\n{title}:")
         elapsed, ari, _ = cluster_and_score(
-            XT, method, DistanceMetric.Correlation_LSH_Approx,
+            XT, method, DistanceMetric.CORRELATION_LSH_APPROX,
             true_labels, k_clusters)
         print(f"Time: {elapsed:.6f} seconds")
         print(f"ARI:  {ari:.4f} / 1.0000")
@@ -444,14 +445,14 @@ def demo_ar1_linkage_comparison():
 
     print("3. Setting distance policy (Exact Pearson Correlation)...")
     tests = [
-        ("[Test A] Single Linkage (SLINK)", LinkageMethod.Single),
-        ("[Test B] Complete Linkage (Disk/Matrix Bound)", LinkageMethod.Complete),
-        ("[Test C] UPGMA (RAM/Geometric Bound)", LinkageMethod.Average),
+        ("[Test A] Single Linkage (SLINK)", LinkageMethod.SINGLE),
+        ("[Test B] Complete Linkage (Disk/Matrix Bound)", LinkageMethod.COMPLETE),
+        ("[Test C] UPGMA (RAM/Geometric Bound)", LinkageMethod.AVERAGE),
     ]
     for title, method in tests:
         print(f"\n{title}:")
         elapsed, ari, _ = cluster_and_score(
-            XT, method, DistanceMetric.Correlation, true_labels, k_clusters)
+            XT, method, DistanceMetric.CORRELATION, true_labels, k_clusters)
         print(f"Time: {elapsed:.6f} seconds")
         print(f"ARI:  {ari:.4f} / 1.0000")
 

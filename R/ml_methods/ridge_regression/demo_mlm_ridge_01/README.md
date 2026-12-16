@@ -2,13 +2,14 @@
 
 ## Purpose
 
-This demo shows `MLRidge`, the R6 class around the C++ `RidgeSolver`, which solves ridge regression for a single
+This demo shows `MLRidge`, the R6 class around the C++ `Ridge`, which solves ridge regression for a single
 penalty, in three settings:
 
-1. the **primal path** for $n \ge p$, with a check of the coefficient error that the R version adds,
+1. the **primal path** for $n \ge p$, with a check of the coefficient error that the R version adds (not in the C++
+   demo),
 2. the **dual path** for $n < p$,
 3. a **lambda sweep** showing how the solution changes as the penalty grows, with a monotone-shrinkage check that the
-   R and Python versions add.
+   R and Python versions add (not in the C++ demo).
 
 It introduces the solver, while the [model-selection demos](../../model_selection/README.md) choose $\lambda$ by
 cross-validation. The same workflow runs in [C++](../../../../cpp/ml_methods/ridge_regression/demo_mlm_ridge_01/)
@@ -48,7 +49,7 @@ For a fixed penalty $\lambda$, ridge regression solves
 \lambda \lVert \boldsymbol{\beta} \rVert_2^2 .
 ```
 
-`RidgeSolver` works on $\boldsymbol{X}$ as given, without centering or scaling, and solves the smaller of two
+`Ridge` works on $\boldsymbol{X}$ as given, without centering or scaling, and solves the smaller of two
 equivalent linear systems:
 
 ```math
@@ -69,7 +70,7 @@ Gaussian design is about $\lambda^\ast \approx p\,\sigma^2 / \lVert \boldsymbol\
 
 ## Running the demo
 
-From the repository root, with the TRexSelector R package 2.0.0 installed:
+From the repository root, with the TRexSelector R package 2.1.0 installed:
 
 ```bash
 Rscript R/ml_methods/ridge_regression/demo_mlm_ridge_01/demo_mlm_ridge_01.R
@@ -147,14 +148,15 @@ R draw has its minimum at $\lambda = 1$ like the C++ draw, while the Python draw
 other side of $\lambda^\ast$. The gain over OLS stays small because $\lambda^\ast$ is small next to
 $\boldsymbol X^\top \boldsymbol X \approx 200\,\boldsymbol I$.
 
-The column $\lVert \widehat{\boldsymbol\beta} \rVert_2$, which only the R version prints, falls from 6.38 at
-$\lambda = 10^{-4}$ to 1.15 at $\lambda = 1{,}000$. The residual norm, in contrast, rises with $\lambda$ over the whole
-grid, although the first two values agree in the printed digits. Shrinkage gives up fit to the observed $\boldsymbol{y}$
-in exchange for a smaller coefficient error, and past the optimum both get worse.
+The norm $\lVert \widehat{\boldsymbol\beta} \rVert_2$, which the shrinkage check computes without printing it, falls
+from 6.38 at $\lambda = 10^{-4}$ to 1.15 at $\lambda = 1{,}000$. The residual norm, in contrast, rises with $\lambda$
+over the whole grid, although the first two values agree in the printed digits. Shrinkage gives up fit to the observed
+$\boldsymbol{y}$ in exchange for a smaller coefficient error, and past the optimum both get worse.
 
 The R addition then checks with two `stopifnot()` calls that $\lVert \widehat{\boldsymbol\beta} \rVert_2$ never
 increases and the residual never decreases along the grid, up to a tolerance of $10^{-10}$. Both hold for ridge
-regression in general, so the check guards the solver rather than the data, and the ✓ line shows that the run passes.
+regression in general, so the check guards the solver rather than the data, and its closing line shows that the run
+passes.
 
 ```text
 ==============================================================================
@@ -180,8 +182,8 @@ lambda      ||beta_hat - true||_2 ||beta_hat||_2    ||residual||_2
 
 ## Technical notes
 
-- `MLRidge$new()$solve(X, y, lambda)` wraps the static C++ `RidgeSolver::solve()` and reads `X` through a read-only
-  map. A double-storage R matrix binds without a copy, and an `mmap_matrix` handle binds zero-copy in `"readonly"`
+- `ml_ridge()$solve(X, y, lambda)` wraps the static C++ `Ridge::solve()` and reads `X` through a read-only
+  map. A double-storage R matrix binds without a copy, and an `mmap_matrix` handle binds zero-copy in `"READ_ONLY"`
   mode. The result is a numeric vector of length $p$.
 - `$solve()` stops with an error unless $\lambda \ge 0$ and `nrow(X)` equals `length(y)`.
 - The solver fits no intercept and does not standardize. Center and scale the data first if the penalty should
@@ -189,6 +191,6 @@ lambda      ||beta_hat - true||_2 ||beta_hat||_2    ||residual||_2
 - For a penalty grid with cross-validation, `model_selection/` offers `MLRidgeCV`, which reuses one singular value
   decomposition (SVD) per fold for the whole grid, and `MLElasticNetCV`, which runs warm-started coordinate-descent
   paths.
-- The sweep table adds a $\lVert \widehat{\boldsymbol\beta} \rVert_2$ column that the C++ and Python demos do not
-  print, because the monotonicity check is stated in terms of that norm.
+- The shrinkage check computes $\lVert \widehat{\boldsymbol\beta} \rVert_2$ for every $\lambda$ without printing it,
+  so the sweep table keeps the three columns of the C++ demo.
 - The checks use `stopifnot()`, so a violation would stop the script with an error.

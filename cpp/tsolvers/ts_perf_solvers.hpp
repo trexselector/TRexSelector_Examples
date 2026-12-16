@@ -39,24 +39,24 @@
 #include <Eigen/Dense>
 
 // tsolvers includes
-#include <tsolvers/ad/linear_model/afs_based/tafs_solver.hpp>
-#include <tsolvers/ad/linear_model/lars_based/tenet_solver.hpp>
-#include <tsolvers/ad/linear_model/lars_based/tlars_solver.hpp>
-#include <tsolvers/ad/linear_model/lars_based/tlasso_solver.hpp>
-#include <tsolvers/ad/linear_model/lars_based/tstagewise_solver.hpp>
-#include <tsolvers/ad/linear_model/lars_based/tstepwise_solver.hpp>
-#include <tsolvers/ad/linear_model/omp_based/tacgp_solver.hpp>
-#include <tsolvers/ad/linear_model/omp_based/tgp_solver.hpp>
-#include <tsolvers/ad/linear_model/omp_based/tmp_solver.hpp>
-#include <tsolvers/ad/linear_model/omp_based/tncgmp_solver.hpp>
-#include <tsolvers/ad/linear_model/omp_based/tomp_solver.hpp>
-#include <tsolvers/ad/linear_model/omp_based/tools_solver.hpp>
+#include <tsolvers/ad/linear_model/afs_based/tsolver_afs.hpp>
+#include <tsolvers/ad/linear_model/lars_based/tsolver_enet.hpp>
+#include <tsolvers/ad/linear_model/lars_based/tsolver_lars.hpp>
+#include <tsolvers/ad/linear_model/lars_based/tsolver_lasso.hpp>
+#include <tsolvers/ad/linear_model/lars_based/tsolver_stagewise.hpp>
+#include <tsolvers/ad/linear_model/lars_based/tsolver_stepwise.hpp>
+#include <tsolvers/ad/linear_model/omp_based/tsolver_acgp.hpp>
+#include <tsolvers/ad/linear_model/omp_based/tsolver_gp.hpp>
+#include <tsolvers/ad/linear_model/omp_based/tsolver_mp.hpp>
+#include <tsolvers/ad/linear_model/omp_based/tsolver_ncgmp.hpp>
+#include <tsolvers/ad/linear_model/omp_based/tsolver_omp.hpp>
+#include <tsolvers/ad/linear_model/omp_based/tsolver_ools.hpp>
 #include <tsolvers/ad/tsolver_base.hpp>
 
 namespace ts_perf {
 
 /** @brief Builds one solver on the given (already scaled) buffers. */
-using SolverFactory = std::function<std::unique_ptr<trex::tsolvers::ad::TSolver_Base>(
+using SolverFactory = std::function<std::unique_ptr<trex::tsolvers::ad::TSolverBase>(
     Eigen::Map<Eigen::MatrixXd>&, Eigen::Map<Eigen::MatrixXd>&, Eigen::Map<Eigen::VectorXd>&)>;
 
 /** @brief Name, family and factory of one compared solver. */
@@ -70,10 +70,10 @@ struct SolverSpec {
  * @brief Spec for solver class @p Solver with the reader options @p options.
  * @param name    Label in tables and figures.
  * @param family  Library family of the solver.
- * @param options SolverOptions; normalize and intercept false, precentered true.
+ * @param options TSolverOptions; normalize and intercept false, precentered true.
  */
 template <class Solver>
-SolverSpec make_spec(std::string name, std::string family, trex::tsolvers::ad::SolverOptions options) {
+SolverSpec make_spec(std::string name, std::string family, trex::tsolvers::ad::TSolverOptions options) {
     return {std::move(name), std::move(family),
             [options](Eigen::Map<Eigen::MatrixXd>& X, Eigen::Map<Eigen::MatrixXd>& D,
                       Eigen::Map<Eigen::VectorXd>& y) {
@@ -128,31 +128,31 @@ inline std::vector<SolverSpec> demo_solvers() {
     namespace lars = trex::tsolvers::ad::linear_model::lars_based;
     namespace omp = trex::tsolvers::ad::linear_model::omp_based;
     namespace afs = trex::tsolvers::ad::linear_model::afs_based;
-    using Options = trex::tsolvers::ad::SolverOptions;
+    using Options = trex::tsolvers::ad::TSolverOptions;
 
     const std::string LARS = "LARS-based", OMP = "OMP-based", AFS = "AFS-based";
     std::vector<SolverSpec> all = {
-        make_spec<lars::TLARS_Solver>("T-LARS", LARS, Options{.normalize = false, .intercept = false, .precentered = true}),
-        make_spec<lars::TLASSO_Solver>("T-LASSO", LARS, Options{.normalize = false, .intercept = false, .precentered = true}),
-        make_spec<lars::TSTEPWISE_Solver>("T-Stepwise", LARS, Options{.normalize = false, .intercept = false, .precentered = true}),
-        make_spec<lars::TENET_Solver>("T-ENET (lambda2 0.5)", LARS,
+        make_spec<lars::TSolverLARS>("T-LARS", LARS, Options{.normalize = false, .intercept = false, .precentered = true}),
+        make_spec<lars::TSolverLASSO>("T-LASSO", LARS, Options{.normalize = false, .intercept = false, .precentered = true}),
+        make_spec<lars::TSolverStepwise>("T-Stepwise", LARS, Options{.normalize = false, .intercept = false, .precentered = true}),
+        make_spec<lars::TSolverENET>("T-ENET (lambda2 0.5)", LARS,
                                       Options{.normalize = false, .intercept = false, .precentered = true, .lambda2 = 0.5}),
-        make_spec<lars::TSTAGEWISE_Solver>("T-Stagewise", LARS, Options{.normalize = false, .intercept = false, .precentered = true}),
-        make_spec<omp::TOMP_Solver>("T-OMP", OMP, Options{.normalize = false, .intercept = false, .precentered = true}),
-        make_spec<omp::TGP_Solver>("T-GP", OMP, Options{.normalize = false, .intercept = false, .precentered = true}),
-        make_spec<omp::TACGP_Solver>("T-ACGP", OMP, Options{.normalize = false, .intercept = false, .precentered = true}),
-        make_spec<omp::TMP_Solver>("T-MP", OMP, Options{.normalize = false, .intercept = false, .precentered = true}),
-        make_spec<omp::TNCGMP_Solver>("T-NCGMP", OMP,
+        make_spec<lars::TSolverStagewise>("T-Stagewise", LARS, Options{.normalize = false, .intercept = false, .precentered = true}),
+        make_spec<omp::TSolverOMP>("T-OMP", OMP, Options{.normalize = false, .intercept = false, .precentered = true}),
+        make_spec<omp::TSolverGP>("T-GP", OMP, Options{.normalize = false, .intercept = false, .precentered = true}),
+        make_spec<omp::TSolverACGP>("T-ACGP", OMP, Options{.normalize = false, .intercept = false, .precentered = true}),
+        make_spec<omp::TSolverMP>("T-MP", OMP, Options{.normalize = false, .intercept = false, .precentered = true}),
+        make_spec<omp::TSolverNCGMP>("T-NCGMP", OMP,
                                       Options{.normalize = false, .intercept = false, .precentered = true,
-                                              .ncgmp_variant = omp::NCGMPVariant::LineSearch}),
-        make_spec<omp::TOOLS_Solver>("T-OLS", OMP, Options{.normalize = false, .intercept = false, .precentered = true}),
-        make_spec<afs::TAFS_Solver>("T-AFS (rho 0.1)", AFS,
+                                              .ncgmp_variant = omp::NCGMPVariant::LINE_SEARCH}),
+        make_spec<omp::TSolverOOLS>("T-OLS", OMP, Options{.normalize = false, .intercept = false, .precentered = true}),
+        make_spec<afs::TSolverAFS>("T-AFS (rho 0.1)", AFS,
                                     Options{.normalize = false, .intercept = false, .precentered = true, .rho_afs = 0.1}),
-        make_spec<afs::TAFS_Solver>("T-AFS (rho 0.3)", AFS,
+        make_spec<afs::TSolverAFS>("T-AFS (rho 0.3)", AFS,
                                     Options{.normalize = false, .intercept = false, .precentered = true, .rho_afs = 0.3}),
-        make_spec<afs::TAFS_Solver>("T-AFS (rho 0.5)", AFS,
+        make_spec<afs::TSolverAFS>("T-AFS (rho 0.5)", AFS,
                                     Options{.normalize = false, .intercept = false, .precentered = true, .rho_afs = 0.5}),
-        make_spec<afs::TAFS_Solver>("T-AFS (rho 1)", AFS,
+        make_spec<afs::TSolverAFS>("T-AFS (rho 1)", AFS,
                                     Options{.normalize = false, .intercept = false, .precentered = true, .rho_afs = 1.0}),
     };
     std::vector<SolverSpec> out;

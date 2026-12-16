@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This demo shows `MLRidgeCV` from the TRexSelector R package, the R6 binding of the library's `ridge_cv_svd`. It is
+This demo shows `MLRidgeCV` from the TRexSelector R package, the R6 binding of the library's `RidgeCV`. It is
 the K-fold cross-validation (CV) routine for ridge regression that solves every fold with a singular value
 decomposition (SVD), and it selects the penalty $\lambda$ from the cross-validated prediction error in four synthetic
 Gaussian settings:
@@ -13,8 +13,8 @@ Gaussian settings:
 4. **Memory-mapped dataset**: $n = 5{,}000$, $p = 500$, 10-fold CV, the design matrix stored on disk.
 
 The same workflow is implemented in
-[C++](../../../../cpp/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/) and
-[Python](../../../../Python/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/).
+[C++](../../../../cpp/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/) and
+[Python](../../../../Python/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/).
 
 ---
 
@@ -77,9 +77,8 @@ $\lambda_{\max} = \max_j \lvert \boldsymbol x_{s,j}^\top \boldsymbol y_c \rvert$
 product between a centered unit-norm column and the centered response, down to $\lambda_{\max}/1{,}000$. Scenario 4
 widens the range to $\lambda_{\max}/100{,}000$. Two checks close every scenario. The first is the ordering
 $\lambda_{\min} \le \lambda_{1\mathrm{se}}$, and the second is the grid-edge check, which fails when a pick lands on
-the first or last grid point. Such a pick is the end of the grid, not a minimum. The R binding does not expose the
-library's `selection_at_grid_edge()`, so the demo applies the same rule itself and tests the 1-based indices
-`$index_min()` and `$index_1se()` against 1 and the grid length.
+the first or last grid point. Such a pick is the end of the grid, not a minimum. The demo reads it from
+`$is_selection_at_grid_edge()`, as the C++ and Python demos do.
 
 A reference value for $\lambda_{\min}$ comes from ridge theory. For an isotropic Gaussian design, the penalty that
 minimizes the prediction error is about
@@ -99,7 +98,7 @@ From the repository root, with the TRexSelector R package installed as described
 [`LIBRARY_TARGET.txt`](../../../../LIBRARY_TARGET.txt):
 
 ```bash
-Rscript R/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/demo_mlm_ms_01_ridge_cv_svd.R
+Rscript R/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/demo_mlm_ms_01_ridge_cv.R
 ```
 
 The demo prints to the console only and takes about 40 seconds. The output below is a run against library b95b984,
@@ -112,9 +111,9 @@ and their numbers agree qualitatively, not bitwise.
 
 ## Console walk-through
 
-The run opens with a banner for the suite and closes with `All ridge_cv_svd demos complete.`, and every scenario
-prints its own block. The CV-MSE curve lists every tenth grid point in increasing $\lambda$, as its header
-`lambda ascending` states, followed by the rows of the two picks.
+The run opens with a banner for the suite and closes with `All RidgeCV demos complete.`, and every scenario
+prints its own block. The CV-MSE curve lists every tenth grid point in increasing $\lambda$, followed by the rows of
+the two picks.
 
 ### Scenario 1: Low-dimensional ($n > p$)
 
@@ -236,7 +235,7 @@ The design matrix is written with `mem_matrix_from()` to a memory-mapped file of
 $5{,}000 \cdot 500 \cdot 8 = 20{,}000{,}000$ bytes (19.07 MB in the console's units of $2^{20}$ bytes). The file comes
 from `tempfile()` in the temporary directory of the R session, and the demo prints its path as `<tmp>/` plus the file
 name. The demo drops the writer handle with `rm()` and reopens the file read-only with
-`mem_matrix(..., mode = "readonly")`. `$fit()` takes this `mmap_matrix` handle directly, and the binding hands the
+`mem_matrix(..., mode = "READ_ONLY")`. `$fit()` takes this `mmap_matrix` handle directly, and the binding hands the
 library a read-only map (`ConstMapType`) of the file, which binds to its `Eigen::Ref` without a copy. So the R demo
 follows the C++ demo, while the Python zero-copy view requires read-write mode. The CV routine still gathers every
 training and test fold into random-access memory (RAM), so the demo is not out-of-core.
@@ -298,16 +297,16 @@ Cleaned up mmap file: <tmp>/trex_mlm_demo_ms01_svd_mmap_c91366a5db7.bin
 
 ## Technical notes
 
-- `MLRidgeCV` runs the compiled `ridge_cv_svd`, which uses `Eigen::JacobiSVD` rather than `BDCSVD`, because the
+- `MLRidgeCV` runs the compiled `RidgeCV`, which uses `Eigen::JacobiSVD` rather than `BDCSVD`, because the
   latter can silently return wrong results under aggressive optimization flags.
-- The demo calls `MLRidgeCV$new()` and `$fit(X, y, n_folds = ..., n_lambda = 100L, lambda_ratio = ..., seed = ...)`
-  and reads the results with `$cv_min()`, `$cv_1se()`, `$index_min()`, `$index_1se()`, `$get_lambdas()`,
-  `$get_cv_errors()` and `$get_cv_std()`. The fold count is `n_folds` on every surface, as in `MLElasticNetCV` and
-  the Python `RidgeCV`.
+- The demo calls `ml_ridge_cv()` and `$fit(X, y, n_folds = ..., n_lambda = 100L, lambda_ratio = ..., seed = ...)`
+  and reads the results with `$get_cv_min()`, `$get_cv_1se()`, `$get_index_min()`, `$get_index_1se()`,
+  `$get_lambdas()`, `$get_cv_mse()`, `$get_cv_sem()` and `$is_selection_at_grid_edge()`. The fold count is `n_folds` on
+  every surface, as in `MLElasticNetCV` and the Python `RidgeCV`.
 - The grid settings are the `$fit()` arguments `n_lambda` (100, the default of the library, the R package and the
   Python package) and `lambda_ratio` (1,000, Scenario 4: 100,000).
-- `$index_min()` and `$index_1se()` return 1-based indices into the ascending grid, the R convention, because the
-  binding adds 1 to the library's 0-based index. The C++ and Python accessors are 0-based.
+- `$get_index_min()` and `$get_index_1se()` return 1-based indices into the ascending grid, the R convention, because
+  the binding adds 1 to the library's 0-based index. The C++ and Python accessors are 0-based.
 - The fold permutation takes the data seed of each scenario (`seed = 111L`, `222L`, `333L` and `444L`), as in the
   Python demo, while the C++ demo keeps the default fold seed 0. The permutation runs in the library with
   `std::mt19937`, so it does not depend on R's generator.
@@ -316,5 +315,5 @@ Cleaned up mmap file: <tmp>/trex_mlm_demo_ms01_svd_mmap_c91366a5db7.bin
 - The backing file gets the prefix `trex_mlm_demo_ms01_svd_mmap_` and a random suffix from `tempfile()`. An
   `on.exit()` handler, registered before the file is written, removes it with `unlink()` when Scenario 4 returns,
   while the C++ demo writes to the path in `TREX_DEMO_MMAP_PATH` or to a file in the working directory.
-- `MLRidgeCV$new(low_memory = TRUE)` selects a kernel engine that reads the folds from $\boldsymbol{X}$ in place. The
+- `ml_ridge_cv(low_memory = TRUE)` selects a kernel engine that reads the folds from $\boldsymbol{X}$ in place. The
   demo keeps the default engine, which gathers them.

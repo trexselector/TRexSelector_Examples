@@ -28,7 +28,7 @@ The selector follows [Demo 05](../demo_trex_05_mc_sim_dummy_distributions/README
 ```text
 K                    = 20         # random experiments
 max_dummy_multiplier = 10         # cap on L
-dummy_distribution   = Normal
+dummy_distribution   = normal()
 lloop_strategy       = STANDARD   # fresh dummies in every L-loop iteration
 use_max_T_stop       = true
 stagnation stop      = AUTO       # off for TLARS, on for TOMP and TAFS

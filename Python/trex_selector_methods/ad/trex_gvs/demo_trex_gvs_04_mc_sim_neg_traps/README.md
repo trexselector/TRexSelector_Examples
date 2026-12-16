@@ -69,7 +69,7 @@ traps are indistinguishable from the active group in correlation structure alone
 K = 20                          # Random experiments per T-loop iteration
 tFDR = 0.1                      # Target FDR
 corr_max = 0.98                 # HAC auto-clustering correlation threshold
-hc_linkage = Single             # Single-linkage HAC
+hc_linkage = SINGLE            # Single-linkage HAC
 lambda2_method = CV_1SE_CCD     # Elastic-net penalty selection, EN rows (TENET, TENET_AUG)
 lambda2_method = CV_1SE_IEN_CCD # IEN rows (TIENET_AUG)
 cv_dfmax_ratio = 1.0            # IEN support cap 1.0 * n_train = 180 (default 0.8 gives 144)
@@ -123,8 +123,8 @@ python demo_trex_gvs_04_mc_sim_neg_traps.py 8     # with 8 worker processes
 
 Monte Carlo trials are parallelized with `ProcessPoolExecutor`, and the optional first command-line interface (CLI)
 argument sets the number of worker processes. Without it the demo uses `TREX_NUM_WORKERS` workers (default 8, and `0`
-uses every usable core). For a quick smoke test, temporarily reduce `num_MC` and the sweep grids at the top of the
-script.
+uses every usable core). For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
+selects the methods.
 
 ---
 
@@ -136,9 +136,9 @@ up to Monte-Carlo noise — the two ports draw from independent random number ge
 
 - **TENET** and **TENET_AUG** are numerically identical here. Both recover the active sign-flipped group almost
    completely (true positive rate (TPR) $\ge 0.97$ everywhere except the $\mathrm{SNR}=0.2$, $\rho=0.3$ cell at
-   $0.80$). Neither inactive trap is selected as a whole, since that would push the FDR far above the levels below,
-   but the saved data do not record which variables are false discoveries.
-- The false discovery rate (FDR) sits just below the $\mathrm{tFDR} = 0.1$ target across the grid
+   $0.80$). Neither inactive trap is selected as a whole, since that would push the false discovery rate (FDR) far
+   above the levels below, but the saved data do not record which variables are false discoveries.
+- The FDR sits just below the $\mathrm{tFDR} = 0.1$ target across the grid
    ($0.077\text{–}0.099$), with **two cells marginally above it**. The $\rho = 0.99$ cells at $\mathrm{SNR} = 2$
    and $5$ realize $0.107$ and $0.112$ (outlined cyan in the figure). The Monte-Carlo standard error of those cells
    is $\approx 0.009$, so both sit within $\approx 1.3$ standard errors of the target. The C++ reference peaks at

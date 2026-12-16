@@ -57,7 +57,7 @@ Both runs in `main()` use `rnd_coef = false`, i.e. all coefficients equal $1$.
 K = 20                           # Random experiments per T-loop iteration
 max_dummy_multiplier = 10        # Max L = 10 × p
 use_max_T_stop = true            # Cap T ≤ ceil(n/2)
-dummy_distribution = Normal      # Dummy predictors drawn from N(0,1)
+dummy_distribution = normal()    # Dummy predictors drawn from N(0,1)
 lloop_strategy = STANDARD        # Standard L-loop strategy: Fresh dummies each L-loop iteration
 tloop_stagnation_stop = false    # No stagnation early-exit
 tloop_max_stagnant_steps = 5     # (inactive: stagnation stop disabled)
@@ -132,7 +132,7 @@ Output appears on the console and is simultaneously written to the files above.
 - **FDP** is well controlled. The committed high-dimensional run reports $\text{FDP} = 0.0$ (no false selections).
 - **TPP** at SNR $= 1.0$ is partial in the harder high-dimensional case (the committed run recovers 4 of the 6 actives,
    $\text{TPP} = 0.6667$), while the easier low-dimensional case recovers all six ($\text{TPP} = 1$).
-- The **voting grid** spans $\lbrace0.5, 0.55, \ldots, 1\rbrace$ and the **R** / **FDP_hat** matrices show how the
+- The **voting grid** spans $\lbrace0.5, 0.55, \ldots, 0.95\rbrace$ and the **R** / **FDP_hat** matrices show how the
    relative-occurrence threshold and dummy multiplier $L$ evolve across the T-loop.
 
 ---

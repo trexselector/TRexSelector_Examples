@@ -7,8 +7,8 @@
 # DGP: dgp_ar1_block_snr — block-diagonal AR(1) covariance. One active variable
 # per block (OnePerBlock support). All M blocks are active (s = M).
 #
-# Every part loops over linkage in {Single, Complete, Average}. All 3 solvers
-# (TLARS, TAFS, TOMP) run inside each linkage iteration.
+# Every part loops over linkage in {Single, Complete, Average}. All 4 solvers
+# (TLARS, TAFS, TOMP, TLARS_STAG) run inside each linkage iteration.
 #
 #   Part 1: SNR sweep    SNR in {0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0}.
 #   Part 2: rho sweep    rho in {0.0, 0.1, ..., 0.9}.
@@ -74,7 +74,7 @@ def part_1_snr_sweep():
                              kwargs=dict(amplitude=AMPLITUDE, n_blocks=M,
                                          rho=RHO, snr=snr),
                              support=support_base, s=M),
-            {"method": "BT", "hc_linkage": lnk}, K,
+            {"da_method": "BT", "hc_linkage": lnk}, K,
             f"AR(1)-block SNR sweep  n={N}  M={M}  Q={Q}  p={BASE_P}  s={M}"
             f"  rho={fmt_num(RHO)}  linkage={lnk}",
             include_base_trex=False)
@@ -97,7 +97,7 @@ def part_2_rho_sweep():
                              kwargs=dict(amplitude=AMPLITUDE, n_blocks=M,
                                          rho=rho, snr=SNR),
                              support=support_base, s=M),
-            {"method": "BT", "hc_linkage": lnk}, K,
+            {"da_method": "BT", "hc_linkage": lnk}, K,
             f"AR(1)-block rho sweep  n={N}  M={M}  Q={Q}  p={BASE_P}  s={M}"
             f"  SNR={fmt_num(SNR)}  linkage={lnk}",
             include_base_trex=False)
@@ -125,7 +125,7 @@ def part_3_q_sweep():
         run_param_sweep(
             OUT_DIR, f"da_ar1_blocks_Q_{lnk}", "Q", q_grid, NUM_MC, TFDR,
             BASE_SEED, default_solvers("+BT"), make_dgp,
-            {"method": "BT", "hc_linkage": lnk}, K,
+            {"da_method": "BT", "hc_linkage": lnk}, K,
             f"AR(1)-block Q sweep  n={N}  M={M}  s={M}  rho={fmt_num(RHO)}"
             f"  SNR={fmt_num(SNR)}  p=M*Q varies  linkage={lnk}",
             include_base_trex=False)
@@ -154,7 +154,7 @@ def part_4_m_sweep():
         run_param_sweep(
             OUT_DIR, f"da_ar1_blocks_M_{lnk}", "M", m_grid, NUM_MC, TFDR,
             BASE_SEED, default_solvers("+BT"), make_dgp,
-            {"method": "BT", "hc_linkage": lnk}, K,
+            {"da_method": "BT", "hc_linkage": lnk}, K,
             f"AR(1)-block M sweep  n={N}  Q={Q}  rho={fmt_num(RHO)}"
             f"  SNR={fmt_num(SNR)}  p=M*Q and s=M vary  linkage={lnk}",
             include_base_trex=False)

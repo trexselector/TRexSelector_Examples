@@ -72,7 +72,7 @@ PRESET = dict(
     base_seed=2026,
     num_MC=200,
     b=3.0,
-    en_solver="TENET_AUG",   # EN solver variant for the M1/M2 (EN) methods
+    solver_type="TENET_AUG",   # EN solver variant for the M1/M2 (EN) methods
     snr_grid=[0.1, 0.2, 0.5, 1.0, 2.0, 5.0],
     # Headline WHOLE-truth sweep: crosses the corr_max = 0.5 discoverability
     # boundary (0.2/0.35 undiscoverable, 0.5 partial, 0.65-0.9 discovered).

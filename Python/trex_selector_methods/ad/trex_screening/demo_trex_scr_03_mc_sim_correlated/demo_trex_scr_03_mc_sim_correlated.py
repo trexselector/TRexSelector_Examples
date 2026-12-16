@@ -44,7 +44,7 @@ _OUT_DIR = os.path.join(_THIS_DIR, "simulation_results", "data")
 
 # Monte Carlo count mirrors the cpp reference (num_MC = 200).
 _NUM_MC = 200
-_NUM_WORKERS = resolve_workers(os.environ.get("SCR_NUM_WORKERS"))
+_NUM_WORKERS = resolve_workers()
 
 N, P, P1 = 300, 1000, 10
 SNR_GRID = [0.01, 0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0]
@@ -54,10 +54,10 @@ RHO_GRID = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
 def _methods_for(da_method, da_label):
     """Four cpp-style method descriptors: Ordinary/Bootstrap, plain and +DA."""
     return [
-        {"name": "Screen-TRex Ordinary: TLARS",              "trex_method": "TREX",     "bootstrap": False},
-        {"name": "Screen-TRex Bootstrap-CI: TLARS",          "trex_method": "TREX",     "bootstrap": True},
-        {"name": f"Screen-TRex Ordinary+{da_label}: TLARS",     "trex_method": da_method, "bootstrap": False},
-        {"name": f"Screen-TRex Bootstrap-CI+{da_label}: TLARS", "trex_method": da_method, "bootstrap": True},
+        {"name": "Screen-TRex Ordinary: TLARS",              "screening_method": "TREX",     "bootstrap": False},
+        {"name": "Screen-TRex Bootstrap-CI: TLARS",          "screening_method": "TREX",     "bootstrap": True},
+        {"name": f"Screen-TRex Ordinary+{da_label}: TLARS",     "screening_method": da_method, "bootstrap": False},
+        {"name": f"Screen-TRex Bootstrap-CI+{da_label}: TLARS", "screening_method": da_method, "bootstrap": True},
     ]
 
 
@@ -82,7 +82,7 @@ def run_sweep(part_title, methods, dgp_kind, sweep_name, sweep_values,
         print("=" * 70)
         print(f"Method: {m['name']}")
         print("=" * 70)
-        screen_args = {"trex_method": m["trex_method"], "bootstrap": m["bootstrap"]}
+        screen_args = {"screening_method": m["screening_method"], "bootstrap": m["bootstrap"]}
         if screen_n_blocks is not None:
             screen_args["screen_n_blocks"] = screen_n_blocks
         for vi, v in enumerate(sweep_values):

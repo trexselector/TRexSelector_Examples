@@ -4,21 +4,21 @@
 
 This demo shows `ElasticNet`, which fits elastic-net regularization paths by cyclic coordinate descent (CCD), and
 `ElasticNetCV`, which selects the penalty $\lambda$ by K-fold cross-validation (CV). Both come from
-`trexselector.ml_methods`, bind the library's `enet_gaussian` and `enet_cv_ccd`, and follow the semantics of the
+`trexselector.ml_methods`, bind the C++ classes of the same names, and follow the semantics of the
 R package glmnet. The demo shows how the path changes with the mixing parameter $\alpha$ and how CV picks $\lambda$
 for ridge, elastic net and lasso, including the ridge conversion used by Grouped Variable Selection (GVS) in
-TRexSelector (`TRexGVS`). It has four scenarios:
+TRexSelector (`TRexGVSSelector`). It has four scenarios:
 
 1. **Low-dimensional path fitting**: paths for $\alpha \in \lbrace 0, 0.5, 1 \rbrace$ with $n = 300$, $p = 100$.
 2. **High-dimensional path fitting**: paths for $\alpha \in \lbrace 0, 1 \rbrace$ with $n = 200$, $p = 500$.
 3. **Low-dimensional cross-validation**: 10-fold CV for $\alpha \in \lbrace 0, 0.5, 1 \rbrace$ with $n = 300$,
    $p = 100$.
 4. **Ridge CV with the TRexGVS conversion**: 10-fold CV for $\alpha = 0$ with $n = 300$, $p = 200$, and the conversion
-   of the CV pick to the `lambda_2_lars` scale used downstream.
+   of the CV pick to the `lambda2_lars` scale used downstream.
 
 The same workflow is implemented in
-[C++](../../../../cpp/ml_methods/model_selection/demo_mlm_ms_02_enet_cv_ccd/) and
-[R](../../../../R/ml_methods/model_selection/demo_mlm_ms_02_enet_cv_ccd/). The Python demo adds a reproduction check
+[C++](../../../../cpp/ml_methods/model_selection/demo_mlm_ms_02_elastic_net_cv/) and
+[R](../../../../R/ml_methods/model_selection/demo_mlm_ms_02_elastic_net_cv/). The Python demo adds a reproduction check
 to every path fit, which the C++ demo does not have.
 
 ---
@@ -115,7 +115,7 @@ Like glmnet, the routine divides $\boldsymbol{y}$ by its standard deviation $\ma
 reports $\lambda$ in the original units. The lasso term is unaffected, but the ridge penalty actually applied is
 $\lambda/\mathrm{sd}(y)$.
 With the ridge reference from the
-[ridge CV demo](../demo_mlm_ms_01_ridge_cv_svd/README.md#cross-validation-criterion), the expected ridge pick on the
+[ridge CV demo](../demo_mlm_ms_01_ridge_cv/README.md#cross-validation-criterion), the expected ridge pick on the
 reported scale is therefore about
 
 ```math
@@ -135,7 +135,7 @@ From the repository root, with the repository's virtual environment `.venv` set 
 [`LIBRARY_TARGET.txt`](../../../../LIBRARY_TARGET.txt):
 
 ```bash
-.venv/bin/python Python/ml_methods/model_selection/demo_mlm_ms_02_enet_cv_ccd/demo_mlm_ms_02_enet_cv_ccd.py
+.venv/bin/python Python/ml_methods/model_selection/demo_mlm_ms_02_elastic_net_cv/demo_mlm_ms_02_elastic_net_cv.py
 ```
 
 The demo prints to the console only and finishes in about a second. The output below is a run against library
@@ -148,7 +148,7 @@ bitwise.
 
 ## Console walk-through
 
-The run opens with a banner for the suite and closes with `All enet_cv_ccd demos complete.`, and every scenario
+The run opens with a banner for the suite and closes with `All ElasticNetCV demos complete.`, and every scenario
 prints its own block.
 
 ### Scenario 1: Low-dimensional path fitting

@@ -39,7 +39,7 @@ dendrogram-based hierarchical block detection via hierarchical agglomerative clu
 
 ## DA-TRex specific concepts
 
-- **`trex.DAMethod`** — the dependency-correction strategy: `AR1`, `EQUI`, `NN`, `BT` (plus `PRIOR_GROUPS`, engaged
+- **`tsn.DAMethod`** — the dependency-correction strategy: `AR1`, `EQUI`, `NN`, `BT` (plus `PRIOR_GROUPS`, engaged
   automatically whenever `da_control.prior_groups` is non-empty). Each targets the matching correlation structure, and
   DA-TRex uses this structure to widen or narrow the "correction window" around each candidate variable when
   accumulating dummy-based voting evidence.
@@ -211,7 +211,7 @@ alone produces. DA-TRex's FDR stays far closer to controlled than the classical 
 correlated data — in Demo 01 at $\mathrm{SNR}=2$, DA-TRex realizes $\mathrm{FDR}\approx 0.03\text{–}0.04$ against base
 T-Rex TLARS's $\approx 0.27\text{–}0.28$ — at some cost in TPR, largest around $\mathrm{SNR} = 1$ and under `Random`
 support. The greedy DA solvers (TAFS/TOMP) are FDR-controlled across the full $\rho$ grid and both support placements,
-which the C++ README traces to the exchangeable-tie fix, and they generally outperform DA-TLARS on block designs.
+through the exchangeable tie-breaking, and they generally outperform DA-TLARS on block designs.
 TLARS_STAG tracks DA-TLARS in FDR and TPR in every demo while cutting its long T-loops short. The demo READMEs document
 the known rough edges. TLARS, and TLARS_STAG with it, breaks the target at $\rho = 0.9$ on block designs (Demos 03/04)
 and on the multi-level prior-groups DGP (Demo 06, flat in SNR — consistent with a structural property of the symmetric
@@ -235,6 +235,4 @@ Demo 04 cost power more than FDR control. The NN correction breaks down when app
 
 Cross-check against the C++ suite (committed reference data and figures) in
 [cpp/trex_selector_methods/ad/trex_da/](../../../../cpp/trex_selector_methods/ad/trex_da/README.md)
-and the R suite in `R/trex_selector_methods/ad/trex_da/`. Note that the R suite
-keeps its own legacy numbering (e.g. the NN demos are `03`/`03b` there), so
-match demos by name, not number.
+and the R suite in `R/trex_selector_methods/ad/trex_da/`.

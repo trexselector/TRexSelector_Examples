@@ -47,7 +47,7 @@ from matplotlib.ticker import (  # noqa: E402
 
 # Per-method marker cycle — overlapping curves stay distinguishable.
 METHOD_MARKERS = ["o", "s", "^", "D", "v", "P"]
-# Routing FDR window of the biobank workflow (BiobankScreenTRexControl).
+# Routing FDR window of the biobank workflow (TRexBiobankScreeningControl).
 ROUTING_FDR_WINDOW = (0.05, 0.15)
 
 
@@ -166,7 +166,8 @@ def plot_sweep(df: pd.DataFrame, title: str,
     xlabel = _axis_label(sweep)
     xs = sorted(df[sweep].unique())
     methods = list(dict.fromkeys(df["method"]))
-    colors = plt.get_cmap("tab10").colors
+    cmap = plt.get_cmap("tab10")
+    colors = [cmap(i) for i in range(cmap.N)]
 
     fig, axes = plt.subplots(1, 2, figsize=(11.6, 4.8))
 
@@ -212,7 +213,8 @@ def plot_biobank(df: pd.DataFrame, title: str,
     xlabel = _axis_label(sweep)
     xs = sorted(df[sweep].unique())
     methods = list(dict.fromkeys(df["method"]))
-    colors = plt.get_cmap("tab10").colors
+    cmap = plt.get_cmap("tab10")
+    colors = [cmap(i) for i in range(cmap.N)]
 
     fig, axes = plt.subplots(1, 3, figsize=(15.6, 4.8))
 

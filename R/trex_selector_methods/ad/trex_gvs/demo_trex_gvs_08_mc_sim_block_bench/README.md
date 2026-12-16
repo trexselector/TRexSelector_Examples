@@ -16,7 +16,7 @@ in the C++ suite README).
 R port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/README.md)
 with the same DGP, control parameters, sweep grids, console tables and result-file naming, built on the
-`TRexGVSSelector` class of `TRexSelector`. Indices are 1-based (R convention). The numbers below are this R run's own
+`trex_gvs_selector()` of `TRexSelector`. Indices are 1-based (R convention). The numbers below are this R run's own
 results. R draws its own random numbers, so they differ from the C++ and
 [Python](../../../../../Python/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/README.md) runs
 within Monte Carlo (MC) noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference divided
@@ -60,7 +60,7 @@ X_{ij} = \sqrt{\rho}\, Z_{i,g(j)} + \sqrt{1-\rho}\, \xi_{ij},
   $\beta = \pm 3$.
 - The DGP exports `prior_groups`, the exact generating block of every column as contiguous labels $1, \ldots, G$
   (columns 1–5 form group 1, columns 6–10 group 2, and so on), which the oracle variants pass to
-  `trex_gvs_control(groups = ...)`.
+  `trex_gvs_control(prior_groups = ...)`.
 
 ![Design-matrix correlation — 100 equicorrelated blocks of size 5, natural order (no clustering)](../dgp_corr_plots/gvs_block_equicorr.png)
 
@@ -132,7 +132,7 @@ the R run has no count of them, and the C++ README gives the count for the C++ r
 K = 20                # Random experiments per T-loop iteration
 tFDR = 0.1            # Target FDR
 corr_max = 0.5        # HAC discoverability boundary (cut height 1 - corr_max)
-hc_linkage = Single   # Single-linkage HAC
+hc_linkage = SINGLE   # Single-linkage HAC
 lambda2_method        # CV_1SE_CCD (EN rows M1/M2), CV_1SE_IEN_CCD (IEN rows M3/M4)
 b = 3.0               # Nonzero coefficient magnitude (random sign per block)
 num_MC = 200          # Monte Carlo repetitions per grid cell
@@ -145,33 +145,27 @@ the DGP and for all four selectors, so the four methods see identical data withi
 
 ## Selector Setup in R
 
-Each Monte Carlo trial builds the four selectors through the TRexSelector class interface, here for M4:
+Each Monte Carlo trial builds the four selectors with `trex_gvs_selector()`, here for M4:
 
 ```r
 library(TRexSelector)
 
-ctrl <- trex_control(
-  solver = "TIENET_AUG", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
+ctrl <- trex_gvs_control(
+  tFDR = 0.1, gvs_type = "IEN", corr_max = 0.5, hc_linkage = "SINGLE",
+  lambda2_method = "CV_1SE_IEN_CCD", prior_groups = dat$prior_groups,
+  solver_type = "TIENET_AUG", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
   lloop_strategy = "HCONCAT", tloop_stagnation_stop = TRUE,
-  tloop_max_stagnant_steps = 5, use_memory_mapping = FALSE
+  tloop_max_stagnant_steps = 5, use_memory_mapping = FALSE,
+  seed = trial_seed, verbose = FALSE
 )
-sel <- TRexGVSSelector$new(
-  dat$X, dat$y, tFDR = 0.1, seed = trial_seed, verbose = FALSE,
-  gvs_control = trex_gvs_control(
-    gvs_type = "IEN", corr_max = 0.5, hc_linkage = "Single",
-    lambda2_method = "CV_1SE_IEN_CCD", groups = dat$prior_groups
-  ),
-  control = ctrl
-)
+sel <- trex_gvs_selector(dat$X, dat$y, ctrl)
 sel$select()
-fdp <- trex_fdp(sel$selected_indices, dat$true_support)
-tpp <- trex_tpp(sel$selected_indices, dat$true_support)
+fdp <- metric_fdp(sel$selected_indices, dat$true_support)
+tpp <- metric_tpp(sel$selected_indices, dat$true_support)
 ```
 
-M3 drops `groups`, so HAC forms the groups. The EN variants M1 and M2 pass `gvs_type = "EN"`,
-`en_solver = "TENET_AUG"` and `lambda2_method = "CV_1SE_CCD"`, with `solver = "TLARS"` in `trex_control()`. The
-oracle variants hand the true labels to `groups`, because T-Rex+GVS reads that field, while `prior_groups` is
-reserved for the dependency-aware T-Rex (DA-TRex). Every control field is set explicitly as in the C++
+M3 drops `prior_groups`, so HAC forms the groups. The EN variants M1 and M2 pass `gvs_type = "EN"`,
+`solver_type = "TENET_AUG"` and `lambda2_method = "CV_1SE_CCD"`. Every control field is set explicitly as in the C++
 `make_gvs_trex_control()`, because the R `AUTO` default would switch the stagnation stop off for the EN rows. The
 selector seed is the trial seed, and the cross-validation seed stays at its default, derived from the selector seed.
 
@@ -211,9 +205,9 @@ and targets. The saved tables additionally report block-level and grouping diagn
 > is a different quantity with its own definition of a false discovery (cf.
 > [the group-FDR discussion](../../../../../cpp/trex_selector_methods/ad/trex_gvs/README.md#what-is-actually-measured-in-these-demos)).
 
-The grouping diagnostics come straight from the fitted selector. Its `max_clusters` field gives `M_found`, and its
-`groups` field holds the per-variable cluster labels, from which `purity` is computed for HAC and oracle runs alike.
-The comma-separated values (CSV) files also carry the share of trials whose selection equals the true support
+The grouping diagnostics come straight from the fitted selector. Its `num_groups` field gives `M_found`, and its
+`assigned_groups` field holds the per-variable cluster labels, from which `purity` is computed for HAC and oracle runs
+alike. The comma-separated values (CSV) files also carry the share of trials whose selection equals the true support
 (`mean_exact_sup`), the share of null blocks with a selection (`mean_null_act`) and the mean $\lambda_2$
 (`mean_lambda2`, from the selector's `lambda2_used` field).
 

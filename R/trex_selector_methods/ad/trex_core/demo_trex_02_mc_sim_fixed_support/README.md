@@ -27,7 +27,7 @@ structure — the empirical column-correlation matrix is essentially the identit
   TAFS_rho_1.0, TNCGMP_v1, TNCGMP_v0, TOOLS) then over SNR.
 - Base control: `K = 20`, `max_dummy_multiplier = 10`, `use_max_T_stop = TRUE`,
   `lloop_strategy = "STANDARD"`, `tloop_stagnation_stop = TRUE`,
-  `tloop_max_stagnant_steps = 7`, `opt_threshold = 0.75`. Per-solver params are
+  `tloop_max_stagnant_steps = 7`, `opt_thresh = 0.75`. Per-solver params are
   added by `.make_trex_ctrl`.
 - Reports averaged FDR and TPR per solver x SNR (`track_L_T = FALSE`, so Avg L / Avg T
   are not computed here).

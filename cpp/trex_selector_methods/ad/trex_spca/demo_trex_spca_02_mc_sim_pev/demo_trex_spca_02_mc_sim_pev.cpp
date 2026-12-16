@@ -21,17 +21,14 @@
  *  variables (ordinary PCA above all) accumulates variance the denominator
  *  does not contain and climbs past 100 %, which the paper reads as inferior
  *  performance. The FDR-controlled T-Rex variants stay below 100 %, with
- *  plateaus of about 80-83 % (ActiveSet) and 86-96 % (Thresholded).
+ *  plateaus of about 80-83 % (ACTIVE_SET) and 86-96 % (THRESHOLDED).
  *
- *  NOTE this demo originally normalized by each method's OWN Signal + Mixed
- *  EV. That self-normalized reading is structurally >= 100 % for
- *  null-capturing methods, INVERTS the SNR trend (OrdPCA fell from 167 % at
- *  -10 dB toward 100 %), and cannot reproduce the rising curves of the
- *  published Fig. 3 — it is why the first Fig.-3 reproduction attempt failed.
- *  The convention used now follows the legacy R reference
- *  (demo_trex_spca_03_fig3.R, denominator mode "active"). It reproduces the
- *  Fig. 3(b) rise from about 40 %, but no constructible denominator matches
- *  all published Fig. 3 anchors. The R script documents the open conventions.
+ *  NOTE the denominator is not each method's OWN Signal + Mixed EV. That
+ *  self-normalized reading is structurally >= 100 % for null-capturing
+ *  methods, INVERTS the SNR trend, and cannot reproduce the rising curves of
+ *  the published Fig. 3. The convention used is the active-column
+ *  denominator. It reproduces the Fig. 3(b) rise from about 40 %, but no
+ *  constructible denominator matches all published Fig. 3 anchors.
  *
  *  Alongside it, two companions are reported: the conventional total-variance
  *  PEV (bounded by 1), and PEVsigmix — the method's own Sig+Mix part over the
@@ -64,10 +61,10 @@
  *  Methods compared (identical to demo 01):
  *    1. OrdPCA             — ordinary PCA (baseline; no sparsity constraint)
  *    2. OraclePCA          — thresholded PCA with known support cardinality p1
- *    3. TRexSPCA-EN-Act    — T-Rex+GVS(EN/TENET, Gram-based) + ActiveSet
- *    4. TRexSPCA-ENaug-Act — T-Rex+GVS(EN/TENETAug, augmented) + ActiveSet
- *    5. TRexSPCA-EN-Thr    — T-Rex+GVS(EN/TENET, Gram-based) + Thresholded
- *    6. TRexSPCA-ENaug-Thr — T-Rex+GVS(EN/TENETAug, augmented) + Thresholded
+ *    3. TRexSPCA-EN-Act    — T-Rex+GVS(EN/TENET, Gram-based) + ACTIVE_SET
+ *    4. TRexSPCA-ENaug-Act — T-Rex+GVS(EN/TENET_AUG, augmented) + ACTIVE_SET
+ *    5. TRexSPCA-EN-Thr    — T-Rex+GVS(EN/TENET, Gram-based) + THRESHOLDED
+ *    6. TRexSPCA-ENaug-Thr — T-Rex+GVS(EN/TENET_AUG, augmented) + THRESHOLDED
  *
  *  Metrics (num_MC-averaged; TPR/FDR on PC1 support only — see evaluate_spca):
  *    - FDR     — false discovery rate of PC1's estimated loading support
@@ -100,9 +97,9 @@
 // Namespace usage
 using namespace spca_sim;
 using trex::trex_selector_methods::ad::trex_gvs::TRexGVSSelector;
-using trex::trex_selector_methods::ad::trex_gvs::TRexGVSControlParameter;
+using trex::trex_selector_methods::ad::trex_gvs::TRexGVSControl;
 using trex::trex_selector_methods::ad::trex_gvs::GVSType;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
 
 // ==============================================================================
 // Shared sweep driver
@@ -130,7 +127,7 @@ static const std::vector<std::string> ordered_method_names = {
 /**
  * @brief Run one sweep over the supplied grid points and save table + CSV.
  *
- * @param cfg              Base configuration (n, p, M, num_MC, base_seed, lambda_2).
+ * @param cfg              Base configuration (n, p, M, num_MC, base_seed, lambda2).
  * @param points           Grid points; each carries the varied parameter(s).
  * @param sweep_col        CSV column name for the sweep axis (e.g. "n_pcs").
  * @param sweep_header     Table header label for the sweep axis.
@@ -212,29 +209,29 @@ static void run_sweep(const SimConfig&               cfg,
             cfg.num_MC, lbl + " [OraclePCA]", make_data, pt.p1, offset,
             pt.num_comp));
 
-        // 3. T-Rex SPCA — EN (Gram-based TENET) + ActiveSet
+        // 3. T-Rex SPCA — EN (Gram-based TENET) + ACTIVE_SET
         store("TRexSPCA-EN-Act", run_mc_trials_trex_spca(
             cfg.num_MC, lbl + " [TRexSPCA-EN-Act]", make_data, pt.tFDR,
-            SPCAMode::ActiveSet, offset, cfg.lambda_2,
-            ENSolverType::TENET, ScalingMode::L2, pt.num_comp));
+            SPCAMode::ACTIVE_SET, offset, cfg.lambda2,
+            TSolverType::TENET, ScalingMode::L2, pt.num_comp));
 
-        // 4. T-Rex SPCA — ENaug (augmented TENET) + ActiveSet
+        // 4. T-Rex SPCA — ENaug (augmented TENET) + ACTIVE_SET
         store("TRexSPCA-ENaug-Act", run_mc_trials_trex_spca(
             cfg.num_MC, lbl + " [TRexSPCA-ENaug-Act]", make_data, pt.tFDR,
-            SPCAMode::ActiveSet, offset, cfg.lambda_2,
-            ENSolverType::TENET_AUG, ScalingMode::L2, pt.num_comp));
+            SPCAMode::ACTIVE_SET, offset, cfg.lambda2,
+            TSolverType::TENET_AUG, ScalingMode::L2, pt.num_comp));
 
-        // 5. T-Rex SPCA — EN (Gram-based TENET) + Thresholded
+        // 5. T-Rex SPCA — EN (Gram-based TENET) + THRESHOLDED
         store("TRexSPCA-EN-Thr", run_mc_trials_trex_spca(
             cfg.num_MC, lbl + " [TRexSPCA-EN-Thr]", make_data, pt.tFDR,
-            SPCAMode::Thresholded, offset, cfg.lambda_2,
-            ENSolverType::TENET, ScalingMode::L2, pt.num_comp));
+            SPCAMode::THRESHOLDED, offset, cfg.lambda2,
+            TSolverType::TENET, ScalingMode::L2, pt.num_comp));
 
-        // 6. T-Rex SPCA — ENaug (augmented TENET) + Thresholded
+        // 6. T-Rex SPCA — ENaug (augmented TENET) + THRESHOLDED
         store("TRexSPCA-ENaug-Thr", run_mc_trials_trex_spca(
             cfg.num_MC, lbl + " [TRexSPCA-ENaug-Thr]", make_data, pt.tFDR,
-            SPCAMode::Thresholded, offset, cfg.lambda_2,
-            ENSolverType::TENET_AUG, ScalingMode::L2, pt.num_comp));
+            SPCAMode::THRESHOLDED, offset, cfg.lambda2,
+            TSolverType::TENET_AUG, ScalingMode::L2, pt.num_comp));
     }
 
     save_and_print_spca_sweep_results(cfg.num_MC, stem, sweep_col, sweep_header,
@@ -254,7 +251,7 @@ static void run_sweep(const SimConfig&               cfg,
  *        (target FDR x SNR) grid, for two selector responses.
  *
  * @details Each trial runs the per-PC T-Rex+GVS(EN/TENET) selector — the same
- *          configuration TRexSPCA uses internally — twice on the same data:
+ *          configuration TRexSPCASelector uses internally — twice on the same data:
  *
  *   "plugin" : y = X v_1, the plug-in ordinary PC1, i.e. exactly what T-Rex
  *              SPCA regresses on. The regression's own true support is DENSE
@@ -330,20 +327,23 @@ static void run_fdr_tpr_heatmap(const SimConfig& cfg) {
                         if (dat.V(j, 0) != 0.0) true_supp.push_back(j);
 
                     // Responses: plug-in ordinary PC1 and true factor scores.
-                    pca_ns::PCA       pca(dat.X, 1, /*center=*/false, /*normalize=*/false);
-                    pca_ns::PCAResult ord = pca.fit();
+                    pca_ns::PCA       pca(/*center=*/false, /*normalize=*/false);
+                    pca_ns::PCAResult ord = pca.fit(dat.X, 1);
                     Eigen::VectorXd y_plugin = ord.Z.col(0);
                     Eigen::VectorXd y_oracle = dat.Z.col(0);
                     y_oracle.array() -= y_oracle.mean();
 
-                    // Same per-PC selector configuration as TRexSPCA internally.
-                    TRexGVSControlParameter gvs_ctrl;
+                    // Same per-PC selector configuration as TRexSPCASelector internally.
+                    TRexGVSControl gvs_ctrl;
                     gvs_ctrl.gvs_type       = GVSType::EN;
-                    gvs_ctrl.en_solver      = ENSolverType::TENET;
-                    gvs_ctrl.lambda2_method = LambdaSelectionMethod::CV_1SE_CCD;
-                    gvs_ctrl.lambda_2       = -1.0;   // auto via CV
-                    gvs_ctrl.trex_ctrl.scaling_mode = ScalingMode::L2;
-                    gvs_ctrl.trex_ctrl.solver_type  = SolverTypeForTRex::TENET;
+                    gvs_ctrl.solver_type    = TSolverType::TENET;
+                    gvs_ctrl.lambda2_method = GVSLambda2Method::CV_1SE_CCD;
+                    gvs_ctrl.lambda2        = -1.0;   // auto via CV
+                    gvs_ctrl.cv_n_lambda    = 1000;   // as TRexSPCAControl
+                    gvs_ctrl.scaling_mode   = ScalingMode::L2;
+                    gvs_ctrl.tFDR           = tfdr;
+                    gvs_ctrl.seed           = -1;
+                    gvs_ctrl.verbose        = false;
 
                     Eigen::Map<Eigen::MatrixXd> X_map(dat.X.data(),
                                                       dat.X.rows(), dat.X.cols());
@@ -353,10 +353,9 @@ static void run_fdr_tpr_heatmap(const SimConfig& cfg) {
                         Eigen::Map<Eigen::VectorXd> y_map(y.data(), y.size());
                         // Selector seed -1: hardware-entropy dummies per trial
                         // (required for valid MC FDR estimates).
-                        TRexGVSSelector sel(X_map, y_map, tfdr, gvs_ctrl,
-                                            /*seed=*/-1, /*verbose=*/false);
+                        TRexGVSSelector sel(X_map, y_map, gvs_ctrl);
                         sel.select();
-                        const auto& sel_idx = sel.getSelectedIndices();
+                        const auto& sel_idx = sel.get_selected_indices();
 
                         int tp = 0;
                         for (const auto idx : sel_idx)
@@ -476,7 +475,7 @@ int main() {
         return parts.find(c) != std::string::npos;
     };
     cfg.base_seed         = 42;
-    cfg.lambda_2          = -1;   // -1 triggers k-fold CV for lambda_2 selection
+    cfg.lambda2           = -1;   // -1 triggers k-fold CV for lambda2 selection
 
     // =========================================================
     // Part 1: number of extracted PCs

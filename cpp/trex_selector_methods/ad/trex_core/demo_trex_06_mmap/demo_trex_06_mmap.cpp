@@ -42,7 +42,7 @@
 #include <trex_selector_methods/ad/trex_core/trex.hpp>
 #include <utils/datageneration/utils_datagen.hpp>
 #include <utils/eval_metrics/utils_eval_cdiagnostics.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
+#include <metrics/metrics.hpp>
 
 // Demo utilities
 #include "trex_sim_utils.hpp"
@@ -59,9 +59,9 @@ namespace dummygen    = trex::utils::datageneration::dummygen;
 
 // T-Rex types
 using trex::trex_selector_methods::ad::trex_core::LLoopStrategy;
-using trex::trex_selector_methods::ad::trex_core::TRexControlParameter;
+using trex::trex_selector_methods::ad::trex_core::TRexControl;
 using trex::trex_selector_methods::ad::trex_core::TRexSelector;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
 
 // ==============================================================================
 
@@ -92,23 +92,23 @@ static MmapDemoConfig make_mmap_demo_config(bool high_dim, bool rnd_coef) {
 }
 
 /**
- * @brief Shared TRexControlParameter baseline for all mmap demos.
+ * @brief Shared TRexControl baseline for all mmap demos.
  * @note  `use_memory_mapping = true` couples two behaviours:
- *   (1) Internal dummy matrices D are memory-mapped (TRexMemMapManager).
+ *   (1) Internal dummy matrices D are memory-mapped (MemmapManager).
  *   (2) Solver warm-start state is serialized to disk between T-loop iterations
  *       (SERIALIZED WarmStartMode).
  *       Solver memory footprint scales as O(T * (p + L)).
  */
-static TRexControlParameter make_mmap_trex_ctrl() {
-    TRexControlParameter ctrl;
+static TRexControl make_mmap_trex_ctrl() {
+    TRexControl ctrl;
     ctrl.K                     = 20;
     ctrl.max_dummy_multiplier  = 10;
     ctrl.use_max_T_stop        = true;
-    ctrl.dummy_distribution    = dummygen::Distribution::Normal();
+    ctrl.dummy_distribution    = dummygen::DummyDistribution::normal();
     ctrl.lloop_strategy        = LLoopStrategy::HCONCAT;
     ctrl.tloop_stagnation_stop = true;
     ctrl.use_memory_mapping    = true;  // enables D mmap + solver serialization
-    ctrl.solver_type           = SolverTypeForTRex::TLARS;
+    ctrl.solver_type           = TSolverType::TLARS;
     return ctrl;
 }
 
@@ -148,32 +148,30 @@ void demo_TRexSelector_d_mmap_solver_serial(bool high_dim, bool rnd_coef) {
                                 58);
 
     // Eigen::Map views required by TRexSelector
-    Eigen::Map<Eigen::MatrixXd> X_map(data.getX().data(),
+    Eigen::Map<Eigen::MatrixXd> X_map(data.get_X().data(),
                                       data.rows(),
                                       data.cols());
-    Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(), data.rows());
+    Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(), data.rows());
 
-    TRexControlParameter trex_ctrl = make_mmap_trex_ctrl();
+    TRexControl trex_ctrl = make_mmap_trex_ctrl();
+    trex_ctrl.tFDR    = cfg.tFDR;
+    trex_ctrl.seed    = 42;
+    trex_ctrl.verbose = true;
 
     print_dual("Creating T-Rex Selector instance...\n");
-    TRexSelector trex(X_map,
-                      y_map,
-                      cfg.tFDR,
-                      trex_ctrl,
-                      42,
-                      true);
+    TRexSelector trex(X_map, y_map, trex_ctrl);
 
     print_dual("Executing T-Rex Selector...\n");
     trex.select();
 
-    print_results(trex.getSelectedIndices(),
+    print_results(trex.get_selected_indices(),
                   cfg.true_support,
                   trex,
                   print_dual);
     save_selection_csv(folder + stem + ".csv",
                        cfg.p,
-                       trex.getPhiPrime(),
-                       trex.getSelectedIndices(),
+                       trex.get_Phi_prime(),
+                       trex.get_selected_indices(),
                        cfg.true_support);
 
     print_dual("\n\n");
@@ -237,36 +235,34 @@ void demo_TRexSelector_full_mmap(bool high_dim, bool rnd_coef) {
     );
 
     // Eigen::Map views as lvalues (required by TRexSelector constructor)
-    Eigen::Map<Eigen::MatrixXd> X_map(data.getX().data(),
+    Eigen::Map<Eigen::MatrixXd> X_map(data.get_X().data(),
                                       data.rows(),
                                       data.cols());
-    Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(), data.rows());
+    Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(), data.rows());
 
     // NOTE: On top of the already memory-mapped X, use_memory_mapping = true
     // additionally stores the internal dummy matrices D in mmap files and
     // serializes solver LARS-path checkpoints to disk between T-loop iterations.
-    TRexControlParameter trex_ctrl = make_mmap_trex_ctrl();
+    TRexControl trex_ctrl = make_mmap_trex_ctrl();
+    trex_ctrl.tFDR    = cfg.tFDR;
+    trex_ctrl.seed    = 42;
+    trex_ctrl.verbose = true;
 
     print_dual("Creating T-Rex Selector instance...\n");
-    TRexSelector trex(X_map,
-                      y_map,
-                      cfg.tFDR,
-                      trex_ctrl,
-                      42,
-                      true);
+    TRexSelector trex(X_map, y_map, trex_ctrl);
 
     print_dual("Executing T-Rex Selector...\n");
     trex.select();
 
-    print_results(trex.getSelectedIndices(),
+    print_results(trex.get_selected_indices(),
                   cfg.true_support,
                   trex,
                   print_dual);
 
     save_selection_csv(folder + stem + ".csv",
                        cfg.p,
-                       trex.getPhiPrime(),
-                       trex.getSelectedIndices(),
+                       trex.get_Phi_prime(),
+                       trex.get_selected_indices(),
                        cfg.true_support);
 
     print_dual("\n\n");

@@ -1,12 +1,8 @@
-Library:        TRexSelector, https://github.com/trexselector/TRexSelector (C++ 1.0.0, R package TRexSelector
-                2.0.0, Python package trexselector 1.0.0)
-Pinned commit:  c150a21 (2026-11-05), the library commit the committed results and figures come from. It is the
-                first commit of the public repository and holds the library sources of 16a680f, the id of the
-                same day in the history before the publication.
-Installed:      since 2026-11-19 the released packages and not the pinned commit. C++ 1.0.1 is built from the tag
-                v1.0.1, the R package TRexSelector 2.0.2 comes from CRAN and the Python package trexselector 1.0.1
-                from PyPI. The committed results stay those of the pinned commit until the reruns for the releases
-                2.1.0 and 1.1.0. A demo that is started before then runs against 1.0.1 and can differ from them.
+Library:        TRexSelector, https://github.com/trexselector/TRexSelector (C++ 1.1.0, R package TRexSelector
+                2.1.0, Python package trexselector 1.1.0)
+Pinned commit:  f4424a5f (2026-12-16), the release commit of C++ 1.1.0, R 2.1.0 and Python 1.1.0, branch
+                dev_beyond. The demos are built and checked against it, and its reruns replace the committed
+                results and figures, which come from c150a21 and earlier commits until then.
 Install:        cpp    -> in <library>/cpp: cmake --preset local-install && cmake --build --preset local-install-build
                           && cmake --install build/release-portable (move an old cpp/install away first; the
                           Examples presets expect the install at ../../TRexSelector-beyond/cpp/install)
@@ -14,6 +10,6 @@ Install:        cpp    -> in <library>/cpp: cmake --preset local-install && cmak
                           of an earlier build first)
                 Python -> at the repository root: python3 -m venv .venv
                           && .venv/bin/pip install <library>/Python/trexselector pandas matplotlib plotly
-Pending:        trex_core 08 in C++, Python and R (the committed C++ runtimes come from 61fd84c of the history
-                before the publication), trex_core 09 and 10 in R
+Pending:        the reduced reruns of every Monte Carlo demo (25 trials where a demo has 200) in C++, Python and
+                R, trex_core 08, demo_ts_01-12 Parts 1, 2 and 4, C++ scaler_01 Demo 4 and C++ hac_01
 History:        HISTORY.md of the library lists the changes per library version

@@ -358,7 +358,7 @@ def legend_tfdr_lead(handles: list, labels: list, group_label: str):
         header = plt.Line2D([], [], linestyle="None", alpha=0.0)
         ordered.append((header, f"{group_label}:"))
         ordered.extend(methods)
-    return [h for h, _ in ordered], [l for _, l in ordered]
+    return [h for h, _ in ordered], [label for _, label in ordered]
 
 
 def choose_ticks(values: list[float], scale: str,
@@ -1293,7 +1293,7 @@ def parse_args() -> argparse.Namespace:
             "file that needs internet to render (implies --plotly)."
         ),
     )
-    # Former switch from the time the HTML was written by default; now a no-op.
+    # Accepted and ignored: the HTML is written only with --plotly or --plotly-cdn.
     parser.add_argument("--no-plotly", action="store_true", help=argparse.SUPPRESS)
     return parser.parse_args()
 

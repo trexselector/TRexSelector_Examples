@@ -58,8 +58,8 @@ void demo_pca_fit() {
 
     // Step 2. Construct and fit
     Eigen::Map<Eigen::MatrixXd> X_map(X.data(), n, p);
-    pca_ns::PCA pca(X_map, M);
-    pca_ns::PCAResult res = pca.fit();
+    pca_ns::PCA pca(/*center=*/true, /*normalize=*/true);
+    pca_ns::PCAResult res = pca.fit(X_map, M);
 
     // Step 3. Print result dimensions
     std::cout << "Z dimensions : " << res.Z.rows() << " x " << res.Z.cols() << "\n";
@@ -79,7 +79,7 @@ void demo_pca_fit() {
     std::cout << "  Cumulative (" << M << " of " << p << "): " << cumulative << "%\n";
 
     // Restore X
-    pca.restore(X_map);
+    pca.restore();
     std::cout << "\n\n";
 }
 
@@ -106,15 +106,15 @@ void demo_pca_restore() {
         }
     }
 
-    // Step 2. Work on a copy so we can compare to original
+    // Step 2. Work on a copy for the comparison with the original
     Eigen::MatrixXd X = X_orig;
     Eigen::Map<Eigen::MatrixXd> X_map(X.data(), n, p);
 
-    pca_ns::PCA pca(X_map, M);
-    pca.fit();
+    pca_ns::PCA pca(/*center=*/true, /*normalize=*/true);
+    pca.fit(X_map, M);
 
     // Step 3. Restore and measure reconstruction error
-    pca.restore(X_map);
+    pca.restore();
 
     double max_error  = (X - X_orig).cwiseAbs().maxCoeff();
     double mean_error = (X - X_orig).cwiseAbs().mean();
@@ -168,8 +168,8 @@ void demo_pca_transform() {
 
     // Step 2. Fit PCA on training data
     Eigen::Map<Eigen::MatrixXd> X_train_map(X_train.data(), n_train, p);
-    pca_ns::PCA pca(X_train_map, M);
-    pca_ns::PCAResult res = pca.fit();
+    pca_ns::PCA pca(/*center=*/true, /*normalize=*/true);
+    pca_ns::PCAResult res = pca.fit(X_train_map, M);
 
     std::cout << "Train scores Z dimensions: " << res.Z.rows() << " x " << res.Z.cols() << "\n";
 
@@ -197,7 +197,7 @@ void demo_pca_transform() {
     }
 
     // Restore X_train
-    pca.restore(X_train_map);
+    pca.restore();
 
     std::cout << "\n\n";
 }

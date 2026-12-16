@@ -96,14 +96,13 @@ selector layers.
 | `demo_mlm_pca_01` | Principal component analysis (PCA) |
 | `demo_mlm_svd_01` | Singular value decomposition (SVD) |
 | `demo_mlm_ridge_01` | Ridge regression (L2-penalized least squares) |
-| `demo_mlm_ms_01_ridge_cv_svd` | Cross-validated ridge regression via SVD |
-| `demo_mlm_ms_02_enet_cv_ccd` | Cross-validated elastic net via cyclic coordinate descent (CCD) |
+| `demo_mlm_ms_01_ridge_cv` | Cross-validated ridge regression via SVD |
+| `demo_mlm_ms_02_elastic_net_cv` | Cross-validated elastic net via cyclic coordinate descent (CCD) |
 | `demo_mlm_hac_01` | Hierarchical agglomerative clustering (HAC) |
 | `demo_mlm_hac_02_mmap` | HAC on a memory-mapped design matrix |
 
-Cross-language validation of HAC output against R now lives in the TRexSelector
-library test suite (`TRexSelector/cpp/tests/validation/hac_clustering/`), run
-on demand via its `run_validations` target.
+Cross-language validation of HAC output against R lives in the TRexSelector library test suite
+(`TRexSelector/cpp/tests/validation/hac_clustering/`) and runs on demand via its `run_validations` target.
 
 ---
 
@@ -114,7 +113,7 @@ selection. Each solver stops at $T_{\text{stop}}$ level rather than computing
 the full regularization path. The demos live in `tsolvers/ad/` (augmented dummies), while
 `tsolvers/sd/` (sparse dummies) and `tsolvers/vd/` (virtual dummies) are reserved for later demos.
 
-| Demo | Solver |
+| Demo | Solver or study |
 | --- | --- |
 | `demo_ts_01_tlars` | T-LARS (Least Angle Regression) |
 | `demo_ts_02_tlasso` | T-LASSO |
@@ -128,10 +127,14 @@ the full regularization path. The demos live in `tsolvers/ad/` (augmented dummie
 | `demo_ts_10_tncgmp` | T-NCGMP (norm-corrective generalized matching pursuit) |
 | `demo_ts_11_tools` | T-OLS (orthogonal least squares) |
 | `demo_ts_12_tafs` | T-AFS (adaptive forward stepwise) |
+| `demo_ts_perf_01_fdr_tpr_vs_T` | False discovery rate (FDR) and true positive rate (TPR) of all solvers vs. $T$ |
+| `demo_ts_perf_02_runtime_vs_dummies` | Run time, steps and time per step vs. the number of dummies $L$ |
+| `demo_ts_perf_03_memory_vs_np` | Solver memory vs. the ratio $n/p$ |
+| `demo_ts_perf_04_recovery_vs_dt_ratio` | Exact support recovery vs. $n/(s \log p)$, and the Donoho–Tanner diagram |
+| `demo_ts_perf_05_null_counts_vs_nhg` | Null variables vs. the negative hypergeometric distribution of the T-Rex theory |
 
-Cross-language solver-equivalence checks (TLARS/TLASSO/TENET vs R, plus the
-TENET/TENET_AUG probe) moved to the TRexSelector library test suite
-(`TRexSelector/cpp/tests/validation/tsolvers/`).
+Cross-language solver-equivalence checks (TLARS/TLASSO/TENET vs R, plus the TENET/TENET_AUG probe) live in
+the TRexSelector library test suite (`TRexSelector/cpp/tests/validation/tsolvers/`).
 
 ---
 
@@ -154,9 +157,9 @@ block-diagonal, and group correlation structures (8 demos).
 
 #### `ad/trex_gvs/`
 
-Grouped Variable Selection T-Rex. Demos benchmark elastic net (EN), EN in augmented-lasso form (EN-AUG), and
-informed elastic net (IEN) grouping strategies across Hastie, scattered, mixed, negative-trap, t-distributed, AR(1),
-autoregressive moving-average (ARMA), and block-benchmark designs (8 demos).
+Grouped Variable Selection T-Rex. Demos benchmark the terminating elastic net (TENET), its augmented form
+TENET_AUG and the informed elastic net variant TIENET_AUG across Hastie, scattered, mixed, negative-trap,
+t-distributed, AR(1), autoregressive moving-average (ARMA), and block-benchmark designs (8 demos).
 
 #### `ad/trex_screening/`
 
@@ -166,4 +169,5 @@ memory-mapped screening, correlated designs, and biobank-scale pipelines
 
 #### `ad/trex_spca/`
 
-Sparse PCA with T-Rex. Monte Carlo simulation demo (1 demo).
+Sparse PCA with T-Rex. Two Monte Carlo simulation demos compare it with ordinary and oracle PCA and sweep the
+proportion of explained variance (PEV) (2 demos).

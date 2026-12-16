@@ -27,9 +27,10 @@ Let
 
 ## PCA representation
 
-At construction, `PCA(X, M)` centers every column of $\boldsymbol{X}$ in place and scales it to unit $\ell_2$-norm.
-`fit()` then computes the truncated singular value decomposition (SVD)
-$\boldsymbol X \approx \boldsymbol U_M \boldsymbol\Sigma_M \boldsymbol V^\top$ of the preprocessed matrix and returns
+The constructor `PCA(/*center=*/true, /*normalize=*/true)` takes the settings, and `fit(X, M)` centers every column
+of $\boldsymbol{X}$ in place and scales it to unit $\ell_2$-norm. It then computes the truncated singular value
+decomposition (SVD) $\boldsymbol X \approx \boldsymbol U_M \boldsymbol\Sigma_M \boldsymbol V^\top$ of the
+preprocessed matrix and returns
 
 ```math
 \boldsymbol{Z} = \boldsymbol{U}_M \boldsymbol{\Sigma}_M,
@@ -40,7 +41,7 @@ $\boldsymbol X \approx \boldsymbol U_M \boldsymbol\Sigma_M \boldsymbol V^\top$ o
 ```
 
 where $s_k$ is the $k$-th singular value. After the normalization the total variance is $p/(n-1)$, so the EV of
-component $k$ amounts to the share $s_k^2/p$. `restore(X)` undoes the normalization and then the centering, and
+component $k$ amounts to the share $s_k^2/p$. `restore()` undoes the normalization and then the centering, and
 `transform(X_new)` applies the stored training means and norms to new rows before projecting them onto
 $\boldsymbol{V}$.
 
@@ -144,9 +145,9 @@ Max diff (fit scores vs transform on same data): 3.4694e-15
 
 ## Technical notes
 
-- `PCA(X, M)` takes an `Eigen::Ref` to the caller's matrix, here an `Eigen::Map`, and preprocesses it in place. If the
-  object is destroyed before `restore()`, its destructor writes the original data back.
-- `PCA::readOnly(X, M)` never writes to $\boldsymbol{X}$ and suits data that are already centered and scaled, as well
-  as read-only memory-mapped files.
-- `fit()` relies on the dimensionality-aware `SVDSolver`, shown in
+- `fit(X, M)` takes an `Eigen::Ref` to the caller's matrix, here an `Eigen::Map`, and preprocesses it in place. If
+  the object is destroyed before `restore()`, its destructor writes the original data back.
+- `fit_read_only(X, M)` of a `PCA(false, false)` never writes to $\boldsymbol{X}$ and suits data that are already
+  centered and scaled, as well as read-only memory-mapped files.
+- `fit(X, M)` relies on the dimensionality-aware class `SVD`, shown in
   [demo_mlm_svd_01](../../svd/demo_mlm_svd_01/README.md).

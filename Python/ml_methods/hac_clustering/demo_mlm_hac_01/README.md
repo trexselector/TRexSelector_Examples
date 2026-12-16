@@ -559,14 +559,14 @@ no launch script, which only the C++ folder has.
 - `agglomerative_cluster()` clusters the **rows** of its input and returns a SciPy-style $[N-1, 4]$ linkage matrix,
   and `cut_tree()` recovers flat labels. Sample clustering passes `X`, variable clustering passes
   `np.asfortranarray(X.T)`. The binding reads a Fortran-ordered `float64` array without a copy (a C-ordered one is
-  converted once) and hands the C++ engine, which clusters columns, a transposed view.
+  refused with a `TypeError`) and hands the C++ engine, which clusters columns, a transposed view.
 - All six subproblems are enabled in the main block, and each is guarded by its own `if True:` toggle so an individual
   part can be switched off while iterating on another, as in the C++ `main()`.
 - Subproblems 2, 4 and 6 use the exact Pearson-correlation distance (in Subproblem 4 Ward, centroid and median use the
   squared Euclidean distance), while Subproblems 3 and 5 exercise the LSH filter and/or the pure $O(1)$ LSH
   approximation.
 - The matrix-based linkage rules (complete, UPGMA, WPGMA, Ward, centroid, median) fill the full $p \times p$ distance
-  matrix as a `double` buffer, 2 MB at $p = 500$ and 8 MB at $p = 1{,}000$. The `use_mmap` flag of
+  matrix as a `double` buffer, 2 MB at $p = 500$ and 8 MB at $p = 1{,}000$. The `use_memory_mapping` flag of
   `agglomerative_cluster()` would place that buffer in a memory-mapped file instead, but the demo leaves it at its
   default `False` in every call, including those whose labels read "Disk/Matrix Bound". Every buffer therefore lives in
   random-access memory (RAM), as the backend lines say.

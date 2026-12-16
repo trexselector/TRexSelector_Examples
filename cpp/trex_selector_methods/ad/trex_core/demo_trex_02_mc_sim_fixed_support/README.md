@@ -33,11 +33,11 @@ algorithm.
 K = 20                           # Random experiments per T-loop iteration
 max_dummy_multiplier = 10        # Max dummies L = 10p
 use_max_T_stop = true            # Cap T ≤ ceil(n/2)
-dummy_distribution = Normal      # Dummy predictors drawn from N(0,1)
+dummy_distribution = normal()    # Dummy predictors drawn from N(0,1)
 lloop_strategy = STANDARD        # Fresh i.i.d. dummy matrix per L-loop iteration
 tloop_stagnation_stop = true     # Early exit when R_mat stagnates
 tloop_max_stagnant_steps = 7     # Stagnation window (7 consecutive unchanged iterations)
-opt_threshold = 0.75             # Optimization grid point
+opt_thresh = 0.75                # Optimization grid point
 parallel_rnd_experiments = false # Sequential random experiments
 use_memory_mapping = false       # In-memory data
 tFDR = 0.1                       # Target FDR control level

@@ -16,8 +16,8 @@ with ten active coefficients, and report the CV-optimal penalty $\lambda_{\min}$
 regularized one-standard-error pick $\lambda_{1\mathrm{se}}$.
 
 The folder has two demos, each in its own subfolder with the script and a README that walks through the console
-output. `demo_mlm_ms_01_ridge_cv_svd/` runs ridge CV with `RidgeCV`, which takes a singular value decomposition (SVD)
-per fold, from $n > p$ to $p \gg n$ and on a memory-mapped design matrix. In contrast, `demo_mlm_ms_02_enet_cv_ccd/`
+output. `demo_mlm_ms_01_ridge_cv/` runs ridge CV with `RidgeCV`, which takes a singular value decomposition (SVD)
+per fold, from $n > p$ to $p \gg n$ and on a memory-mapped design matrix. In contrast, `demo_mlm_ms_02_elastic_net_cv/`
 fits elastic-net paths with `ElasticNet` by cyclic coordinate descent (CCD) and selects $\lambda$ with `ElasticNetCV`
 for ridge, elastic net and lasso, including the ridge conversion used by GVS. Both print to the console only and
 finish in under a minute. The C++ and R examples have the same demos (see
@@ -30,8 +30,8 @@ finish in under a minute. The C++ and R examples have the same demos (see
 
 | Folder | Purpose |
 | ------ | ------- |
-| [`demo_mlm_ms_01_ridge_cv_svd/`](demo_mlm_ms_01_ridge_cv_svd/) | Ridge K-fold CV with `RidgeCV` (JacobiSVD per fold) in four regimes, including a memory-mapped design matrix and a grid-edge check |
-| [`demo_mlm_ms_02_enet_cv_ccd/`](demo_mlm_ms_02_enet_cv_ccd/) | Elastic-net paths with `ElasticNet` and K-fold CV with `ElasticNetCV` for ridge, elastic net and lasso, with the TRexGVS ridge conversion |
+| [`demo_mlm_ms_01_ridge_cv/`](demo_mlm_ms_01_ridge_cv/) | Ridge K-fold CV with `RidgeCV` (JacobiSVD per fold) in four regimes, including a memory-mapped design matrix and a grid-edge check |
+| [`demo_mlm_ms_02_elastic_net_cv/`](demo_mlm_ms_02_elastic_net_cv/) | Elastic-net paths with `ElasticNet` and K-fold CV with `ElasticNetCV` for ridge, elastic net and lasso, with the TRexGVS ridge conversion |
 
 ---
 
@@ -41,8 +41,8 @@ From the repository root, with the repository's virtual environment `.venv` set 
 [`LIBRARY_TARGET.txt`](../../../LIBRARY_TARGET.txt):
 
 ```bash
-.venv/bin/python Python/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/demo_mlm_ms_01_ridge_cv_svd.py
-.venv/bin/python Python/ml_methods/model_selection/demo_mlm_ms_02_enet_cv_ccd/demo_mlm_ms_02_enet_cv_ccd.py
+.venv/bin/python Python/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/demo_mlm_ms_01_ridge_cv.py
+.venv/bin/python Python/ml_methods/model_selection/demo_mlm_ms_02_elastic_net_cv/demo_mlm_ms_02_elastic_net_cv.py
 ```
 
 The classes accept only `float64` arrays in Fortran (column-major) order, so both scripts draw their data with

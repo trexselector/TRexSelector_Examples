@@ -8,7 +8,7 @@
 # tsolvers available within the T-Rex framework.
 #
 # The file mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_02_mc_sim_fixed_support.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_02_mc_sim_fixed_support/demo_trex_02_mc_sim_fixed_support.cpp
 #
 # Demo content:
 # ----------------------------------------------------------------
@@ -84,7 +84,7 @@ trx_02_mc_sim_fixed_support <- function(num_MC = NUM_MC, high_dim = TRUE) {
     tloop_stagnation_stop    = TRUE,
     tloop_max_stagnant_steps = stagnant_sw,
     parallel_rnd_experiments = FALSE,
-    opt_threshold            = 0.75,
+    opt_thresh               = 0.75,
     use_memory_mapping       = FALSE
   )
 

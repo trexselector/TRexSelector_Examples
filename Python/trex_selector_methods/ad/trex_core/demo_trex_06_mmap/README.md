@@ -28,7 +28,8 @@ identity:
 - **High-dimensional** ($p > n$): $n = 1{,}000$, $p = 5{,}000$
 - **True support** (0-based): fixed $\mathcal{S}^\ast = \lbrace4, 27, 149, 398, 420\rbrace$ ($s = 5$)
 - **True coefficients**: fixed $\beta_j = 1$ (`rnd_coef = False`)
-- Signal-to-noise ratio (SNR) $= 1.0$, target false discovery rate (tFDR) $= 0.1$, seed $= 58$
+- Signal-to-noise ratio (SNR) $= 1.0$, target false discovery rate (tFDR) $= 0.1$, data seed $= 58$,
+  selector seed $= 42$
 
 **Data size** (largest config, $n = 1{,}000$, $p = 5{,}000$): $\mathbf{X}$ is
 $\approx 40$ MB — comfortably in random-access memory (RAM). The motivation for
@@ -42,11 +43,11 @@ offloads to disk.
 ## Control Parameters
 
 ```text
-solver_name           = TLARS      # Base solver
+solver_type           = TLARS      # Base solver
 K                     = 20         # Random experiments per T-loop iteration
 max_dummy_multiplier  = 10         # Max L = 10p
 use_max_T_stop        = True       # Cap T <= ceil(n/2)
-dummy_distribution    = Normal     # Dummy predictors drawn from N(0,1)
+dummy_distribution    = normal()   # Dummy predictors drawn from N(0,1)
 lloop_strategy        = HCONCAT    # Horizontally concatenated dummy columns
 tloop_stagnation_stop = True       # Early exit when R_mat stagnates
 use_memory_mapping    = True       # D mmap + solver serialization (both parts)
@@ -61,7 +62,7 @@ tFDR                  = 0.1        # Target FDR control level
   `use_memory_mapping = True` gives D-mmap + solver serialization. *Use case:*
   $\mathbf{X}$ fits in RAM but the dummy/solver working set is large.
 - **Part B** (`part_b_full_mmap`) — the **fully memory-mapped pipeline**, where
-  $\mathbf{X}$ is written to a temporary binary file via `numpy_to_memmap`, and
+  $\mathbf{X}$ is written to a temporary binary file via `MemoryMappedMatrix.from_array`, and
   the zero-copy `X_mmap.to_numpy()` view is passed to `TRexSelector`. The temp
   file is removed in a `finally` block, which is exception-safe and mirrors the
   C++ Resource Acquisition Is Initialization (RAII) guard `MmapFileGuard`.
@@ -75,8 +76,8 @@ tFDR                  = 0.1        # Target FDR control level
 
 Dual console + file output. Per configuration, one `.txt` (full selection block —
 selected indices, false discovery proportion (FDP) / true positive proportion
-(TPP), sparse `phi_prime` / `phi_mat`, `fdp_hat_mat`,
-`r_mat`, voting grid, plus $T_{\text{stop}}$ and $L$) and one per-variable
+(TPP), sparse `Phi_prime` / `Phi_mat`, `FDP_hat_mat`,
+`R_mat`, voting grid, plus $T_{\text{stop}}$ and $L$) and one per-variable
 selection `.csv` (`variable_index,phi_prime,selected,true_positive`), in
 `simulation_results/data/`, stems `d02_trex_mmap_demo_a_n{n}_p{p}` and
 `d02_trex_mmap_demo_b_n{n}_p{p}` — matching the C++ result files.

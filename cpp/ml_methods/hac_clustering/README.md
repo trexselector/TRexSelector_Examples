@@ -35,8 +35,7 @@ against R references live in the library's test suite (`cpp/tests/validation/`),
 
 ```bash
 cd cpp/ml_methods/hac_clustering
-THREADS=8 ./run_hac_demos.sh          # both demos, 8 OpenMP threads (default 6)
-THREADS=8 ./run_hac_demos.sh 01       # only the in-memory suite
+THREADS=8 ./run_hac_demos.sh 01       # the in-memory suite, 8 OpenMP threads (default 6)
 tail -f logs/hac_*/demo_01.log        # follow a run from a second terminal
 ```
 

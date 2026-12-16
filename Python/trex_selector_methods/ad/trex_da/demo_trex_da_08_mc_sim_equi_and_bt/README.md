@@ -16,10 +16,9 @@ it `TAFS (rho = 0.3)`.
 Python port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md)
 — same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file naming (the
-folder keeps the cpp name "equi_and_bt", because earlier revisions also carried binary-tree (BT) sweeps on
-block-equicorrelated data, dropped as redundant since the BT method is exercised on better-suited block designs in
-Demos 02–05). The numbers below are this Python run's own results, and they agree with the C++ reference
-up to Monte-Carlo noise (independent random number generator (RNG) streams).
+folder keeps the cpp name "equi_and_bt", and the binary-tree (BT) method runs on block designs in Demos 02–05). The
+numbers below are this Python run's own results, and they agree with the C++ reference up to Monte-Carlo noise
+(independent random number generator (RNG) streams).
 
 > **Purpose**: Equicorrelation is the stress case of the `trex_da` framework — every column loads
 > on one shared factor, so there is no "distance" to exploit the way the first-order autoregressive (AR(1)) model
@@ -114,17 +113,12 @@ wash over the *entire* matrix, with no structure to localize. Regenerate the per
 - **Outer loop (SNR columns)**: $\mathrm{SNR} \in \lbrace0.5, 1, 2, 5\rbrace$, one output file pair per
   column, disjoint seed blocks per column (statistically independent columns).
 - **Inner sweep ($\rho$)**: $\rho \in \lbrace0, 0.025, 0.05, 0.1, 0.2, 0.4, 0.7, 0.9\rbrace$ — front-loaded
-  at small $\rho$, where the suppression cliff is expected (the legacy 1D sweeps bracket it only
-  as "somewhere in $(0, 0.1]$").
+  at small $\rho$, where the suppression cliff is expected somewhere in $(0, 0.1]$.
 
 ---
 
-## Reference behavior (previous runs)
+## Reference behavior
 
-- **Legacy Comprehensive R Archive Network (CRAN) runs** (`Results_trex_da_02_equi.md`, $n=150$, $p=500$, $s=5$):
-  total suppression at every grid point except $\rho = 0$ — true positive proportion (TPP) $=$ false discovery
-  proportion (FDP) $= 0$ across all SNRs at $\rho = 0.25$, and power only at $\rho = 0.0$ in the $\rho$ sweep
-  (TPP $\approx 1.0$, FDP $\approx 0.13$).
 - **C++ 2D sweep** (the direct reference for this port): same cliff position and the same
   base-T-Rex failure pattern at $n=300$, $p=1{,}000$.
 

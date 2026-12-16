@@ -7,7 +7,7 @@
 #   ./run_overnight.sh              # run everything (default)
 #   SKIP_HEAVY=1 ./run_overnight.sh # skip demo 02 (the heavy PEV sweep)
 #
-# Both demos now run at full cpp-reference fidelity — the full legacy CRAN SNR
+# Both demos run at full cpp-reference fidelity — the full legacy CRAN SNR
 # grid {-10, -7, -5, -3, 0, 3, 5, 7, 10} dB and num_MC = 200, matching the C++
 # suite exactly. TREX_SPCA_NUM_MC / TREX_SPCA_PARTS remain available to the
 # demos for pilot runs but are left unset here so the overnight reproduces the

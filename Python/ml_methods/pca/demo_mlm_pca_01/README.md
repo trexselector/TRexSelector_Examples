@@ -152,14 +152,15 @@ Max diff (fit scores vs transform on same data): 3.5805e-15
 
 ## Technical notes
 
-- `fit(X, M)` keeps an `Eigen::Map` into the NumPy buffer until `restore()`, so `X` must be a writeable,
-  Fortran-ordered `float64` array (`np.asfortranarray`). Unlike the C++ `restore(X)`, the Python `restore()` takes no
-  argument.
+- `fit(X, M)` keeps an `Eigen::Map` into the NumPy buffer until `restore()`, so with centering or normalization `X`
+  must be a writeable, Fortran-ordered `float64` array (`np.asfortranarray`). `restore()` takes no argument, as in C++.
 - If the `PCA` object is destroyed before `restore()`, the C++ destructor writes the original data back, and `fit()`
   keeps `X` alive for as long as the `PCA` object exists.
-- The binding has no counterpart of the C++ `PCA::readOnly(X, M)`, so `fit()` rejects a read-only array. Pass
-  `X.copy(order="F")` for read-only data or where the original values are needed while the fit is active.
+- `fit()` takes a read-only array, such as a memory-mapped file opened for reading, only with `center=False` and
+  `normalize=False`, as the C++ `fit_read_only(X, M)` does, and raises a `ValueError` otherwise. With the settings of
+  the demo, pass `X.copy(order="F")` for read-only data or where the original values are needed while the fit is
+  active.
 - The in-place, zero-copy design lets the same interface serve in-memory arrays and memory-mapped data larger than
   random-access memory (RAM), because the library never takes a hidden copy of `X`.
-- `fit()` relies on the dimensionality-aware `SVDSolver`, shown in
+- `fit()` relies on the dimensionality-aware `SVD`, shown in
   [demo_mlm_svd_01](../../svd/demo_mlm_svd_01/README.md).

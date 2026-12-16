@@ -150,7 +150,8 @@ Latent RAM (N x K) : 0.15 MB
 
 ## Phase 3: Clustering
 
-After standardization, the demo clusters variables under the **LSH correlation approximation**,
+After standardization, the demo reopens the file in `READ_WRITE` mode and clusters the variables under the
+**LSH correlation approximation**,
 
 ```math
 d_{\mathrm{LSH}}(j,\ell)
@@ -160,9 +161,7 @@ d_{\mathrm{LSH}}(j,\ell)
 
 The source describes this as a pure $O(1)$ correlation approximation by random-hyperplane similarity hashing
 (SimHash), used to avoid repeatedly evaluating full high-dimensional exact correlations at scale. Every variable is
-reduced to a 64-bit signature from 64 random hyperplanes, so a distance is a Hamming distance between two words. Each
-clustering call passes `use_mmap=True`, so a distance matrix, where a linkage rule needs one, also goes into a
-memory-mapped temporary file.
+reduced to a 64-bit signature from 64 random hyperplanes, so a distance is a Hamming distance between two words.
 
 ### Subproblem 1: Single linkage
 
@@ -274,17 +273,18 @@ space in the system temporary directory for the data file.
 - The data file comes from `tempfile.mkstemp()` in the system temporary directory, with a random suffix, and the demo
   prints it as `<tmp>/...` itself. Every run creates and fills a fresh file. The C++ demo instead injects the path at
   compile time via `TREX_DEMO_MMAP_PATH` and reuses an existing file of the expected size, skipping Phases 1 and 2.
-- `to_numpy()` returns a zero-copy, column-major view and requires `ReadWrite` mode, so the demo keeps its one
-  `ReadWrite` mapping for all three phases instead of reopening the file for clustering as the C++ demo does. The
-  binding reads that Fortran-ordered view without a copy.
+- Phases 1 and 2 write through one `READ_WRITE` mapping. For Phase 3 the demo closes it and reopens the file in
+  `READ_WRITE` mode, as the C++ demo does. The binding reads the Fortran-ordered `to_numpy()` view of that file
+  without a copy.
 - In the $p \times n$ column-major file one variable, a row of the view, is spread over the whole file with a stride of
   $p$ doubles, so Phases 1 and 2 touch pages across the whole file for each variable. At 64 MB this costs 0.1 s per
   phase, while at biobank scale the C++ layout, with one variable per contiguous column, is the one that streams.
 - Cleanup runs in a `try/finally` block. The view and the mapped matrix are deleted (unmapped) first, then
   `os.unlink()` removes the file. A run that is killed hard skips the `finally` block and leaves the file in the
-  temporary directory, so move it to the Trash.
-- Both clustering calls pass `use_mmap=True`, but neither allocates a distance matrix. SLINK needs none, and Ward's
-  projection lives in RAM.
+  temporary directory, so delete it at once.
+- Both clustering calls keep the default `use_memory_mapping=False`, as the C++ demo does, because neither allocates a
+  distance matrix. SLINK needs none, and Ward's projection lives in RAM. Both pass `verbose=True`, so the backend
+  prints its allocation line.
 - The data come from `np.random.default_rng(42)`, NumPy's permuted congruential generator (PCG64), which draws the
   latent matrix first and then the noise variable by variable. The C++ demo uses `std::mt19937` seeded with 42 for the
   latent matrix and per-thread `std::mt19937` streams for the noise, so the two runs share the structure of the data but

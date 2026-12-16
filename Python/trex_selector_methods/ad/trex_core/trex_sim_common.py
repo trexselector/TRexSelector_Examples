@@ -9,9 +9,7 @@
 #   SOLVERS_DEFAULT              — List of 14 solver descriptors.
 #   selected_solvers()           — The solvers TREX_SOLVERS selects.
 #   resolve_num_mc()             — Trial count, TREX_NUM_MC for smoke runs.
-#   compute_fdp()                — False discovery proportion.
-#   compute_tpp()                — True positive proportion.
-#   _make_trex_ctrl_from_dict()  — Build TRexControlParameter from flat dict.
+#   _make_trex_ctrl_from_dict()  — Build TRexControl from flat dict.
 #   _trial_worker()              — Top-level worker for ProcessPoolExecutor.
 #   _trial_worker_full_mmap()    — Worker variant: X written to per-trial mmap file.
 #   run_mc_trex()                — Parallel MC runner (in-memory X).
@@ -24,6 +22,9 @@
 #   Support (variable): trial_seed + 500_000    — via make_support_random(seed=trial_seed)
 #   Coefficients (rnd): trial_seed + 600_000    — via np.random.default_rng(trial_seed+600_000)
 #   TRexSelector      : seed=-1 (HW entropy)    — required for valid MC FDR estimates
+#
+# FDP and TPP come from trexselector.metrics (metrics.fdp / metrics.tpp),
+# as trex::metrics in the C++ reference.
 #
 # ==============================================================================
 
@@ -50,8 +51,8 @@ _FAMILY_DIR = os.path.dirname(os.path.dirname(_THIS_DIR))
 if _FAMILY_DIR not in sys.path:
     sys.path.insert(0, _FAMILY_DIR)
 
-import cell_cache
-import solver_filter
+import cell_cache  # noqa: E402
+import solver_filter  # noqa: E402
 
 from dgp_gauss_snr import dgp_gauss_snr          # noqa: E402 (after sys.path setup)
 from support_generators import make_support_random  # noqa: E402
@@ -133,7 +134,7 @@ N_CORES = resolve_workers()
 #
 # mp_context is pinned to "spawn" for two reasons: forking a parent that has already initialised the
 # extension's OpenMP runtime risks deadlocking the child; and spawn is what
-# macOS and Windows use anyway, so all three platforms now behave identically.
+# macOS and Windows use anyway, so all three platforms behave identically.
 # (That is also why this module puts its own directory on sys.path above —
 # spawned children re-import it instead of inheriting the parent's memory.)
 # ------------------------------------------------------------------------------
@@ -185,7 +186,7 @@ def _get_executor(max_workers, n_tasks=0):
 # ==============================================================================
 #
 # All values are plain Python scalars or strings — unconditionally picklable
-# for ProcessPoolExecutor. Solver names are mapped to SolverTypeForTRex enums
+# for ProcessPoolExecutor. Solver names are mapped to TSolverType enums
 # inside the worker, never across the process boundary.
 #
 # Values mirror the C++ DemoSolverInfo list exactly: lambda2 and rho_afs default
@@ -235,51 +236,6 @@ def resolve_num_mc(default):
 
 
 # ==============================================================================
-# compute_fdp / compute_tpp
-# ==============================================================================
-
-def compute_fdp(selected, true_support):
-    """
-    False Discovery Proportion: |FP| / max(|selected|, 1).
-
-    Parameters
-    ----------
-    selected     : iterable of int  0-based selected indices.
-    true_support : iterable of int  0-based true active indices.
-
-    Returns
-    -------
-    float in [0, 1].
-    """
-    sel_set  = set(selected)
-    true_set = set(true_support)
-    n_sel = len(sel_set)
-    if n_sel == 0:
-        return 0.0
-    return len(sel_set - true_set) / n_sel
-
-
-def compute_tpp(selected, true_support):
-    """
-    True Positive Proportion: |TP| / |true_support|.
-
-    Parameters
-    ----------
-    selected     : iterable of int  0-based selected indices.
-    true_support : iterable of int  0-based true active indices.
-
-    Returns
-    -------
-    float in [0, 1].
-    """
-    sel_set  = set(selected)
-    true_set = set(true_support)
-    if len(true_set) == 0:
-        return 0.0
-    return len(sel_set & true_set) / len(true_set)
-
-
-# ==============================================================================
 # _make_trex_ctrl_from_dict
 # ==============================================================================
 #
@@ -293,20 +249,20 @@ _LLOOP_MAP  = None
 def _get_solver_map():
     global _SOLVER_MAP
     if _SOLVER_MAP is None:
-        import trexselector as trex
+        import trexselector as tsn
         _SOLVER_MAP = {
-            "TLARS":      trex.SolverTypeForTRex.TLARS,
-            "TLASSO":     trex.SolverTypeForTRex.TLASSO,
-            "TENET":      trex.SolverTypeForTRex.TENET,
-            "TSTEPWISE":  trex.SolverTypeForTRex.TSTEPWISE,
-            "TSTAGEWISE": trex.SolverTypeForTRex.TSTAGEWISE,
-            "TOMP":       trex.SolverTypeForTRex.TOMP,
-            "TGP":        trex.SolverTypeForTRex.TGP,
-            "TACGP":      trex.SolverTypeForTRex.TACGP,
-            "TMP":        trex.SolverTypeForTRex.TMP,
-            "TNCGMP":     trex.SolverTypeForTRex.TNCGMP,
-            "TOOLS":      trex.SolverTypeForTRex.TOOLS,
-            "TAFS":       trex.SolverTypeForTRex.TAFS,
+            "TLARS":      tsn.TSolverType.TLARS,
+            "TLASSO":     tsn.TSolverType.TLASSO,
+            "TENET":      tsn.TSolverType.TENET,
+            "TSTEPWISE":  tsn.TSolverType.TSTEPWISE,
+            "TSTAGEWISE": tsn.TSolverType.TSTAGEWISE,
+            "TOMP":       tsn.TSolverType.TOMP,
+            "TGP":        tsn.TSolverType.TGP,
+            "TACGP":      tsn.TSolverType.TACGP,
+            "TMP":        tsn.TSolverType.TMP,
+            "TNCGMP":     tsn.TSolverType.TNCGMP,
+            "TOOLS":      tsn.TSolverType.TOOLS,
+            "TAFS":       tsn.TSolverType.TAFS,
         }
     return _SOLVER_MAP
 
@@ -314,64 +270,65 @@ def _get_solver_map():
 def _get_lloop_map():
     global _LLOOP_MAP
     if _LLOOP_MAP is None:
-        import trexselector as trex
+        import trexselector as tsn
         _LLOOP_MAP = {
-            "STANDARD":             trex.LLoopStrategy.STANDARD,
-            "HCONCAT":              trex.LLoopStrategy.HCONCAT,
-            "PERMUTATION":          trex.LLoopStrategy.PERMUTATION,
-            "PERMUTATION_SEEDED": trex.LLoopStrategy.PERMUTATION_SEEDED,
-            "SEEDED":             trex.LLoopStrategy.SEEDED,
-            "SKIPL":                trex.LLoopStrategy.SKIPL,
+            "STANDARD":             tsn.LLoopStrategy.STANDARD,
+            "HCONCAT":              tsn.LLoopStrategy.HCONCAT,
+            "PERMUTATION":          tsn.LLoopStrategy.PERMUTATION,
+            "PERMUTATION_SEEDED": tsn.LLoopStrategy.PERMUTATION_SEEDED,
+            "SEEDED":             tsn.LLoopStrategy.SEEDED,
+            "SKIPL":                tsn.LLoopStrategy.SKIPL,
         }
     return _LLOOP_MAP
 
 
 def _make_dummy_distribution(spec):
     """
-    Build a trex.DummyDistribution from a plain (picklable) spec dict.
+    Build a tsn.DummyDistribution from a plain (picklable) spec dict.
 
     spec: {"type": <name>, <optional distribution-specific parameters>}
-    Types and parameters mirror R's trex_dummy_distribution():
-        Normal, Rademacher, Mammen                       — no parameters
-        Uniform(a), StudentT(df), UniformSphere(dim),
-        ConstrainedSparseRademacher(s), Triangle(a, b, c),
-        Laplace/Gumbel/Logistic(location, scale)
+    Types are the enumerator names of DummyDistribution.Type, as R's
+    trex_dummy_distribution() takes them:
+        NORMAL, RADEMACHER, MAMMEN                       — no parameters
+        UNIFORM(a), STUDENT_T(df), UNIFORM_SPHERE(dim),
+        CONSTRAINED_SPARSE_RADEMACHER(s), TRIANGLE(a, b, c),
+        LAPLACE/GUMBEL/LOGISTIC(location, scale)
     Omitted parameters use the binding's unit-variance defaults.
     """
-    import trexselector as trex
-    D = trex.DummyDistribution
+    import trexselector as tsn
+    D = tsn.DummyDistribution
     t = spec["type"]
-    if t == "Normal":
+    if t == "NORMAL":
         return D.normal()
-    if t == "Uniform":
+    if t == "UNIFORM":
         return D.uniform(**{k: spec[k] for k in ("a",) if k in spec})
-    if t == "Rademacher":
+    if t == "RADEMACHER":
         return D.rademacher()
-    if t == "StudentT":
+    if t == "STUDENT_T":
         return D.student_t(**{k: spec[k] for k in ("df",) if k in spec})
-    if t == "Laplace":
+    if t == "LAPLACE":
         return D.laplace(**{k: spec[k] for k in ("location", "scale") if k in spec})
-    if t == "Gumbel":
+    if t == "GUMBEL":
         return D.gumbel(**{k: spec[k] for k in ("location", "scale") if k in spec})
-    if t == "Triangle":
+    if t == "TRIANGLE":
         return D.triangle(**{k: spec[k] for k in ("a", "b", "c") if k in spec})
-    if t == "UniformSphere":
+    if t == "UNIFORM_SPHERE":
         return D.uniform_sphere(**{k: spec[k] for k in ("dim",) if k in spec})
-    if t == "Mammen":
+    if t == "MAMMEN":
         return D.mammen()
-    if t == "ConstrainedSparseRademacher":
+    if t == "CONSTRAINED_SPARSE_RADEMACHER":
         return D.constrained_sparse_rademacher(spec["s"])
-    if t == "Logistic":
+    if t == "LOGISTIC":
         return D.logistic(**{k: spec[k] for k in ("location", "scale") if k in spec})
     raise ValueError(f"Unknown dummy distribution type: {t!r}")
 
 
 def _make_trex_ctrl_from_dict(d):
     """
-    Build a TRexControlParameter from a flat dict.
+    Build a TRexControl from a flat dict.
 
-    DIVERGENCE-SAFE by construction: it starts from ``trex.TRexControlParameter()``
-    — whose field defaults are *identical* to the C++ ``TRexControlParameter``
+    DIVERGENCE-SAFE by construction: it starts from ``tsn.TRexControl()``
+    — whose field defaults are *identical* to the C++ ``TRexControl``
     struct (verified field-by-field) — and overrides a field ONLY when the dict
     supplies a non-None value. A missing or None key therefore keeps the
     C++/binding default; the helper never substitutes a Python-specific fallback
@@ -379,31 +336,34 @@ def _make_trex_ctrl_from_dict(d):
 
     In particular, a missing/None ``tloop_stagnation_stop`` preserves the
     tri-state AUTO (``std::nullopt``) that the C++ demos 04/05 rely on (resolved
-    per solver family in the selector) — the previous ``bool(...)`` coercion
-    could not represent AUTO and forced it to False.
+    per solver family in the selector) — a ``bool(...)`` coercion cannot
+    represent AUTO and would force it to False.
 
     Called inside worker processes — the object is never sent across a process
     boundary (only the flat dict is pickled).
 
     Keys recognised (all optional except solver_name):
         solver_name, lambda2, rho_afs, ncgmp_variant,
-        K, max_dummy_multiplier, use_max_T_stop, opt_threshold,
+        K, max_dummy_multiplier, use_max_T_stop, opt_thresh,
         lloop_strategy, tloop_stagnation_stop, tloop_max_stagnant_steps,
         parallel_rnd_experiments, max_inner_threads, use_memory_mapping,
         dummy_distribution (a spec dict for _make_dummy_distribution).
+
+    tFDR, seed and verbose are fields of the control as well; the callers
+    set them on the returned control.
     """
-    import trexselector as trex
+    import trexselector as tsn
     solver_map = _get_solver_map()
     lloop_map  = _get_lloop_map()
 
-    ctrl = trex.TRexControlParameter()   # defaults == C++ struct defaults
+    ctrl = tsn.TRexControl()   # defaults == C++ struct defaults
 
     # (dict key, ctrl attribute, cast) — applied only when present and not None.
     scalar_fields = (
         ("K",                        "K",                        int),
         ("max_dummy_multiplier",     "max_dummy_multiplier",     int),
         ("use_max_T_stop",           "use_max_T_stop",           bool),
-        ("opt_threshold",            "opt_threshold",            float),
+        ("opt_thresh",               "opt_thresh",               float),
         ("tloop_stagnation_stop",    "tloop_stagnation_stop",    bool),
         ("tloop_max_stagnant_steps", "tloop_max_stagnant_steps", int),
         ("parallel_rnd_experiments", "parallel_rnd_experiments", bool),
@@ -443,7 +403,7 @@ def _trial_worker(args):
         n, p, s, snr, amplitude, fixed_support (list or None), rnd_coef,
         mc, trial_seed, tFDR, track_L_T, seeded_selector,
         solver_name, lambda2, rho_afs, ncgmp_variant,
-        K, max_dummy_multiplier, use_max_T_stop, opt_threshold,
+        K, max_dummy_multiplier, use_max_T_stop, opt_thresh,
         tloop_stagnation_stop, tloop_max_stagnant_steps, lloop_strategy,
         parallel_rnd_experiments, use_memory_mapping.
     """
@@ -457,7 +417,8 @@ def _trial_worker(args):
     track_L_T  = args.get("track_L_T", False)
     seeded     = args.get("seeded_selector", False)
 
-    import trexselector as trex
+    import trexselector as tsn
+    from trexselector import metrics
 
     # Resolve support
     if fixed_supp is None:
@@ -476,29 +437,25 @@ def _trial_worker(args):
 
     dat  = dgp_gauss_snr(n, p, support, coefs=coefs, snr=snr, seed=trial_seed)
     ctrl = _make_trex_ctrl_from_dict(args)
+    ctrl.tFDR = tFDR
+    # Hardware entropy per trial by default; a fixed integer seed shared by all
+    # trials would correlate the dummies across trials (mirrors R's seed=-1L).
+    # seeded_selector uses the trial seed instead, distinct per trial and
+    # reproducible (mirrors the C++ seeded_selector flag).
+    ctrl.seed = int(trial_seed) if seeded else -1
+    ctrl.verbose = False
 
     # TRexSelector expects Fortran-contiguous (column-major) X
-    sel = trex.TRexSelector(
-        np.asfortranarray(dat["X"]),
-        dat["y"],
-        tFDR=tFDR,
-        trex_control=ctrl,
-        # Hardware entropy per trial by default; a fixed integer seed shared by all
-        # trials would correlate the dummies across trials (mirrors R's seed=-1L).
-        # seeded_selector uses the trial seed instead, distinct per trial and
-        # reproducible (mirrors the C++ seeded_selector flag).
-        seed=int(trial_seed) if seeded else -1,
-        verbose=False,
-    )
+    sel = tsn.TRexSelector(np.asfortranarray(dat["X"]), dat["y"], ctrl)
     sel.select()
 
     support_list = support.tolist()
-    fdp = compute_fdp(sel.selected_indices, support_list)
-    tpp = compute_tpp(sel.selected_indices, support_list)
+    fdp = metrics.fdp(sel.selected_indices, support_list)
+    tpp = metrics.tpp(sel.selected_indices, support_list)
 
     out = {"fdp": fdp, "tpp": tpp}
     if track_L_T:
-        out["L"] = sel.L
+        out["L"] = sel.dummy_multiplier_L
         out["T"] = sel.T_stop
     return out
 
@@ -767,7 +724,8 @@ def _trial_worker_full_mmap(args):
 
     Mirrors C++ Demo D (demo_trex_07_mc_sim_mmap.cpp):
       - Generates X in memory.
-      - Writes X to a per-trial temporary binary file via numpy_to_memmap().
+      - Writes X to a per-trial temporary binary file via
+        MemoryMappedMatrix.from_array().
       - Passes X_mmap.to_numpy() (a zero-copy mmap view) to TRexSelector.
       - Deletes the temporary file in a finally block — exception-safe RAII
         equivalent, mirrors C++ MmapFileGuard declared before SyntheticDataMapped.
@@ -781,8 +739,9 @@ def _trial_worker_full_mmap(args):
     will be set in the ctrl dict by the caller).
     """
     import tempfile
-    import trexselector as trex
-    from trexselector.utils import numpy_to_memmap
+    import trexselector as tsn
+    from trexselector import metrics
+    from trexselector.utils import MemoryMappedMatrix
 
     trial_seed = args["trial_seed"]
     n, p, s    = args["n"], args["p"], args["s"]
@@ -808,30 +767,23 @@ def _trial_worker_full_mmap(args):
 
     dat = dgp_gauss_snr(n, p, support, coefs=coefs, snr=snr, seed=trial_seed)
     ctrl = _make_trex_ctrl_from_dict(args)
+    ctrl.tFDR = tFDR
+    ctrl.seed = -1       # hardware entropy per trial — required for valid MC FDR estimates
+    ctrl.verbose = False
 
     # Create a unique per-trial temp file.
     # os.close(fd) releases the OS file descriptor immediately; the file
-    # path remains valid and numpy_to_memmap will re-open it for writing.
+    # path remains valid and from_array() re-opens it for writing.
     fd, mmap_path = tempfile.mkstemp(suffix=".bin")
     os.close(fd)
 
     try:
-        # Write Fortran-order X to the mmap file and get a zero-copy view.
-        # numpy_to_memmap calls np.asarray(data, dtype=np.float64) internally
-        # so we pass a plain C-order array and let it handle the conversion.
-        X_mmap = numpy_to_memmap(mmap_path, dat["X"])
+        # Write X to the mmap file (column-major on disk) and get a zero-copy view.
+        X_mmap = MemoryMappedMatrix.from_array(dat["X"], mmap_path)
 
         # X_mmap.to_numpy() returns a Fortran-contiguous float64 view backed
-        # by the mmap buffer; TRexSelector.__init__ calls
-        # np.asfortranarray(X, dtype=np.float64) which returns it unchanged.
-        sel = trex.TRexSelector(
-            X_mmap.to_numpy(),
-            dat["y"],
-            tFDR=tFDR,
-            trex_control=ctrl,
-            seed=-1,       # hardware entropy per trial — required for valid MC FDR estimates
-            verbose=False,
-        )
+        # by the mmap buffer, which the selector binds without a copy.
+        sel = tsn.TRexSelector(X_mmap.to_numpy(), dat["y"], ctrl)
         sel.select()
     finally:
         # Exception-safe cleanup — mirrors C++ RAII MmapFileGuard dtor.
@@ -845,12 +797,12 @@ def _trial_worker_full_mmap(args):
             pass  # already deleted or never created — not a fatal error
 
     support_list = support.tolist()
-    fdp = compute_fdp(sel.selected_indices, support_list)
-    tpp = compute_tpp(sel.selected_indices, support_list)
+    fdp = metrics.fdp(sel.selected_indices, support_list)
+    tpp = metrics.tpp(sel.selected_indices, support_list)
 
     out = {"fdp": fdp, "tpp": tpp}
     if track_L_T:
-        out["L"] = sel.L
+        out["L"] = sel.dummy_multiplier_L
         out["T"] = sel.T_stop
     return out
 

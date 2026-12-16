@@ -13,7 +13,7 @@
 #           solver run with normalize=False, intercept=False.
 #   Demo 3: Serialization & warm start — save a partial path, reload,
 #           continue, and compare against a reference run.
-#   Demo 4: Memory-mapped X/D/y via numpy_to_memmap.
+#   Demo 4: Memory-mapped X/D/y via MemoryMappedMatrix.from_array.
 #           (cpp generates p = 500,000 on disk; scaled to p = 5,000 here.)
 #
 # ==============================================================================
@@ -23,15 +23,14 @@ import sys
 
 import numpy as np
 
+from trexselector import metrics
 from trexselector.ml_methods import LpNormScaler, NormType
-from trexselector.tsolvers.ad import SolverOptions
-from trexselector.tsolvers.ad.lars_based import TLASSO_Solver
+from trexselector.tsolvers.ad import TSolverOptions
+from trexselector.tsolvers.ad.lars_based import TSolverLASSO
 from trexselector.utils import (
-    compute_fdp,
-    compute_tpp,
+    MemoryMappedMatrix,
     get_max_threads,
     get_num_threads,
-    numpy_to_memmap,
     set_num_threads,
 )
 
@@ -41,7 +40,7 @@ for _p in (_THIS_DIR, _PARENT_DIR):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from ts_demo_utils import (
+from ts_demo_utils import (  # noqa: E402
     PartSelection,
     PathRecorder,
     display_path,
@@ -74,14 +73,14 @@ def demo_early_stopping(high_dim, rnd_coef, T_stop):
     X, D, y = gen_synthetic_data(n, p, num_dummies, true_support, true_coefs,
                                  snr, seed=42)
 
-    solver = TLASSO_Solver(X, D, y, SolverOptions(normalize=True, intercept=True, verbose=True))
-    solver.executeStep(T_stop, early_stop=True)
+    solver = TSolverLASSO(X, D, y, TSolverOptions(normalize=True, intercept=True, verbose=True))
+    solver.execute_step(T_stop, early_stop=True)
 
     print_selection(solver, true_support)
     print_selection_quality(solver, true_support)
     print("\nT-LASSO Diagnostics:")
-    print(f"  Removals: {solver.getNumRemovals()}")
-    print(f"  Cycling ratio: {solver.getCyclingRatio():.4f}")
+    print(f"  Removals: {solver.get_num_removals()}")
+    print(f"  Cycling ratio: {solver.get_cycling_ratio():.4f}")
     print("\n")
 
 
@@ -118,16 +117,16 @@ def demo_with_external_normalizer(high_dim, rnd_coef, T_stop):
 
     y -= y.mean()
 
-    solver = TLASSO_Solver(
+    solver = TSolverLASSO(
         X, D, y,
-        SolverOptions(normalize=False, intercept=False, verbose=True))
-    solver.executeStep(T_stop, early_stop=True)
+        TSolverOptions(normalize=False, intercept=False, verbose=True))
+    solver.execute_step(T_stop, early_stop=True)
 
     print_selection(solver, true_support)
     print_selection_quality(solver, true_support)
     print("\nT-LASSO Diagnostics:")
-    print(f"  Removals: {solver.getNumRemovals()}")
-    print(f"  Cycling ratio: {solver.getCyclingRatio():.4f}")
+    print(f"  Removals: {solver.get_num_removals()}")
+    print(f"  Cycling ratio: {solver.get_cycling_ratio():.4f}")
     print("\n")
 
 
@@ -158,11 +157,10 @@ def demo_serialization():
     # ordered float64 arrays are shared, not copied). A solver constructed
     # with normalize=True / intercept=True is a WRITER that preprocesses them
     # in place, so three writers would center and scale the data three times,
-    # which moves it by rounding and made the paths differ (the 2026-09-25
-    # finding; a second writer on a held buffer raises since the library's
-    # in-place contract). So: the statistics live in the scalers, the solvers
-    # run as constructed (normalize=False, intercept=False), no copies,
-    # bit-identical paths.
+    # which moves it by rounding and makes the paths differ. Under the
+    # library's in-place contract a second writer on a held buffer raises.
+    # So: the statistics live in the scalers, the solvers run as constructed
+    # (normalize=False, intercept=False), no copies, bit-identical paths.
     l2scaler_X = LpNormScaler(NormType.L2, center=True)
     l2scaler_X.fit_transform_inplace(X)
     l2scaler_D = LpNormScaler(NormType.L2, center=True)
@@ -171,21 +169,21 @@ def demo_serialization():
     y -= y_mean
 
     # Reference solver: run until T_stop_final.
-    solver_ref = TLASSO_Solver(
+    solver_ref = TSolverLASSO(
         X, D, y,
-        SolverOptions(normalize=False, intercept=False, verbose=False))
-    solver_ref.executeStep(T_stop_final, early_stop=True)
-    print(f"\u2713 Reference completed with {solver_ref.getNumSteps()} steps\n")
+        TSolverOptions(normalize=False, intercept=False, verbose=False))
+    solver_ref.execute_step(T_stop_final, early_stop=True)
+    print(f"\u2713 Reference completed with {solver_ref.get_num_steps()} steps\n")
 
     # relative to the working directory, so the logs carry no machine path
     filename = os.path.relpath(os.path.join(_THIS_DIR, "tlasso_checkpoint.bin"))
 
     # STEP 1: Run partial path and save checkpoint.
-    solver1 = TLASSO_Solver(
+    solver1 = TSolverLASSO(
         X, D, y,
-        SolverOptions(normalize=False, intercept=False, verbose=False))
-    solver1.executeStep(T_stop_partial, early_stop=True)
-    print(f"Checkpoint at partial stop: {solver1.getNumSteps()} steps")
+        TSolverOptions(normalize=False, intercept=False, verbose=False))
+    solver1.execute_step(T_stop_partial, early_stop=True)
+    print(f"Checkpoint at partial stop: {solver1.get_num_steps()} steps")
     solver1.save(filename)
     print(f"\u2713 Checkpoint saved at '{os.path.basename(filename)}'")
 
@@ -194,24 +192,24 @@ def demo_serialization():
     # load(filename, X, D)); the constructor re-binds the data views. The
     # receiving solver is a reader on the pre-scaled data, the state the
     # checkpoint was saved in.
-    solver2 = TLASSO_Solver(
+    solver2 = TSolverLASSO(
         X, D, y,
-        SolverOptions(normalize=False, intercept=False, verbose=False))
+        TSolverOptions(normalize=False, intercept=False, verbose=False))
     solver2.load(filename)
-    print(f"Loaded from checkpoint: {solver2.getNumSteps()} steps")
-    solver2.executeStep(T_stop_final, early_stop=True)
+    print(f"Loaded from checkpoint: {solver2.get_num_steps()} steps")
+    solver2.execute_step(T_stop_final, early_stop=True)
 
     print("\nCOMPARISON:")
-    print(f"Reference steps: {solver_ref.getNumSteps()}")
-    print(f"Reloaded steps:  {solver2.getNumSteps()}")
-    print(f"RSS diff:   {abs(solver_ref.getRSS()[-1] - solver2.getRSS()[-1]):g}")
-    print(f"R2 diff:    {abs(solver_ref.getR2()[-1] - solver2.getR2()[-1]):g}")
-    paths_match = solver_ref.getActions() == solver2.getActions()
+    print(f"Reference steps: {solver_ref.get_num_steps()}")
+    print(f"Reloaded steps:  {solver2.get_num_steps()}")
+    print(f"RSS diff:   {abs(solver_ref.get_rss()[-1] - solver2.get_rss()[-1]):g}")
+    print(f"R2 diff:    {abs(solver_ref.get_r2()[-1] - solver2.get_r2()[-1]):g}")
+    paths_match = solver_ref.get_actions() == solver2.get_actions()
     print("\u2713 Paths match" if paths_match else "\u2717 Paths differ!")
 
     print("\nT-LASSO Diagnostics:")
-    print(f"  Removals: {solver2.getNumRemovals()}")
-    print(f"  Cycling ratio: {solver2.getCyclingRatio():.4f}")
+    print(f"  Removals: {solver2.get_num_removals()}")
+    print(f"  Cycling ratio: {solver2.get_cycling_ratio():.4f}")
 
     # Give the data back (the statistics are in the scalers)
     l2scaler_X.inverse_transform_inplace(X)
@@ -251,24 +249,24 @@ def demo_memory_mapped(high_dim, rnd_coef, T_stop):
     try:
         # Write X/D/y to disk (cpp: SyntheticDataMapped) and drop the
         # in-memory copies; the solver reads the zero-copy mmap views.
-        X_mmap = numpy_to_memmap(X_file, X)
-        D_mmap = numpy_to_memmap(D_file, D)
-        y_mmap = numpy_to_memmap(y_file, np.asfortranarray(y.reshape(-1, 1)))
+        X_mmap = MemoryMappedMatrix.from_array(X, X_file)
+        D_mmap = MemoryMappedMatrix.from_array(D, D_file)
+        y_mmap = MemoryMappedMatrix.from_array(np.asfortranarray(y.reshape(-1, 1)), y_file)
         del X, D
         print("\u2713 Data generated on disk\n")
 
         print("Running T-LASSO on memory-mapped data...")
-        solver = TLASSO_Solver(
+        solver = TSolverLASSO(
             X_mmap.to_numpy(), D_mmap.to_numpy(), y_mmap.to_numpy(),
-            SolverOptions(normalize=True, intercept=True, verbose=True))
-        solver.executeStep(T_stop, early_stop=True)
+            TSolverOptions(normalize=True, intercept=True, verbose=True))
+        solver.execute_step(T_stop, early_stop=True)
         print("\u2713 T-LASSO completed\n")
 
         print_selection(solver, true_support)
         print_selection_quality(solver, true_support)
         print("\nT-LASSO Diagnostics:")
-        print(f"  Removals: {solver.getNumRemovals()}")
-        print(f"  Cycling ratio: {solver.getCyclingRatio():.4f}")
+        print(f"  Removals: {solver.get_num_removals()}")
+        print(f"  Cycling ratio: {solver.get_cycling_ratio():.4f}")
     finally:
         print("\nCleaning up files...")
         for f in (X_file, D_file, y_file):
@@ -304,22 +302,22 @@ def demo_terminated_paths():
     X, D, y = gen_synthetic_data(n, p, num_dummies, true_support, true_coefs,
                                  snr, seed=42)
 
-    # One solver object; every executeStep() call continues its path
-    solver = TLASSO_Solver(
+    # One solver object; every execute_step() call continues its path
+    solver = TSolverLASSO(
         X, D, y,
-        SolverOptions(normalize=True, intercept=True, verbose=False))
+        TSolverOptions(normalize=True, intercept=True, verbose=False))
 
     recorder = PathRecorder("tlasso_terminated_paths", output_dir(_THIS_DIR))
     for T_stop in T_stops:
-        solver.executeStep(T_stop, early_stop=True)
+        solver.execute_step(T_stop, early_stop=True)
         recorder.record(solver, T_stop)
 
-        selected = solver.getActivePredictorIndices()
-        print(f"T_stop = {T_stop}: steps = {solver.getNumSteps():2d}, "
+        selected = solver.get_active_predictor_indices()
+        print(f"T_stop = {T_stop}: steps = {solver.get_num_steps():2d}, "
               f"predictors = {len(selected):2d}, "
-              f"dummies = {len(solver.getActiveDummyIndices())}, "
-              f"FDP = {compute_fdp(selected, true_support):.3f}, "
-              f"TPP = {compute_tpp(selected, true_support):.3f}")
+              f"dummies = {len(solver.get_active_dummy_indices())}, "
+              f"FDP = {metrics.fdp(selected, true_support):.3f}, "
+              f"TPP = {metrics.tpp(selected, true_support):.3f}")
 
     print_selection(solver, true_support)
 

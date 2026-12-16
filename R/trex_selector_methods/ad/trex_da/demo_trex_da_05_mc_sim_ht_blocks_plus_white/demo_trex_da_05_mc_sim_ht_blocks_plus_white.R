@@ -9,8 +9,8 @@
 # Active variables (s = M = 5, one per AR block) lie in the heavy-tailed AR part.
 #
 # Outer loops: h_noise in {FALSE ("s1_Gauss"), TRUE ("s2_Heavy")} and linkage
-# in {Single, Complete, Average}. All 3 solvers (TLARS, TAFS, TOMP) run inside
-# each linkage iteration.
+# in {Single, Complete, Average}. All 4 solvers (TLARS, TAFS, TOMP,
+# TLARS_STAG) run inside each linkage iteration.
 #
 #   Part 1: SNR sweep      SNR in {0.1, ..., 5.0}.
 #   Part 2: rho sweep      rho in {0.0, ..., 0.9}.
@@ -112,7 +112,7 @@ part_1_snr_sweep <- function() {
                                 RHO, snr, h_noise),
                support = SUPPORT_BASE, s = M)
         },
-        list(method = "BT", hc_linkage = lnk), K,
+        list(da_method = "BT", hc_linkage = lnk), K,
         sprintf(paste0("HT+white SNR sweep  n=%d  p_total=%d  M=%d  Q=%d",
                        "  p_ar=%d  s=%d  rho=%s  nu=%s  noise=%s  linkage=%s"),
                 N, P_TOTAL, M, Q, P_AR_BASE, M, fmt_num(RHO), fmt_num(NU),
@@ -145,7 +145,7 @@ part_2_rho_sweep <- function() {
                                 rho, SNR, h_noise),
                support = SUPPORT_BASE, s = M)
         },
-        list(method = "BT", hc_linkage = lnk), K,
+        list(da_method = "BT", hc_linkage = lnk), K,
         sprintf(paste0("HT+white rho sweep  n=%d  p_total=%d  M=%d  Q=%d",
                        "  s=%d  SNR=%s  nu=%s  noise=%s  linkage=%s"),
                 N, P_TOTAL, M, Q, M, fmt_num(SNR), fmt_num(NU), scen$tag,
@@ -181,7 +181,7 @@ part_3_q_sweep <- function() {
       run_param_sweep(
         OUT_DIR, sprintf("da_ht_blocks_plus_white_Q_%s_%s", scen$tag, lnk),
         "Q", q_grid, NUM_MC, TFDR, BASE_SEED, default_solvers("+BT"),
-        make_dgp, list(method = "BT", hc_linkage = lnk), K,
+        make_dgp, list(da_method = "BT", hc_linkage = lnk), K,
         sprintf(paste0("HT+white Q sweep  n=%d  p_total=%d  M=%d  s=%d",
                        "  rho=%s  SNR=%s  nu=%s  p_ar=M*Q varies  noise=%s",
                        "  linkage=%s"),
@@ -218,7 +218,7 @@ part_4_m_sweep <- function() {
       run_param_sweep(
         OUT_DIR, sprintf("da_ht_blocks_plus_white_M_%s_%s", scen$tag, lnk),
         "M", m_grid, NUM_MC, TFDR, BASE_SEED, default_solvers("+BT"),
-        make_dgp, list(method = "BT", hc_linkage = lnk), K,
+        make_dgp, list(da_method = "BT", hc_linkage = lnk), K,
         sprintf(paste0("HT+white M sweep  n=%d  p_total=%d  Q=%d",
                        "  rho=%s  SNR=%s  nu=%s  p_ar=M*Q and s=M vary",
                        "  noise=%s  linkage=%s"),
@@ -246,7 +246,7 @@ part_5_tfdr_sweep <- function() {
   for (scen in SCENARIOS) {
     h_noise <- scen$h_noise
     for (lnk in LINKAGES) {
-      da_spec <- list(method = "BT", hc_linkage = lnk)
+      da_spec <- list(da_method = "BT", hc_linkage = lnk)
       solvers <- default_solvers("+BT")
       names_ <- vapply(solvers, `[[`, character(1L), "name")
       zero <- stats::setNames(

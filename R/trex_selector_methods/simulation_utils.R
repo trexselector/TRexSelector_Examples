@@ -147,46 +147,39 @@ plot_cormat <- function(cor_matrix) {
 
 
 # ==============================================================================
-# R6 API adapters (legacy TRexSelector -> TRexSelector)
+# Linkage names
 # ==============================================================================
 
-#' Map legacy lowercase HC linkage names to the R6 capitalized names.
-#'
-#' The R6 API also accepts lowercase, but capitalized names are used for clarity.
-#' Unknown / already-capitalized values are passed through unchanged.
+#' HC linkage name as the enumerator of trex_gvs_control(), e.g. "single" ->
+#' "SINGLE". The control takes any case, the upper case is used for clarity.
 cap_hc <- function(hc_dist) {
-  switch(hc_dist,
-         single   = "Single",
-         complete = "Complete",
-         average  = "Average",
-         wpgma    = "WPGMA",
-         hc_dist)
+  toupper(hc_dist)
 }
 
 
-# (The DA-TRex MC engine now lives in ad/trex_da/da_sim_common.R, sourced by the
-# trex_da demos directly — this file keeps only the GVS wrappers and the
-# generic output helpers.)
+# (The DA-TRex MC engine lives in ad/trex_da/da_sim_common.R, sourced by the
+# trex_da demos directly. This file holds the GVS wrappers and the generic
+# output helpers.)
 
 
 # ==============================================================================
 # GVS selector adapter
 # ==============================================================================
 
-#' Build and run a TRexGVSSelector with the given group-selection knobs.
+#' Build and run a trex_gvs_selector() with the given group-selection knobs.
 #'
 #' Centralizes the selector construction shared by every `.run_mc_*` GVS
-#' runner, so that solver / linkage / lambda_2 options are wired consistently.
+#' runner, so that solver / linkage / lambda2 options are wired consistently.
 #'
 #' @param X,y            Design matrix and response vector.
 #' @param tFDR,K         Target FDR and number of random experiments.
-#' @param GVS_type       GVS variant: "EN" or "IEN".
+#' @param gvs_type       GVS variant: "EN" or "IEN".
 #' @param corr_max       HAC clustering correlation threshold.
-#' @param hc_dist        HAC linkage (legacy lowercase; mapped via `cap_hc()`).
-#' @param en_solver      EN dummy solver: "TENET" or "TENET_AUG" (EN only;
-#'                       ignored by IEN).
-#' @param lambda2_method lambda_2 selection rule, e.g. "CV_1SE_CCD" / "CV_1SE_SVD".
-#' @param groups         Optional oracle group labels: a length-p integer vector
+#' @param hc_dist        HAC linkage, any case (mapped via `cap_hc()`).
+#' @param solver_type    EN solver: "TENET" or "TENET_AUG" (IEN runs
+#'                       "TIENET_AUG").
+#' @param lambda2_method lambda2 selection rule, e.g. "CV_1SE_CCD" / "CV_1SE_SVD".
+#' @param prior_groups   Optional oracle group labels: a length-p integer vector
 #'                       of contiguous 1-based cluster IDs (1..M). NULL (default)
 #'                       means groups are discovered from the data via HAC.
 #' @param seed           Selector seed; the MC loops pass the trial seed
@@ -197,42 +190,41 @@ cap_hc <- function(hc_dist) {
 #'                       NULL keeps the trex_gvs_control() default (0.8).
 #'
 #' @return The TRexGVSSelector object after `$select()` has been called.
-.gvs_select <- function(X, y, tFDR, K, GVS_type, corr_max,
+.gvs_select <- function(X, y, tFDR, K, gvs_type, corr_max,
                         hc_dist        = "single",
-                        en_solver      = "TENET",
+                        solver_type    = "TENET",
                         lambda2_method = "CV_1SE_CCD",
-                        groups         = NULL,
+                        prior_groups   = NULL,
                         seed           = -1L,
                         cv_seed        = -1L,
                         cv_dfmax_ratio = NULL) {
+  # Every base field of the cpp make_gvs_trex_control() is set explicitly, so
+  # no R default (AUTO stagnation off for TLARS) can diverge from the reference.
   gvs_args <- list(
-    gvs_type       = GVS_type,
-    corr_max       = corr_max,
-    hc_linkage     = cap_hc(hc_dist),
-    en_solver      = en_solver,
-    lambda2_method = lambda2_method,
-    cv_seed        = cv_seed
+    tFDR                     = tFDR,
+    gvs_type                 = gvs_type,
+    corr_max                 = corr_max,
+    hc_linkage               = cap_hc(hc_dist),
+    lambda2_method           = lambda2_method,
+    cv_seed                  = cv_seed,
+    solver_type              = solver_type,
+    K                        = K,
+    max_dummy_multiplier     = 10,
+    use_max_T_stop           = TRUE,
+    lloop_strategy           = "HCONCAT",
+    tloop_stagnation_stop    = TRUE,
+    tloop_max_stagnant_steps = 5,
+    use_memory_mapping       = FALSE,
+    seed                     = as.integer(seed),
+    verbose                  = FALSE
   )
-  if (!is.null(groups)) gvs_args$groups <- groups
+  # IEN runs TIENET_AUG, as the cpp helper (the default TENET reads as TIENET)
+  if (toupper(gvs_type) == "IEN") gvs_args$solver_type <- "TIENET_AUG"
+  if (!is.null(prior_groups)) gvs_args$prior_groups <- prior_groups
   if (!is.null(cv_dfmax_ratio)) gvs_args$cv_dfmax_ratio <- cv_dfmax_ratio
 
-  # The TIENET_AUG-labeled rows run the augmented IEN solver, matching the
-  # cpp/Python reference; with the plain "TLARS" base solver the current
-  # library would silently route the IEN path to the native TIENET instead.
-  base_solver <- if (identical(GVS_type, "IEN")) "TIENET_AUG" else "TLARS"
-
-  # Every field of the cpp make_gvs_trex_control() is set explicitly, so no
-  # R default (AUTO stagnation off for TLARS) can diverge from the reference.
-  ctrl <- TRexSelector::trex_control(
-    solver = base_solver, K = K, max_dummy_multiplier = 10,
-    use_max_T_stop = TRUE, lloop_strategy = "HCONCAT",
-    tloop_stagnation_stop = TRUE, tloop_max_stagnant_steps = 5,
-    use_memory_mapping = FALSE
-  )
-  sel <- TRexSelector::TRexGVSSelector$new(
-    X, y, tFDR = tFDR, seed = as.integer(seed), verbose = FALSE,
-    gvs_control = do.call(TRexSelector::trex_gvs_control, gvs_args),
-    control     = ctrl
+  sel <- TRexSelector::trex_gvs_selector(
+    X, y, do.call(TRexSelector::trex_gvs_control, gvs_args)
   )
   sel$select()
   sel
@@ -247,7 +239,7 @@ cap_hc <- function(hc_dist) {
 #' MC runner for the Hastie (Zou & Hastie 2005) DGP with trex+GVS.
 #'
 #' Each trial generates data via `dgp_hastie_snr(n, p, snr, sd_x, seed)` and
-#' applies `TRexSelector::trex()` with `method = "trex+GVS"`.
+#' applies `trex_gvs_selector()`.
 #'
 #' @param n,p         Data dimensions.
 #' @param snr         Target signal-to-noise ratio.
@@ -256,7 +248,7 @@ cap_hc <- function(hc_dist) {
 #' @param K           Number of random experiments per selector run.
 #' @param num_MC      Number of Monte Carlo trials.
 #' @param seed        Base RNG seed; trial k uses seed + k - 1.
-#' @param GVS_type    GVS variant: "EN" or "IEN".
+#' @param gvs_type    GVS variant: "EN" or "IEN".
 #' @param corr_max    HAC clustering threshold passed to trex.
 #' @param hc_dist     HAC linkage type (default "single").
 #' @param cv_dfmax_ratio Support cap of the CV lambda1 path (NULL: library default).
@@ -272,10 +264,10 @@ cap_hc <- function(hc_dist) {
   K,
   num_MC,
   seed,
-  GVS_type,
+  gvs_type,
   corr_max,
   hc_dist  = "single",
-  en_solver      = "TENET",
+  solver_type    = "TENET",
   lambda2_method = "CV_1SE_CCD",
   cv_dfmax_ratio = NULL,
   n_cores  = num_cores
@@ -284,13 +276,13 @@ cap_hc <- function(hc_dist) {
     trial_seed <- seed + mc - 1L
     dat <- dgp_hastie_snr(n = n, p = p, snr = snr, sd_x = sd_x,
                           seed = trial_seed)
-    sel <- .gvs_select(dat$X, dat$y, tFDR, K, GVS_type, corr_max,
-                       hc_dist, en_solver, lambda2_method,
+    sel <- .gvs_select(dat$X, dat$y, tFDR, K, gvs_type, corr_max,
+                       hc_dist, solver_type, lambda2_method,
                        seed = trial_seed, cv_seed = trial_seed,
                        cv_dfmax_ratio = cv_dfmax_ratio)
     ts <- which(dat$beta != 0)
-    c(FDP = TRexSelector::trex_fdp(sel$selected_indices, ts),
-      TPP = TRexSelector::trex_tpp(sel$selected_indices, ts))
+    c(FDP = TRexSelector::metric_fdp(sel$selected_indices, ts),
+      TPP = TRexSelector::metric_tpp(sel$selected_indices, ts))
   }
 
   # One resumable grid cell: restored from the cell cache after a restart. The
@@ -332,9 +324,9 @@ cap_hc <- function(hc_dist) {
   K,
   num_MC,
   seed,
-  GVS_type,
+  gvs_type,
   corr_max,
-  en_solver      = "TENET",
+  solver_type    = "TENET",
   lambda2_method = "CV_1SE_CCD",
   oracle   = FALSE,
   cv_dfmax_ratio = NULL,
@@ -344,17 +336,17 @@ cap_hc <- function(hc_dist) {
     trial_seed <- seed + mc - 1L
     dat <- dgp_hastie_snr(n = n, p = p, snr = snr, sd_x = sd_x,
                           seed = trial_seed)
-    sel <- .gvs_select(dat$X, dat$y, tFDR, K, GVS_type, corr_max,
-                       "single", en_solver, lambda2_method,
-                       groups = if (oracle) dat$prior_groups else NULL,
+    sel <- .gvs_select(dat$X, dat$y, tFDR, K, gvs_type, corr_max,
+                       "single", solver_type, lambda2_method,
+                       prior_groups = if (oracle) dat$prior_groups else NULL,
                        seed = trial_seed, cv_seed = trial_seed,
                        cv_dfmax_ratio = cv_dfmax_ratio)
     si <- sel$selected_indices
     ts <- which(dat$beta != 0)
-    c(FDP = TRexSelector::trex_fdp(si, ts),
-      TPP = TRexSelector::trex_tpp(si, ts),
+    c(FDP = TRexSelector::metric_fdp(si, ts),
+      TPP = TRexSelector::metric_tpp(si, ts),
       .gvs_group_rates(si, dat$prior_groups, ts),
-      n_groups = sum(table(sel$groups) >= 2L))
+      n_groups = sum(table(sel$assigned_groups) >= 2L))
   }
 
   args <- mget(setdiff(names(formals(sys.function())), "n_cores"), envir = environment())
@@ -375,7 +367,7 @@ cap_hc <- function(hc_dist) {
 #' MC runner for the scattered-grouped DGP with trex+GVS.
 #'
 #' Each trial generates data via `dgp_scattered_grouped_snr()` and applies
-#' `TRexSelector::trex()` with `method = "trex+GVS"`.
+#' `trex_gvs_selector()`.
 #' Group indices are re-randomised each trial (controlled by trial_seed).
 #'
 #' @param n,p         Data dimensions.
@@ -387,7 +379,7 @@ cap_hc <- function(hc_dist) {
 #' @param K           Number of random experiments per selector run.
 #' @param num_MC      Number of Monte Carlo trials.
 #' @param seed        Base RNG seed; trial k uses seed + k - 1.
-#' @param GVS_type    GVS variant: "EN" or "IEN".
+#' @param gvs_type    GVS variant: "EN" or "IEN".
 #' @param corr_max    HAC clustering threshold passed to trex.
 #' @param hc_dist     HAC linkage type (default "single").
 #' @param n_cores     Number of parallel cores (default num_cores).
@@ -404,10 +396,10 @@ cap_hc <- function(hc_dist) {
   K,
   num_MC,
   seed,
-  GVS_type,
+  gvs_type,
   corr_max,
   hc_dist  = "single",
-  en_solver      = "TENET",
+  solver_type    = "TENET",
   lambda2_method = "CV_1SE_CCD",
   cv_dfmax_ratio = NULL,
   n_cores  = num_cores
@@ -423,13 +415,13 @@ cap_hc <- function(hc_dist) {
       group_size = group_size,
       seed       = trial_seed
     )
-    sel <- .gvs_select(dat$X, dat$y, tFDR, K, GVS_type, corr_max,
-                       hc_dist, en_solver, lambda2_method,
+    sel <- .gvs_select(dat$X, dat$y, tFDR, K, gvs_type, corr_max,
+                       hc_dist, solver_type, lambda2_method,
                        seed = trial_seed, cv_seed = trial_seed,
                        cv_dfmax_ratio = cv_dfmax_ratio)
     ts <- which(dat$beta != 0)
-    c(FDP = TRexSelector::trex_fdp(sel$selected_indices, ts),
-      TPP = TRexSelector::trex_tpp(sel$selected_indices, ts))
+    c(FDP = TRexSelector::metric_fdp(sel$selected_indices, ts),
+      TPP = TRexSelector::metric_tpp(sel$selected_indices, ts))
   }
 
   # One resumable grid cell: restored from the cell cache after a restart. The
@@ -471,10 +463,10 @@ cap_hc <- function(hc_dist) {
   K,
   num_MC,
   seed,
-  GVS_type,
+  gvs_type,
   corr_max,
   hc_dist  = "single",
-  en_solver      = "TENET",
+  solver_type    = "TENET",
   lambda2_method = "CV_1SE_CCD",
   cv_dfmax_ratio = NULL,
   n_cores  = num_cores
@@ -483,13 +475,13 @@ cap_hc <- function(hc_dist) {
     trial_seed <- seed + mc - 1L
     dat <- dgp_mixed_blocks_snr(n = n, p = p, snr = snr, sd_x = sd_x,
                                 seed = trial_seed)
-    sel <- .gvs_select(dat$X, dat$y, tFDR, K, GVS_type, corr_max,
-                       hc_dist, en_solver, lambda2_method,
+    sel <- .gvs_select(dat$X, dat$y, tFDR, K, gvs_type, corr_max,
+                       hc_dist, solver_type, lambda2_method,
                        seed = trial_seed, cv_seed = trial_seed,
                        cv_dfmax_ratio = cv_dfmax_ratio)
     ts <- which(dat$beta != 0)
-    c(FDP = TRexSelector::trex_fdp(sel$selected_indices, ts),
-      TPP = TRexSelector::trex_tpp(sel$selected_indices, ts))
+    c(FDP = TRexSelector::metric_fdp(sel$selected_indices, ts),
+      TPP = TRexSelector::metric_tpp(sel$selected_indices, ts))
   }
 
   # One resumable grid cell: restored from the cell cache after a restart. The
@@ -531,10 +523,10 @@ cap_hc <- function(hc_dist) {
   K,
   num_MC,
   seed,
-  GVS_type,
+  gvs_type,
   corr_max,
   hc_dist  = "single",
-  en_solver      = "TENET",
+  solver_type    = "TENET",
   lambda2_method = "CV_1SE_CCD",
   cv_dfmax_ratio = NULL,
   n_cores  = num_cores
@@ -543,13 +535,13 @@ cap_hc <- function(hc_dist) {
     trial_seed <- seed + mc - 1L
     dat <- dgp_neg_traps_snr(n = n, p = p, snr = snr, sd_x = sd_x,
                              seed = trial_seed)
-    sel <- .gvs_select(dat$X, dat$y, tFDR, K, GVS_type, corr_max,
-                       hc_dist, en_solver, lambda2_method,
+    sel <- .gvs_select(dat$X, dat$y, tFDR, K, gvs_type, corr_max,
+                       hc_dist, solver_type, lambda2_method,
                        seed = trial_seed, cv_seed = trial_seed,
                        cv_dfmax_ratio = cv_dfmax_ratio)
     ts <- which(dat$beta != 0)
-    c(FDP = TRexSelector::trex_fdp(sel$selected_indices, ts),
-      TPP = TRexSelector::trex_tpp(sel$selected_indices, ts))
+    c(FDP = TRexSelector::metric_fdp(sel$selected_indices, ts),
+      TPP = TRexSelector::metric_tpp(sel$selected_indices, ts))
   }
 
   # One resumable grid cell: restored from the cell cache after a restart. The
@@ -594,11 +586,11 @@ cap_hc <- function(hc_dist) {
   K,
   num_MC,
   seed,
-  GVS_type,
+  gvs_type,
   corr_max,
   hc_dist  = "single",
   df       = 3L,
-  en_solver      = "TENET",
+  solver_type    = "TENET",
   lambda2_method = "CV_1SE_CCD",
   cv_dfmax_ratio = NULL,
   n_cores  = num_cores
@@ -607,13 +599,13 @@ cap_hc <- function(hc_dist) {
     trial_seed <- seed + mc - 1L
     dat <- dgp_t3_equi_blocks_snr(n = n, p = p, snr = snr, rho = rho,
                                   df = df, seed = trial_seed)
-    sel <- .gvs_select(dat$X, dat$y, tFDR, K, GVS_type, corr_max,
-                       hc_dist, en_solver, lambda2_method,
+    sel <- .gvs_select(dat$X, dat$y, tFDR, K, gvs_type, corr_max,
+                       hc_dist, solver_type, lambda2_method,
                        seed = trial_seed, cv_seed = trial_seed,
                        cv_dfmax_ratio = cv_dfmax_ratio)
     ts <- which(dat$beta != 0)
-    c(FDP = TRexSelector::trex_fdp(sel$selected_indices, ts),
-      TPP = TRexSelector::trex_tpp(sel$selected_indices, ts))
+    c(FDP = TRexSelector::metric_fdp(sel$selected_indices, ts),
+      TPP = TRexSelector::metric_tpp(sel$selected_indices, ts))
   }
 
   # One resumable grid cell: restored from the cell cache after a restart. The
@@ -656,10 +648,10 @@ cap_hc <- function(hc_dist) {
   K,
   num_MC,
   seed,
-  GVS_type,
+  gvs_type,
   corr_max,
   hc_dist  = "single",
-  en_solver      = "TENET",
+  solver_type    = "TENET",
   lambda2_method = "CV_1SE_CCD",
   cv_dfmax_ratio = NULL,
   n_cores  = num_cores
@@ -668,13 +660,13 @@ cap_hc <- function(hc_dist) {
     trial_seed <- seed + mc - 1L
     dat <- dgp_ar1_blocks_snr(n = n, p = p, snr = snr, rho = rho,
                               seed = trial_seed)
-    sel <- .gvs_select(dat$X, dat$y, tFDR, K, GVS_type, corr_max,
-                       hc_dist, en_solver, lambda2_method,
+    sel <- .gvs_select(dat$X, dat$y, tFDR, K, gvs_type, corr_max,
+                       hc_dist, solver_type, lambda2_method,
                        seed = trial_seed, cv_seed = trial_seed,
                        cv_dfmax_ratio = cv_dfmax_ratio)
     ts <- which(dat$beta != 0)
-    c(FDP = TRexSelector::trex_fdp(sel$selected_indices, ts),
-      TPP = TRexSelector::trex_tpp(sel$selected_indices, ts))
+    c(FDP = TRexSelector::metric_fdp(sel$selected_indices, ts),
+      TPP = TRexSelector::metric_tpp(sel$selected_indices, ts))
   }
 
   # One resumable grid cell: restored from the cell cache after a restart. The
@@ -710,7 +702,7 @@ cap_hc <- function(hc_dist) {
 #' @param ar_coef   AR coefficient shared by AR(1) and ARMA(2,1) blocks.
 #' @param tFDR,K    TRex parameters.
 #' @param num_MC,seed Monte Carlo parameters.
-#' @param GVS_type  "EN" or "IEN".
+#' @param gvs_type  "EN" or "IEN".
 #' @param corr_max  Hierarchical clustering threshold.
 #' @param hc_dist   HC linkage. Default "single".
 #' @param n_cores   Parallel worker count.
@@ -724,10 +716,10 @@ cap_hc <- function(hc_dist) {
   K,
   num_MC,
   seed,
-  GVS_type,
+  gvs_type,
   corr_max,
   hc_dist  = "single",
-  en_solver      = "TENET",
+  solver_type    = "TENET",
   lambda2_method = "CV_1SE_CCD",
   cv_dfmax_ratio = NULL,
   n_cores  = num_cores
@@ -736,13 +728,13 @@ cap_hc <- function(hc_dist) {
     trial_seed <- seed + mc - 1L
     dat <- dgp_arma_blocks_snr(n = n, p = p, snr = snr, ar_coef = ar_coef,
                                seed = trial_seed)
-    sel <- .gvs_select(dat$X, dat$y, tFDR, K, GVS_type, corr_max,
-                       hc_dist, en_solver, lambda2_method,
+    sel <- .gvs_select(dat$X, dat$y, tFDR, K, gvs_type, corr_max,
+                       hc_dist, solver_type, lambda2_method,
                        seed = trial_seed, cv_seed = trial_seed,
                        cv_dfmax_ratio = cv_dfmax_ratio)
     ts <- which(dat$beta != 0)
-    c(FDP = TRexSelector::trex_fdp(sel$selected_indices, ts),
-      TPP = TRexSelector::trex_tpp(sel$selected_indices, ts))
+    c(FDP = TRexSelector::metric_fdp(sel$selected_indices, ts),
+      TPP = TRexSelector::metric_tpp(sel$selected_indices, ts))
   }
 
   # One resumable grid cell: restored from the cell cache after a restart. The

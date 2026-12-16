@@ -29,9 +29,9 @@ _PARENT_DIR = os.path.dirname(os.path.dirname(_THIS_DIR))  # tsolvers/, the shar
 if _PARENT_DIR not in sys.path:
     sys.path.insert(0, _PARENT_DIR)
 
-from ts_demo_utils import display_path, output_dir, print_section_header
-from ts_perf_solvers import demo_solvers, file_suffix
-from ts_perf_utils import (
+from ts_demo_utils import display_path, output_dir, print_section_header  # noqa: E402
+from ts_perf_solvers import demo_solvers, file_suffix  # noqa: E402
+from ts_perf_utils import (  # noqa: E402
     draw_support,
     parse_positive,
     reader_data,
@@ -67,19 +67,19 @@ def run_one(mc):
                 # Path to T, then a warm start to T + 1
                 t0 = time.perf_counter()
                 solver = spec.make(X, D, y)
-                solver.setTieSeed(seed)
-                solver.executeStep(T_stop, True)
+                solver.set_tie_seed(seed)
+                solver.execute_step(T_stop, True)
                 to_T = 1e3 * (time.perf_counter() - t0)
-                steps = float(solver.getNumSteps())
+                steps = float(solver.get_num_steps())
                 t1 = time.perf_counter()
-                solver.executeStep(T_stop + 1, True)
+                solver.execute_step(T_stop + 1, True)
                 warm = 1e3 * (time.perf_counter() - t1)
 
                 # A fresh run to T + 1 for comparison
                 t2 = time.perf_counter()
                 fresh = spec.make(X, D, y)
-                fresh.setTieSeed(seed)
-                fresh.executeStep(T_stop + 1, True)
+                fresh.set_tie_seed(seed)
+                fresh.execute_step(T_stop + 1, True)
                 fresh_ms = 1e3 * (time.perf_counter() - t2)
 
                 for f, v in zip(FIELDS, (to_T, steps, warm, fresh_ms), strict=True):

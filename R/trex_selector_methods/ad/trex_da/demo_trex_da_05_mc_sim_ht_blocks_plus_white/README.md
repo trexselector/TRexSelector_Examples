@@ -37,17 +37,16 @@ formula). Every sweep runs across the three HAC **linkage methods** (Single / Co
 For heavy-tailed data the *sample* correlations feeding the clustering are themselves noisier, so
 linkage robustness is part of what this demo probes.
 
-Each trial calls the TRexSelector selector with the linkage of the current loop.
+Each trial calls `trex_da_selector()` with the linkage of the current loop.
 
 ```r
-sel <- TRexDASelector$new(
-  X, y, tFDR = tFDR, seed = -1L, verbose = FALSE,
-  da_control = trex_da_control(da_method = "BT", hc_linkage = linkage),
-  control = trex_control(solver = "TLARS", K = 20, max_dummy_multiplier = 10,
-                         use_max_T_stop = TRUE, lloop_strategy = "STANDARD",
-                         tloop_stagnation_stop = FALSE, tloop_max_stagnant_steps = 7,
-                         use_memory_mapping = FALSE, rho_afs = 0, exch_tie_alpha = 0)
-)
+ctrl <- trex_da_control(tFDR = tFDR, da_method = "BT", hc_linkage = linkage,
+                        solver_type = "TLARS", K = 20, max_dummy_multiplier = 10,
+                        use_max_T_stop = TRUE, lloop_strategy = "STANDARD",
+                        tloop_stagnation_stop = FALSE, tloop_max_stagnant_steps = 7,
+                        use_memory_mapping = FALSE, rho_afs = 0, exch_tie_alpha = 0,
+                        seed = -1L, verbose = FALSE)
+sel <- trex_da_selector(X, y, ctrl)
 sel$select()
 ```
 

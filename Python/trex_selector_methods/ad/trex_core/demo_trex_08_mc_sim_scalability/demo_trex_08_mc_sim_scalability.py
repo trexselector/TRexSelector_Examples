@@ -6,7 +6,7 @@
 # problem scales, across three base solvers (TLARS, TOMP, TAFS).
 #
 # Mirrors:
-#  cpp/trex_selector_methods/ad/trex_core/demo_trex_08_mc_sim_scalability.cpp.
+#  cpp/trex_selector_methods/ad/trex_core/demo_trex_08_mc_sim_scalability/demo_trex_08_mc_sim_scalability.cpp.
 #
 # Two aims:
 #   (a) high-dimensionality  — sweep p up to 1,000,000;
@@ -99,7 +99,7 @@ import glob  # noqa: E402
 try:
     import resource  # noqa: E402  (POSIX only — see peak_rss_mib)
 except ImportError:  # Windows has no resource module
-    resource = None
+    resource = None  # type: ignore[assignment]
 import shutil  # noqa: E402
 import signal  # noqa: E402
 import subprocess  # noqa: E402
@@ -109,13 +109,14 @@ import time  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-import trexselector as trex  # noqa: E402
+import trexselector as tsn  # noqa: E402
+from trexselector import metrics  # noqa: E402
 from trexselector.utils import (  # noqa: E402
     AccessMode, MemoryMappedMatrix, get_num_threads, set_num_threads,
 )
 
 from trex_helpers import make_dual_out  # noqa: E402
-from trex_sim_common import _make_trex_ctrl_from_dict, compute_fdp, compute_tpp, resolve_workers  # noqa: E402
+from trex_sim_common import _make_trex_ctrl_from_dict, resolve_workers  # noqa: E402
 import solver_filter  # noqa: E402  (on sys.path through trex_sim_common)
 from support_generators import make_support_random  # noqa: E402
 
@@ -202,10 +203,7 @@ def _make_scalability_ctrl_dict(solver_desc, dummy_mult):
     """T-Rex control (base config of demos 02/03/07) for one grid point.
 
     EVERY control option is set explicitly and identically to the C++ demo's
-    make_scalability_trex_ctrl() — no reliance on the Python helper's defaults
-    (which differ from the C++ struct's, e.g. opt_threshold 0.02 vs 0.75 and
-    parallel_rnd_experiments True vs false). Leaving those implicit is exactly
-    what made the two demos incomparable, so they are pinned here.
+    make_scalability_trex_ctrl(), so the two demos stay comparable.
     """
     return dict(
         solver_name              = solver_desc["solver_name"],
@@ -214,16 +212,15 @@ def _make_scalability_ctrl_dict(solver_desc, dummy_mult):
         K                        = _NUM_RND_EXP,
         max_dummy_multiplier     = dummy_mult,
         use_max_T_stop           = True,
-        opt_threshold            = 0.75,
-        dummy_distribution       = {"type": "Normal"},
+        opt_thresh               = 0.75,
+        dummy_distribution       = {"type": "NORMAL"},
         lloop_strategy           = "STANDARD",
         tloop_stagnation_stop    = True,
         tloop_max_stagnant_steps = 5,
         # Sequential random experiments (mirrors C++ + R parallel_rnd_experiments = FALSE): one
         # experiment working set in RAM at a time (OpenMP threads parallelize
         # the column loops inside it), not K concurrent ones — essential
-        # out-of-core, and the setting the other trex demos use. Python's
-        # default here is True.
+        # out-of-core, and the setting the other trex demos use.
         parallel_rnd_experiments = False,
         # TREX_NUM_WORKERS threads run the column loops inside each experiment:
         # normalization, dummy generation and the solver's passes.
@@ -455,8 +452,8 @@ def _win_working_set_mib():
     try:
         counters = _PROCESS_MEMORY_COUNTERS()
         counters.cb = ctypes.sizeof(_PROCESS_MEMORY_COUNTERS)
-        psapi = ctypes.WinDLL("psapi.dll")  # type: ignore[attr-defined]
-        kernel32 = ctypes.WinDLL("kernel32.dll")  # type: ignore[attr-defined]
+        psapi = ctypes.WinDLL("psapi.dll")  # type: ignore[attr-defined,unused-ignore]
+        kernel32 = ctypes.WinDLL("kernel32.dll")  # type: ignore[attr-defined,unused-ignore]
         if psapi.GetProcessMemoryInfo(kernel32.GetCurrentProcess(),
                                       ctypes.byref(counters),
                                       counters.cb):
@@ -573,7 +570,7 @@ def dgp_gauss_snr_mmap(n, p, support, coefs, snr, seed, x_path,
     beta = np.zeros(p, dtype=np.float64)
     beta[np.asarray(support, dtype=np.intp)] = np.asarray(coefs, dtype=np.float64)
 
-    X = MemoryMappedMatrix(x_path, n, p, AccessMode.ReadWrite)
+    X = MemoryMappedMatrix(x_path, n, p, AccessMode.READ_WRITE)
     V = X.to_numpy()                     # zero-copy F-contiguous view
     signal = np.zeros(n)
     for s0 in range(0, p, chunk_cols):
@@ -609,12 +606,13 @@ def run_scalability_trial(n, p, ctrl_dict, tFDR, snr, seed, support, coefs,
         m["data_mib"] = (os.path.getsize(x_path) + y.nbytes) / (1024.0 * 1024.0)
 
         ctrl = _make_trex_ctrl_from_dict(ctrl_dict)
+        ctrl.tFDR    = tFDR
+        ctrl.seed    = -1          # hardware entropy, as in all MC demos
+        ctrl.verbose = False
 
         t1 = time.perf_counter()
-        # X_mmap.to_numpy() → zero-copy F-contiguous float64 mmap view;
-        # seed=-1 (hardware entropy) as in all MC demos.
-        sel = trex.TRexSelector(X_mmap.to_numpy(), y, tFDR=tFDR,
-                               trex_control=ctrl, seed=-1, verbose=False)
+        # X_mmap.to_numpy() → zero-copy F-contiguous float64 mmap view
+        sel = tsn.TRexSelector(X_mmap.to_numpy(), y, ctrl)
         sel.select()
         m["select_s"] = time.perf_counter() - t1
 
@@ -624,9 +622,9 @@ def run_scalability_trial(n, p, ctrl_dict, tFDR, snr, seed, support, coefs,
 
         selected = list(sel.selected_indices)
         support_list = list(support)
-        m["fdp"] = compute_fdp(selected, support_list)
-        m["tpp"] = compute_tpp(selected, support_list)
-        m["L"]   = float(sel.L)
+        m["fdp"] = metrics.fdp(selected, support_list)
+        m["tpp"] = metrics.tpp(selected, support_list)
+        m["L"]   = float(sel.dummy_multiplier_L)
         m["T"]   = float(sel.T_stop)
 
         # Drop the selector and mmap view before the backing file is removed

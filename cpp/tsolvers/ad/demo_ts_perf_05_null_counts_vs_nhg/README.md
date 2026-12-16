@@ -122,12 +122,10 @@ ways, yet the count matches the NHG for all of them. The null variables and the 
 normal columns that are independent of $\mathbf{y}$, so a solver that treats all columns alike admits them in random
 order relative to each other, as assumption A-I requires.
 
-T-Stagewise follows the NHG since library 09debc6, with a mean of 19.76, a standard deviation of 6.15 and a distance of
-0.010. Its non-negative least squares (NNLS) step removes variables from the active set and keeps their coefficients
-frozen, so they stay in the selection. A frozen dummy now counts toward $T$ like an active one, just as the frozen null
-variables count in the selection, so the path stops at 20 dummies of the support. Before, a removed dummy no longer
-counted, the path ran on until 20 dummies were active again, and the count of included null variables rose to a mean
-of 21.35 (distance 0.104).
+T-Stagewise follows the NHG, with a mean of 19.76, a standard deviation of 6.15 and a distance of 0.010. Its
+non-negative least squares (NNLS) step removes variables from the active set and keeps their coefficients frozen, so
+they stay in the selection. A frozen dummy counts toward $T$ like an active one, just as the frozen null variables
+count in the selection, so the path stops at 20 dummies of the support.
 
 T-Stepwise and T-AFS ($\rho = 1$) repeat the rows of T-OMP, and T-NCGMP repeats T-MP, as the identities in the
 [folder README](../../README.md) predict.
@@ -169,8 +167,8 @@ errors. The [Python](../../../../Python/tsolvers/ad/demo_ts_perf_05_null_counts_
 same place, though. Pooled over the 1,500 runs of the three languages it reaches 0.033 (4.1 standard errors) at 12.
 Its $V_{T,L}(0.5)$ is more concentrated than the NHG, with a standard deviation of 4.3 against 6.01, so T-ENET misses
 strict stochastic dominance by about 0.03 in the lower tail, while its mean and upper tail stay below the NHG.
-T-Stagewise missed it by the same margin before library 09debc6 (0.026, 3.2 standard errors). Pooled over the new
-runs it stays at 0.006 (1.9 standard errors), with a mean of 17.2 and a standard deviation of 4.1 as for T-LARS.
+T-Stagewise, pooled the same way, stays at 0.006 (1.9 standard errors), with a mean of 17.2 and a standard deviation
+of 4.1 as for T-LARS.
 
 The solver families differ in how close they come to the bound. The LARS family selects 17.2 to 18.4 null variables
 at $v = 0.5$, close to the NHG mean of 19.60, because its candidate sets repeat from one experiment to the next, and

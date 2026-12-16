@@ -8,9 +8,9 @@
 # and allows for modifications.
 #
 # The file mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_01_single_run.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_01_single_run/demo_trex_01_single_run.cpp
 # and
-# Python/trex_selector_methods/ad/trex_core/demo_trex_01_single_run.py
+# Python/trex_selector_methods/ad/trex_core/demo_trex_01_single_run/demo_trex_01_single_run.py
 #
 # Demo content:
 # ----------------------------------------------------------------
@@ -75,11 +75,12 @@ trx_01_part_01 <- function() {
   # (demo_trex_01_single_run.cpp) — every option explicit, no reliance on
   # trex_control() defaults.
   ctrl <- trex_control(
-    solver                   = "TLARS",
+    tFDR                     = tFDR,
+    solver_type              = "TLARS",
     K                        = 20L,
     max_dummy_multiplier     = 10L,
     use_max_T_stop           = TRUE,
-    opt_threshold            = 0.75,
+    opt_thresh               = 0.75,
     lloop_strategy           = "STANDARD",
     tloop_stagnation_stop    = FALSE,
     tloop_max_stagnant_steps = 5L,
@@ -87,7 +88,9 @@ trx_01_part_01 <- function() {
     use_memory_mapping       = FALSE,
     lambda2                  = 0.1,
     rho_afs                  = 0.0,   # non-TAFS solver; rho_afs is unused
-    ncgmp_variant            = 0L
+    ncgmp_variant            = 0L,
+    seed                     = trex_seed, # using a != -1 seed for reproducibility in the demo
+    verbose                  = TRUE
   )
 
 
@@ -111,14 +114,7 @@ trx_01_part_01 <- function() {
                          seed = data_seed)
 
     out("Running T-Rex Selector (TLARS) ...\n\n")
-    selector <- TRexSelector$new(
-      X       = dat$X,
-      y       = dat$y,
-      tFDR    = tFDR,
-      seed    = trex_seed, # using a != -1 seed for reproducibility in the demo
-      verbose = TRUE,
-      control = ctrl
-    )
+    selector <- trex_selector(dat$X, dat$y, ctrl)
     selector$select()
 
     .print_single_run(

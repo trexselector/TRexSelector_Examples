@@ -25,18 +25,18 @@ structure — the empirical column-correlation matrix is essentially the identit
 
 ## Control
 
-`trex_control(solver = "TLARS", K = 20, max_dummy_multiplier = 10,
-use_max_T_stop = TRUE, opt_threshold = 0.75, lloop_strategy = "STANDARD",
+`trex_control(tFDR = 0.1, solver_type = "TLARS", K = 20, max_dummy_multiplier = 10,
+use_max_T_stop = TRUE, opt_thresh = 0.75, lloop_strategy = "STANDARD",
 tloop_stagnation_stop = FALSE, tloop_max_stagnant_steps = 5, parallel_rnd_experiments = FALSE,
-use_memory_mapping = FALSE, lambda2 = 0.1, rho_afs = 0, ncgmp_variant = 0)` —
+use_memory_mapping = FALSE, lambda2 = 0.1, rho_afs = 0, ncgmp_variant = 0, seed = 42, verbose = TRUE)` —
 every option explicit, taken from the C++ reference.
 
 ## What it computes
 
-- Part 1 (`run_part_01`): one `TRexSelector$new(...)$select()` per dimension setting.
+- Part 1 (`run_part_01`): one `trex_selector(X, y, ctrl)$select()` per dimension setting.
 - `.print_single_run` reports the selected indices, the true positive proportion (TPP), the false discovery
-  proportion (FDP), and the internal T-Rex statistics `phi_prime` and `phi_mat` (printed sparsely), `fdp_hat_mat`,
-  `r_mat`, and the voting grid.
+  proportion (FDP), and the internal T-Rex statistics `Phi_prime` and `Phi_mat` (printed sparsely), `FDP_hat_mat`,
+  `R_mat`, and the voting grid.
 
 This is not a Monte Carlo study. Results are from a single seed.
 

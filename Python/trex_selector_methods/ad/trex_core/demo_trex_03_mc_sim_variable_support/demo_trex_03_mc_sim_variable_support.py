@@ -5,9 +5,9 @@
 # Classical T-Rex selector demo — Monte Carlo simulation with variable support.
 #
 # Mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support/demo_trex_03_mc_sim_variable_support.cpp
 # and
-# R/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support.R
+# R/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support/demo_trex_03_mc_sim_variable_support.R
 #
 # Demo content:
 #  - 14 solvers; SNR sweep {0.1, 0.2, ..., 2.0, 5.0}  (21 values).
@@ -73,7 +73,7 @@ def trx_03_mc_sim_variable_support(num_MC=_NUM_MC, num_workers=_NUM_WORKERS,
         K                        = 20,
         max_dummy_multiplier     = 10,
         use_max_T_stop           = True,
-        opt_threshold            = 0.75,
+        opt_thresh               = 0.75,
         lloop_strategy           = "HCONCAT",
         tloop_stagnation_stop    = True,
         tloop_max_stagnant_steps = stagnant_sw,

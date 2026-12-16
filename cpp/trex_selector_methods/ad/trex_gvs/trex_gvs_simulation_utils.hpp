@@ -13,7 +13,7 @@
  *   - GVSSimConfig              — simulation parameter struct
  *   - GVSSingleRunResult        — single-run diagnostics (FDP, TPP, T_stop, …)
  *   - GVSGridPointResult        — MC-aggregated (mean/sd FDP, TPP) per grid point
- *   - make_gvs_trex_control()   — default TRexControlParameter factory
+ *   - make_gvs_trex_control()   — default TRexControl factory
  *   - run_gvs_single()          — single selector run, returns GVSSingleRunResult
  *   - print_single_run_result() — R-style formatted output block
  *   - GVSDGPFactory             — type alias for DGP closure
@@ -78,7 +78,7 @@
 
 // Eval metrics
 #include <utils/eval_metrics/utils_eval_cdiagnostics.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
+#include <metrics/metrics.hpp>
 
 
 // ==============================================================================
@@ -90,20 +90,19 @@ namespace gvs_demo {
 // Namespace aliases
 // ==============================================================================
 
-namespace rates       = trex::utils::eval::rates;
+namespace metrics     = trex::metrics;
 namespace cdiag       = trex::utils::eval::cdiagnostics;
 namespace hac         = trex::ml_methods::clustering::hierarchical::agglomerative;
 
 using trex::trex_selector_methods::ad::trex_gvs::TRexGVSSelector;
-using trex::trex_selector_methods::ad::trex_gvs::TRexGVSControlParameter;
+using trex::trex_selector_methods::ad::trex_gvs::TRexGVSControl;
 using trex::trex_selector_methods::ad::trex_gvs::GVSType;
-using trex::trex_selector_methods::ad::trex_gvs::ENSolverType;
-using trex::trex_selector_methods::ad::trex_gvs::LambdaSelectionMethod;
+using trex::trex_selector_methods::ad::trex_gvs::GVSLambda2Method;
 using trex::trex_selector_methods::ad::trex_core::TRexSelector;
-using trex::trex_selector_methods::ad::trex_core::TRexControlParameter;
+using trex::trex_selector_methods::ad::trex_core::TRexControl;
 using trex::trex_selector_methods::ad::trex_core::LLoopStrategy;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverHyperparameters;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverParams;
 
 
 // ==============================================================================
@@ -152,7 +151,7 @@ struct GVSSimConfig {
     /** @brief Fixed SNR for rho-sweep simulations. */
     double snr = 1.0;
     /** @brief EN solver variant (only applies to GVSType::EN). */
-    ENSolverType en_solver = ENSolverType::TENET;
+    TSolverType solver_type = TSolverType::TENET;
 };
 
 
@@ -163,12 +162,12 @@ struct GVSSimConfig {
 /** @brief Diagnostics returned by run_gvs_single(). */
 struct GVSSingleRunResult {
     /** @brief Selected variable indices (0-based). */
-    std::vector<std::size_t> selected;
+    std::vector<std::size_t> selected_indices;
     /** @brief Realised false discovery proportion. */
     double fdp = 0.0;
     /** @brief Realised true positive proportion. */
     double tpp = 0.0;
-    /** @brief lambda_2 resolved by the selector. */
+    /** @brief lambda2 resolved by the selector. */
     double lambda2_used = 0.0;
     /** @brief Calibrated stopping time. */
     std::size_t T_stop = 0;
@@ -238,12 +237,12 @@ inline GVSGridPointResult skipped_point() {
 // ==============================================================================
 
 /**
- * @brief Build a TRexControlParameter with sensible GVS defaults.
+ * @brief Build a TRexControl with sensible GVS defaults.
  *
  * @param K Number of random experiments (default: 20).
  */
-inline TRexControlParameter make_gvs_trex_control(std::size_t K = 20) {
-    TRexControlParameter ctrl;
+inline TRexControl make_gvs_trex_control(std::size_t K = 20) {
+    TRexControl ctrl;
     ctrl.K                        = K;
     ctrl.max_dummy_multiplier     = 10;
     ctrl.use_max_T_stop           = true;
@@ -277,39 +276,40 @@ inline GVSSingleRunResult run_gvs_single(
     Eigen::Map<Eigen::VectorXd>&        y_map,
     const std::vector<std::size_t>&     true_sup,
     double                              tFDR,
-    const TRexGVSControlParameter&      gvs_ctrl,
-    const TRexControlParameter&         trex_ctrl,
+    const TRexGVSControl&               gvs_ctrl,
+    const TRexControl&                  trex_ctrl,
     int                                 seed)
 {
     const auto t0 = std::chrono::steady_clock::now();
 
-    // IEN requires TIENET_AUG (row-augmented system absorbs the group penalty).
-    // EN solver variant is controlled by gvs_ctrl.en_solver (default: TENET_AUG).
-    // TRexGVSControlParameter nests its own trex_ctrl member.
-    TRexGVSControlParameter trex_gvs_ctrl = gvs_ctrl;
-    trex_gvs_ctrl.trex_ctrl = trex_ctrl;
+    // Base part from trex_ctrl, solver from gvs_ctrl: the EN solver on the EN
+    // track, TIENET_AUG on the IEN track (row-augmented system absorbs the group penalty).
+    TRexGVSControl trex_gvs_ctrl = gvs_ctrl;
+    static_cast<TRexControl&>(trex_gvs_ctrl) = trex_ctrl;
+    trex_gvs_ctrl.solver_type = gvs_ctrl.solver_type;
     if (trex_gvs_ctrl.gvs_type != GVSType::EN)
-        trex_gvs_ctrl.trex_ctrl.solver_type = SolverTypeForTRex::TIENET_AUG;
+        trex_gvs_ctrl.solver_type = TSolverType::TIENET_AUG;
+    trex_gvs_ctrl.tFDR    = tFDR;
+    trex_gvs_ctrl.seed    = seed;
+    trex_gvs_ctrl.verbose = false;
 
-    TRexGVSSelector selector(X_map, y_map, tFDR,
-                             trex_gvs_ctrl,
-                             seed, /*verbose=*/false);
+    TRexGVSSelector selector(X_map, y_map, trex_gvs_ctrl);
     selector.select();
 
     const auto t1 = std::chrono::steady_clock::now();
     const double elapsed = std::chrono::duration<double>(t1 - t0).count();
 
-    const auto& gvs_res = selector.getGVSResult();
-    const auto& sel_idx = selector.getSelectedIndices();
+    const auto& gvs_res = selector.get_result();
+    const auto& sel_idx = selector.get_selected_indices();
 
     GVSSingleRunResult out;
-    out.selected     = sel_idx;
-    out.fdp          = rates::compute_fdp(sel_idx, true_sup);
-    out.tpp          = rates::compute_tpp(sel_idx, true_sup);
+    out.selected_indices = sel_idx;
+    out.fdp          = metrics::fdp(sel_idx, true_sup);
+    out.tpp          = metrics::tpp(sel_idx, true_sup);
     out.lambda2_used = gvs_res.lambda2_used;
     out.T_stop       = gvs_res.T_stop;
     out.num_dummies  = gvs_res.num_dummies;
-    out.M_found      = gvs_res.max_clusters;
+    out.M_found      = gvs_res.num_groups;
     out.elapsed_sec  = elapsed;
 
     return out;
@@ -333,9 +333,9 @@ inline void print_single_run_result(const std::string&       tag,
                                     const GVSSingleRunResult& res,
                                     double                    tFDR)
 {
-    const int n_sel = static_cast<int>(res.selected.size());
+    const int n_sel = static_cast<int>(res.selected_indices.size());
     const int n_tp  = static_cast<int>(
-        std::count_if(res.selected.begin(), res.selected.end(),
+        std::count_if(res.selected_indices.begin(), res.selected_indices.end(),
                       [&](std::size_t idx) {
                           return std::binary_search(dat.true_support.begin(),
                                                     dat.true_support.end(),
@@ -388,10 +388,10 @@ namespace cell_detail {
 
 /** @brief Cell key: label plus the GVS parameters that tell cells apart. */
 inline std::string key(const std::string& kind, const std::string& label, std::size_t num_MC,
-                       unsigned base_seed, double tFDR, const TRexGVSControlParameter& gvs) {
+                       unsigned base_seed, double tFDR, const TRexGVSControl& gvs) {
     std::ostringstream os;
     os << kind << '|' << label << "|gvs=" << static_cast<int>(gvs.gvs_type)
-       << "|en=" << static_cast<int>(gvs.en_solver) << "|link=" << static_cast<int>(gvs.hc_linkage)
+       << "|en=" << static_cast<int>(gvs.solver_type) << "|link=" << static_cast<int>(gvs.hc_linkage)
        << "|l2m=" << static_cast<int>(gvs.lambda2_method) << "|corr=" << gvs.corr_max
        << "|seed=" << base_seed << "|mc=" << num_MC << "|tfdr=" << tFDR;
     return os.str();
@@ -417,8 +417,8 @@ inline GVSGridPointResult run_gvs_mc_trials_impl(
     std::size_t                    num_MC,
     const std::string&             progress_label,
     double                         tFDR,
-    const TRexGVSControlParameter& gvs_ctrl,
-    const TRexControlParameter&    trex_ctrl,
+    const TRexGVSControl&          gvs_ctrl,
+    const TRexControl&             trex_ctrl,
     unsigned                       base_seed)
 {
     const int iMC = static_cast<int>(num_MC);
@@ -437,32 +437,30 @@ inline GVSGridPointResult run_gvs_mc_trials_impl(
                                            dat.X.rows(), dat.X.cols());
         Eigen::Map<Eigen::VectorXd> y_map(dat.y.data(), dat.y.rows());
 
-        // Derive solver_type from gvs_ctrl to satisfy the TRexGVSSelector
-        // compatibility check (EN→TENET/TENET_AUG, IEN→TIENET_AUG).
-        // Per-trial cv_seed ensures unique fold assignments.
-        // TRexGVSControlParameter nests its own trex_ctrl member.
-        TRexGVSControlParameter trex_gvs_ctrl = gvs_ctrl;
-        trex_gvs_ctrl.trex_ctrl = trex_ctrl;
+        // Base part from trex_ctrl, solver from gvs_ctrl (EN→TENET/TENET_AUG,
+        // IEN→TIENET_AUG). Per-trial cv_seed ensures unique fold assignments.
+        TRexGVSControl trex_gvs_ctrl = gvs_ctrl;
+        static_cast<TRexControl&>(trex_gvs_ctrl) = trex_ctrl;
         trex_gvs_ctrl.cv_seed = trial_seed;
         if (trex_gvs_ctrl.gvs_type == GVSType::EN)
-            trex_gvs_ctrl.trex_ctrl.solver_type =
-                (trex_gvs_ctrl.en_solver == ENSolverType::TENET_AUG)
-                    ? SolverTypeForTRex::TENET_AUG
-                    : SolverTypeForTRex::TENET;
+            trex_gvs_ctrl.solver_type =
+                (gvs_ctrl.solver_type == TSolverType::TENET_AUG)
+                    ? TSolverType::TENET_AUG
+                    : TSolverType::TENET;
         else
-            trex_gvs_ctrl.trex_ctrl.solver_type = SolverTypeForTRex::TIENET_AUG;
+            trex_gvs_ctrl.solver_type = TSolverType::TIENET_AUG;
+        trex_gvs_ctrl.tFDR    = tFDR;
+        trex_gvs_ctrl.seed    = static_cast<int>(trial_seed);
+        trex_gvs_ctrl.verbose = false;
 
-        TRexGVSSelector selector(X_map, y_map, tFDR,
-                                 trex_gvs_ctrl,
-                                 static_cast<int>(trial_seed),
-                                 /*verbose=*/false);
+        TRexGVSSelector selector(X_map, y_map, trex_gvs_ctrl);
         selector.select();
 
-        const auto& sel_idx = selector.getSelectedIndices();
+        const auto& sel_idx = selector.get_selected_indices();
         fdp_vec[static_cast<std::size_t>(mc)] =
-            rates::compute_fdp(sel_idx, dat.true_support);
+            metrics::fdp(sel_idx, dat.true_support);
         tpp_vec[static_cast<std::size_t>(mc)] =
-            rates::compute_tpp(sel_idx, dat.true_support);
+            metrics::tpp(sel_idx, dat.true_support);
     }
 
     const double dMC = static_cast<double>(num_MC);
@@ -522,8 +520,8 @@ inline GVSGridPointResult run_gvs_mc_trials(
     std::size_t                    num_MC,
     const std::string&             progress_label,
     double                         tFDR,
-    const TRexGVSControlParameter& gvs_ctrl,
-    const TRexControlParameter&    trex_ctrl,
+    const TRexGVSControl&          gvs_ctrl,
+    const TRexControl&             trex_ctrl,
     unsigned                       base_seed)
 {
     if (!method_selected(progress_label)) return skipped_point();
@@ -639,8 +637,8 @@ inline GVSCutPointResult run_gvs_mc_trials_cut_impl(
     std::size_t                    num_MC,
     const std::string&             progress_label,
     double                         tFDR,
-    const TRexGVSControlParameter& gvs_ctrl,
-    const TRexControlParameter&    trex_ctrl,
+    const TRexGVSControl&          gvs_ctrl,
+    const TRexControl&             trex_ctrl,
     unsigned                       base_seed,
     bool                           oracle)
 {
@@ -659,32 +657,34 @@ inline GVSCutPointResult run_gvs_mc_trials_cut_impl(
         Eigen::Map<Eigen::VectorXd> y_map(dat.y.data(), dat.y.rows());
 
         // Same selector setup as run_gvs_mc_trials_impl(); oracle groups bypass the HAC cut
-        TRexGVSControlParameter ctrl = gvs_ctrl;
-        ctrl.trex_ctrl = trex_ctrl;
+        TRexGVSControl ctrl = gvs_ctrl;
+        static_cast<TRexControl&>(ctrl) = trex_ctrl;
         ctrl.cv_seed   = trial_seed;
         if (ctrl.gvs_type == GVSType::EN)
-            ctrl.trex_ctrl.solver_type = (ctrl.en_solver == ENSolverType::TENET_AUG)
-                                             ? SolverTypeForTRex::TENET_AUG
-                                             : SolverTypeForTRex::TENET;
+            ctrl.solver_type = (gvs_ctrl.solver_type == TSolverType::TENET_AUG)
+                                   ? TSolverType::TENET_AUG
+                                   : TSolverType::TENET;
         else
-            ctrl.trex_ctrl.solver_type = SolverTypeForTRex::TIENET_AUG;
+            ctrl.solver_type = TSolverType::TIENET_AUG;
         if (oracle) ctrl.prior_groups = dat.prior_groups;
+        ctrl.tFDR    = tFDR;
+        ctrl.seed    = static_cast<int>(trial_seed);
+        ctrl.verbose = false;
 
-        TRexGVSSelector selector(X_map, y_map, tFDR, ctrl,
-                                 static_cast<int>(trial_seed), /*verbose=*/false);
+        TRexGVSSelector selector(X_map, y_map, ctrl);
         selector.select();
 
-        const auto& sel = selector.getSelectedIndices();
-        const auto& res = selector.getGVSResult();
-        std::vector<int> size(res.max_clusters, 0);
-        for (Eigen::Index j = 0; j < res.groups_vec.size(); ++j)
-            ++size[static_cast<std::size_t>(res.groups_vec(j))];
+        const auto& sel = selector.get_selected_indices();
+        const auto& res = selector.get_result();
+        std::vector<int> size(res.num_groups, 0);
+        for (Eigen::Index j = 0; j < res.assigned_groups.size(); ++j)
+            ++size[static_cast<std::size_t>(res.assigned_groups(j))];
         int multi = 0;
         for (const int s : size) if (s >= 2) ++multi;
 
         const auto i = static_cast<std::size_t>(mc);
-        fdp[i]    = rates::compute_fdp(sel, dat.true_support);
-        tpp[i]    = rates::compute_tpp(sel, dat.true_support);
+        fdp[i]    = metrics::fdp(sel, dat.true_support);
+        tpp[i]    = metrics::tpp(sel, dat.true_support);
         groups[i] = multi;
         gvs_group_rates(sel, dat, hit[i], full[i], gfdp[i]);
     }
@@ -729,8 +729,8 @@ inline GVSCutPointResult run_gvs_mc_trials_cut(
     std::size_t                    num_MC,
     const std::string&             progress_label,
     double                         tFDR,
-    const TRexGVSControlParameter& gvs_ctrl,
-    const TRexControlParameter&    trex_ctrl,
+    const TRexGVSControl&          gvs_ctrl,
+    const TRexControl&             trex_ctrl,
     unsigned                       base_seed,
     bool                           oracle)
 {
@@ -768,8 +768,8 @@ inline std::vector<GVSGridPointResult> run_gvs_snr_sweep(
     const GVSDGPFactory&           dgp_fn,
     const std::vector<double>&     snr_grid,
     const GVSSimConfig&            cfg,
-    const TRexGVSControlParameter& gvs_ctrl,
-    const TRexControlParameter&    trex_ctrl,
+    const TRexGVSControl&          gvs_ctrl,
+    const TRexControl&             trex_ctrl,
     const std::string&             label)
 {
     std::vector<GVSGridPointResult> results;
@@ -959,8 +959,8 @@ inline std::vector<GVSGridPointResult> run_gvs_rho_sweep(
     const GVSRhoDGPFactory&        dgp_fn,
     const std::vector<double>&     rho_grid,
     const GVSSimConfig&            cfg,
-    const TRexGVSControlParameter& gvs_ctrl,
-    const TRexControlParameter&    trex_ctrl,
+    const TRexGVSControl&          gvs_ctrl,
+    const TRexControl&             trex_ctrl,
     const std::string&             label)
 {
     std::vector<GVSGridPointResult> results;
@@ -1105,8 +1105,8 @@ inline std::vector<std::vector<GVSGridPointResult>> run_gvs_2d_sweep(
     const std::vector<double>&     snr_grid,
     const std::vector<double>&     rho_grid,
     const GVSSimConfig&            cfg,
-    const TRexGVSControlParameter& gvs_ctrl,
-    const TRexControlParameter&    trex_ctrl,
+    const TRexGVSControl&          gvs_ctrl,
+    const TRexControl&             trex_ctrl,
     const std::string&             label)
 {
     const std::size_t n_snr = snr_grid.size();
@@ -1154,30 +1154,30 @@ inline std::vector<std::vector<GVSGridPointResult>> run_gvs_2d_sweep(
                                                        dat.X.rows(), dat.X.cols());
                     Eigen::Map<Eigen::VectorXd> y_map(dat.y.data(), dat.y.rows());
 
-                    // Derive solver_type from gvs_ctrl (EN→TENET/TENET_AUG, IEN→TIENET_AUG).
-                    // Per-trial cv_seed ensures unique fold assignments.
-                    // TRexGVSControlParameter nests its own trex_ctrl member.
-                    TRexGVSControlParameter trex_gvs_ctrl = gvs_ctrl;
-                    trex_gvs_ctrl.trex_ctrl = trex_ctrl;
+                    // Base part from trex_ctrl, solver from gvs_ctrl (EN→TENET/TENET_AUG,
+                    // IEN→TIENET_AUG). Per-trial cv_seed ensures unique fold assignments.
+                    TRexGVSControl trex_gvs_ctrl = gvs_ctrl;
+                    static_cast<TRexControl&>(trex_gvs_ctrl) = trex_ctrl;
                     trex_gvs_ctrl.cv_seed = trial_seed;
                     if (trex_gvs_ctrl.gvs_type == GVSType::EN)
-                        trex_gvs_ctrl.trex_ctrl.solver_type =
-                            (trex_gvs_ctrl.en_solver == ENSolverType::TENET_AUG)
-                                ? SolverTypeForTRex::TENET_AUG
-                                : SolverTypeForTRex::TENET;
+                        trex_gvs_ctrl.solver_type =
+                            (gvs_ctrl.solver_type == TSolverType::TENET_AUG)
+                                ? TSolverType::TENET_AUG
+                                : TSolverType::TENET;
                     else
-                        trex_gvs_ctrl.trex_ctrl.solver_type = SolverTypeForTRex::TIENET_AUG;
+                        trex_gvs_ctrl.solver_type = TSolverType::TIENET_AUG;
+                    trex_gvs_ctrl.tFDR    = cfg.tFDR;
+                    trex_gvs_ctrl.seed    = static_cast<int>(trial_seed);
+                    trex_gvs_ctrl.verbose = false;
 
-                    TRexGVSSelector selector(X_map, y_map, cfg.tFDR, trex_gvs_ctrl,
-                                             static_cast<int>(trial_seed),
-                                             /*verbose=*/false);
+                    TRexGVSSelector selector(X_map, y_map, trex_gvs_ctrl);
                     selector.select();
 
-                    const auto& sel_idx = selector.getSelectedIndices();
+                    const auto& sel_idx = selector.get_selected_indices();
                     fdp_vec[static_cast<std::size_t>(mc)] =
-                        rates::compute_fdp(sel_idx, dat.true_support);
+                        metrics::fdp(sel_idx, dat.true_support);
                     tpp_vec[static_cast<std::size_t>(mc)] =
-                        rates::compute_tpp(sel_idx, dat.true_support);
+                        metrics::tpp(sel_idx, dat.true_support);
                 }
 
                 const double dMC = static_cast<double>(cfg.num_MC);
@@ -1252,7 +1252,7 @@ inline std::string strip_axis_prefix(std::vector<std::string>& labels) {
  *     ----------------------------------------------------------------
  *          0.20      0.1355    0.4264    0.6536    0.7940    0.8279    0.8258
  *
- * The redundant per-column "rho=" prefix is dropped; the corner cell
+ * The columns carry no per-column "rho=" prefix; the corner cell
  * "<row_axis> \\ <col_axis>" names both axes once. Column headers are the bare
  * swept values.
  *
@@ -1542,7 +1542,7 @@ struct BlockBenchConfig {
     int    base_seed       = 2026; ///< Seed for trial 0; trial i uses base_seed + i.
     double corr_max        = 0.5;  ///< corr_max for HAC auto-clustering.
     double b               = 3.0;  ///< Nonzero coefficient magnitude.
-    ENSolverType en_solver = ENSolverType::TENET_AUG; ///< EN solver variant (only applies to GVSType::EN).
+    TSolverType solver_type = TSolverType::TENET_AUG; ///< EN solver variant (only applies to GVSType::EN).
 };
 
 
@@ -1789,7 +1789,7 @@ inline double compute_null_block_activation(
  * A block is "pure" if groups_vec(base) == groups_vec(base+1) == … == groups_vec(base+block_size-1).
  * This is always 1.0 for oracle runs (prior_groups supplied).
  *
- * @param groups_vec  Cluster assignment per variable (length p, from GVSSelectionResult).
+ * @param groups_vec  Cluster assignment per variable (length p, from TRexGVSResult).
  * @param G           Total number of blocks.
  * @param block_size  Variables per block.
  * @return block_purity_rate in [0, 1].
@@ -1856,36 +1856,37 @@ inline BlockMethodResult run_block_method(
     int                            G,
     int                            block_size,
     double                         tFDR,
-    const TRexGVSControlParameter& gvs_ctrl,
-    const TRexControlParameter&    trex_ctrl,
+    const TRexGVSControl&          gvs_ctrl,
+    const TRexControl&             trex_ctrl,
     int                            seed)
 {
     const auto t0 = std::chrono::steady_clock::now();
 
-    // Derive solver_type from gvs_ctrl (EN→TENET/TENET_AUG, IEN→TIENET_AUG).
-    // TRexGVSControlParameter nests its own trex_ctrl member.
-    TRexGVSControlParameter trex_gvs_ctrl = gvs_ctrl;
-    trex_gvs_ctrl.trex_ctrl = trex_ctrl;
+    // Base part from trex_ctrl, solver from gvs_ctrl (EN→TENET/TENET_AUG, IEN→TIENET_AUG)
+    TRexGVSControl trex_gvs_ctrl = gvs_ctrl;
+    static_cast<TRexControl&>(trex_gvs_ctrl) = trex_ctrl;
     if (trex_gvs_ctrl.gvs_type == GVSType::EN)
-        trex_gvs_ctrl.trex_ctrl.solver_type =
-            (trex_gvs_ctrl.en_solver == ENSolverType::TENET_AUG)
-                ? SolverTypeForTRex::TENET_AUG
-                : SolverTypeForTRex::TENET;
+        trex_gvs_ctrl.solver_type =
+            (gvs_ctrl.solver_type == TSolverType::TENET_AUG)
+                ? TSolverType::TENET_AUG
+                : TSolverType::TENET;
     else
-        trex_gvs_ctrl.trex_ctrl.solver_type = SolverTypeForTRex::TIENET_AUG;
+        trex_gvs_ctrl.solver_type = TSolverType::TIENET_AUG;
+    trex_gvs_ctrl.tFDR    = tFDR;
+    trex_gvs_ctrl.seed    = seed;
+    trex_gvs_ctrl.verbose = false;
 
-    TRexGVSSelector selector(X_map, y_map, tFDR, trex_gvs_ctrl,
-                              seed, /*verbose=*/false);
+    TRexGVSSelector selector(X_map, y_map, trex_gvs_ctrl);
     selector.select();
 
     const auto t1 = std::chrono::steady_clock::now();
 
-    const auto& sel_idx  = selector.getSelectedIndices();
-    const auto& gvs_res  = selector.getGVSResult();
+    const auto& sel_idx  = selector.get_selected_indices();
+    const auto& gvs_res  = selector.get_result();
 
     BlockMethodResult out;
-    out.coord_fdp     = rates::compute_fdp(sel_idx, dat.true_support);
-    out.coord_tpr     = rates::compute_tpp(sel_idx, dat.true_support);
+    out.coord_fdp     = metrics::fdp(sel_idx, dat.true_support);
+    out.coord_tpr     = metrics::tpp(sel_idx, dat.true_support);
     out.exact_support = compute_exact_support(sel_idx, dat.true_support);
 
     out.block_hit_rate        = compute_block_hit_rate(sel_idx, dat.active_blocks,
@@ -1896,12 +1897,12 @@ inline BlockMethodResult run_block_method(
                                                          block_size);
     out.null_block_activation = compute_null_block_activation(sel_idx, dat.active_blocks,
                                                                G, block_size);
-    out.block_purity_rate     = compute_block_purity_rate(gvs_res.groups_vec,
+    out.block_purity_rate     = compute_block_purity_rate(gvs_res.assigned_groups,
                                                            G, block_size);
 
     out.lambda2_used = gvs_res.lambda2_used;
     out.T_stop       = gvs_res.T_stop;
-    out.M_found      = gvs_res.max_clusters;
+    out.M_found      = gvs_res.num_groups;
     out.elapsed_sec  =
         std::chrono::duration<double>(t1 - t0).count();
 
@@ -1939,6 +1940,7 @@ inline BlockMethodResult skipped_block_method() {
  * @param trex_ctrl  Base T-Rex control parameters.
  * @param corr_max   corr_max passed to HAC auto-clustering methods.
  * @param seed       RNG seed passed to the selector.
+ * @param solver_type EN solver of the EN methods (TENET or TENET_AUG).
  * @return BlockTrialResult with results for all four methods.
  */
 inline BlockTrialResult run_block_single(
@@ -1946,10 +1948,10 @@ inline BlockTrialResult run_block_single(
     int                         G,
     int                         block_size,
     double                      tFDR,
-    const TRexControlParameter& trex_ctrl,
+    const TRexControl&          trex_ctrl,
     double                      corr_max,
     int                         seed,
-    ENSolverType                en_solver = ENSolverType::TENET_AUG)
+    TSolverType                 solver_type = TSolverType::TENET_AUG)
 {
     Eigen::Map<Eigen::MatrixXd> X_map(
         const_cast<double*>(dat.X.data()), dat.X.rows(), dat.X.cols());
@@ -1957,32 +1959,32 @@ inline BlockTrialResult run_block_single(
         const_cast<double*>(dat.y.data()), dat.y.rows());
 
     // --- Base GVS control parameters ---
-    TRexGVSControlParameter gvs_en;
+    TRexGVSControl gvs_en;
     gvs_en.gvs_type       = GVSType::EN;
-    gvs_en.lambda2_method = LambdaSelectionMethod::CV_1SE_CCD;
+    gvs_en.lambda2_method = GVSLambda2Method::CV_1SE_CCD;
     gvs_en.corr_max       = corr_max;
-    gvs_en.hc_linkage     = hac::LinkageMethod::Single;
-    gvs_en.en_solver      = en_solver;
+    gvs_en.hc_linkage     = hac::LinkageMethod::SINGLE;
+    gvs_en.solver_type    = solver_type;
 
-    TRexGVSControlParameter gvs_ien;
+    TRexGVSControl gvs_ien;
     gvs_ien.gvs_type       = GVSType::IEN;
     // IEN-geometry tuner: the true support (10 blocks of 5) lies below its
     // default lambda1 support cap (0.8 * n_train); the s = 150 demos 01-07 raise it.
-    gvs_ien.lambda2_method = LambdaSelectionMethod::CV_1SE_IEN_CCD;
+    gvs_ien.lambda2_method = GVSLambda2Method::CV_1SE_IEN_CCD;
     gvs_ien.corr_max       = corr_max;
-    gvs_ien.hc_linkage     = hac::LinkageMethod::Single;
+    gvs_ien.hc_linkage     = hac::LinkageMethod::SINGLE;
 
     // Oracle variants carry the true prior_groups
-    TRexGVSControlParameter gvs_en_oracle  = gvs_en;
-    TRexGVSControlParameter gvs_ien_oracle = gvs_ien;
+    TRexGVSControl gvs_en_oracle  = gvs_en;
+    TRexGVSControl gvs_ien_oracle = gvs_ien;
     gvs_en_oracle.prior_groups  = dat.prior_groups;
     gvs_ien_oracle.prior_groups = dat.prior_groups;
 
     // TREX_SOLVERS: EN methods by their EN solver, IEN methods as TIENET_AUG.
     const bool run_en  = trex_solver_filter::selected(
-        en_solver == ENSolverType::TENET_AUG ? "TENET_AUG" : "TENET");
+        solver_type == TSolverType::TENET_AUG ? "TENET_AUG" : "TENET");
     const bool run_ien = trex_solver_filter::selected("TIENET_AUG");
-    const auto run = [&](bool on, const TRexGVSControlParameter& ctrl) {
+    const auto run = [&](bool on, const TRexGVSControl& ctrl) {
         return on ? run_block_method(X_map, y_map, dat, G, block_size, tFDR,
                                      ctrl, trex_ctrl, seed)
                   : skipped_block_method();
@@ -2097,7 +2099,7 @@ inline BlockGridResult block_from_cell(const trex_cell_cache::Cell& c) {
 inline BlockGridResult run_block_mc_impl(
     const std::function<GVSDGPResult(unsigned)>& dgp_fn,
     const BlockBenchConfig&                      cfg,
-    const TRexControlParameter&                  trex_ctrl,
+    const TRexControl&                           trex_ctrl,
     const std::string&                           label)
 {
     const int iMC = static_cast<int>(cfg.num_MC);
@@ -2138,7 +2140,7 @@ inline BlockGridResult run_block_mc_impl(
                                           cfg.tFDR, trex_ctrl,
                                           cfg.corr_max,
                                           static_cast<int>(trial_seed),
-                                          cfg.en_solver);
+                                          cfg.solver_type);
         const std::size_t idx = static_cast<std::size_t>(mc);
 
         m1_cfdp[idx] = res.M1.coord_fdp;    m1_ctpr[idx] = res.M1.coord_tpr;
@@ -2247,7 +2249,7 @@ inline BlockGridResult run_block_mc_impl(
 inline BlockGridResult run_block_mc(
     const std::function<GVSDGPResult(unsigned)>& dgp_fn,
     const BlockBenchConfig&                      cfg,
-    const TRexControlParameter&                  trex_ctrl,
+    const TRexControl&                           trex_ctrl,
     const std::string&                           label)
 {
     std::ostringstream key;

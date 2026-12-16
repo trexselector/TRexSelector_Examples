@@ -121,7 +121,7 @@
 #include <trex_selector_methods/ad/trex_core/trex.hpp>
 #include <utils/datageneration/utils_datagen.hpp>
 #include <utils/eval_metrics/utils_eval_cdiagnostics.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
+#include <metrics/metrics.hpp>
 #include <utils/memmap/memory_mapped_matrix.hpp>
 
 // Demo utilities
@@ -136,13 +136,13 @@ using namespace trex_sim;
 namespace cdianostics = trex::utils::eval::cdiagnostics;
 namespace datagen     = trex::utils::datageneration::datagen;
 namespace dummygen    = trex::utils::datageneration::dummygen;
-namespace rates       = trex::utils::eval::rates;
+namespace metrics     = trex::metrics;
 
 // T-Rex types
-using trex::trex_selector_methods::ad::trex_core::TRexControlParameter;
+using trex::trex_selector_methods::ad::trex_core::TRexControl;
 using trex::trex_selector_methods::ad::trex_core::TRexSelector;
 using trex::trex_selector_methods::ad::trex_core::LLoopStrategy;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
 
 
 // ==============================================================================
@@ -460,20 +460,18 @@ static std::vector<ScalabilityPoint> make_smoke_grid(std::size_t num_MC) {
 // ==============================================================================
 
 /** @brief T-Rex control parameters (base config of demo 02/03) for one point. */
-static TRexControlParameter make_scalability_trex_ctrl(const DemoSolverInfo& solver,
-                                                       int dummy_mult)
+static TRexControl make_scalability_trex_ctrl(const DemoSolverInfo& solver,
+                                              int dummy_mult)
 {
     // Every control option is set explicitly and identically to the Python
     // demo's _make_scalability_ctrl_dict(), so the two demos are provably
-    // comparable — nothing is left to a struct/helper default (opt_threshold and
-    // parallel_rnd_experiments in particular differ between the C++ struct and
-    // the Python helper, which is what made the demos diverge).
-    TRexControlParameter ctrl;
+    // comparable — nothing is left to a struct/helper default.
+    TRexControl ctrl;
     ctrl.K                        = NUM_RND_EXP;
     ctrl.max_dummy_multiplier     = dummy_mult;
     ctrl.use_max_T_stop           = true;
-    ctrl.opt_threshold            = 0.75;
-    ctrl.dummy_distribution       = dummygen::Distribution::Normal();
+    ctrl.opt_thresh               = 0.75;
+    ctrl.dummy_distribution       = dummygen::DummyDistribution::normal();
     ctrl.lloop_strategy           = LLoopStrategy::STANDARD;
     ctrl.tloop_stagnation_stop    = true;
     ctrl.tloop_max_stagnant_steps = 5;
@@ -537,7 +535,7 @@ static double seconds_since(const bench_clock::time_point& t0) {
  *         the mmap handles before removing the backing files (exception-safe). */
 static ScalabilityTrialResult run_scalability_trial(
     const ScalabilityPoint&         point,
-    const TRexControlParameter&     trex_ctrl,
+    const TRexControl&              trex_ctrl,
     double                          tFDR,
     double                          snr,
     unsigned                        seed,
@@ -567,11 +565,16 @@ static ScalabilityTrialResult run_scalability_trial(
         m.data_mib = static_cast<double>(X_bytes + y_bytes) / (1024.0 * 1024.0);
 
     // Map views over the mmap backing files — X never fully resides in RAM
-    Eigen::Map<Eigen::MatrixXd> X_map(data.getX().data(), data.rows(), data.cols());
-    Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(), data.rows());
+    Eigen::Map<Eigen::MatrixXd> X_map(data.get_X().data(), data.rows(), data.cols());
+    Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(), data.rows());
+
+    TRexControl ctrl = trex_ctrl;
+    ctrl.tFDR    = tFDR;
+    ctrl.seed    = -1;
+    ctrl.verbose = false;
 
     const auto t1 = bench_clock::now();
-    TRexSelector selector(X_map, y_map, tFDR, trex_ctrl, -1, false);
+    TRexSelector selector(X_map, y_map, ctrl);
     selector.select();
     m.select_s = seconds_since(t1);
 
@@ -579,11 +582,11 @@ static ScalabilityTrialResult run_scalability_trial(
     m.fp_mib       = current_footprint_mib();
     m.peak_rss_mib = peak_rss_mib();   // process-lifetime max up to this trial
 
-    const auto sel = selector.getSelectedIndices();
-    m.fdp = rates::compute_fdp(sel, support);
-    m.tpp = rates::compute_tpp(sel, support);
-    m.L   = static_cast<double>(selector.getDummyMultiplierL());
-    m.T   = static_cast<double>(selector.getTStop());
+    const auto sel = selector.get_selected_indices();
+    m.fdp = metrics::fdp(sel, support);
+    m.tpp = metrics::tpp(sel, support);
+    m.L   = static_cast<double>(selector.get_dummy_multiplier_L());
+    m.T   = static_cast<double>(selector.get_T_stop());
     return m;
 }
 
@@ -736,7 +739,7 @@ static ScalabilityGridPointResult run_scalability_grid_point(
     const std::string&               raw_path,
     bool                             disk_ok)
 {
-    const TRexControlParameter trex_ctrl =
+    const TRexControl trex_ctrl =
         make_scalability_trex_ctrl(solver, point.dummy_mult);
 
     const std::string mmap_filestem =
@@ -985,9 +988,9 @@ void demo_TRexSelector_scalability(const std::vector<ScalabilityPoint>& grid,
 
     // Base solvers to compare (TOMP default, TAFS rho_afs = 0.3).
     const std::vector<DemoSolverInfo> solvers = {
-        {SolverTypeForTRex::TLARS, "TLARS"},
-        {SolverTypeForTRex::TOMP,  "TOMP"},
-        {SolverTypeForTRex::TAFS,  "TAFS", 0.0, 0.3}
+        {TSolverType::TLARS, "TLARS"},
+        {TSolverType::TOMP,  "TOMP"},
+        {TSolverType::TAFS,  "TAFS", 0.0, 0.3}
     };
 
     double max_vol = 0.0, max_disk = 0.0;

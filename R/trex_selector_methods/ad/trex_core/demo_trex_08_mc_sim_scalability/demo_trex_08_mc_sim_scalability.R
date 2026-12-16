@@ -6,9 +6,9 @@
 # problem scales, across three base solvers (TLARS, TOMP, TAFS).
 #
 # Mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_08_mc_sim_scalability.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_08_mc_sim_scalability/demo_trex_08_mc_sim_scalability.cpp
 # and
-# Python/trex_selector_methods/ad/trex_core/demo_trex_08_mc_sim_scalability.py
+# Python/trex_selector_methods/ad/trex_core/demo_trex_08_mc_sim_scalability/demo_trex_08_mc_sim_scalability.py
 #
 # Two aims:
 #   (a) high-dimensionality  — sweep p up to 1,000,000;
@@ -232,14 +232,14 @@ RAM_GIB <- .physical_ram_gib()
   # EVERY control option is set explicitly and identically to the C++ demo's
   # make_scalability_trex_ctrl() — no reliance on trex_control() defaults.
   TRexSelector::trex_control(
-    solver                   = solver_entry$solver,
+    solver_type              = solver_entry$solver,
     lambda2                  = solver_entry$lambda2,
     rho_afs                  = solver_entry$rho_afs,
     K                        = NUM_RND_EXP,
     max_dummy_multiplier     = dummy_mult,
     use_max_T_stop           = TRUE,
-    opt_threshold            = 0.75,
-    dummy_distribution       = trex_dummy_distribution("Normal"),
+    opt_thresh               = 0.75,
+    dummy_distribution       = trex_dummy_distribution("NORMAL"),
     lloop_strategy           = "STANDARD",
     tloop_stagnation_stop    = TRUE,
     tloop_max_stagnant_steps = 5L,
@@ -504,14 +504,10 @@ run_scalability_trial <- function(n, p, ctrl, tFDR, snr, seed, support, coefs,
   current_rss_mib()   # post-DGP sample
 
   t1 <- proc.time()[["elapsed"]]
-  sel <- TRexSelector$new(
-    X       = dat$X,
-    y       = dat$y,
-    tFDR    = tFDR,
-    seed    = -1L,     # hardware entropy per trial, as in all MC demos
-    verbose = FALSE,
-    control = ctrl
-  )
+  ctrl$tFDR    <- tFDR
+  ctrl$seed    <- -1L     # hardware entropy per trial, as in all MC demos
+  ctrl$verbose <- FALSE
+  sel <- trex_selector(dat$X, dat$y, ctrl)
   sel$select()
   m$select_s <- proc.time()[["elapsed"]] - t1
 
@@ -519,9 +515,9 @@ run_scalability_trial <- function(n, p, ctrl, tFDR, snr, seed, support, coefs,
   m$fp_mib       <- current_footprint_mib()
   m$peak_rss_mib <- peak_rss_mib()   # process-lifetime max up to this trial
 
-  m$fdp <- TRexSelector::trex_fdp(sel$selected_indices, support)
-  m$tpp <- TRexSelector::trex_tpp(sel$selected_indices, support)
-  m$L   <- as.numeric(sel$L)
+  m$fdp <- TRexSelector::metric_fdp(sel$selected_indices, support)
+  m$tpp <- TRexSelector::metric_tpp(sel$selected_indices, support)
+  m$L   <- as.numeric(sel$dummy_multiplier_L)
   m$T   <- as.numeric(sel$T_stop)
 
   # Drop the selector and mmap view before the backing file is removed.

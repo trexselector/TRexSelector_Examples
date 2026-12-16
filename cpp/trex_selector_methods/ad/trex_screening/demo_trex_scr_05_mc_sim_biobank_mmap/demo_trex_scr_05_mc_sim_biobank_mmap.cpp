@@ -49,7 +49,7 @@ void demo_MMap_Biobank_MonteCarlo(std::size_t num_MC)
     const std::size_t p            = 1000;
     const std::size_t support_size = 10;
     const std::vector<double> snr_values = {0.1, 0.5, 1.0, 2.0, 5.0};
-    // Map keys are fixed by the library (BiobankScreenTRexResult::method_used);
+    // Map keys are fixed by the library (TRexBiobankScreeningResult::method_used);
     // display_names is what the saved tables and figure legends show.
     const std::vector<std::string> method_names = {
         "Screen-TRex (ordinary)",
@@ -94,30 +94,28 @@ void demo_MMap_Biobank_MonteCarlo(std::size_t num_MC)
                     true_support, true_coefs, snr,
                     /*seed=*/static_cast<int>(1000 * snr_idx + mc));
 
-                Eigen::Map<Eigen::MatrixXd> X_map(data.getX().data(),
+                Eigen::Map<Eigen::MatrixXd> X_map(data.get_X().data(),
                                                   data.rows(),
                                                   data.cols());
-                Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(), data.rows());
+                Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(), data.rows());
 
                 auto ctrl = makeBiobankControl(/*use_mmap=*/true);
-                tbs::BiobankScreenTRex biosctrex(X_map,
-                                                 y_map,
-                                                 ctrl,
-                                                 /*seed=*/-1,
-                                                 /*verbose=*/false);
-                const auto result = biosctrex.screenPhenotype();
+                ctrl.seed    = -1;
+                ctrl.verbose = false;
+                tbs::TRexBiobankScreeningSelector biosctrex(X_map, y_map, ctrl);
+                const auto result = biosctrex.screen_phenotype();
 
                 // Accumulate FDP/TPP only for the method that was actually used
                 acc.fdp[result.method_used]  +=
-                    rates::compute_fdp(result.selected_indices, true_support);
+                    metrics::fdp(result.selected_indices, true_support);
                 acc.tpp[result.method_used]  +=
-                    rates::compute_tpp(result.selected_indices, true_support);
+                    metrics::tpp(result.selected_indices, true_support);
                 acc.usage[result.method_used] += 1.0;
 
                 // Estimated FDR values accumulated unconditionally for all methods
-                acc.est_fdr["Screen-TRex (ordinary)"]     += result.estimated_FDR_screen_ordinary;
-                acc.est_fdr["Screen-TRex (bootstrap-CI)"] += result.estimated_FDR_screen_bootstrap;
-                acc.est_fdr["T-Rex (fallback)"]           += ctrl.target_FDR_trex;
+                acc.est_fdr["Screen-TRex (ordinary)"]     += result.estimated_FDR_ordinary;
+                acc.est_fdr["Screen-TRex (bootstrap-CI)"] += result.estimated_FDR_bootstrap;
+                acc.est_fdr["T-Rex (fallback)"]           += ctrl.tFDR;
 
                 print_mc_progress(snr, mc, num_MC);
             }
@@ -171,7 +169,7 @@ void demo_MMap_Biobank_MultiplePhenotypesMC(std::size_t num_MC)
     const std::size_t q            = 5;    // phenotypes per MC run
     const std::size_t support_size = 5;
     const std::vector<double> snr_values = {0.1, 0.5, 1.0, 2.0, 5.0};
-    // Map keys are fixed by the library (BiobankScreenTRexResult::method_used);
+    // Map keys are fixed by the library (TRexBiobankScreeningResult::method_used);
     // display_names is what the saved tables and figure legends show.
     const std::vector<std::string> method_names = {
         "Screen-TRex (ordinary)",
@@ -234,7 +232,7 @@ void demo_MMap_Biobank_MultiplePhenotypesMC(std::size_t num_MC)
 
                 // X is identical for all phenotypes — taken from phenotype 0
                 Eigen::Map<Eigen::MatrixXd> X_map(
-                    pheno_data[0].getX().data(),
+                    pheno_data[0].get_X().data(),
                     pheno_data[0].rows(),
                     pheno_data[0].cols());
 
@@ -242,28 +240,24 @@ void demo_MMap_Biobank_MultiplePhenotypesMC(std::size_t num_MC)
                 Eigen::MatrixXd Y(static_cast<Eigen::Index>(n),
                                   static_cast<Eigen::Index>(q));
                 for (std::size_t k = 0; k < q; ++k)
-                    Y.col(static_cast<Eigen::Index>(k)) = pheno_data[k].getY();
+                    Y.col(static_cast<Eigen::Index>(k)) = pheno_data[k].get_y();
                 Eigen::Map<Eigen::MatrixXd> Y_map(Y.data(), Y.rows(), Y.cols());
 
                 auto ctrl = makeBiobankControl(/*use_mmap=*/true);
-                tbs::BiobankScreenTRex biosctrex(X_map,
-                                                 Y_map,
-                                                 ctrl,
-                                                 /*seed=*/-1,
-                                                 /*verbose=*/false);
-                const auto results = biosctrex.screenPhenotypes();
+                ctrl.seed    = -1;
+                ctrl.verbose = false;
+                tbs::TRexBiobankScreeningSelector biosctrex(X_map, Y_map, ctrl);
+                const auto results = biosctrex.screen_phenotypes();
 
                 // Accumulate per phenotype
                 for (std::size_t k = 0; k < q; ++k) {
                     const auto& r = results[k];
-                    acc.fdp[r.method_used]  += rates::compute_fdp(r.selected_indices,
-                                                                       true_supports[k]);
-                    acc.tpp[r.method_used]  += rates::compute_tpp(r.selected_indices,
-                                                                       true_supports[k]);
+                    acc.fdp[r.method_used]  += metrics::fdp(r.selected_indices, true_supports[k]);
+                    acc.tpp[r.method_used]  += metrics::tpp(r.selected_indices, true_supports[k]);
                     acc.usage[r.method_used] += 1.0;
-                    acc.est_fdr["Screen-TRex (ordinary)"]     += r.estimated_FDR_screen_ordinary;
-                    acc.est_fdr["Screen-TRex (bootstrap-CI)"] += r.estimated_FDR_screen_bootstrap;
-                    acc.est_fdr["T-Rex (fallback)"]           += ctrl.target_FDR_trex;
+                    acc.est_fdr["Screen-TRex (ordinary)"]     += r.estimated_FDR_ordinary;
+                    acc.est_fdr["Screen-TRex (bootstrap-CI)"] += r.estimated_FDR_bootstrap;
+                    acc.est_fdr["T-Rex (fallback)"]           += ctrl.tFDR;
                 }
 
                 print_mc_progress(snr, mc, num_MC);

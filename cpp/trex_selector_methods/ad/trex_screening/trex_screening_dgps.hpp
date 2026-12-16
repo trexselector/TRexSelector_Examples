@@ -232,7 +232,7 @@ inline ScrDGPData make_iid_dgp(std::size_t n,
         static_cast<Eigen::Index>(p),
         true_support, true_coefs, snr, static_cast<int>(seed));
 
-    return {data.getX(), data.getY(), true_support};
+    return {data.get_X(), data.get_y(), true_support};
 }
 
 

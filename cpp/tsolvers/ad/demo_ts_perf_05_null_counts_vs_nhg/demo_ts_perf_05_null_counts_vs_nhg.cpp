@@ -188,7 +188,7 @@ int main(int argc, char** argv) {
         omp_set_num_threads(threads);
         omp_utils::set_num_threads(threads);
         omp_set_max_active_levels(1);
-        trex::utils::logging::setWarningsEnabled(false);
+        trex::utils::logging::set_warnings_enabled(false);
 
         const auto support = draw_support();
         const std::vector<double> coefs(num_active, beta_active);
@@ -219,12 +219,12 @@ int main(int argc, char** argv) {
             datagen::SyntheticData data(
                 static_cast<Eigen::Index>(n), static_cast<Eigen::Index>(p),
                 static_cast<Eigen::Index>(K * num_dummies), support, coefs, snr, seed, /*X_seed=*/-1,
-                /*dummy_seed=*/-1, datagen::predictor_policy::Normal(), datagen::dummygen::Distribution::Normal(),
+                /*dummy_seed=*/-1, datagen::predictor_policy::Normal(), datagen::dummygen::DummyDistribution::normal(),
                 datagen::noisegen::noise_policy::Normal());
 
-            Eigen::Map<Eigen::MatrixXd> X_map(data.getX().data(), data.rows(), data.cols());
-            Eigen::Map<Eigen::MatrixXd> D_all(data.getD().data(), data.rows(), data.num_dummies());
-            Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(), data.rows());
+            Eigen::Map<Eigen::MatrixXd> X_map(data.get_X().data(), data.rows(), data.cols());
+            Eigen::Map<Eigen::MatrixXd> D_all(data.get_D().data(), data.rows(), data.num_dummies());
+            Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(), data.rows());
 
             // Center and scale once in front (column-wise, so the blocks stay independent)
             scaler::LpNormScaler scaler_X(scaler::LpNormScaler::NormType::L2, true);
@@ -241,9 +241,9 @@ int main(int argc, char** argv) {
                         Eigen::Map<Eigen::MatrixXd> D_map(D_all.data() + static_cast<Eigen::Index>(k * num_dummies * n),
                                                           data.rows(), static_cast<Eigen::Index>(num_dummies));
                         auto solver = solvers[s].make(X_map, D_map, y_map);
-                        solver->setTieSeed(static_cast<std::uint32_t>(seed) * static_cast<std::uint32_t>(K)
+                        solver->set_tie_seed(static_cast<std::uint32_t>(seed) * static_cast<std::uint32_t>(K)
                                            + static_cast<std::uint32_t>(k));
-                        solver->executeStep(T_stop, /*early_stop=*/true);
+                        solver->execute_step(T_stop, /*early_stop=*/true);
                         int nulls = 0;
                         for (const auto j : ts_perf::selected_predictors(*solver)) {
                             ++occurrences[j];

@@ -78,7 +78,7 @@ upper_bound_FDR = 0.15        # Upper edge of the acceptable estimated-FDR windo
 tFDR = 0.10                   # Target FDR of the classical T-Rex fallback
 R_boot = 1000                 # Bootstrap replicates (Bootstrap-CI rule only)
 ci_grid_step = 0.001          # Bootstrap-CI threshold grid granularity (package default)
-solver = "TLARS"              # T-Rex solver backend
+solver_type = "TLARS"         # T-Rex solver backend
 lloop_strategy = "STANDARD"   # L-loop dummy strategy
 max_dummy_multiplier = 10     # Maximum dummy-feature multiplier
 use_max_T_stop = TRUE         # Bound the maximum T_stop
@@ -86,15 +86,14 @@ use_memory_mapping = FALSE    # Dummy matrices held in memory
 num_MC = 200                  # Monte Carlo repetitions per grid point
 ```
 
-The window $\lbrack 0.05, 0.15\rbrack$ is the routing criterion. In R the window is set by `trex_biobank_control()`,
-the screening rule by `trex_screen_control()` and the solver by `trex_control()`, while the fallback target is the
-selector's `tFDR` argument.
+The window $\lbrack 0.05, 0.15\rbrack$ is the routing criterion. In R one `trex_biobank_screening_control()` sets
+the window, the screening rule, the solver and the fallback target `tFDR`.
 
 ---
 
 ## Methods Compared
 
-The three routing outcomes of Algorithm 1 [[1]](#references), all with `trex_method = "TREX"`:
+The three routing outcomes of Algorithm 1 [[1]](#references), all with `screening_method = "TREX"`:
 
 - **Screen-TRex Ordinary: TLARS**, the majority-vote rule ($\Phi_j > 0.5$).
 - **Screen-TRex Bootstrap-CI: TLARS**, the bootstrap confidence-band rule (`R_boot = 1000` replicates).
@@ -109,25 +108,22 @@ the Ordinary run. The library then takes the decision step of Algorithm 1 (`appl
 - If both lie in the window, the rule with the larger estimate is used, and a tie goes to Bootstrap-CI.
 - If neither lies in the window, the phenotype goes to the T-Rex fallback.
 
-Each Monte Carlo trial of Part 2 builds the selector through the TRexSelector class interface:
+Each Monte Carlo trial of Part 2 builds the selector with `trex_biobank_screening_selector()`:
 
 ```r
 library(TRexSelector)
 
-ctrl <- trex_control(
-  solver = "TLARS", K = 20L, max_dummy_multiplier = 10L, use_max_T_stop = TRUE,
-  lloop_strategy = "STANDARD", use_memory_mapping = FALSE
+ctrl <- trex_biobank_screening_control(
+  tFDR = 0.10, lower_bound_FDR = 0.05, upper_bound_FDR = 0.15, R_boot = 1000L,
+  solver_type = "TLARS", K = 20L, max_dummy_multiplier = 10L, use_max_T_stop = TRUE,
+  lloop_strategy = "STANDARD", use_memory_mapping = FALSE,
+  seed = -1L, verbose = FALSE
 )
-sel <- TRexBiobankScreeningSelector$new(
-  X, Y, tFDR = 0.10, seed = -1L, verbose = FALSE,
-  biobank_control = trex_biobank_control(lower_bound_FDR = 0.05, upper_bound_FDR = 0.15),
-  screen_control  = trex_screen_control(R_boot = 1000L),
-  control         = ctrl
-)
+sel <- trex_biobank_screening_selector(X, Y, ctrl)
 res <- sel$select()                   # matrix Y: one record per phenotype
 res[[1]]$method_used                  # routing decision of phenotype 1
-fdp <- trex_fdp(res[[1]]$selected_indices, true_supports[[1]])
-tpp <- trex_tpp(res[[1]]$selected_indices, true_supports[[1]])
+fdp <- metric_fdp(res[[1]]$selected_indices, true_supports[[1]])
+tpp <- metric_tpp(res[[1]]$selected_indices, true_supports[[1]])
 ```
 
 `.run_biobank_selector()` in [`../trex_scr_sim_utils.R`](../trex_scr_sim_utils.R) sets these fields. A vector `y`

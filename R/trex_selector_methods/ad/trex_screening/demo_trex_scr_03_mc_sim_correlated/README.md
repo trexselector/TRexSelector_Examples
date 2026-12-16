@@ -90,17 +90,16 @@ K = 20                        # Random experiments per T-loop iteration
 max_dummy_multiplier = 10     # Passed on, screening pins the dummy count to p
 use_max_T_stop = TRUE         # Passed on, screening runs a single T-loop step
 lloop_strategy = "STANDARD"   # L-loop strategy
-rho_thr_DA = 0.02             # DA skip threshold, sets the DA-AR1 window (library default)
+rho_thresh_da = 0.02          # DA skip threshold, sets the DA-AR1 window (library default)
 n_blocks = 5                  # Blocks assumed by the DA-BLOCK-EQUI variant (library default)
 R_boot = 1000                 # Bootstrap replicates (Bootstrap-CI rule only)
 ci_grid_step = 0.001          # Bootstrap-CI threshold grid granularity
-solver = "TLARS"              # T-Rex solver backend
+solver_type = "TLARS"         # T-Rex solver backend
 NUM_MC = 200                  # Monte Carlo repetitions per grid point
 ```
 
-`trex_screen_control()` of the R binding exposes `use_bootstrap_CI`, `R_boot`, `ci_grid_step` and `trex_method`, but not
-`rho_thr_DA` or `n_blocks`. Both therefore run at the library defaults, $0.02$ and $5$, which are the values the C++ and
-Python demos set explicitly, so the DA-BLOCK-EQUI variant assumes the five blocks of the block DGP.
+`trex_screening_control()` sets `rho_thresh_da` and `n_blocks` explicitly to $0.02$ and $5$, the library defaults and
+the values the C++ and Python demos set, so the DA-BLOCK-EQUI variant assumes the five blocks of the block DGP.
 
 Screen-TRex has **no target-FDR parameter**. Unlike the classical Terminating Random Experiments (T-Rex) selector,
 screening thresholds the voting statistic instead of calibrating to a user-specified level.
@@ -112,11 +111,11 @@ screening thresholds the voting statistic instead of calibrating to a user-speci
 Every part compares four methods, the two thresholding rules of Demo 01, plain and dependency-aware [[1]](#references):
 
 - **Screen-TRex Ordinary: TLARS**, the majority vote $\lbrace j : \Phi_j > 0.5 \rbrace$ with no correlation handling
-  (`trex_method = "TREX"`).
+  (`screening_method = "TREX"`).
 - **Screen-TRex Bootstrap-CI: TLARS**, a bootstrap CI band around the estimated FDR curve
   (`R_boot = 1000` replicates), with no correlation handling.
 - **Screen-TRex Ordinary+DA / Bootstrap-CI+DA: TLARS**, the same two rules on top of a **dependency-aware** adjustment
-  (`trex_method = "TREX_DA_AR1"`, `"TREX_DA_EQUI"` or `"TREX_DA_BLOCK_EQUI"`), defined below.
+  (`screening_method = "TREX_DA_AR1"`, `"TREX_DA_EQUI"` or `"TREX_DA_BLOCK_EQUI"`), defined below.
 
 The DA adjustment deflates each vote share before the threshold is applied,
 
@@ -127,34 +126,33 @@ The DA adjustment deflates each vote share before the threshold is applied,
 where the neighbourhood $\mathcal{N}(j)$ holds the variables within the AR(1) window, all variables (EQUI), or the
 variables of the same block (BLOCK-EQUI). A variable whose vote share matches a correlated neighbour's is divided by
 up to 2, so a cluster of near-duplicate predictors cannot inflate the selection on its own. The EQUI and BLOCK-EQUI
-adjustments are skipped when the estimated correlation does not exceed `rho_thr_DA = 0.02`, while for AR1 the
+adjustments are skipped when the estimated correlation does not exceed `rho_thresh_da = 0.02`, while for AR1 the
 threshold sets the window half-width $\kappa = \lceil \log 0.02 / \log \hat\rho \rceil$.
 
 The DA variant is always matched to the design that generated the data, so this demo reports the **best case for
 DA**, not a misspecification study. All methods also report an **estimated FDR** alongside the realized FDR and TPR.
 Under correlation the gap between the two becomes the main story.
 
-Each Monte Carlo trial builds the selector through the TRexSelector class interface, here for Ordinary+DA-AR1:
+Each Monte Carlo trial builds the selector with `trex_screening_selector()`, here for Ordinary+DA-AR1:
 
 ```r
 library(TRexSelector)
 
-ctrl <- trex_control(
-  solver = "TLARS", K = 20L, max_dummy_multiplier = 10L, use_max_T_stop = TRUE,
-  lloop_strategy = "STANDARD", use_memory_mapping = FALSE
+ctrl <- trex_screening_control(
+  screening_method = "TREX_DA_AR1", use_bootstrap_ci = FALSE,
+  rho_thresh_da = 0.02, n_blocks = 5L,
+  solver_type = "TLARS", K = 20L, max_dummy_multiplier = 10L, use_max_T_stop = TRUE,
+  lloop_strategy = "STANDARD", use_memory_mapping = FALSE,
+  seed = -1L, verbose = FALSE
 )
-sel <- TRexScreeningSelector$new(
-  X, y, seed = -1L, verbose = FALSE,
-  screen_control = trex_screen_control(trex_method = "TREX_DA_AR1", use_bootstrap_CI = FALSE),
-  control = ctrl
-)
+sel <- trex_screening_selector(X, y, ctrl)
 sel$select()
-fdp <- trex_fdp(sel$selected_indices, true_support)
-tpp <- trex_tpp(sel$selected_indices, true_support)
+fdp <- metric_fdp(sel$selected_indices, true_support)
+tpp <- metric_tpp(sel$selected_indices, true_support)
 est <- sel$estimated_FDR
 ```
 
-`methods_for()` in the script lists the four methods per part, and `make_scr_trex_ctrl()` and `run_mc_screen()` in
+`methods_for()` in the script lists the four methods per part, and `make_scr_trex_args()` and `run_mc_screen()` in
 [`../trex_scr_sim_utils.R`](../trex_scr_sim_utils.R) build exactly this per trial. The selector seed `-1L` draws the
 dummies from hardware entropy in every trial.
 
@@ -277,9 +275,7 @@ screening has no target FDR.
   traces this to tied vote shares. Screen-TRex runs a single step ($T = 1$), so the shares are coarse and dozens of
   variables reach exactly $\Phi_j = 1$, the ten active ones together with the nulls that share their factor. Each of
   them has a twin with the same share, the adjustment divides it by $2 - 0 = 2$, and $\Phi_j' = 0.5$ fails the strict
-  majority rule $\Phi_j' > 0.5$. The reference R package TRexSelector (`screen_trex()`) uses the same adjustment and
-  rule and selects nothing on identical data as well. Under equicorrelation the DA-EQUI variants therefore carry no
-  information.
+  majority rule $\Phi_j' > 0.5$. Under equicorrelation the DA-EQUI variants therefore carry no information.
 - **A non-monotone artifact at the bottom of the sweep.** The realized Ordinary FDR is *lower* at
   $\mathrm{SNR} = 0.01$ ($0.561$) than at $\mathrm{SNR} = 0.1$ ($0.962$). This is not a sweet spot, because at
   $\mathrm{SNR} = 0.01$ the rule finds almost nothing true (TPR $0.002$). Low-SNR FDR numbers must be read alongside

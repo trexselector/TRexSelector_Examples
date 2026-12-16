@@ -1,9 +1,7 @@
 # T-Rex+GVS: Grouped Variable Selection — R Demonstration Suite
 
-> **Status**: migrated to the **TRexSelector** R6 application programming interface (API)
-> (`TRexGVSSelector$new(..., gvs_control = trex_gvs_control(...))$select()`,
-> with `trex_fdp()` / `trex_tpp()`). No longer depends on the `TRexSelector`
-> package from the Comprehensive R Archive Network (CRAN).
+> Every demo calls `trex_gvs_selector(X, y, trex_gvs_control(...))$select()` and evaluates the selection with
+> `metric_fdp()` / `metric_tpp()`.
 
 ## Purpose
 
@@ -75,11 +73,11 @@ Each demo folder has its own `README.md`. Demo 01 runs its four parts by default
 Demo 08 compares four variants — **M1** = elastic net (EN) + HAC-discovered groups, **M2** = EN + oracle groups,
 **M3** = informed elastic net (IEN) + HAC, **M4** = IEN + oracle — across two within-block truth scenarios
 (**WHOLE** with all 5 vars/block active as the headline scenario, and **INDIVIDUAL** with 1 active var/block as the
-cautionary appendix). Oracle groups are supplied via `trex_gvs_control(groups = ...)` with contiguous 1..G labels,
+cautionary appendix). Oracle groups are supplied via `trex_gvs_control(prior_groups = ...)` with contiguous 1..G labels,
 while the HAC variants discover groups from the data (`corr_max = 0.5`, single linkage). It reports the coordinate
 true positive rate (TPR) and FDR, the block-level FDR and a scenario-specific block metric (`blk_hit` / `full_blk`),
-plus **purity** (computed from the selector's per-variable cluster labels, its `groups` field), `T_stop`, and
-`M_found` (number of clusters formed, its `max_clusters` field).
+plus **purity** (computed from the selector's per-variable cluster labels, its `assigned_groups` field), `T_stop`, and
+`M_found` (number of clusters formed, its `num_groups` field).
 
 ### Group-level rates (demos 01 and 08)
 
@@ -102,10 +100,7 @@ All scenario generators live in the single [trex_gvs_dgps.R](trex_gvs_dgps.R)
 (mirroring the C++ `trex_gvs_dgps.hpp`): `dgp_hastie_snr`,
 `dgp_scattered_grouped_snr`, `dgp_mixed_blocks_snr`, `dgp_neg_traps_snr`,
 `dgp_t3_equi_blocks_snr`, `dgp_ar1_blocks_snr`, `dgp_arma_blocks_snr`
-(+ the `.sim_arma()` helper), and `dgp_block_equicorr`. Earlier speculative,
-demo-less generators (factor-model, hapgen, neg-corr, random/unequal blocks, the
-`dgp_gvs` collection) were removed in the consolidation, and so were the
-fixed-noise `generate_*()` variants of the scenarios, which no demo used.
+(+ the `.sim_arma()` helper), and `dgp_block_equicorr`.
 
 ---
 
@@ -133,7 +128,7 @@ Rscript R/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_bl
 Rscript R/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/demo_trex_gvs_08_mc_sim_block_bench.R 8              # 8 worker cores
 ```
 
-Scripts resolve their own directory, so they run from any working directory.
-The optional first argument sets the number of parallel worker cores (default `TREX_NUM_WORKERS`, else 8).
-These are full Monte Carlo simulations (200 trials per grid point on n = 200,
-p = 500). For a quick smoke run, reduce `num_MC` / grid sizes.
+Scripts resolve their own directory, so they run from any working directory. The optional first argument sets the number
+of parallel worker cores (default `TREX_NUM_WORKERS`, else 8). These are full Monte Carlo simulations (200 trials per
+grid point on n = 200, p = 500). For a shorter run of demos 01-07, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and
+`TREX_SOLVERS` selects the methods.

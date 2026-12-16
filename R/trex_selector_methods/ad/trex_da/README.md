@@ -1,8 +1,7 @@
 # DA-TRex: Dependency-Aware T-Rex — R Demonstration Suite
 
-> **Status**: New — migrated to the **TRexSelector** R6 application programming interface (API)
-> (`TRexDASelector$new(..., da_control = trex_da_control(...))$select()`, with `trex_fdp()` / `trex_tpp()`). No
-> longer depends on the `TRexSelector` package from the Comprehensive R Archive Network (CRAN).
+> Every demo calls `trex_da_selector(X, y, trex_da_control(...))$select()` and evaluates the selection with
+> `metric_fdp()` / `metric_tpp()`.
 
 ## Purpose
 

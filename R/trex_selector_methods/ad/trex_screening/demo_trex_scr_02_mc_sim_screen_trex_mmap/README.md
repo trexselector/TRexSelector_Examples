@@ -74,7 +74,7 @@ lloop_strategy = "STANDARD"   # L-loop strategy
 use_memory_mapping = TRUE     # Dummy (D) matrices backed by on-disk files, not RAM
 R_boot = 1000                 # Bootstrap replicates (Bootstrap-CI rule only)
 ci_grid_step = 0.001          # Bootstrap-CI threshold grid granularity
-solver = "TLARS"              # T-Rex solver backend
+solver_type = "TLARS"         # T-Rex solver backend
 NUM_MC = 200                  # Monte Carlo repetitions per grid point
 ```
 
@@ -85,37 +85,35 @@ screening thresholds the voting statistic instead of calibrating to a user-speci
 
 ## Methods Compared
 
-Two Screen-TRex thresholding rules [[1]](#references), both with `trex_method = "TREX"`:
+Two Screen-TRex thresholding rules [[1]](#references), both with `screening_method = "TREX"`:
 
 - **Screen-TRex Ordinary: TLARS** selects $\lbrace j : \Phi_j > 0.5 \rbrace$, a simple majority vote of the random
-  experiments (`use_bootstrap_CI = FALSE`).
+  experiments (`use_bootstrap_ci = FALSE`).
 - **Screen-TRex Bootstrap-CI: TLARS** builds a bootstrap CI band around the estimated FDR curve
-  (`R_boot = 1000` replicates) and picks its threshold from that band (`use_bootstrap_CI = TRUE`).
+  (`R_boot = 1000` replicates) and picks its threshold from that band (`use_bootstrap_ci = TRUE`).
 
-Both report an **estimated FDR** alongside the realized FDR and TPR. Each Monte Carlo trial builds the selector through
-the TRexSelector class interface, here for the Ordinary rule:
+Both report an **estimated FDR** alongside the realized FDR and TPR. Each Monte Carlo trial builds the selector with
+`trex_screening_selector()`, here for the Ordinary rule:
 
 ```r
 library(TRexSelector)
 
-ctrl <- trex_control(
-  solver = "TLARS", K = 20L, max_dummy_multiplier = 10L, use_max_T_stop = TRUE,
-  lloop_strategy = "STANDARD", use_memory_mapping = TRUE
+ctrl <- trex_screening_control(
+  screening_method = "TREX", use_bootstrap_ci = FALSE,
+  solver_type = "TLARS", K = 20L, max_dummy_multiplier = 10L, use_max_T_stop = TRUE,
+  lloop_strategy = "STANDARD", use_memory_mapping = TRUE,
+  seed = -1L, verbose = FALSE
 )
-sel <- TRexScreeningSelector$new(
-  X, y, seed = -1L, verbose = FALSE,
-  screen_control = trex_screen_control(trex_method = "TREX", use_bootstrap_CI = FALSE),
-  control = ctrl
-)
+sel <- trex_screening_selector(X, y, ctrl)
 sel$select()
-fdp <- trex_fdp(sel$selected_indices, true_support)
-tpp <- trex_tpp(sel$selected_indices, true_support)
+fdp <- metric_fdp(sel$selected_indices, true_support)
+tpp <- metric_tpp(sel$selected_indices, true_support)
 est <- sel$estimated_FDR
 ```
 
-`make_scr_trex_ctrl(use_memory_mapping = TRUE)` and `run_mc_screen()` in
+`make_scr_trex_args(use_memory_mapping = TRUE)` and `run_mc_screen()` in
 [`../trex_scr_sim_utils.R`](../trex_scr_sim_utils.R) build exactly this per trial. `R_boot` and `ci_grid_step` stay at
-the defaults of `trex_screen_control()`, which equal the values the C++ and Python demos set. The selector seed `-1L`
+the defaults of `trex_screening_control()`, which equal the values the C++ and Python demos set. The selector seed `-1L`
 draws the dummies from hardware entropy in every trial.
 
 ---

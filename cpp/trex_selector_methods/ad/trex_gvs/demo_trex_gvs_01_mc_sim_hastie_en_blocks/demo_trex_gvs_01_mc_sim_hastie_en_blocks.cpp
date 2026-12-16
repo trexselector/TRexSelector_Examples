@@ -65,33 +65,33 @@ static void sim_hastie_part_1(const GVSSimConfig& cfg, const std::string& tag)
 
     auto trex_ctrl = make_gvs_trex_control(cfg.K);
 
-    TRexGVSControlParameter gvs_ctrl_en;
+    TRexGVSControl gvs_ctrl_en;
     gvs_ctrl_en.gvs_type       = GVSType::EN;
-    gvs_ctrl_en.lambda2_method = LambdaSelectionMethod::CV_1SE_CCD;
+    gvs_ctrl_en.lambda2_method = GVSLambda2Method::CV_1SE_CCD;
     gvs_ctrl_en.corr_max       = cfg.corr_max;
-    gvs_ctrl_en.hc_linkage     = hac::LinkageMethod::Single;
-    gvs_ctrl_en.en_solver      = ENSolverType::TENET;
+    gvs_ctrl_en.hc_linkage     = hac::LinkageMethod::SINGLE;
+    gvs_ctrl_en.solver_type    = TSolverType::TENET;
 
-    TRexGVSControlParameter gvs_ctrl_en_aug;
+    TRexGVSControl gvs_ctrl_en_aug;
     gvs_ctrl_en_aug.gvs_type       = GVSType::EN;
-    gvs_ctrl_en_aug.lambda2_method = LambdaSelectionMethod::CV_1SE_CCD;
+    gvs_ctrl_en_aug.lambda2_method = GVSLambda2Method::CV_1SE_CCD;
     gvs_ctrl_en_aug.corr_max       = cfg.corr_max;
-    gvs_ctrl_en_aug.hc_linkage     = hac::LinkageMethod::Single;
-    gvs_ctrl_en_aug.en_solver      = ENSolverType::TENET_AUG;
+    gvs_ctrl_en_aug.hc_linkage     = hac::LinkageMethod::SINGLE;
+    gvs_ctrl_en_aug.solver_type    = TSolverType::TENET_AUG;
 
-    TRexGVSControlParameter gvs_ctrl_ien;
+    TRexGVSControl gvs_ctrl_ien;
     gvs_ctrl_ien.gvs_type       = GVSType::IEN;
-    gvs_ctrl_ien.lambda2_method = LambdaSelectionMethod::CV_1SE_IEN_CCD;
+    gvs_ctrl_ien.lambda2_method = GVSLambda2Method::CV_1SE_IEN_CCD;
     gvs_ctrl_ien.cv_dfmax_ratio = 1.0;  // support cap 180 > s = 150 (library default 0.8 gives 144)
     gvs_ctrl_ien.corr_max       = cfg.corr_max;
-    gvs_ctrl_ien.hc_linkage     = hac::LinkageMethod::Single;
+    gvs_ctrl_ien.hc_linkage     = hac::LinkageMethod::SINGLE;
 
     cdiag::print_section_header("Part 1/4: 2-D SNR x rho Sweep  |  " + tag);
     std::cout << "  n=" << cfg.n << "  p=" << cfg.p << "  s=150"
               << "  MC=" << cfg.num_MC << "  tFDR=" << fmt_num(cfg.tFDR)
               << "  K=" << cfg.K << "  corr_max=" << fmt_num(cfg.corr_max) << "\n"
               << "  methods: TENET / TENET_AUG / TIENET_AUG  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)"
-              << "  linkage=Single\n"
+              << "  linkage=SINGLE\n"
               << "  snr_grid: {";
     for (std::size_t i = 0; i < snr_grid_2d.size(); ++i)
         std::cout << (i ? ", " : "") << fmt_num(snr_grid_2d[i]);
@@ -168,14 +168,14 @@ static void sim_hastie_part_2(const GVSSimConfig& cfg, const std::string& tag)
     auto trex_ctrl = make_gvs_trex_control(cfg.K);
 
     // Rules per track: the IEN-geometry tuners are valid on the IEN track only.
-    const std::vector<LambdaSelectionMethod> en_methods = {
-        LambdaSelectionMethod::CV_1SE_SVD,
-        LambdaSelectionMethod::CV_1SE_CCD
+    const std::vector<GVSLambda2Method> en_methods = {
+        GVSLambda2Method::CV_1SE_SVD,
+        GVSLambda2Method::CV_1SE_CCD
     };
     const std::vector<std::string> en_labels = {"CV_1SE_SVD", "CV_1SE_CCD"};
-    const std::vector<LambdaSelectionMethod> ien_methods = {
-        LambdaSelectionMethod::CV_1SE_TIK_SVD,
-        LambdaSelectionMethod::CV_1SE_IEN_CCD
+    const std::vector<GVSLambda2Method> ien_methods = {
+        GVSLambda2Method::CV_1SE_TIK_SVD,
+        GVSLambda2Method::CV_1SE_IEN_CCD
     };
     const std::vector<std::string> ien_labels = {"CV_1SE_TIK_SVD", "CV_1SE_IEN_CCD"};
 
@@ -193,12 +193,12 @@ static void sim_hastie_part_2(const GVSSimConfig& cfg, const std::string& tag)
     ien_results.reserve(ien_methods.size());
 
     for (std::size_t i = 0; i < en_methods.size(); ++i) {
-        TRexGVSControlParameter gvs_ctrl_en;
+        TRexGVSControl gvs_ctrl_en;
         gvs_ctrl_en.gvs_type       = GVSType::EN;
         gvs_ctrl_en.lambda2_method = en_methods[i];
         gvs_ctrl_en.corr_max       = cfg.corr_max;
-        gvs_ctrl_en.hc_linkage     = hac::LinkageMethod::Single;
-        gvs_ctrl_en.en_solver      = ENSolverType::TENET;
+        gvs_ctrl_en.hc_linkage     = hac::LinkageMethod::SINGLE;
+        gvs_ctrl_en.solver_type    = TSolverType::TENET;
 
         en_results.push_back(
             run_gvs_mc_trials(dgp_fn, 0.0, cfg.num_MC,
@@ -206,12 +206,12 @@ static void sim_hastie_part_2(const GVSSimConfig& cfg, const std::string& tag)
                               cfg.tFDR, gvs_ctrl_en, trex_ctrl,
                               static_cast<unsigned>(cfg.base_seed)));
 
-        TRexGVSControlParameter gvs_ctrl_ien;
+        TRexGVSControl gvs_ctrl_ien;
         gvs_ctrl_ien.gvs_type       = GVSType::IEN;
         gvs_ctrl_ien.lambda2_method = ien_methods[i];
         gvs_ctrl_ien.cv_dfmax_ratio = 1.0;
         gvs_ctrl_ien.corr_max       = cfg.corr_max;
-        gvs_ctrl_ien.hc_linkage     = hac::LinkageMethod::Single;
+        gvs_ctrl_ien.hc_linkage     = hac::LinkageMethod::SINGLE;
 
         ien_results.push_back(
             run_gvs_mc_trials(dgp_fn, 0.0, cfg.num_MC,
@@ -298,9 +298,9 @@ static void sim_hastie_part_3(const GVSSimConfig& cfg, const std::string& tag)
     auto trex_ctrl = make_gvs_trex_control(cfg.K);
 
     const std::vector<hac::LinkageMethod> linkages = {
-        hac::LinkageMethod::Single,
-        hac::LinkageMethod::Complete,
-        hac::LinkageMethod::Average,
+        hac::LinkageMethod::SINGLE,
+        hac::LinkageMethod::COMPLETE,
+        hac::LinkageMethod::AVERAGE,
         hac::LinkageMethod::WPGMA
     };
     const std::vector<std::string> linkage_labels = {
@@ -320,12 +320,12 @@ static void sim_hastie_part_3(const GVSSimConfig& cfg, const std::string& tag)
     ien_results.reserve(linkages.size());
 
     for (std::size_t i = 0; i < linkages.size(); ++i) {
-        TRexGVSControlParameter gvs_ctrl_en;
+        TRexGVSControl gvs_ctrl_en;
         gvs_ctrl_en.gvs_type       = GVSType::EN;
-        gvs_ctrl_en.lambda2_method = LambdaSelectionMethod::CV_1SE_CCD;
+        gvs_ctrl_en.lambda2_method = GVSLambda2Method::CV_1SE_CCD;
         gvs_ctrl_en.corr_max       = cfg.corr_max;
         gvs_ctrl_en.hc_linkage     = linkages[i];
-        gvs_ctrl_en.en_solver      = ENSolverType::TENET;
+        gvs_ctrl_en.solver_type    = TSolverType::TENET;
 
         en_results.push_back(
             run_gvs_mc_trials(dgp_fn, 0.0, cfg.num_MC,
@@ -333,9 +333,9 @@ static void sim_hastie_part_3(const GVSSimConfig& cfg, const std::string& tag)
                               cfg.tFDR, gvs_ctrl_en, trex_ctrl,
                               static_cast<unsigned>(cfg.base_seed)));
 
-        TRexGVSControlParameter gvs_ctrl_ien;
+        TRexGVSControl gvs_ctrl_ien;
         gvs_ctrl_ien.gvs_type       = GVSType::IEN;
-        gvs_ctrl_ien.lambda2_method = LambdaSelectionMethod::CV_1SE_IEN_CCD;
+        gvs_ctrl_ien.lambda2_method = GVSLambda2Method::CV_1SE_IEN_CCD;
         gvs_ctrl_ien.cv_dfmax_ratio = 1.0;
         gvs_ctrl_ien.corr_max       = cfg.corr_max;
         gvs_ctrl_ien.hc_linkage     = linkages[i];
@@ -429,7 +429,7 @@ static void sim_hastie_part_4(const GVSSimConfig& cfg, const std::string& tag)
     cdiag::print_section_header("Part 4/4: Clustering-cut Comparison  |  " + tag);
     std::cout << "  n=" << cfg.n << "  p=" << cfg.p << "  s=150"
               << "  MC=" << cfg.num_MC << "  tFDR=" << fmt_num(cfg.tFDR)
-              << "  K=" << cfg.K << "  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=Single\n"
+              << "  K=" << cfg.K << "  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=SINGLE\n"
               << "  fixed operating point: SNR=" << fmt_num(fixed_snr)
               << "  rho=" << fmt_num(fixed_rho) << "\n"
               << "  cuts: corr_max " << fmt_num(cfg.corr_max) << " / noise floor "
@@ -438,22 +438,22 @@ static void sim_hastie_part_4(const GVSSimConfig& cfg, const std::string& tag)
 
     std::vector<GVSCutPointResult> en_results, ien_results;
     for (const auto& cut : cuts) {
-        TRexGVSControlParameter gvs_ctrl_en;
+        TRexGVSControl gvs_ctrl_en;
         gvs_ctrl_en.gvs_type       = GVSType::EN;
-        gvs_ctrl_en.lambda2_method = LambdaSelectionMethod::CV_1SE_CCD;
+        gvs_ctrl_en.lambda2_method = GVSLambda2Method::CV_1SE_CCD;
         gvs_ctrl_en.corr_max       = cut.corr_max;
-        gvs_ctrl_en.hc_linkage     = hac::LinkageMethod::Single;
-        gvs_ctrl_en.en_solver      = ENSolverType::TENET;
+        gvs_ctrl_en.hc_linkage     = hac::LinkageMethod::SINGLE;
+        gvs_ctrl_en.solver_type    = TSolverType::TENET;
         en_results.push_back(run_gvs_mc_trials_cut(
             dgp_fn, cfg.num_MC, "TENET+" + cut.label, cfg.tFDR, gvs_ctrl_en, trex_ctrl,
             static_cast<unsigned>(cfg.base_seed), cut.oracle));
 
-        TRexGVSControlParameter gvs_ctrl_ien;
+        TRexGVSControl gvs_ctrl_ien;
         gvs_ctrl_ien.gvs_type       = GVSType::IEN;
-        gvs_ctrl_ien.lambda2_method = LambdaSelectionMethod::CV_1SE_IEN_CCD;
+        gvs_ctrl_ien.lambda2_method = GVSLambda2Method::CV_1SE_IEN_CCD;
         gvs_ctrl_ien.cv_dfmax_ratio = 1.0;
         gvs_ctrl_ien.corr_max       = cut.corr_max;
-        gvs_ctrl_ien.hc_linkage     = hac::LinkageMethod::Single;
+        gvs_ctrl_ien.hc_linkage     = hac::LinkageMethod::SINGLE;
         ien_results.push_back(run_gvs_mc_trials_cut(
             dgp_fn, cfg.num_MC, "TIENET_AUG+" + cut.label, cfg.tFDR, gvs_ctrl_ien, trex_ctrl,
             static_cast<unsigned>(cfg.base_seed), cut.oracle));

@@ -360,8 +360,8 @@ $T = 100$ mark their selections past $n$.
 - The loop of the vignette passes the loop index `t` instead of `T_vec[t]` to `tlars()`. The published curves are
   therefore the results for $T = 1, \dots, 7$, drawn at the positions 1, 2, 5, 10, 20, 50 and 100. This demo runs the
   intended grid.
-- Every solver gets the seed of its run for its tie-break engine through `setTieSeed()`, which resolves exact ties such
-  as several dummies entering at once. The library default seeds that engine from `std::random_device`, which lets
+- Every solver gets the seed of its run for its tie-break engine through `set_tie_seed()`, which resolves exact ties
+  such as several dummies entering at once. The library default seeds that engine from `std::random_device`, which lets
   single runs differ between repetitions.
 - The support is drawn once with `np.random.default_rng(12345)` and printed 0-based. The C++ demo draws it with
   `std::sample` and `std::mt19937` from the same seed, so the two supports differ, and in the vignette it comes from an

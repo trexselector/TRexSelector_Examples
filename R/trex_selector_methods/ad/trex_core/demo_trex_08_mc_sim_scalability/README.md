@@ -79,14 +79,14 @@ and it skips the point with a message otherwise.
 
 A C++ calibration run at $p = 1{,}000{,}000$ (TLARS, one trial, cap 5) took 1,575 s at $n = 300$, where it reached the
 cap $L = 5$ and selected none of the 10 true variables, and 1,102 s at $n = 500$ with $L = 3$ and a true positive rate
-(TPR) of $0.40$. The earlier grid with $p$ up to $5{,}000{,}000$ would have taken about three weeks of machine time, so
-the large-p block now stops at $n = 300$, $p = 1{,}000{,}000$.
+(TPR) of $0.40$. A grid with $p$ up to $5{,}000{,}000$ would take about three weeks of machine time, so the large-p
+block stops at $n = 300$, $p = 1{,}000{,}000$.
 
 ## Control
 
 Every option explicit, identical to the C++ reference: `K = 20`,
-`max_dummy_multiplier = 10` (base block) or `5` (large-p block), `use_max_T_stop = TRUE`, `opt_threshold = 0.75`,
-`dummy_distribution = Normal`, `lloop_strategy = "STANDARD"`,
+`max_dummy_multiplier = 10` (base block) or `5` (large-p block), `use_max_T_stop = TRUE`, `opt_thresh = 0.75`,
+`dummy_distribution = trex_dummy_distribution("NORMAL")`, `lloop_strategy = "STANDARD"`,
 `tloop_stagnation_stop = TRUE`, `tloop_max_stagnant_steps = 5`,
 `parallel_rnd_experiments = FALSE` (sequential random experiments — one experiment working set
 in RAM at a time, essential out-of-core),

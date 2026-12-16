@@ -90,38 +90,34 @@ Before each point the demo also checks that this worst case plus a 50 GiB reserv
 temp directory, and it skips the point with a message otherwise.
 
 A C++ calibration run at $p = 1{,}000{,}000$ (TLARS, one trial, cap 5) took 1,575 s at $n = 300$, where it reached the
-cap $L = 5$ and selected none of the 10 true variables, and 1,102 s at $n = 500$ with $L = 3$ and a TPR of $0.40$. The
-earlier grid with $p$ up to $5{,}000{,}000$ would have taken about three weeks of machine time, so the large-p block
-now stops at $n = 300$, $p = 1{,}000{,}000$.
+cap $L = 5$ and selected none of the 10 true variables, and 1,102 s at $n = 500$ with $L = 3$ and a TPR of $0.40$.
+A grid with $p$ up to $5{,}000{,}000$ would take about three weeks of machine time, so the large-p block stops
+at $n = 300$, $p = 1{,}000{,}000$.
 
 ---
 
 ## Control Parameters
 
-Every control option is set **explicitly and identically** to the C++ demo
-(nothing left to the Python helper's defaults — which differ from the C++ struct
-and are what made the two demos diverge):
+Every control option is set **explicitly and identically** to the C++ demo, so
+nothing is left to a default.
 
 ```text
 K                        = 20        # Random experiments per T-loop iteration
 max_dummy_multiplier     = 10 / 5    # Cap on L (base block / large-p block); drives the D volume
 use_max_T_stop           = True      # Cap T <= ceil(n/2)
-opt_threshold            = 0.75      # Voting/optimization threshold (Python default is 0.02 — pinned to C++ 0.75)
-dummy_distribution       = Normal    # Dummy predictors drawn from N(0,1)
+opt_thresh               = 0.75      # Voting/optimization threshold
+dummy_distribution       = normal()  # Dummy predictors drawn from N(0,1)
 lloop_strategy           = STANDARD  # Fresh i.i.d. dummy matrix per L-loop iteration
 tloop_stagnation_stop    = True      # Early exit when R_mat stagnates
 tloop_max_stagnant_steps = 5         # Stagnation window
-parallel_rnd_experiments = False     # Sequential experiments (Python default is True — pinned to False)
+parallel_rnd_experiments = False     # Sequential experiments
 max_inner_threads        = 8         # TREX_NUM_WORKERS threads inside each experiment
 use_memory_mapping       = True      # All points: X mmap + D mmap + solver serialization
 tFDR                     = 0.1       # Target FDR control level
 ```
 
-Two of these — `opt_threshold` and `parallel_rnd_experiments` — have **different
-defaults in the Python bindings than in the C++ struct** (0.02 vs 0.75, and True
-vs false). Leaving them implicit is exactly what made the first Python pass
-incomparable to C++, so all options are pinned here (matching demos 02/03/07).
-`parallel_rnd_experiments = False` also keeps only one experiment working set in
+All options are pinned, as in demos 02, 03 and 07.
+`parallel_rnd_experiments = False` keeps only one experiment working set in
 RAM at a time, which is essential out-of-core.
 
 ---

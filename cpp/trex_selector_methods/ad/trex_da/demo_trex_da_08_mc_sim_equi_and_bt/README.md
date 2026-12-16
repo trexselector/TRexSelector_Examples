@@ -15,8 +15,6 @@ which is why the figures label it `TAFS (rho = 0.3)`.
 The R and Python versions live in the folders of the same name
 ([R](../../../../../R/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/),
 [Python](../../../../../Python/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/)).
-The legacy Comprehensive R Archive Network (CRAN) runs used $n=150$, $p=500$, $s=5$, while this demo runs at the common
-$n=300$, $p=1{,}000$, $s=10$ scale of the C++ suite.
 
 > **Purpose**: Equicorrelation is the stress case of the `trex_da` framework — every column loads
 > on one shared factor, so there is no "distance" to exploit the way the first-order autoregressive (AR(1)) model has,
@@ -25,10 +23,7 @@ $n=300$, $p=1{,}000$, $s=10$ scale of the C++ suite.
 > signal strength never rescues it, and (3) at $\rho = 0$ everything works, anchoring the comparison. DA-EQUI fails
 > *safe* (selects nothing), base T-Rex fails *unsafe* (FDR far above target).
 >
-> **Scope note**: earlier revisions of this demo also carried binary-tree (BT) hierarchical-block SNR and
-> linkage sweeps on block-equicorrelated data. They were dropped as redundant — the BT method is
-> exercised on better-suited block designs throughout Demos 02–05 (legacy reference:
-> `Results_trex_da_03_bt_equi_blocks.md`).
+> **Scope note**: the binary-tree (BT) method runs on block designs in Demos 02–05.
 
 ---
 
@@ -106,21 +101,7 @@ other variable's DA correction set, and the correction deflates all candidates a
 - **Outer loop (SNR columns)**: $\mathrm{SNR} \in \lbrace0.5, 1, 2, 5\rbrace$, one output file pair per
   column, disjoint seed blocks per column (statistically independent columns).
 - **Inner sweep ($\rho$)**: $\rho \in \lbrace0, 0.025, 0.05, 0.1, 0.2, 0.4, 0.7, 0.9\rbrace$ — front-loaded
-  at small $\rho$, where the suppression cliff is expected (the legacy 1D sweeps bracket it only
-  as "somewhere in $(0, 0.1]$").
-
----
-
-## Reference behavior (previous runs)
-
-- **Legacy R CRAN** (`Results_trex_da_02_equi.md`, $n=150$, $p=500$, $s=5$): total suppression at
-  every grid point except $\rho = 0$ — true positive proportion (TPP) $=$ false discovery proportion (FDP) $= 0$ across
-  all SNRs at $\rho = 0.25$, and power only at $\rho = 0.0$ in the $\rho$ sweep (TPP $\approx 1.0$, FDP $\approx 0.13$).
-- **C++ 1D sweeps (superseded by this 2D sweep)**: reproduced the legacy behavior
-  exactly at $n=300$, $p=1{,}000$ — at $\rho = 0$ all six methods controlled
-  (FDR $\approx 0.12\text{–}0.14$, true positive rate (TPR) $\approx 1$). From $\rho = 0.1$ on, DA was in total
-  suppression (TLARS consuming all $T = 150$ dummies without votes) while base TLARS jumped to FDR $0.73$ and climbed to
-  $0.96$ at $\rho = 0.9$.
+  at small $\rho$, where the suppression cliff is expected somewhere in $(0, 0.1]$.
 
 ---
 
@@ -147,8 +128,9 @@ format), one pair per SNR column:
 
 The single figure goes to `simulation_results/plots/`:
 
-- `da_trex_mc_da_equi_rho_snr_grid.png` / `.pdf` — a 2×4 grid with rows = FDR/TPR, columns = SNR,
-  and x-axis = $\rho$ on a square-root scale so the dense $\text{low-}\rho$ cliff region stays readable.
+- `da_trex_mc_da_equi_rho_snr_grid.png` / `.pdf` — a 2×4 grid with rows = FDR / true positive rate (TPR),
+  columns = SNR, and x-axis = $\rho$ on a square-root scale so the dense $\text{low-}\rho$ cliff region stays
+  readable.
   (One-off per-CSV overviews can still be produced on demand via
   `./generate_plots.sh <csv>`.)
 
@@ -189,11 +171,11 @@ Against the previous run on library commit `44cf1ab`, TAFS and TOMP lose FDR bey
 select variables, while their TPR stays flat. Over all $32$ cells the base rows drop from $0.394$ to $0.385$ (TAFS) and
 from $0.191$ to $0.179$ (TOMP), most at SNR $2$ and $5$. At $\rho = 0$, the only point where DA-EQUI selects, the mean
 FDR over the four SNR columns drops from $0.112$ to $0.093$ for DA-TAFS and from $0.094$ to $0.076$ for DA-TOMP. All
-three language trees show the same drop. Library commit `415484d` removed the lower clamp $\Phi' \geq 0$ from the FDP
-estimate, which makes the estimate larger, and it is the only library change on the path of TAFS and TOMP. Both stop
-their T-loop on stagnation, so the larger estimate raises the voting threshold instead of shortening the loop. Base
-TLARS runs without the stagnation stop, so there the estimate ends the T-loop earlier. Its mean $T$ falls from $87$ to
-$69$, while its FDR barely moves ($0.674$ to $0.668$).
+three language trees show the same drop. Library commit `415484d` removed the lower clamp $\Phi' \geq 0$ from the false
+discovery proportion (FDP) estimate, which makes the estimate larger, and it is the only library change on the path of
+TAFS and TOMP. Both stop their T-loop on stagnation, so the larger estimate raises the voting threshold instead of
+shortening the loop. Base TLARS runs without the stagnation stop, so there the estimate ends the T-loop earlier. Its
+mean $T$ falls from $87$ to $69$, while its FDR barely moves ($0.674$ to $0.668$).
 
 **Bottom line**: equicorrelation defeats individual variable selection for the DA framework —
 DA-EQUI fails *safe* (selects nothing for any $\rho \ge 0.025$, regardless of SNR, apart from the false-alarm

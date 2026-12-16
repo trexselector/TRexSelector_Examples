@@ -118,7 +118,7 @@ run_solver_sweep <- function(title, variants, file_stem) {
     cat(sprintf("Variant: %s\n", v$name))
     cat(strrep("=", 70L), "\n", sep = "")
     # make_trex_ctrl_for(): stagnation stop enabled for every backend.
-    trex_ctrl <- make_scr_trex_ctrl(solver = v$solver, rho_afs = v$rho_afs,
+    trex_args <- make_scr_trex_args(solver_type = v$solver, rho_afs = v$rho_afs,
                                     tloop_stagnation_stop = TRUE,
                                     tloop_max_stagnant_steps = 5L)
     for (si in seq_along(SNR_GRID)) {
@@ -130,8 +130,8 @@ run_solver_sweep <- function(title, variants, file_stem) {
       }
       base_seed <- 24L + (si - 1L) * 1000L  # mirrors cpp base_seed = 24 + snr_idx * 1000
       res <- run_mc_screen(
-        NUM_MC, sprintf("%s  SNR=%.2f", v$name, snr), make_data, trex_ctrl,
-        screen_args = list(trex_method = "TREX", use_bootstrap_CI = v$bootstrap),
+        NUM_MC, sprintf("%s  SNR=%.2f", v$name, snr), make_data, trex_args,
+        screen_args = list(screening_method = "TREX", use_bootstrap_ci = v$bootstrap),
         base_seed = base_seed, num_cores = num_cores
       )
       fdr_map[[v$name]][si]     <- res$avg_fdr

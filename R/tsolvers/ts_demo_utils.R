@@ -6,7 +6,7 @@
 #
 # Mirrors the C++ utilities used by cpp/tsolvers/ad/demo_ts_*:
 #   - datagen::SyntheticData with predictor_policy::Normal(),
-#     dummygen::Distribution::Normal(), noisegen::noise_policy::Normal()
+#     dummygen::DummyDistribution::normal(), noisegen::noise_policy::Normal()
 #   - cdiagnostics::print_section_header / print_talgo_demo_config /
 #     print_selection / print_selection_quality (same console format)
 #   - ts_perf::PartSelection, ts_perf::PathRecorder and ts_perf::display_path
@@ -152,10 +152,10 @@ print_selection <- function(solver, true_support) {
 print_selection_quality <- function(solver, true_support) {
   selected <- selected_variables(solver)$predictors
   tp <- length(intersect(selected, true_support))
-  fdp <- TRexSelector::trex_fdp(selected, true_support)
-  tpp <- TRexSelector::trex_tpp(selected, true_support)
-  prec <- TRexSelector::trex_precision(selected, true_support)
-  rec <- TRexSelector::trex_recall(selected, true_support)
+  fdp <- TRexSelector::metric_fdp(selected, true_support)
+  tpp <- TRexSelector::metric_tpp(selected, true_support)
+  prec <- TRexSelector::metric_precision(selected, true_support)
+  rec <- TRexSelector::metric_recall(selected, true_support)
   f1 <- if (prec + rec > 0) 2 * prec * rec / (prec + rec) else 0
   cat("\nSelection Quality:\n")
   cat(sprintf("  True Positives:  %d\n", tp))

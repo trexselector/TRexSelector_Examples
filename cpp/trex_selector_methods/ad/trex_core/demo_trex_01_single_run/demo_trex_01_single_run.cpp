@@ -31,7 +31,7 @@
 // Demo utilities (sparse printers for the per-variable structures)
 #include "../trex_sim_utils.hpp"
 #include <utils/eval_metrics/utils_eval_cdiagnostics.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
+#include <metrics/metrics.hpp>
 
 
 // ==============================================================================
@@ -41,14 +41,14 @@
 namespace cdianostics = trex::utils::eval::cdiagnostics;
 namespace datagen = trex::utils::datageneration::datagen;
 namespace dummygen= trex::utils::datageneration::dummygen;
-namespace rates = trex::utils::eval::rates;
+namespace metrics = trex::metrics;
 
 
 // T-Rex types
 using trex::trex_selector_methods::ad::trex_core::TRexSelector;
-using trex::trex_selector_methods::ad::trex_core::TRexControlParameter;
+using trex::trex_selector_methods::ad::trex_core::TRexControl;
 using trex::trex_selector_methods::ad::trex_core::LLoopStrategy;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
 
 // ==============================================================================
 
@@ -94,33 +94,36 @@ void demo_TRexSelector(bool high_dim, bool rnd_coef) {
 
     // Create mapped views as lvalues (required by TRexSelector constructor)
     print_dual("Creating maps of data...\n");
-    Eigen::Map<Eigen::MatrixXd> X_map(data.getX().data(),
+    Eigen::Map<Eigen::MatrixXd> X_map(data.get_X().data(),
                                       data.rows(),
                                       data.cols());
-    Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(),
+    Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(),
                                       data.rows());
 
     // Setup Control Structures
-    TRexControlParameter trex_ctrl;
+    TRexControl trex_ctrl;
     trex_ctrl.K = 20;
     trex_ctrl.max_dummy_multiplier = 10;
     trex_ctrl.use_max_T_stop = true;
-    trex_ctrl.dummy_distribution = dummygen::Distribution::Normal();
+    trex_ctrl.dummy_distribution = dummygen::DummyDistribution::normal();
     trex_ctrl.lloop_strategy = LLoopStrategy::STANDARD;
     trex_ctrl.tloop_stagnation_stop = false;
     trex_ctrl.tloop_max_stagnant_steps = 5;
     trex_ctrl.parallel_rnd_experiments = false;
-    trex_ctrl.solver_type = SolverTypeForTRex::TLARS;
+    trex_ctrl.solver_type = TSolverType::TLARS;
+    trex_ctrl.tFDR = tFDR;
+    trex_ctrl.seed = 42;
+    trex_ctrl.verbose = true;
 
     // Create T-Rex Selector instance
     print_dual("Creating T-Rex Selector instance...\n");
-    TRexSelector trex(X_map, y_map, tFDR, trex_ctrl, 42, true);
+    TRexSelector trex(X_map, y_map, trex_ctrl);
 
     // Execute T-Rex Selector
     print_dual("Executing T-Rex Selector...\n");
     trex.select();
 
-    const auto selected_indices = trex.getSelectedIndices();
+    const auto selected_indices = trex.get_selected_indices();
     {
         std::ostringstream ss;
         ss << "Selected indices: ";
@@ -129,8 +132,8 @@ void demo_TRexSelector(bool high_dim, bool rnd_coef) {
         print_dual(ss.str());
     }
 
-    const double fdp = rates::compute_fdp(selected_indices, true_support);
-    const double tpp = rates::compute_tpp(selected_indices, true_support);
+    const double fdp = metrics::fdp(selected_indices, true_support);
+    const double tpp = metrics::tpp(selected_indices, true_support);
     {
         std::ostringstream ss;
         ss << std::fixed << std::setprecision(4);
@@ -142,27 +145,27 @@ void demo_TRexSelector(bool high_dim, bool rnd_coef) {
     // Phi_prime and Phi carry one entry per variable, so they are printed
     // sparsely (see trex_sim::print_sparse_vector / print_sparse_matrix).
     trex_sim::print_sparse_vector("Adjusted Relative Occurrences (Phi_prime)",
-                                  trex.getPhiPrime(), print_dual);
+                                  trex.get_Phi_prime(), print_dual);
 
-    trex_sim::print_sparse_matrix("Phi Matrix (Phi)", trex.getPhiMat(),
+    trex_sim::print_sparse_matrix("Phi Matrix (Phi)", trex.get_Phi_mat(),
                                   print_dual);
 
     {
-        const auto& fdp_hat_mat = trex.getFDPHatMat();
+        const auto& fdp_hat_mat = trex.get_FDP_hat_mat();
         std::ostringstream ss;
         ss << "\nEstimated FDP Matrix (FDP_hat):\n" << fdp_hat_mat << "\n";
         print_dual(ss.str());
     }
 
     {
-        const auto& r_mat = trex.getRMat();
+        const auto& r_mat = trex.get_R_mat();
         std::ostringstream ss;
         ss << "\nR Matrix (R):\n" << r_mat << "\n";
         print_dual(ss.str());
     }
 
     {
-        const auto& voting_grid = trex.getVotingGrid();
+        const auto& voting_grid = trex.get_voting_grid();
         std::ostringstream ss;
         ss << "\nVoting Grid:\n" << voting_grid.transpose() << "\n";
         print_dual(ss.str());

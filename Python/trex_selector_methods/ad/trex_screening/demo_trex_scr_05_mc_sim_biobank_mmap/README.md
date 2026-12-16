@@ -74,7 +74,7 @@ figure per DGP lives in [`../dgp_corr_plots/`](../dgp_corr_plots/). Regenerate t
 K = 20                       # Random experiments per T-loop iteration
 lower_bound_FDR = 0.05       # Lower edge of the acceptable estimated-FDR window
 upper_bound_FDR = 0.15       # Upper edge of the acceptable estimated-FDR window
-target_FDR_trex = 0.10       # Target FDR of the classical T-Rex fallback
+tFDR = 0.10                  # Target FDR of the classical T-Rex fallback
 R_boot = 1000                # Bootstrap replicates (Bootstrap-CI rule only)
 ci_grid_step = 0.001         # Bootstrap-CI threshold grid granularity
 solver = TLARS               # T-Rex solver backend
@@ -84,19 +84,18 @@ MC = 200                     # Monte Carlo repetitions per grid point
 
 The window $\lbrack 0.05, 0.15\rbrack$ is the routing criterion. A screening result is *accepted* only if the
  procedure's own estimated FDR lands inside it. In Python these are fields of
- `trex.BiobankScreenTRexControl`, which nests a `ScreenTRexControlParameter` and a
- `TRexControlParameter`. As in Demo 02, the design matrix `X` stays in RAM, while only the dummy matrices
- move to disk, into library-managed scratch files.
+ `tsn.TRexBiobankScreeningControl`, which also holds the screening and T-Rex settings. As in Demo 02, the
+ design matrix `X` stays in RAM, while only the dummy matrices move to disk, into library-managed scratch files.
 
 ---
 
 ## Methods Compared
 
-The three routing outcomes of Algorithm 1 [[1]](#references), all using `ScreenTRexMethod.TREX`:
+The three routing outcomes of Algorithm 1 [[1]](#references), all using `ScreeningMethod.TREX`:
 
 - **Screen-TRex Ordinary: TLARS** — the majority-vote rule ($\Phi_j > 0.5$).
 - **Screen-TRex Bootstrap-CI: TLARS** — the bootstrap confidence-band rule (`R_boot = 1000` replicates).
-- **T-Rex fallback: TLARS** — the classical T-Rex selector at `target_FDR_trex = 0.10`, used when neither
+- **T-Rex fallback: TLARS** — the classical T-Rex selector at `tFDR = 0.10`, used when neither
    screening rule produces an acceptable estimate.
 
 Both estimates come from the same $K$ random experiments, because the Bootstrap-CI rule is applied to the result of
@@ -153,8 +152,8 @@ python demo_trex_scr_05_mc_sim_biobank_mmap.py   # full run (~23 min with 8 work
 ```
 
 Monte Carlo trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
-(default 8, capped at the usable cores, and `0` uses all of them). The suite's older `SCR_NUM_WORKERS` still
-works and takes precedence. This is the **heaviest** demo of the suite, because every phenotype runs the bootstrap
+(default 8, capped at the usable cores, and `0` uses all of them).
+This is the **heaviest** demo of the suite, because every phenotype runs the bootstrap
 rule with 1,000 replicates, every phenotype that falls back runs a second selector, and both drive memory-mapped
 dummy files. The suite runner [`../run_overnight.sh`](../run_overnight.sh) skips it under `SKIP_HEAVY=1`.
 

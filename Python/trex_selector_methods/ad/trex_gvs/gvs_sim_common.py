@@ -62,8 +62,8 @@ _FAMILY_DIR = os.path.dirname(os.path.dirname(_THIS_DIR))
 if _FAMILY_DIR not in sys.path:
     sys.path.insert(0, _FAMILY_DIR)
 
-import cell_cache
-import solver_filter
+import cell_cache  # noqa: E402
+import solver_filter  # noqa: E402
 
 # ------------------------------------------------------------------------------
 # Worker budget  (identical helper in every suite's *_common / *_utils module)
@@ -143,7 +143,7 @@ N_CORES = resolve_workers()
 #
 # mp_context is pinned to "spawn" for two reasons: forking a parent that has already initialised the
 # extension's OpenMP runtime risks deadlocking the child; and spawn is what
-# macOS and Windows use anyway, so all three platforms now behave identically.
+# macOS and Windows use anyway, so all three platforms behave identically.
 # (That is also why this module puts its own directory on sys.path above —
 # spawned children re-import it instead of inheriting the parent's memory.)
 # ------------------------------------------------------------------------------
@@ -261,43 +261,45 @@ _LINKAGE_MAP = None
 def _get_enum_maps():
     global _GVS_TYPE_MAP, _EN_SOLVER_MAP, _LAMBDA2_MAP, _LINKAGE_MAP
     if _GVS_TYPE_MAP is None:
-        import trexselector as trex
+        import trexselector as tsn
         from trexselector.ml_methods.clustering import LinkageMethod
-        _GVS_TYPE_MAP = {"EN": trex.GVSType.EN, "IEN": trex.GVSType.IEN}
-        _EN_SOLVER_MAP = {"TENET": trex.ENSolverType.TENET,
-                          "TENET_AUG": trex.ENSolverType.TENET_AUG}
-        _LAMBDA2_MAP = {"CV_1SE_CCD": trex.LambdaSelectionMethod.CV_1SE_CCD,
-                        "CV_1SE_SVD": trex.LambdaSelectionMethod.CV_1SE_SVD,
-                        "CV_MIN_CCD": trex.LambdaSelectionMethod.CV_MIN_CCD,
-                        "CV_MIN_SVD": trex.LambdaSelectionMethod.CV_MIN_SVD,
+        _GVS_TYPE_MAP = {"EN": tsn.GVSType.EN, "IEN": tsn.GVSType.IEN}
+        _EN_SOLVER_MAP = {"TENET": tsn.TSolverType.TENET,
+                          "TENET_AUG": tsn.TSolverType.TENET_AUG}
+        _LAMBDA2_MAP = {"CV_1SE_CCD": tsn.GVSLambda2Method.CV_1SE_CCD,
+                        "CV_1SE_SVD": tsn.GVSLambda2Method.CV_1SE_SVD,
+                        "CV_MIN_CCD": tsn.GVSLambda2Method.CV_MIN_CCD,
+                        "CV_MIN_SVD": tsn.GVSLambda2Method.CV_MIN_SVD,
                         "CV_1SE_IEN_CCD":
-                            trex.LambdaSelectionMethod.CV_1SE_IEN_CCD,
+                            tsn.GVSLambda2Method.CV_1SE_IEN_CCD,
                         "CV_MIN_IEN_CCD":
-                            trex.LambdaSelectionMethod.CV_MIN_IEN_CCD,
+                            tsn.GVSLambda2Method.CV_MIN_IEN_CCD,
                         "CV_1SE_TIK_SVD":
-                            trex.LambdaSelectionMethod.CV_1SE_TIK_SVD,
+                            tsn.GVSLambda2Method.CV_1SE_TIK_SVD,
                         "CV_MIN_TIK_SVD":
-                            trex.LambdaSelectionMethod.CV_MIN_TIK_SVD}
-        _LINKAGE_MAP = {"Single": LinkageMethod.Single,
-                        "Complete": LinkageMethod.Complete,
-                        "Average": LinkageMethod.Average,
+                            tsn.GVSLambda2Method.CV_MIN_TIK_SVD}
+        _LINKAGE_MAP = {"Single": LinkageMethod.SINGLE,
+                        "Complete": LinkageMethod.COMPLETE,
+                        "Average": LinkageMethod.AVERAGE,
                         "WPGMA": LinkageMethod.WPGMA,
-                        "Ward": LinkageMethod.Ward,
-                        "Centroid": LinkageMethod.Centroid,
-                        "Median": LinkageMethod.Median}
+                        "Ward": LinkageMethod.WARD,
+                        "Centroid": LinkageMethod.CENTROID,
+                        "Median": LinkageMethod.MEDIAN}
     return _GVS_TYPE_MAP, _EN_SOLVER_MAP, _LAMBDA2_MAP, _LINKAGE_MAP
 
 
-def make_gvs_trex_control(K=20):
-    """TRexControlParameter with the shared GVS defaults (mirrors cpp
-    make_gvs_trex_control). build_gvs_selector sets solver_type for IEN
-    (TIENET_AUG); for EN the binding derives it from en_solver."""
-    import trexselector as trex
-    tc = trex.TRexControlParameter()
+def make_gvs_trex_control(K=20, tc=None):
+    """Set the shared GVS T-Rex fields on tc, a TRexGVSControl or another
+    TRexControl, a new TRexGVSControl when None (mirrors cpp
+    make_gvs_trex_control). build_gvs_selector sets solver_type: TENET or
+    TENET_AUG for EN, TIENET_AUG for IEN."""
+    import trexselector as tsn
+    if tc is None:
+        tc = tsn.TRexGVSControl()
     tc.K = int(K)
     tc.max_dummy_multiplier = 10
     tc.use_max_T_stop = True
-    tc.lloop_strategy = trex.LLoopStrategy.HCONCAT
+    tc.lloop_strategy = tsn.LLoopStrategy.HCONCAT
     tc.tloop_stagnation_stop = True
     tc.tloop_max_stagnant_steps = 5
     tc.use_memory_mapping = False
@@ -305,14 +307,14 @@ def make_gvs_trex_control(K=20):
 
 
 def build_gvs_selector(X, y, tFDR, K, gvs_type, corr_max, hc_linkage="Single",
-                       en_solver: "str | None" = "TENET",
+                       solver_type: "str | None" = "TENET",
                        lambda2_method="CV_1SE_CCD",
                        prior_groups=None, cv_seed=None, seed=-1,
                        cv_dfmax_ratio=None):
-    """Build and run a TRexGVSSelector; returns (selector, GVSSelectionResult).
+    """Build and run a TRexGVSSelector; returns (run, TRexGVSResult).
 
     All method knobs are plain strings (picklable across process boundaries):
-    gvs_type in {"EN", "IEN"}, en_solver in {"TENET", "TENET_AUG"} for EN or
+    gvs_type in {"EN", "IEN"}, solver_type in {"TENET", "TENET_AUG"} for EN or
     None for IEN (whose solver is set to TIENET_AUG, as in the cpp demos),
     hc_linkage in {"Single", "Complete", "Average", "WPGMA", ...},
     lambda2_method in {"CV_1SE_CCD", "CV_1SE_SVD", "CV_1SE_IEN_CCD",
@@ -323,28 +325,26 @@ def build_gvs_selector(X, y, tFDR, K, gvs_type, corr_max, hc_linkage="Single",
     HAC at `corr_max`. `cv_seed` fixes the CV fold permutation (None keeps the
     default -1 = derive from the selector seed). `cv_dfmax_ratio` sets the
     support cap of the IEN-geometry CV (floor(ratio * n_train) nonzero
-    coefficients; None keeps the library default 0.8). The trex_control is
-    passed as the binding's separate argument (it overrides the nested
-    trex_ctrl).
+    coefficients; None keeps the library default 0.8). One TRexGVSControl
+    holds the GVS settings, the T-Rex settings, tFDR, seed and verbose.
 
-    The raw binding is called directly and gets the rule as set. Its C++
-    constructor runs CV_1SE_IEN_CCD where the IEN track asks for CV_1SE_CCD
-    and refuses the IEN-geometry tuners (CV_*_IEN_CCD, CV_*_TIK_SVD) on the
-    EN track, so the IEN callers name their IEN tuner explicitly, as the cpp
-    demos do. The returned run object exposes selected_indices like the
-    wrapper.
+    The selector passes the rule to the C++ constructor as set. It runs
+    CV_1SE_IEN_CCD where the IEN track asks for CV_1SE_CCD and refuses the
+    IEN-geometry tuners (CV_*_IEN_CCD, CV_*_TIK_SVD) on the EN track, so the
+    IEN callers name their IEN tuner explicitly, as the cpp demos do. The
+    returned run object exposes selected_indices.
     """
-    import trexselector as trex
+    import trexselector as tsn
     gvs_map, en_map, l2_map, hc_map = _get_enum_maps()
 
-    gc = trex.TRexGVSControlParameter()
+    gc = make_gvs_trex_control(K, tsn.TRexGVSControl())
     gc.gvs_type = gvs_map[gvs_type]
     gc.corr_max = float(corr_max)
     gc.hc_linkage = hc_map[hc_linkage]
-    # en_solver applies to EN only (TENET / TENET_AUG). IEN callers pass
-    # en_solver=None, and the IEN solver is set on the trex control below.
-    if en_solver is not None:
-        gc.en_solver = en_map[en_solver]
+    # solver_type applies to EN only (TENET / TENET_AUG). IEN callers pass
+    # solver_type=None, and the IEN solver is set below.
+    if solver_type is not None:
+        gc.solver_type = en_map[solver_type]
     gc.lambda2_method = l2_map[lambda2_method]
     if cv_seed is not None:
         gc.cv_seed = int(cv_seed)
@@ -353,27 +353,22 @@ def build_gvs_selector(X, y, tFDR, K, gvs_type, corr_max, hc_linkage="Single",
     if prior_groups is not None:
         gc.prior_groups = [int(g) for g in np.asarray(prior_groups)]
 
-    tc = make_gvs_trex_control(K)
     if gvs_type == "IEN":
-        # Explicit, as in cpp: the binding would map a non-IEN solver_type
+        # Explicit, as in cpp: the selector would map the default TENET
         # to the native TIENET.
-        tc.solver_type = trex.SolverTypeForTRex.TIENET_AUG
+        gc.solver_type = tsn.TSolverType.TIENET_AUG
+    gc.tFDR = float(tFDR)
+    gc.seed = int(seed)
+    gc.verbose = False
 
     run = _GVSRun(X, y)
-    run.selector = _raw_gvs_selector()(run.X, run.y, float(tFDR), gc, tc,
-                                       int(seed), False)
-    run.selector.select()
-    return run, run.selector.getGVSResult()
-
-
-def _raw_gvs_selector():
-    """The pybind TRexGVSSelector class (no Python-side lambda2 remap)."""
-    from trexselector.trex_selector_methods.ad import TRexGVSSelector
-    return TRexGVSSelector
+    run.selector = tsn.TRexGVSSelector(run.X, run.y, gc)
+    result = run.selector.select()
+    return run, result
 
 
 class _GVSRun:
-    """Keeps X / y alive for the zero-copy binding and exposes the selection."""
+    """Keeps X / y alive for the zero-copy selector and exposes the selection."""
 
     def __init__(self, X, y):
         self.X = np.asfortranarray(X, dtype=np.float64)
@@ -382,7 +377,7 @@ class _GVSRun:
 
     @property
     def selected_indices(self):
-        return self.selector.getSelectedIndices()
+        return self.selector.selected_indices
 
 
 # ==============================================================================
@@ -393,10 +388,10 @@ def _gvs_trial_worker(args):
     """Top-level worker for ProcessPoolExecutor (must stay module-level so
     pickle can resolve it as ('gvs_sim_common', '_gvs_trial_worker'))."""
     import importlib
-    from trexselector.utils import compute_fdp, compute_tpp
+    from trexselector import metrics
 
     (trial_seed, dgp_name, dgp_kwargs, tFDR, K, gvs_type, corr_max,
-     hc_linkage, en_solver, lambda2_method, cv_dfmax_ratio) = args
+     hc_linkage, solver_type, lambda2_method, cv_dfmax_ratio) = args
 
     dgps = importlib.import_module("trex_gvs_dgps")
     dat = getattr(dgps, dgp_name)(seed=trial_seed, **dgp_kwargs)
@@ -404,18 +399,18 @@ def _gvs_trial_worker(args):
     # Mirrors the cpp MC loops: selector seed = cv_seed = trial seed.
     sel, _res = build_gvs_selector(
         dat["X"], dat["y"], tFDR, K, gvs_type, corr_max,
-        hc_linkage=hc_linkage, en_solver=en_solver,
+        hc_linkage=hc_linkage, solver_type=solver_type,
         lambda2_method=lambda2_method, cv_seed=trial_seed, seed=trial_seed,
         cv_dfmax_ratio=cv_dfmax_ratio)
 
     selected = list(sel.selected_indices)
     true_support = np.flatnonzero(dat["beta"]).tolist()
-    return compute_fdp(selected, true_support), compute_tpp(selected, true_support)
+    return metrics.fdp(selected, true_support), metrics.tpp(selected, true_support)
 
 
 def run_gvs_mc_trials(dgp_name, dgp_kwargs, num_MC, progress_label, tFDR, K,
                       gvs_type, corr_max, hc_linkage="Single",
-                      en_solver: "str | None" = "TENET",
+                      solver_type: "str | None" = "TENET",
                       lambda2_method="CV_1SE_CCD",
                       base_seed=2026, max_workers=N_CORES,
                       cv_dfmax_ratio=None):
@@ -431,7 +426,7 @@ def run_gvs_mc_trials(dgp_name, dgp_kwargs, num_MC, progress_label, tFDR, K,
     if not method_selected(progress_label):
         return skipped_point()
     tasks = [(base_seed + mc, dgp_name, dgp_kwargs, tFDR, K, gvs_type,
-              corr_max, hc_linkage, en_solver, lambda2_method, cv_dfmax_ratio)
+              corr_max, hc_linkage, solver_type, lambda2_method, cv_dfmax_ratio)
              for mc in range(num_MC)]
 
     # One resumable grid cell (cell_cache): restored after a restart.
@@ -494,10 +489,10 @@ def _gvs_cut_trial_worker(args):
     group rates and the number of clusters with >= 2 members."""
     import importlib
 
-    from trexselector.utils import compute_fdp, compute_tpp
+    from trexselector import metrics
 
     (trial_seed, dgp_name, dgp_kwargs, tFDR, K, gvs_type, corr_max,
-     hc_linkage, en_solver, lambda2_method, oracle, cv_dfmax_ratio) = args
+     hc_linkage, solver_type, lambda2_method, oracle, cv_dfmax_ratio) = args
 
     dgps = importlib.import_module("trex_gvs_dgps")
     dat = getattr(dgps, dgp_name)(seed=trial_seed, **dgp_kwargs)
@@ -505,23 +500,23 @@ def _gvs_cut_trial_worker(args):
     # Same setup as _gvs_trial_worker; oracle groups bypass the HAC cut
     sel, res = build_gvs_selector(
         dat["X"], dat["y"], tFDR, K, gvs_type, corr_max,
-        hc_linkage=hc_linkage, en_solver=en_solver,
+        hc_linkage=hc_linkage, solver_type=solver_type,
         lambda2_method=lambda2_method,
         prior_groups=dat["prior_groups"] if oracle else None,
         cv_seed=trial_seed, seed=trial_seed, cv_dfmax_ratio=cv_dfmax_ratio)
 
     selected = list(sel.selected_indices)
     true_support = np.flatnonzero(dat["beta"]).tolist()
-    sizes = np.bincount(np.asarray(res.groups_vec, dtype=int).ravel(),
-                        minlength=int(res.max_clusters))
+    sizes = np.bincount(np.asarray(res.assigned_groups, dtype=int).ravel(),
+                        minlength=int(res.num_groups))
     hit, full, gfdp = _gvs_group_rates(selected, dat["prior_groups"], true_support)
-    return (compute_fdp(selected, true_support), compute_tpp(selected, true_support),
+    return (metrics.fdp(selected, true_support), metrics.tpp(selected, true_support),
             hit, full, gfdp, float((sizes >= 2).sum()))
 
 
 def run_gvs_mc_trials_cut(dgp_name, dgp_kwargs, num_MC, progress_label, tFDR,
                           K, gvs_type, corr_max, hc_linkage="Single",
-                          en_solver: "str | None" = "TENET",
+                          solver_type: "str | None" = "TENET",
                           lambda2_method="CV_1SE_CCD", base_seed=2026,
                           oracle=False, max_workers=N_CORES,
                           cv_dfmax_ratio=None):
@@ -537,7 +532,7 @@ def run_gvs_mc_trials_cut(dgp_name, dgp_kwargs, num_MC, progress_label, tFDR,
         return {name: nan for k in keys
                 for name in (k if k.startswith(("grp", "n_")) else f"mean_{k}", f"sd_{k}")}
     tasks = [(base_seed + mc, dgp_name, dgp_kwargs, tFDR, K, gvs_type,
-              corr_max, hc_linkage, en_solver, lambda2_method, bool(oracle),
+              corr_max, hc_linkage, solver_type, lambda2_method, bool(oracle),
               cv_dfmax_ratio)
              for mc in range(num_MC)]
 
@@ -570,7 +565,7 @@ def run_gvs_mc_trials_cut(dgp_name, dgp_kwargs, num_MC, progress_label, tFDR,
 # ==============================================================================
 
 def run_gvs_2d_sweep(dgp_name, cell_kwargs_fn, snr_grid, rho_grid, cfg,
-                     gvs_type, en_solver: "str | None", label,
+                     gvs_type, solver_type: "str | None", label,
                      hc_linkage="Single",
                      lambda2_method="CV_1SE_CCD", max_workers=N_CORES,
                      cv_dfmax_ratio=None):
@@ -599,7 +594,7 @@ def run_gvs_2d_sweep(dgp_name, cell_kwargs_fn, snr_grid, rho_grid, cfg,
             results[i_snr][i_rho] = run_gvs_mc_trials(
                 dgp_name, cell_kwargs_fn(snr, rho), cfg["num_MC"], lbl,
                 cfg["tFDR"], cfg["K"], gvs_type, cfg["corr_max"],
-                hc_linkage=hc_linkage, en_solver=en_solver,
+                hc_linkage=hc_linkage, solver_type=solver_type,
                 lambda2_method=lambda2_method, base_seed=cfg["base_seed"],
                 max_workers=max_workers, cv_dfmax_ratio=cv_dfmax_ratio)
     return results
@@ -891,10 +886,10 @@ def compute_null_block_activation(sel, active, G, block_size):
     return 0.0 if null_total == 0 else null_hit / null_total
 
 
-def compute_block_purity_rate(groups_vec, G, block_size):
-    """Fraction of true blocks whose members all share one groups_vec label
+def compute_block_purity_rate(assigned_groups, G, block_size):
+    """Fraction of true blocks whose members all share one assigned_groups label
     (1.0 by construction for oracle runs)."""
-    gv = np.asarray(groups_vec).ravel()
+    gv = np.asarray(assigned_groups).ravel()
     pure = sum(bool(np.all(gv[k * block_size:(k + 1) * block_size]
                            == gv[k * block_size]))
                for k in range(G))
@@ -916,18 +911,18 @@ def _run_block_method(dat, gvs_type, oracle, cfg, seed):
     """Run one GVS method variant on one dataset; returns a metrics dict.
     Mirrors cpp run_block_method (cv_seed stays at its default -1 = derived
     from the selector seed, as in the cpp block bench)."""
-    from trexselector.utils import compute_fdp, compute_tpp
+    from trexselector import metrics
 
     t0 = time.perf_counter()
     # EN uses the configured solver (TENET / TENET_AUG); IEN runs TIENET_AUG
     # with the IEN-geometry lambda2 rule (the true support lies below its
-    # lambda1 support cap here), so en_solver is not applicable.
-    en_solver = cfg["en_solver"] if gvs_type == "EN" else None
+    # lambda1 support cap here), so solver_type is not applicable.
+    solver_type = cfg["solver_type"] if gvs_type == "EN" else None
     lambda2_method = "CV_1SE_CCD" if gvs_type == "EN" else "CV_1SE_IEN_CCD"
     prior_groups = dat["prior_groups"] if oracle else None
     sel, res = build_gvs_selector(
         dat["X"], dat["y"], cfg["tFDR"], cfg["K"], gvs_type, cfg["corr_max"],
-        hc_linkage="Single", en_solver=en_solver,
+        hc_linkage="Single", solver_type=solver_type,
         lambda2_method=lambda2_method, prior_groups=prior_groups, seed=seed)
     elapsed = time.perf_counter() - t0
 
@@ -936,17 +931,17 @@ def _run_block_method(dat, gvs_type, oracle, cfg, seed):
     G, bs = dat["G"], dat["block_size"]
     active = list(dat["active_blocks"])
     return dict(
-        coord_fdp=compute_fdp(si, ts),
-        coord_tpr=compute_tpp(si, ts),
+        coord_fdp=metrics.fdp(si, ts),
+        coord_tpr=metrics.tpp(si, ts),
         exact_support=compute_exact_support(si, ts),
         block_hit=compute_block_hit_rate(si, active, bs),
         block_fdp=compute_block_fdp(si, active, G, bs),
         full_block=compute_full_block_rate(si, active, bs),
         null_act=compute_null_block_activation(si, active, G, bs),
-        purity=compute_block_purity_rate(res.groups_vec, G, bs),
+        purity=compute_block_purity_rate(res.assigned_groups, G, bs),
         lambda2=res.lambda2_used,
         T_stop=float(res.T_stop),
-        M_found=float(res.max_clusters),
+        M_found=float(res.num_groups),
         elapsed=elapsed,
     )
 

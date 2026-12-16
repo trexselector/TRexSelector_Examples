@@ -76,15 +76,14 @@ CFG <- list(
 
 SCENARIO_TAG <- "Hastie"
 
-# Methods compared in the 2-D sweep. The TIENET_AUG (IEN) row leaves en_solver
-# at the library default (NULL -> "TENET" in trex_gvs_control(), which the IEN
-# path ignores — its solver is always TIENET_AUG), mirroring the Python demos'
-# en_solver=None, and names the IEN-geometry lambda2 tuner CV_1SE_IEN_CCD.
+# Methods compared in the 2-D sweep. The TIENET_AUG (IEN) row runs the
+# row-augmented IEN solver and names the IEN-geometry lambda2 tuner
+# CV_1SE_IEN_CCD.
 GVS_METHODS <- list(
-  list(label = "TENET",      GVS_type = "EN",  en_solver = "TENET",     lambda2_method = "CV_1SE_CCD"),
-  list(label = "TENET_AUG",  GVS_type = "EN",  en_solver = "TENET_AUG", lambda2_method = "CV_1SE_CCD"),
+  list(label = "TENET",      gvs_type = "EN",  solver_type = "TENET",      lambda2_method = "CV_1SE_CCD"),
+  list(label = "TENET_AUG",  gvs_type = "EN",  solver_type = "TENET_AUG",  lambda2_method = "CV_1SE_CCD"),
   # support cap 180 > s = 150 (library default 0.8 gives 144)
-  list(label = "TIENET_AUG", GVS_type = "IEN", en_solver = NULL,        lambda2_method = "CV_1SE_IEN_CCD",
+  list(label = "TIENET_AUG", gvs_type = "IEN", solver_type = "TIENET_AUG", lambda2_method = "CV_1SE_IEN_CCD",
        cv_dfmax_ratio = 1.0)
 )
 
@@ -99,7 +98,7 @@ run_part <- function(k) grepl(k, PARTS, fixed = TRUE)
 # ==============================================================================
 
 #' Run one MC point on the Hastie DGP (cv_dfmax_ratio NULL: library default).
-.hastie_point <- function(GVS_type, en_solver, snr, sd_x,
+.hastie_point <- function(gvs_type, solver_type, snr, sd_x,
                           hc_dist = "Single", lambda2_method = "CV_1SE_CCD",
                           cv_dfmax_ratio = NULL) {
   .run_mc_hastie(
@@ -111,10 +110,10 @@ run_part <- function(k) grepl(k, PARTS, fixed = TRUE)
     K        = CFG$K,
     num_MC   = CFG$num_MC,
     seed     = CFG$seed,
-    GVS_type = GVS_type,
+    gvs_type = gvs_type,
     corr_max = CFG$corr_max,
     hc_dist  = hc_dist,
-    en_solver      = en_solver,
+    solver_type    = solver_type,
     lambda2_method = lambda2_method,
     cv_dfmax_ratio = cv_dfmax_ratio,
     n_cores  = num_cores
@@ -123,13 +122,13 @@ run_part <- function(k) grepl(k, PARTS, fixed = TRUE)
 
 #' Run one fixed-operating-point comparison run with progress lines (all NaN
 #' and nothing computed when TREX_SOLVERS does not select the label's method).
-.comparison_point <- function(label, GVS_type, en_solver, snr, sd_x,
+.comparison_point <- function(label, gvs_type, solver_type, snr, sd_x,
                               hc_dist = "Single",
                               lambda2_method = "CV_1SE_CCD",
                               cv_dfmax_ratio = NULL) {
   if (!method_selected(label)) return(skipped_point())
   cat(sprintf("  %s — Running %d MC trials ...\n", label, CFG$num_MC))
-  r <- .hastie_point(GVS_type, en_solver, snr, sd_x,
+  r <- .hastie_point(gvs_type, solver_type, snr, sd_x,
                      hc_dist = hc_dist, lambda2_method = lambda2_method,
                      cv_dfmax_ratio = cv_dfmax_ratio)
   cat(sprintf("  %s — done. TPP=%.3f  FDP=%.3f\n\n",
@@ -151,7 +150,7 @@ sim_hastie_part_1 <- function(cfg, tag) {
               cfg$n, cfg$p, cfg$num_MC, fmt_num(cfg$tFDR), cfg$K,
               fmt_num(cfg$corr_max)))
   cat("  methods: TENET / TENET_AUG / TIENET_AUG  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)",
-      "  linkage=Single\n", sep = "")
+      "  linkage=SINGLE\n", sep = "")
   cat("  snr_grid: {", paste(fmt_num(snr_grid_2d), collapse = ", "), "}\n",
       sep = "")
   cat("  rho_grid: {", paste(fmt_num(rho_grid_2d), collapse = ", "), "}\n\n",
@@ -161,7 +160,7 @@ sim_hastie_part_1 <- function(cfg, tag) {
     run_gvs_2d_sweep(
       function(snr, rho) {
         sd_x <- sqrt((1 - rho) / rho)
-        .hastie_point(m$GVS_type, m$en_solver, snr, sd_x,
+        .hastie_point(m$gvs_type, m$solver_type, snr, sd_x,
                       lambda2_method = m$lambda2_method,
                       cv_dfmax_ratio = m$cv_dfmax_ratio)
       },
@@ -226,7 +225,7 @@ sim_hastie_part_2 <- function(cfg, tag) {
       fixed_sdx, lambda2_method = en_methods[k]
     )
     ien_results[[k]] <- .comparison_point(
-      sprintf("TIENET_AUG+%s", ien_methods[k]), "IEN", NULL, fixed_snr,
+      sprintf("TIENET_AUG+%s", ien_methods[k]), "IEN", "TIENET_AUG", fixed_snr,
       fixed_sdx, lambda2_method = ien_methods[k], cv_dfmax_ratio = 1.0  # TIK_SVD ignores it
     )
   }
@@ -272,7 +271,7 @@ sim_hastie_part_3 <- function(cfg, tag) {
       hc_dist = lk, lambda2_method = "CV_1SE_CCD"
     )
     ien_results[[length(ien_results) + 1L]] <- .comparison_point(
-      sprintf("TIENET_AUG+%s", lk), "IEN", NULL, fixed_snr, fixed_sdx,
+      sprintf("TIENET_AUG+%s", lk), "IEN", "TIENET_AUG", fixed_snr, fixed_sdx,
       hc_dist = lk, lambda2_method = "CV_1SE_IEN_CCD", cv_dfmax_ratio = 1.0
     )
   }
@@ -307,7 +306,7 @@ sim_hastie_part_4 <- function(cfg, tag) {
                                tag))
   cat(sprintf("  n=%d  p=%d  s=150  MC=%d  tFDR=%s  K=%d",
               cfg$n, cfg$p, cfg$num_MC, fmt_num(cfg$tFDR), cfg$K),
-      "  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=Single\n", sep = "")
+      "  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=SINGLE\n", sep = "")
   cat(sprintf("  fixed operating point: SNR=%s  rho=%s\n",
               fmt_num(fixed_snr), fmt_num(fixed_rho)))
   cat(sprintf("  cuts: corr_max %s / noise floor %.3f / oracle groups",
@@ -315,14 +314,14 @@ sim_hastie_part_4 <- function(cfg, tag) {
       "  |  selectors: TENET, TIENET_AUG  (6 runs)\n\n", sep = "")
 
   # All NaN and nothing computed when TREX_SOLVERS does not select the method
-  cut_point <- function(label, GVS_type, en_solver, lambda2_method, cut,
+  cut_point <- function(label, gvs_type, solver_type, lambda2_method, cut,
                         cv_dfmax_ratio = NULL) {
     if (!method_selected(label)) return(skipped_cut_point())
     cat(sprintf("  %s — Running %d MC trials ...\n", label, cfg$num_MC))
     r <- .run_mc_hastie_cut(
       n = cfg$n, p = cfg$p, snr = fixed_snr, sd_x = fixed_sdx,
       tFDR = cfg$tFDR, K = cfg$K, num_MC = cfg$num_MC, seed = cfg$seed,
-      GVS_type = GVS_type, corr_max = cut$corr_max, en_solver = en_solver,
+      gvs_type = gvs_type, corr_max = cut$corr_max, solver_type = solver_type,
       lambda2_method = lambda2_method, oracle = cut$oracle,
       cv_dfmax_ratio = cv_dfmax_ratio, n_cores = num_cores
     )
@@ -338,7 +337,7 @@ sim_hastie_part_4 <- function(cfg, tag) {
       sprintf("TENET+%s", cut$label), "EN", "TENET", "CV_1SE_CCD", cut
     )
     ien_results[[length(ien_results) + 1L]] <- cut_point(
-      sprintf("TIENET_AUG+%s", cut$label), "IEN", NULL, "CV_1SE_IEN_CCD", cut,
+      sprintf("TIENET_AUG+%s", cut$label), "IEN", "TIENET_AUG", "CV_1SE_IEN_CCD", cut,
       cv_dfmax_ratio = 1.0
     )
   }

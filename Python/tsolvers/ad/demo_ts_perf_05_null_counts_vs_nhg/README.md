@@ -120,9 +120,9 @@ T-AFS (rho 1)            19.74    6.12   0.009   100.0 %
 Every experiment reached $T = 20$ dummies, and all 15 configurations follow the NHG. Their means lie between
 19.59 and 19.75 against 19.60, their standard deviations between 5.90 and 6.14 against 6.01, and their Kolmogorov
 distances are at most 0.011, below the 5 % critical value of 0.014 for 10,000 independent counts. T-Stagewise
-follows the NHG since library 09debc6 (a mean of 19.62, a standard deviation of 5.94 and a distance of 0.005), because
-a dummy that its non-negative least squares (NNLS) step removes from the active set keeps its coefficient and now
-counts toward $T$, as the C++ README explains. Before, its count rose to a mean of 21.14 (distance 0.095).
+follows the NHG as well (a mean of 19.62, a standard deviation of 5.94 and a distance of 0.005), because a dummy that
+its non-negative least squares (NNLS) step removes from the active set keeps its coefficient and counts toward $T$, as
+the C++ README explains.
 
 T-Stepwise and T-AFS ($\rho = 1$) repeat the rows of T-OMP, and T-NCGMP repeats T-MP, as the shared paths of the
 [folder README](../../README.md) predict. The C++ and R runs give the same picture. Per configuration the means of the
@@ -167,8 +167,7 @@ languages it reaches 0.033 (4.1 standard errors) at 12. Its $V_{T,L}(0.5)$ has a
 of 4.3, against 19.60 and 6.01 for the NHG, so it is more concentrated than the NHG and rarely as small as the lower
 NHG tail. Its upper tail lies far below the NHG, so large numbers of selected null variables stay rarer than the NHG
 predicts. A-II thus holds in the mean and in the upper tail for all configurations, while T-ENET misses strict
-stochastic dominance by about 0.03 in the lower tail at $v = 0.5$. T-Stagewise missed it by the same margin before
-library 09debc6 (0.026, 3.2 standard errors) and stays at 0.006 (1.9) over the new runs.
+stochastic dominance by about 0.03 in the lower tail at $v = 0.5$. T-Stagewise stays at 0.006 (1.9 standard errors).
 
 The solver families differ in how close they come to the bound. The LARS family selects 17.1 to 18.4 null variables at
 $v = 0.5$, close to the NHG mean of 19.60, because its candidate sets repeat from one experiment to the next. The

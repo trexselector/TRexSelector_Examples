@@ -30,7 +30,7 @@ monotone shrinkage in the ridge demo.
 | **PCA** | [pca/](pca/README.md) | `demo_mlm_pca_01` | Principal component analysis |
 | **SVD** | [svd/](svd/README.md) | `demo_mlm_svd_01` | Singular value decomposition for stable matrix computations |
 | **Ridge Regression** | [ridge_regression/](ridge_regression/README.md) | `demo_mlm_ridge_01` | L2-penalized least-squares regression |
-| **Model Selection** | [model_selection/](model_selection/README.md) | `demo_mlm_ms_01_ridge_cv_svd`, `demo_mlm_ms_02_enet_cv_ccd` | Cross-validation workflows for regularized regression methods |
+| **Model Selection** | [model_selection/](model_selection/README.md) | `demo_mlm_ms_01_ridge_cv`, `demo_mlm_ms_02_elastic_net_cv` | Cross-validation workflows for regularized regression methods |
 | **HAC Clustering** | [hac_clustering/](hac_clustering/README.md) | `demo_mlm_hac_01`, `demo_mlm_hac_02_mmap` | Hierarchical agglomerative clustering, including an out-of-core memory-mapped workflow |
 
 ---
@@ -53,7 +53,7 @@ In particular:
 
 ## Installation
 
-The demos are plain scripts without a build step. They need the TRexSelector R package 2.0.0, installed from the
+The demos are plain scripts without a build step. They need the TRexSelector R package 2.1.0, installed from the
 library as described in the [R README](../README.md):
 
 ```bash
@@ -92,12 +92,11 @@ ml_methods/
 
 - Every index and label that the R demos print is 1-based, the R convention, while the C++ and Python ports count
   from 0. The binding converts at the Rcpp boundary, for example in the labels of `ml_cut_tree()` and in
-  `$index_min()` and `$index_1se()` of the cross-validation classes.
+  `$get_index_min()` and `$get_index_1se()` of the cross-validation classes.
 - The seeds match the C++ demos, but R draws through `set.seed()` with its own seed scrambling and inversion normals,
   so the printed numbers agree with C++ and Python qualitatively, not bitwise.
 - Memory-mapped inputs are first-class. The `mmap_matrix` handles of `mem_matrix()` go straight into
   `ml_agglomerative_cluster()`, the scalers, `MLPCA`, `MLSVD`, `MLRidge` and `MLRidgeCV`, which bind them zero-copy
-  through the same `Eigen::Map` interface as the C++ demos. The scalers and `MLPCA` need `"readwrite"` handles because
-  they bind a mutable map, while `MLSVD`, `MLRidge` and `MLRidgeCV` also accept `"readonly"` ones.
-- The `scaler_methods/` folder was previously named `standardization/`. Its two flat scripts were folded into
-  `demo_mlm_scaler_01/` to match the C++ tree.
+  through the same `Eigen::Map` interface as the C++ demos. The in-place methods of the scalers and a centering or
+  scaling `MLPCA` need `"READ_WRITE"` handles because they bind a mutable map, while `MLSVD`, `MLRidge`, `MLRidgeCV`
+  and `$fit()` of the scalers also accept `"READ_ONLY"` ones.

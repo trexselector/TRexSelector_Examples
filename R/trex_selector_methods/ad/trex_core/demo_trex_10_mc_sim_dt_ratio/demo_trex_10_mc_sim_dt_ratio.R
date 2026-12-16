@@ -6,7 +6,7 @@
 # ratio c = n / (s ln p), for three base solvers (TLARS, TOMP, TAFS).
 #
 # Mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_10_mc_sim_dt_ratio.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_10_mc_sim_dt_ratio/demo_trex_10_mc_sim_dt_ratio.cpp
 #
 # Sparse recovery needs n to grow like s log p (Donoho-Tanner scaling). The demo
 # sets n = round(c * s * ln p) for a grid of ratios c and two p, and records FDR
@@ -199,16 +199,16 @@ trx_10_dt_ratio <- function(num_MC = NUM_MC) {
     # Demo 05 configuration with Normal dummies, every option explicit (C++
     # reference). tloop_stagnation_stop is left unset (NULL = AUTO, C++ nullopt).
     ctrl <- TRexSelector::trex_control(
-      solver                   = solver_entry$solver,
+      solver_type              = solver_entry$solver,
       lambda2                  = solver_entry$lambda2,
       rho_afs                  = solver_entry$rho_afs,
       ncgmp_variant            = solver_entry$ncgmp_variant,
       K                        = 20L,
       max_dummy_multiplier     = 10L,
       use_max_T_stop           = TRUE,
-      opt_threshold            = 0.75,
+      opt_thresh               = 0.75,
       lloop_strategy           = "STANDARD",
-      dummy_distribution       = trex_dummy_distribution("Normal"),
+      dummy_distribution       = trex_dummy_distribution("NORMAL"),
       tloop_max_stagnant_steps = 5L,
       parallel_rnd_experiments = FALSE,
       use_memory_mapping       = FALSE

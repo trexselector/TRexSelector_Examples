@@ -14,14 +14,11 @@ TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7), each with its b
 
 R port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md)
-— same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file naming (the
-folder keeps the cpp name "equi_and_bt", because earlier revisions also carried binary-tree (BT) sweeps on
-block-equicorrelated data, dropped as redundant since the BT method is exercised on better-suited block designs in
-Demos 02–05). The numbers below come from the R run against library commit `09debc6` (200 MC trials per cell,
-8 workers, 4.0 h). R draws its own random numbers, so its cells agree with C++ and Python up to Monte Carlo noise, not
-exactly. Of the 512 FDR and true positive rate (TPR) cells compared with the C++ run, none lies more than three
-combined Monte Carlo standard errors away. Over the whole suite it is 29 of 9,344 cells (0.31 %), the rate noise alone
-produces.
+— same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file naming. The
+numbers below come from the R run against library commit `09debc6` (200 MC trials per cell, 8 workers, 4.0 h). R draws
+its own random numbers, so its cells agree with C++ and Python up to Monte Carlo noise, not exactly. Of the 512 FDR and
+true positive rate (TPR) cells compared with the C++ run, none lies more than three combined Monte Carlo standard errors
+away. Over the whole suite it is 29 of 9,344 cells (0.31 %), the rate noise alone produces.
 
 > **Purpose.** Equicorrelation is the stress case of the `trex_da` framework — every column loads
 > on one shared factor, so there is no "distance" to exploit the way the first-order autoregressive (AR) model AR(1)
@@ -116,34 +113,27 @@ wash over the *entire* matrix, with no structure to localize. Regenerate the per
 In R every trial builds and runs the selector as
 
 ```r
-sel <- TRexDASelector$new(X, y, tFDR = 0.2, seed = -1,
-                          da_control = trex_da_control(da_method = "EQUI"),
-                          control = trex_control(...))
+sel <- trex_da_selector(X, y, trex_da_control(tFDR = 0.2, da_method = "EQUI", ..., seed = -1))
 sel$select()
 ```
 
-with `seed = -1` (hardware entropy) as in all MC demos, and the base rows build the plain `TRexSelector` with the
-same control. The four solver rows come from `default_solvers("+EQUI")` in [`../da_sim_common.R`](../da_sim_common.R),
-and the shared control is `K = 20`, `max_dummy_multiplier = 10`, `use_max_T_stop = TRUE`,
-`lloop_strategy = "STANDARD"` and `tloop_max_stagnant_steps = 7`, with the stagnation stop on for TAFS, TOMP and
-TLARS_STAG and off for TLARS.
+with `seed = -1` (hardware entropy) as in all MC demos, and the base rows build `trex_selector()` with the same base
+settings in a `trex_control()`. The four solver rows come from `default_solvers("+EQUI")` in
+[`../da_sim_common.R`](../da_sim_common.R), and the shared control is `K = 20`, `max_dummy_multiplier = 10`,
+`use_max_T_stop = TRUE`, `lloop_strategy = "STANDARD"` and `tloop_max_stagnant_steps = 7`, with the stagnation stop on
+for TAFS, TOMP and TLARS_STAG and off for TLARS.
 
 ### Sweep design
 
 - **Outer loop (SNR columns)**: $\mathrm{SNR} \in \lbrace0.5, 1, 2, 5\rbrace$, one output file pair per
   column, disjoint seed blocks per column (statistically independent columns).
 - **Inner sweep ($\rho$)**: $\rho \in \lbrace0, 0.025, 0.05, 0.1, 0.2, 0.4, 0.7, 0.9\rbrace$ — front-loaded
-  at small $\rho$, where the suppression cliff is expected (the legacy 1D sweeps bracket it only
-  as "somewhere in $(0, 0.1]$").
+  at small $\rho$, where the suppression cliff is expected somewhere in $(0, 0.1]$.
 
 ---
 
-## Reference behavior (previous runs)
+## Reference behavior
 
-- **Legacy runs of the R package from the Comprehensive R Archive Network (CRAN)** (`Results_trex_da_02_equi.md`,
-  $n=150$, $p=500$, $s=5$) showed total suppression at every grid point except $\rho = 0$, as the
-  [C++ README](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md#reference-behavior-previous-runs)
-  details.
 - **C++ 2D sweep** (the direct reference for this port) finds the same cliff position and the same
   base-T-Rex failure pattern at $n=300$, $p=1{,}000$.
 

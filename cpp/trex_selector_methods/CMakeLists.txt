@@ -9,5 +9,5 @@ add_subdirectory(ad/trex_da)
 add_subdirectory(ad/trex_gvs)
 add_subdirectory(ad/trex_spca)
 
-# Cross-language validation programs moved to the TRexSelector library test suite
+# Cross-language validation programs live in the TRexSelector library test suite
 # (TRexSelector/cpp/tests/validation/); see that folder's CMakeLists.txt.

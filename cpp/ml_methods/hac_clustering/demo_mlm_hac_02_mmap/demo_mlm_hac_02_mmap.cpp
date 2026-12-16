@@ -347,8 +347,8 @@ void demo_lsh_linkage_comparison_mmap() {
 
 
     // -------------------------------------------------------------------------
-    // Phase 1 — Data generation (ReadWrite) &
-    // Phase 2 — Standardisation (in-place, same ReadWrite mapping)
+    // Phase 1 — Data generation (READ_WRITE) &
+    // Phase 2 — Standardization (in-place, same READ_WRITE mapping)
     // Skipped when the mmap file already exists and has the expected size.
     // Note: MmapMatrix pre-allocates the file to its full size up front, so this
     // size check cannot distinguish a complete file from one left behind by a run
@@ -364,8 +364,8 @@ void demo_lsh_linkage_comparison_mmap() {
         MmapMatrix mmap(MMAP_PATH,
                         static_cast<std::size_t>(config.n_samples),
                         static_cast<std::size_t>(config.p_features),
-                        memmap::AccessMode::ReadWrite);
-        EigenMap X_rw = mmap.getMap();
+                        memmap::AccessMode::READ_WRITE);
+        EigenMap X_rw = mmap.get_map();
 
         const double t0 = omp_get_wtime();
         generate_correlated_variables_to_mmap(
@@ -374,7 +374,7 @@ void demo_lsh_linkage_comparison_mmap() {
 
         std::cout << "    Done. (" << std::setprecision(1) << (t1 - t0) << " s)\n\n";
 
-        std::cout << "=== Phase 2: Standardising columns (mean=0, L2=1) in-place ===\n";
+        std::cout << "=== Phase 2: Standardizing variables (mean=0, L2=1) in-place ===\n";
 
         const double t2 = omp_get_wtime();
         standardize_for_correlation(X_rw);
@@ -389,21 +389,21 @@ void demo_lsh_linkage_comparison_mmap() {
 
 
     // -------------------------------------------------------------------------
-    // Phase 3 — Clustering (reopen ReadWrite, since HAC does not mutate the data)
+    // Phase 3 — Clustering (reopen READ_WRITE; the clustering only reads the data)
     // -------------------------------------------------------------------------
     std::cout << "=== Phase 3: Reopening mmap for clustering ===\n";
 
     MmapMatrix mmap_cluster(MMAP_PATH,
                             static_cast<std::size_t>(config.n_samples),
                             static_cast<std::size_t>(config.p_features),
-                            memmap::AccessMode::ReadWrite);
-    EigenMap X_map = mmap_cluster.getMap();
+                            memmap::AccessMode::READ_WRITE);
+    EigenMap X_map = mmap_cluster.get_map();
 
     // Pure O(1) LSH Correlation Approximation (64-bit SimHash)
     std::cout << "    Distance policy: Correlation LSH Approximation (O(1) SimHash)\n\n";
 
     using LshDistPol = hac::DistancePolicy<
-        EigenMap, hac::DistanceMetric::Correlation_LSH_Approx
+        EigenMap, hac::DistanceMetric::CORRELATION_LSH_APPROX
     >;
 
     // Test A — Single Linkage via Dispatcher (Routes to SLINK)
@@ -413,7 +413,8 @@ void demo_lsh_linkage_comparison_mmap() {
 
         const double t0 = omp_get_wtime();
         auto merges = hac::AgglomerativeClustering::cluster<
-            EigenMap, LshDistPol, hac::LinkageMethod::Single>(X_map);
+            EigenMap, LshDistPol, hac::LinkageMethod::SINGLE>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
         const double t1 = omp_get_wtime();
 
         auto labels = hac::DendrogramUtils::cut_tree(
@@ -453,7 +454,8 @@ void demo_lsh_linkage_comparison_mmap() {
 
         const double t0 = omp_get_wtime();
         auto merges = hac::AgglomerativeClustering::cluster<
-            EigenMap, LshDistPol, hac::LinkageMethod::Ward>(X_map);
+            EigenMap, LshDistPol, hac::LinkageMethod::WARD>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
         const double t1 = omp_get_wtime();
 
         auto labels = hac::DendrogramUtils::cut_tree(

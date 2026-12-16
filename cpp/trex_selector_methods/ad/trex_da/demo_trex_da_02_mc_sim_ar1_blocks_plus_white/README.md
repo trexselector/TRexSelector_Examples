@@ -179,7 +179,7 @@ Here $p_{\text{ar}} = 5Q$ and $p_{\text{white}} = 1{,}000 - 5Q$.
 - FDR stays essentially at or below target throughout the collapse — the selector fails *safe*
   (selects little rather than selecting wrongly), with only a marginal TLARS excursion to $0.109$ at $M = 30$ under
   Complete linkage.
-- TAFS finds nothing at $M = 1$ (TPR $0$ for every linkage, as in earlier runs), while TLARS and TOMP find the single
+- TAFS finds nothing at $M = 1$ (TPR $0$ for every linkage), while TLARS and TOMP find the single
   active variable in at least $90\,\%$ of the runs. This edge case of TAFS with one active variable is not
   investigated here.
 

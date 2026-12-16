@@ -2,7 +2,7 @@
 # demo_mlm_ridge_01.py
 # ==============================================================================
 #
-# Demonstration of RidgeSolver usage.
+# Demonstration of Ridge usage.
 #
 # Mirrors cpp/ml_methods/ridge_regression/demo_mlm_ridge_01/demo_mlm_ridge_01.cpp.
 #
@@ -21,7 +21,7 @@
 #                           monotone-shrinkage check, a Python-side addition).
 #
 # Notes:
-#   - RidgeSolver.solve(X, y, lambda_val) is a static method solving
+#   - Ridge.solve(X, y, lambda_) is a static method solving
 #     min_beta ||y - X beta||_2^2 + lambda * ||beta||_2^2. The L2 penalty
 #     shrinks coefficients toward zero: larger lambda means more shrinkage
 #     (more bias, less variance) and a larger residual on the training data.
@@ -33,7 +33,7 @@
 
 import numpy as np
 
-from trexselector.ml_methods import RidgeSolver
+from trexselector.ml_methods import Ridge
 
 
 def print_section_header(title):
@@ -47,7 +47,7 @@ def print_section_header(title):
 # ==============================================================================
 
 def demo_ridge_primal():
-    print_section_header("RidgeSolver - Primal Path (n >= p)")
+    print_section_header("Ridge - Primal Path (n >= p)")
 
     # Step 1. Generate data from a known linear model: y = X * beta_true + noise
     n, p = 500, 50
@@ -64,7 +64,7 @@ def demo_ridge_primal():
     y = X @ beta_true + 0.1 * rng.standard_normal(n)
 
     # Step 2. Solve
-    beta_hat = RidgeSolver.solve(X, y, lam)
+    beta_hat = Ridge.solve(X, y, lam)
 
     # Step 3. Report — with plenty of samples (n >> p), low noise, and mild
     #         regularization the estimate lands very close to the ground truth.
@@ -80,7 +80,7 @@ def demo_ridge_primal():
 # ==============================================================================
 
 def demo_ridge_dual():
-    print_section_header("RidgeSolver - Dual Path (n < p)")
+    print_section_header("Ridge - Dual Path (n < p)")
 
     # Step 1. Generate high-dimensional data
     n, p = 80, 300
@@ -100,7 +100,7 @@ def demo_ridge_dual():
     y = X @ beta_true + 0.1 * rng.standard_normal(n)
 
     # Step 2. Solve
-    beta_hat = RidgeSolver.solve(X, y, lam)
+    beta_hat = Ridge.solve(X, y, lam)
 
     # Step 3. Report
     coef_error = np.linalg.norm(beta_hat - beta_true)
@@ -115,7 +115,7 @@ def demo_ridge_dual():
 # ==============================================================================
 
 def demo_ridge_lambda_sweep():
-    print_section_header("RidgeSolver - Lambda Sweep")
+    print_section_header("Ridge - Lambda Sweep")
 
     n, p = 200, 40
     print(f"Matrix size : {n} x {p}\n")
@@ -137,7 +137,7 @@ def demo_ridge_lambda_sweep():
     beta_norms = []
     residuals = []
     for lam in lambdas:
-        beta_hat = RidgeSolver.solve(X, y, lam)
+        beta_hat = Ridge.solve(X, y, lam)
         coef_error = np.linalg.norm(beta_hat - beta_true)
         residual = np.linalg.norm(y - X @ beta_hat)
         beta_norms.append(np.linalg.norm(beta_hat))

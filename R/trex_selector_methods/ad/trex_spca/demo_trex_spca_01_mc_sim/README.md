@@ -6,7 +6,7 @@ The demo compares the Terminating Random Experiments (T-Rex) selector for sparse
 **T-Rex SPCA** [[1]](#references), against two principal component analysis (PCA) baselines on a synthetic sparse
 three-factor model, over a sweep of the signal-to-noise ratio (SNR) in decibels.
  Four solver/mode combinations are run, the elastic net (EN) solvers `TENET` and `TENET_AUG`, each with the
- `ActiveSet` and the `Thresholded` loading-assembly mode. They face **ordinary PCA** (no sparsity) and
+ `ACTIVE_SET` and the `THRESHOLDED` loading-assembly mode. They face **ordinary PCA** (no sparsity) and
  **oracle-thresholded PCA** (told the true support size).
  The question is whether the grouped variable selection (GVS) machinery of T-Rex+GVS controls the false discovery
  rate (FDR) of the estimated loading support, and what that control costs in explained variance. This demo mirrors
@@ -33,7 +33,7 @@ One framing is worth keeping in mind throughout. T-Rex SPCA supervises each comp
 
 This is the R port of the
 [C++ demo](../../../../../cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_01_mc_sim/README.md),
-using the `TRexSPCASelector` class of the TRexSelector package. It keeps the data-generating process (DGP), the
+using `trex_spca_selector()` of the TRexSelector package. It keeps the data-generating process (DGP), the
 sweep, the measurement definitions and the result-file naming of the C++ demo and of the
 [Python port](../../../../../Python/trex_selector_methods/ad/trex_spca/demo_trex_spca_01_mc_sim/README.md). Support
 indices are 1-based (R convention).
@@ -85,40 +85,38 @@ Empirical Pearson correlation of an exemplary design drawn from this DGP (`gener
 
 ```text
 tFDR = 0.10           # Target FDR for the per-component selector
-lambda_2 = -1         # < 0 selects the ridge penalty by k-fold CV (lambda2_method = "CV_1SE_CCD")
+lambda2 = -1          # < 0 selects the ridge penalty by k-fold CV (lambda2_method = "CV_1SE_CCD")
 scaling = L2          # Per-component selector scaling (library default)
 num_MC = 200          # Monte Carlo repetitions per grid point
 base_seed = 42        # Trial mc (0-based) draws its data from base_seed_offset + mc * 1000,
                       # with base_seed_offset = base_seed + round(snr_db)
 ```
 
-Each Monte Carlo trial builds the selector through the TRexSelector class interface, here for `ActiveSet` with
-`TENET`:
+Each Monte Carlo trial builds the selector with `trex_spca_selector()`, here for `ACTIVE_SET` with `TENET`:
 
 ```r
 library(TRexSelector)
 
-sel <- TRexSPCASelector$new(
-  X + 0, M = 3L, tFDR = 0.10,
-  control = trex_spca_control(
-    mode = "ActiveSet",            # or "Thresholded"
-    gvs_type = "EN",
-    en_solver = "TENET",           # or "TENET_AUG"
-    lambda_2 = -1,
-    lambda2_method = "CV_1SE_CCD"
-  ),
+ctrl <- trex_spca_control(
+  tFDR = 0.10, M = 3L,
+  spca_mode = "ACTIVE_SET",      # or "THRESHOLDED"
+  gvs_type = "EN",
+  solver_type = "TENET",         # or "TENET_AUG"
+  lambda2 = -1,
+  lambda2_method = "CV_1SE_CCD",
   seed = -1L, verbose = FALSE
 )
+sel <- trex_spca_selector(X + 0, ctrl)
 sel$select()
 res <- evaluate_spca(X, sel$V, sel$Z, dat$V)
 ```
 
-The loop lives in `run_mc_trials_trex_spca()` of [`../trex_spca_sim_utils.R`](../trex_spca_sim_utils.R). There `X`
-is the centered data, and `X + 0` hands the selector a fresh copy, because the selector maps the matrix zero-copy and
-the local `X` must stay intact for the evaluation. The selector returns the sparse loadings `V`, the scores `Z` and
-the per-component `active_sets` (1-based). `trex_spca_control()` does not expose the scaling mode of the
-per-component selector, so the selector runs with the library default, unit-L2 column scaling, the same setting the
-C++ and Python demos pass explicitly. The PCA baselines use base-R `svd()` on the same centered $\boldsymbol{X}$.
+The loop lives in `run_mc_trials_trex_spca()` of [`../trex_spca_sim_utils.R`](../trex_spca_sim_utils.R). There `X` is
+the centered data, and `X + 0` hands the selector a fresh copy, because the selector maps the matrix zero-copy and the
+local `X` must stay intact for the evaluation. The selector returns the sparse loadings `V`, the scores `Z` and the
+per-component `active_sets` (1-based). The per-component selector runs with the default `scaling_mode = "L2"` of
+`trex_spca_control()`, unit-L2 column scaling, the same setting the C++ and Python demos pass explicitly. The PCA
+baselines use `ml_pca()` of the library on the same centered $\boldsymbol{X}$.
 
 Only the **data** is seeded deterministically. Each trial's dummies are drawn from hardware entropy (selector
 `seed = -1L`) by design, which is what makes the Monte Carlo FDR estimate valid. The seeds keep the values of the C++
@@ -129,17 +127,17 @@ and an R rerun reproduces its own numbers only up to that noise as well.
 
 ## Methods Compared
 
-| Method | Sparsity mechanism | `mode` | `en_solver` |
+| Method | Sparsity mechanism | `spca_mode` | `solver_type` |
 | --- | --- | --- | --- |
 | **OrdPCA** | none, all $p$ loadings retained | — | — |
 | **OraclePCA** | $\text{top-}p_1$ by magnitude, true support size known | — | — |
-| **TRexSPCA-EN-Act** | T-Rex+GVS selection [[2]](#references) | `"ActiveSet"` | `"TENET"` |
-| **TRexSPCA-ENaug-Act** | T-Rex+GVS selection [[2]](#references) | `"ActiveSet"` | `"TENET_AUG"` |
-| **TRexSPCA-EN-Thr** | T-Rex+GVS selection [[2]](#references) | `"Thresholded"` | `"TENET"` |
-| **TRexSPCA-ENaug-Thr** | T-Rex+GVS selection [[2]](#references) | `"Thresholded"` | `"TENET_AUG"` |
+| **TRexSPCA-EN-Act** | T-Rex+GVS selection [[2]](#references) | `"ACTIVE_SET"` | `"TENET"` |
+| **TRexSPCA-ENaug-Act** | T-Rex+GVS selection [[2]](#references) | `"ACTIVE_SET"` | `"TENET_AUG"` |
+| **TRexSPCA-EN-Thr** | T-Rex+GVS selection [[2]](#references) | `"THRESHOLDED"` | `"TENET"` |
+| **TRexSPCA-ENaug-Thr** | T-Rex+GVS selection [[2]](#references) | `"THRESHOLDED"` | `"TENET_AUG"` |
 
-The two modes differ in how the loadings are rebuilt once the support is chosen. `ActiveSet` refits the plug-in
- PC on the selected columns by ridge regression (`lambda2_ridge_loadings`, default $10^{-6}$), while `Thresholded`
+The two modes differ in how the loadings are rebuilt once the support is chosen. `ACTIVE_SET` refits the plug-in
+ PC on the selected columns by ridge regression (`lambda2_ridge_loadings`, default $10^{-6}$), while `THRESHOLDED`
  keeps the $|\widehat{\mathcal A_m}|$ largest-magnitude entries of the ordinary PCA loading vector, so it takes only
  the support size from the selector.
 
@@ -220,7 +218,7 @@ An **SNR sweep in decibels** over
  `snr_values` in the script mirrors the C++ grid exactly.
  The axis is plotted and tabulated in dB throughout, and it is never converted back to a linear ratio.
 
-Section 2 reruns the same grid for the **union-support FDR per PC** (`ActiveSet`/`TENET` only), with the same data
+Section 2 reruns the same grid for the **union-support FDR per PC** (`ACTIVE_SET`/`TENET` only), with the same data
  seeds and fresh dummies. The [dedicated section below](#union-support-fdr-beyond-pc1) explains what it measures and
  why the union of the factor supports is the only well-posed per-PC truth beyond PC1.
 
@@ -311,10 +309,10 @@ this loose bound no FDR or TPR cell lies more than three standard errors from C+
 - **OraclePCA is the near-ideal reference**, with FDR $\leq 0.005$ and TPR $\geq 0.995$, because it is handed the
    true support size. Its FDR gap to the T-Rex variants is the price of *estimating* the support size rather than
    being told it, and on this design that price is small. It is no strict ceiling, because the T-Rex variants
-   reach a TPR of $1.000$ where it reads $0.996$ ($+3$ dB), and `Thresholded` passes its Definition 1 reading
+   reach a TPR of $1.000$ where it reads $0.996$ ($+3$ dB), and `THRESHOLDED` passes its Definition 1 reading
    from $-10$ to $-5$ dB.
 - **`TENET` and `TENET_AUG` behave alike on this problem.** Their rows differ by at most $0.006$ in FDR in the
-   `ActiveSet` mode and $0.012$ in the `Thresholded` mode, by at most $0.007$ in the Definition 1 reading, and the
+   `ACTIVE_SET` mode and $0.012$ in the `THRESHOLDED` mode, by at most $0.007$ in the Definition 1 reading, and the
    sign of the differences flips between SNR points. The dummies come from hardware entropy in every trial, so these
    differences include dummy noise, and the data cannot show whether the two solvers would select identically on
    identical dummies.
@@ -338,7 +336,7 @@ The **union of the factor supports** is well-posed for every component, because 
  the union is null for *every* factor, so selecting it is a false discovery no matter how the components
  mix.
 Section 2 of the demo (`TREX_SPCA_PARTS=2`) therefore scores each PC's selected support
- (`ActiveSet`/`TENET`, the selector's own active sets) against that union. This answers the one question the
+ (`ACTIVE_SET`/`TENET`, the selector's own active sets) against that union. This answers the one question the
  overlap leaves answerable. *Does the selector start harvesting pure-noise variables on the later components?*
 
 Formally, with $\mathcal S_{\cup} = \bigcup_{k=1}^{M} \mathcal S_k$ the union of the true factor supports
@@ -397,14 +395,14 @@ with the dashed reference in the right panel showing OrdPCA's own Signal + Mixed
 
 - **Under the total-variance normalization (left panel), ordinary PCA wins at every SNR**
    ($20.2\% \to 91.7\%$ across the grid), because it keeps all $p$ loadings. The T-Rex variants trail it, and
-   `Thresholded` is the better of the two modes at every SNR point ($87.7\%$ vs. $75.1\text{–}75.7\%$ at $+10$ dB).
-   This fits the `Thresholded` mode taking its loadings from ordinary PCA instead of from a ridge refit on the
+   `THRESHOLDED` is the better of the two modes at every SNR point ($87.7\%$ vs. $75.1\text{–}75.7\%$ at $+10$ dB).
+   This fits the `THRESHOLDED` mode taking its loadings from ordinary PCA instead of from a ridge refit on the
    selected columns. Read alone, this panel says sparsity is a pure cost.
 - **Under Definition 1 (right panel) the picture changes, and at low SNR ordinary PCA's lead is mostly Null EV.**
    The sparse curves now *rise* with SNR, as in the reference paper's Fig. 3(b), because the denominator is the
    variance the true active variables carry, and at low SNR much of that is noise no 3-component method can
-   capture. `Thresholded` climbs from $62.1\%$ to $95.3\%$ and OraclePCA from $60.0\%$ to $96.7\%$, while the
-   `ActiveSet` pair rises from $56.2\text{–}56.6\%$ to a peak of $84.5\text{–}84.6\%$ at $+3$ dB and eases to
+   capture. `THRESHOLDED` climbs from $62.1\%$ to $95.3\%$ and OraclePCA from $60.0\%$ to $96.7\%$, while the
+   `ACTIVE_SET` pair rises from $56.2\text{–}56.6\%$ to a peak of $84.5\text{–}84.6\%$ at $+3$ dB and eases to
    $81.6\text{–}82.3\%$ at $+10$ dB. Ordinary PCA hugs the $100\%$ line ($96.4\text{–}99.7\%$), and the dashed
    reference curve shows how. At $-10$ dB only $66.0\%$ of its $98.1\%$ are Signal + Mixed EV, and the remaining
    $32.1$ points are variance harvested from null variables. The gap closes with rising SNR ($2.7$ points at
@@ -418,7 +416,7 @@ with the dashed reference in the right panel showing OrdPCA's own Signal + Mixed
    sweep is where it reaches $165.2\%$.
 - **The two panels together are the actual result.** At low SNR ordinary PCA's lead in the left panel is bought
    largely with the variance the dashed decomposition in the right panel exposes as null, and at high SNR the lead
-   shrinks to a few points ($91.7\%$ vs. $87.7\%$ for `Thresholded` and $89.0\%$ for OraclePCA at $+10$ dB). The
+   shrinks to a few points ($91.7\%$ vs. $87.7\%$ for `THRESHOLDED` and $89.0\%$ for OraclePCA at $+10$ dB). The
    FDR-controlled variants pay a modest, quantified price in captured variance, and in exchange claim much less
    variance that is not theirs.
 

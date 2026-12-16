@@ -16,10 +16,10 @@
  *    - ScrDGPFactory               factory callable type: seed -> ScrDGPData
  *
  *  Control-parameter factories:
- *    - make_trex_control()         default TRexControlParameter for Screen-TRex
+ *    - make_trex_control()         default TRexControl for Screen-TRex
  *    - make_trex_control_mmap()    same, with use_memory_mapping = true
- *    - make_screen_control()       default ScreenTRexControlParameter
- *    - makeBiobankControl()        BiobankScreenTRexControl ("Algorithm 1")
+ *    - make_screen_control()       default TRexScreeningControl
+ *    - makeBiobankControl()        TRexBiobankScreeningControl ("Algorithm 1")
  *
  *  Monte Carlo infrastructure:
  *    - run_mc_trials_screen_trex() parallel MC loop via OpenMP
@@ -60,9 +60,9 @@
 
 // TRex includes
 #include <trex_selector_methods/ad/trex_screening/trex_screening.hpp>
-#include <trex_selector_methods/ad/trex_screening/trex_biobank_screening.hpp>
+#include <trex_selector_methods/ad/trex_biobank_screening/trex_biobank_screening.hpp>
 #include <utils/eval_metrics/utils_eval_cdiagnostics.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
+#include <metrics/metrics.hpp>
 #include <utils/openmp/utils_openmp.hpp>
 
 // ==============================================================================
@@ -73,18 +73,18 @@ namespace scr_demo {
 
 namespace cdiag    = trex::utils::eval::cdiagnostics;
 namespace dummygen = trex::utils::datageneration::dummygen;
-namespace rates    = trex::utils::eval::rates;
+namespace metrics  = trex::metrics;
 
 /** @brief Namespace alias for Biobank Screen-TRex types. */
 namespace tbs = trex::trex_selector_methods::ad::trex_biobank_screening;
 
-using trex::trex_selector_methods::ad::trex_core::TRexControlParameter;
+using trex::trex_selector_methods::ad::trex_core::TRexControl;
 using trex::trex_selector_methods::ad::trex_core::LLoopStrategy;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex;
-using trex::trex_selector_methods::ad::trex_screening::ScreenTRexControlParameter;
-using trex::trex_selector_methods::ad::trex_screening::ScreenTRexMethod;
-using trex::trex_selector_methods::ad::trex_screening::ScreenTRexSelector;
-using trex::trex_selector_methods::ad::trex_screening::ScreenTRexSelectionResult;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
+using trex::trex_selector_methods::ad::trex_screening::TRexScreeningControl;
+using trex::trex_selector_methods::ad::trex_screening::ScreeningMethod;
+using trex::trex_selector_methods::ad::trex_screening::TRexScreeningSelector;
+using trex::trex_selector_methods::ad::trex_screening::TRexScreeningResult;
 
 
 // ==============================================================================
@@ -94,15 +94,15 @@ using trex::trex_selector_methods::ad::trex_screening::ScreenTRexSelectionResult
 /** @brief Method descriptor for MC comparisons. */
 struct ScreenMethodInfo {
     std::string     name;
-    ScreenTRexMethod method    = ScreenTRexMethod::TREX;
-    bool            bootstrap = false;
+    ScreeningMethod screening_method = ScreeningMethod::TREX;
+    bool            bootstrap        = false;
 };
 
 /** @brief Default method set for ordinary-vs-bootstrap comparisons. */
 inline std::vector<ScreenMethodInfo> default_methods() {
     return {
-        {"Screen-TRex Ordinary: TLARS",     ScreenTRexMethod::TREX, false},
-        {"Screen-TRex Bootstrap-CI: TLARS", ScreenTRexMethod::TREX, true }
+        {"Screen-TRex Ordinary: TLARS",     ScreeningMethod::TREX, false},
+        {"Screen-TRex Bootstrap-CI: TLARS", ScreeningMethod::TREX, true }
     };
 }
 
@@ -111,36 +111,36 @@ inline std::vector<ScreenMethodInfo> default_methods() {
 // Control-parameter factories
 // ==============================================================================
 
-/** @brief Default TRexControlParameter for Screen-TRex (in-memory). */
-inline TRexControlParameter make_trex_control(std::size_t K = 20) {
-    TRexControlParameter ctrl;
+/** @brief Default TRexControl for Screen-TRex (in-memory). */
+inline TRexControl make_trex_control(std::size_t K = 20) {
+    TRexControl ctrl;
     ctrl.K                    = K;
     ctrl.lloop_strategy       = LLoopStrategy::STANDARD;
-    ctrl.solver_type          = SolverTypeForTRex::TLARS;
-    ctrl.dummy_distribution   = dummygen::Distribution::Normal();
+    ctrl.solver_type          = TSolverType::TLARS;
+    ctrl.dummy_distribution   = dummygen::DummyDistribution::normal();
     ctrl.use_memory_mapping   = false;
     return ctrl;
 }
 
-/** @brief Default TRexControlParameter for Screen-TRex (memory-mapped). */
-inline TRexControlParameter make_trex_control_mmap(std::size_t K = 20) {
+/** @brief Default TRexControl for Screen-TRex (memory-mapped). */
+inline TRexControl make_trex_control_mmap(std::size_t K = 20) {
     auto ctrl = make_trex_control(K);
     ctrl.use_memory_mapping = true;
     return ctrl;
 }
 
-/** @brief Default ScreenTRexControlParameter. */
-inline ScreenTRexControlParameter make_screen_control(
-    ScreenTRexMethod method    = ScreenTRexMethod::TREX,
+/** @brief Default TRexScreeningControl. */
+inline TRexScreeningControl make_screen_control(
+    ScreeningMethod  method    = ScreeningMethod::TREX,
     bool             bootstrap = false,
     std::size_t      n_blocks  = 5)
 {
-    ScreenTRexControlParameter ctrl;
-    ctrl.trex_method      = method;
-    ctrl.use_bootstrap_CI = bootstrap;
+    TRexScreeningControl ctrl;
+    ctrl.screening_method = method;
+    ctrl.use_bootstrap_ci = bootstrap;
     ctrl.R_boot           = 1000;
     ctrl.ci_grid_step     = 0.001;
-    ctrl.rho_thr_DA       = 0.02;
+    ctrl.rho_thresh_da    = 0.02;
     ctrl.n_blocks         = n_blocks;
     return ctrl;
 }
@@ -151,7 +151,7 @@ inline ScreenTRexControlParameter make_screen_control(
  *        names for the output tables and figure legends.
  *
  * @details The biobank demos accumulate into maps keyed by
- *          BiobankScreenTRexResult::method_used, so those keys are fixed by the
+ *          TRexBiobankScreeningResult::method_used, so those keys are fixed by the
  *          library. This copies each series under the suite's display name
  *          ("<screening method>: <solver>"), keeping the saved tables and the
  *          plotted legends consistent with the other demos.
@@ -360,10 +360,10 @@ namespace cell_detail {
 
 /** @brief Cell key: label plus the parameters that tell cells apart. */
 inline std::string key(const std::string& label, std::size_t num_MC, unsigned base_seed_offset,
-                       const TRexControlParameter& trex_ctrl, const ScreenTRexControlParameter& screen) {
+                       const TRexControl& trex_ctrl, const TRexScreeningControl& screen) {
     std::ostringstream os;
     os << "scr|" << label << "|solver=" << static_cast<int>(trex_ctrl.solver_type)
-       << "|method=" << static_cast<int>(screen.trex_method) << "|seed=" << base_seed_offset
+       << "|method=" << static_cast<int>(screen.screening_method) << "|seed=" << base_seed_offset
        << "|mc=" << num_MC;
     return os.str();
 }
@@ -427,8 +427,8 @@ inline ScrGridPointResult run_mc_trials_screen_trex_impl(
     std::size_t                       num_MC,
     const std::string&                progress_label,
     const ScrDGPFactory&              make_data,
-    const TRexControlParameter&       trex_ctrl,
-    const ScreenTRexControlParameter& screen_ctrl,
+    const TRexControl&                trex_ctrl,
+    const TRexScreeningControl&       screen_ctrl,
     unsigned                          base_seed_offset)
 {
     const int iMC = static_cast<int>(num_MC);
@@ -449,19 +449,19 @@ inline ScrGridPointResult run_mc_trials_screen_trex_impl(
         Eigen::Map<Eigen::VectorXd> y_map(
             dat.y.data(), dat.y.size());
 
-        // ScreenTRexControlParameter now nests its own trex_ctrl member --
-        // fold trex_ctrl into a clean local copy before construction.
-        ScreenTRexControlParameter trex_screen_ctrl = screen_ctrl;
-        trex_screen_ctrl.trex_ctrl = trex_ctrl;
+        // TRexScreeningControl derives from TRexControl: the base part takes trex_ctrl
+        TRexScreeningControl trex_screen_ctrl = screen_ctrl;
+        static_cast<TRexControl&>(trex_screen_ctrl) = trex_ctrl;
+        trex_screen_ctrl.seed    = -1;
+        trex_screen_ctrl.verbose = false;
 
-        ScreenTRexSelector sctrex(
-            X_map, y_map, trex_screen_ctrl, /*seed=*/-1, /*verbose=*/false);
+        TRexScreeningSelector sctrex(X_map, y_map, trex_screen_ctrl);
         sctrex.select();
 
-        const auto selected    = sctrex.getSelectedIndices();
-        fdp_vec    [mc]        = rates::compute_fdp(selected, dat.true_support);
-        tpp_vec    [mc]        = rates::compute_tpp(selected, dat.true_support);
-        est_fdr_vec[mc]        = sctrex.getScreenResult().estimated_FDR;
+        const auto selected    = sctrex.get_selected_indices();
+        fdp_vec    [mc]        = metrics::fdp(selected, dat.true_support);
+        tpp_vec    [mc]        = metrics::tpp(selected, dat.true_support);
+        est_fdr_vec[mc]        = sctrex.get_result().estimated_FDR;
     }
 
     // Compute means
@@ -492,14 +492,14 @@ inline ScrGridPointResult run_mc_trials_screen_trex_impl(
  * @brief Parallel MC loop for Screen-TRex (resumable grid cell).
  *
  * Uses `#pragma omp parallel for schedule(dynamic)`. Each trial calls
- * `make_data(base_seed_offset + mc)` and runs `ScreenTRexSelector`
+ * `make_data(base_seed_offset + mc)` and runs `TRexScreeningSelector`
  * independently.  Collects FDP, TPP, estimated FDR; returns averaged +
  * Bessel-corrected sd result.
  *
  * Thread safety:
  *   - Each trial owns its data (returned by-value from the factory).
  *   - `trex_ctrl` and `screen_ctrl` are passed by const-ref; each
- *     `ScreenTRexSelector` receives them as values / copies internally.
+ *     `TRexScreeningSelector` receives them as values / copies internally.
  *   - `TempDirManager::create()` uses `std::random_device` → unique temp
  *     directories per selector instance → safe under OpenMP.
  *
@@ -515,8 +515,8 @@ inline ScrGridPointResult run_mc_trials_screen_trex(
     std::size_t                       num_MC,
     const std::string&                progress_label,
     const ScrDGPFactory&              make_data,
-    const TRexControlParameter&       trex_ctrl,
-    const ScreenTRexControlParameter& screen_ctrl,
+    const TRexControl&                trex_ctrl,
+    const TRexScreeningControl&       screen_ctrl,
     unsigned                          base_seed_offset)
 {
     return cell_detail::from_cell(TREX_CELL_CACHED(
@@ -532,33 +532,32 @@ inline ScrGridPointResult run_mc_trials_screen_trex(
 // ==============================================================================
 
 /**
- * @brief Build a default BiobankScreenTRexControl.
+ * @brief Build a default TRexBiobankScreeningControl.
  *
  * @param use_mmap  Use memory-mapped D-file storage (default: false = in-memory).
  * @param K         Number of experiments per phenotype (default: 20).
  */
-inline tbs::BiobankScreenTRexControl makeBiobankControl(
+inline tbs::TRexBiobankScreeningControl makeBiobankControl(
     bool use_mmap = false, std::size_t K = 20)
 {
-    tbs::BiobankScreenTRexControl ctrl;
+    tbs::TRexBiobankScreeningControl ctrl;
     ctrl.lower_bound_FDR = 0.05;
     ctrl.upper_bound_FDR = 0.15;
-    ctrl.target_FDR_trex = 0.10;
+    ctrl.tFDR            = 0.10;
 
-    // BiobankScreenTRexControl nests ScreenTRexControlParameter (which in turn
-    // nests its own trex_ctrl) as `trex_screen_ctrl` -- there is no separate
-    // top-level screen_ctrl/trex_ctrl anymore.
-    ctrl.trex_screen_ctrl.trex_method  = ScreenTRexMethod::TREX;
-    ctrl.trex_screen_ctrl.R_boot       = 1000;
-    ctrl.trex_screen_ctrl.ci_grid_step = 0.001;
+    // TRexBiobankScreeningControl derives from TRexScreeningControl and
+    // TRexControl: the screening and the T-Rex settings are fields of ctrl.
+    ctrl.screening_method = ScreeningMethod::TREX;
+    ctrl.R_boot           = 1000;
+    ctrl.ci_grid_step     = 0.001;
 
-    ctrl.trex_screen_ctrl.trex_ctrl.K                    = K;
-    ctrl.trex_screen_ctrl.trex_ctrl.max_dummy_multiplier = 10;
-    ctrl.trex_screen_ctrl.trex_ctrl.use_max_T_stop       = true;
-    ctrl.trex_screen_ctrl.trex_ctrl.dummy_distribution   = dummygen::Distribution::Normal();
-    ctrl.trex_screen_ctrl.trex_ctrl.lloop_strategy       = LLoopStrategy::STANDARD;
-    ctrl.trex_screen_ctrl.trex_ctrl.solver_type          = SolverTypeForTRex::TLARS;
-    ctrl.trex_screen_ctrl.trex_ctrl.use_memory_mapping   = use_mmap;
+    ctrl.K                    = K;
+    ctrl.max_dummy_multiplier = 10;
+    ctrl.use_max_T_stop       = true;
+    ctrl.dummy_distribution   = dummygen::DummyDistribution::normal();
+    ctrl.lloop_strategy       = LLoopStrategy::STANDARD;
+    ctrl.solver_type          = TSolverType::TLARS;
+    ctrl.use_memory_mapping   = use_mmap;
 
     return ctrl;
 }

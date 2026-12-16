@@ -13,11 +13,9 @@
 #   * TREX_DA_EQUI       — for equicorrelation (single shared factor),
 #   * TREX_DA_BLOCK_EQUI — for block-equicorrelation (per-block factors).
 #
-# NOTE: R's trex_screen_control() exposes only use_bootstrap_CI, R_boot,
-# ci_grid_step, and trex_method. The C++/Python make_screen_control()
-# additionally takes rho_thr_DA and n_blocks. R uses the library defaults
-# (rho_thr_DA = 0.02, n_blocks = 5), the values the C++/Python demos set, so
-# Part 5 screens with the DGP's 5 blocks in all three ports.
+# The screening control sets rho_thresh_da = 0.02 and n_blocks = 5, as the
+# C++/Python make_screen_control() does, so Part 5 screens with the DGP's 5
+# blocks in all three ports.
 #
 # Mirrors:
 #   Python/trex_selector_methods/ad/trex_screening/demo_trex_scr_03_mc_sim_correlated/
@@ -81,13 +79,13 @@ RHO_GRID <- c(0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9)
 methods_for <- function(da_method, da_label) {
   list(
     list(name = "Screen-TRex Ordinary: TLARS",
-         trex_method = "TREX", bootstrap = FALSE),
+         screening_method = "TREX", bootstrap = FALSE),
     list(name = "Screen-TRex Bootstrap-CI: TLARS",
-         trex_method = "TREX", bootstrap = TRUE),
+         screening_method = "TREX", bootstrap = TRUE),
     list(name = sprintf("Screen-TRex Ordinary+%s: TLARS", da_label),
-         trex_method = da_method, bootstrap = FALSE),
+         screening_method = da_method, bootstrap = FALSE),
     list(name = sprintf("Screen-TRex Bootstrap-CI+%s: TLARS", da_label),
-         trex_method = da_method, bootstrap = TRUE)
+         screening_method = da_method, bootstrap = TRUE)
   )
 }
 
@@ -106,7 +104,7 @@ run_sweep <- function(part_title, methods, dgp_fn, sweep_name, sweep_values,
   fdr_map <- init()
   tpr_map <- init()
   est_fdr_map <- init()
-  trex_ctrl <- make_scr_trex_ctrl()
+  trex_args <- make_scr_trex_args()
 
   for (m in methods) {
     cat(strrep("=", 70L), "\n", sep = "")
@@ -117,8 +115,9 @@ run_sweep <- function(part_title, methods, dgp_fn, sweep_name, sweep_values,
       make_data <- function(seed) dgp_fn(v, seed)   # v = SNR or rho
       base_seed <- 42L + (vi - 1L) * 1000L  # mirrors cpp base_seed = 42 + idx * 1000
       res <- run_mc_screen(
-        NUM_MC, sprintf("%s  %s=%.2f", m$name, sweep_name, v), make_data, trex_ctrl,
-        screen_args = list(trex_method = m$trex_method, use_bootstrap_CI = m$bootstrap),
+        NUM_MC, sprintf("%s  %s=%.2f", m$name, sweep_name, v), make_data, trex_args,
+        screen_args = list(screening_method = m$screening_method, use_bootstrap_ci = m$bootstrap,
+                           rho_thresh_da = 0.02, n_blocks = 5L),
         base_seed = base_seed, num_cores = num_cores
       )
       fdr_map[[m$name]][vi]     <- res$avg_fdr

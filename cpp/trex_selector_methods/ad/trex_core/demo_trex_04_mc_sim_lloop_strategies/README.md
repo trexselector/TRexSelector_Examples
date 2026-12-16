@@ -8,8 +8,8 @@ across **three base solver families** (TLARS, TOMP, TAFS), plus TLARS_STAG, TLAR
 This shows how the L-loop strategy affects control of the false discovery rate (FDR), power as measured by the true
 positive rate (TPR), and the calibrated dummy multiplier $L$ / stopping time $T$, and — crucially — where the
 fixed-budget `SKIPL` FDR overshoot seen under TLARS comes from. It could be **specific to the least-angle regression
-(LARS) path** or come from TLARS running without the stagnation stop. (The demo originally fixed the solver at TLARS. It
-now sweeps all four, one result-file pair per solver, precisely to settle that question.)
+(LARS) path** or come from TLARS running without the stagnation stop. The demo sweeps all four, one result-file pair
+per solver, to settle that question.
 
 ---
 
@@ -58,8 +58,7 @@ zero persistent state):
    - **SKIPL_10p** ($L = 10p$)
    - **SKIPL_20p** ($L = 20p$)
 
-The library enum has **no** "Doubling" or "Fixed" strategy. (The former `DIRECT` / `PERMUTATION_DIRECT` names were
-renamed to `SEEDED` / `PERMUTATION_SEEDED`, and the old names no longer exist.)
+The library enum has **no** "Doubling" or "Fixed" strategy.
 
 ---
 
@@ -74,7 +73,7 @@ tloop_stagnation_stop = AUTO     # Off for TLARS, on for TOMP/TAFS, forced on fo
 K = 20                           # Random experiments per T-loop iteration
 max_dummy_multiplier = 10        # Default for adaptive strategies; 5 / 10 / 20 for SKIPL
 use_max_T_stop = true            # Cap T ≤ ceil(n/2)
-dummy_distribution = Normal      # Dummy predictors drawn from N(0,1)
+dummy_distribution = normal()    # Dummy predictors drawn from N(0,1)
 lloop_strategy = <varies>        # Inner sweep across the 6 strategy types (8 rows)
 tFDR = 0.1                       # Target FDR control level
 ```

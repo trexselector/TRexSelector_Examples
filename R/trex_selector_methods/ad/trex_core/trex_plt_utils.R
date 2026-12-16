@@ -609,7 +609,7 @@ scal_solver_label <- function(solver) {
 }
 
 # Column labels as they appear in the CSV's 'metric' field.
-M_SELMEAN <- "SelMean_s"  # the runtime line (older CSVs only carry the median)
+M_SELMEAN <- "SelMean_s"  # the runtime line (the median where a CSV has no mean)
 M_SELMED <- "SelMed_s"
 M_SELMIN <- "SelMin_s"
 M_SELMAX <- "SelMax_s"
@@ -618,7 +618,7 @@ M_RSS <- "RSS_MiB"     # resident set size after select() (MiB), per point
 M_FOOT <- "Foot_MiB"   # physical footprint after select() (MiB), the anonymous heap
 M_XY <- "X+y_MiB"
 M_VOL <- "VolGiB"             # per T-iteration volume X + K*L*X at mean L (GiB)
-M_VOL_LEGACY <- "DesignGiB"   # older CSVs: logical [X|D] at the dummy cap (GiB)
+M_VOL_LEGACY <- "DesignGiB"   # CSVs without VolGiB: logical [X|D] at the dummy cap (GiB)
 M_FDR <- "FDR"
 
 #' Physical RAM in GiB (for the out-of-core reference line); NA on failure.

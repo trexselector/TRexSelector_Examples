@@ -41,9 +41,9 @@
 # Notes on the port:
 #   - ml_agglomerative_cluster() clusters the ROWS of its input, so the matrix is
 #     stored TRANSPOSED on disk relative to cpp: P x N, one variable per row.
-#     The mmap_matrix handle is passed directly to the clustering call, which
-#     keeps the backend's intermediate distance data on disk as well.
-#   - Ward is permitted with Correlation_LSH_Approx: the dispatcher routes it
+#     The mmap_matrix handle is passed directly to the clustering call, whose
+#     backend reads the variables from the mapped file.
+#   - "WARD" is permitted with "CORRELATION_LSH_APPROX": the dispatcher routes it
 #     to a 64-dimensional SimHash-projected Euclidean space, which makes it a
 #     defined approximate operation.
 #   - The cpp demo generates and standardizes with OpenMP parallel loops
@@ -192,8 +192,8 @@ demo_lsh_linkage_comparison_mmap <- function() {  # nolint: object_length_linter
               n_samples * k_clusters * 8 / 2^20))
 
   # ---------------------------------------------------------------------------
-  # Phase 1 — Data generation (readwrite)
-  # Phase 2 — Standardization (in place, same readwrite mapping)
+  # Phase 1 — Data generation (READ_WRITE)
+  # Phase 2 — Standardization (in place, same READ_WRITE mapping)
   # ---------------------------------------------------------------------------
   cat("=== Phase 1: Generating correlated variables into mmap ===\n")
   cat(sprintf("    N=%d, P=%d, K=%d\n", n_samples, p_features, k_clusters))
@@ -224,21 +224,21 @@ demo_lsh_linkage_comparison_mmap <- function() {  # nolint: object_length_linter
     cat(sprintf("%s:\n", title))
     t0 <- Sys.time()
     # The mmap handle is passed straight through: the backend reads the
-    # variables from disk and keeps its intermediate distance data there too.
+    # variables from the mapped file.
     merges <- ml_agglomerative_cluster(
       data = mmap_mat, method = method,
-      metric = ml_distance_metric$Correlation_LSH_Approx
+      metric = "CORRELATION_LSH_APPROX", verbose = TRUE
     )
     elapsed <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
-    labels <- ml_cut_tree(merges, num_orig_objs = p_features,
-                          num_clusters = k_clusters)
+    labels <- ml_cut_tree(merges, n_objects = p_features,
+                          n_clusters = k_clusters)
     cat(sprintf("    Time : %.4f s\n", elapsed))
     cat(sprintf("    ARI  : %.4f / 1.0000\n\n",
                 compute_ari(true_labels, labels)))
   }
 
   # Test A — Single Linkage (routes to SLINK)
-  run_test("[Test A] Single Linkage (SLINK + LSH)", ml_linkage_method$Single)
+  run_test("[Test A] Single Linkage (SLINK + LSH)", "SINGLE")
 
   # Test B — Complete Linkage & WPGMA (skipped, mirroring cpp)
   cat("[Test B] Complete Linkage & WPGMA:\n")
@@ -258,7 +258,7 @@ demo_lsh_linkage_comparison_mmap <- function() {  # nolint: object_length_linter
 
   # Test D — Ward's Minimum Variance (projected RAM engine)
   run_test("[Test D] Ward's Minimum Variance (Projected 64D RAM Engine + LSH)",
-           ml_linkage_method$Ward)
+           "WARD")
 
   cat("[Demo 03 Complete]\n\n")
   invisible(NULL)

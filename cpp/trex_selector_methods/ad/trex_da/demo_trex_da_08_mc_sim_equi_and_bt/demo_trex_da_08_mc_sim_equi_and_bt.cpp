@@ -11,7 +11,7 @@
  *  One 2D sweep: for each SNR column in {0.5, 1, 2, 5}, run a full rho sweep
  *  over {0, 0.025, 0.05, 0.1, 0.2, 0.4, 0.7, 0.9} (dense near 0 to locate the
  *  DA suppression cliff) with the Equi DGP (n=300, p=1000, Random support),
- *  3 DA solvers + the 3 base T-Rex comparison rows.
+ *  4 DA solvers (TLARS, TAFS, TOMP, TLARS_STAG) + the 4 base T-Rex comparison rows.
  *
  *  Rationale: equicorrelation ties every predictor to one shared factor, so
  *  DA-EQUI suppresses all candidates as soon as rho is noticeably above 0,
@@ -19,9 +19,8 @@
  *  same tiny rho. The 2D layout shows the cliff location, its SNR
  *  independence, and the rho=0 working anchor in a single figure.
  *
- *  Earlier revisions of this demo also carried BT (hierarchical-block) SNR
- *  and linkage sweeps; those were dropped as redundant — the BT method is
- *  covered on better-suited block designs in Demos 02-05.
+ *  The BT (hierarchical-block) method is covered on block designs in
+ *  Demos 02-05.
  *
  * Results are saved to simulation_results/data/ as TXT and CSV files
  * (one file pair per SNR column).
@@ -54,8 +53,8 @@ void demo_equi_mc_2d_snr_rho_sweep()
         0.0, 0.025, 0.05, 0.1, 0.2, 0.4, 0.7, 0.9
     };
 
-    TRexDAControlParameter da_ctrl;
-    da_ctrl.method = DAMethod::EQUI;
+    TRexDAControl da_ctrl;
+    da_ctrl.da_method = DAMethod::EQUI;
 
     for (std::size_t si = 0; si < snr_grid.size(); ++si) {
         const double snr = snr_grid[si];

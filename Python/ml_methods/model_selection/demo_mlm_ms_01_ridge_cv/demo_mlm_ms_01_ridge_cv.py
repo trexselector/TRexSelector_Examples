@@ -1,12 +1,12 @@
 # ==============================================================================
-# demo_mlm_ms_01_ridge_cv_svd.py
+# demo_mlm_ms_01_ridge_cv.py
 # ==============================================================================
 #
 # Demo of Ridge Regression K-Fold Cross-Validation via the SVD-based RidgeCV
 # (per-fold centering and column L2-normalization).
 #
-# Mirrors cpp/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/
-#         demo_mlm_ms_01_ridge_cv_svd.cpp.
+# Mirrors cpp/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/
+#         demo_mlm_ms_01_ridge_cv.cpp.
 #
 # Scenarios:
 #
@@ -15,10 +15,8 @@
 #   Demo 3 | Very high-dim    : n=300,  p=1000 (p >> n,  5-fold)
 #   Demo 4 | Memory-mapped    : n=5000, p=500  — dataset lives on disk; fit()
 #                               reads it through the zero-copy to_numpy() view
-#                               of a MemoryMappedMatrix; grid widened to a 1e5
-#                               range (n >> p). (cpp re-opens the file
-#                               read-only via ConstMapType; the Python
-#                               zero-copy view requires ReadWrite mode.)
+#                               of a MemoryMappedMatrix re-opened read-only;
+#                               grid widened to a 1e5 range (n >> p).
 #
 # Notes:
 #   - Same n / p / fold values and data seeds as the C++ and R demos; NumPy's
@@ -36,7 +34,7 @@ import tempfile
 import numpy as np
 
 from trexselector.ml_methods import RidgeCV
-from trexselector.utils import AccessMode, MemoryMappedMatrix, numpy_to_memmap
+from trexselector.utils import AccessMode, MemoryMappedMatrix
 
 
 def print_section_header(title):
@@ -75,16 +73,16 @@ def print_cv_summary(cv, step_size=10):
       - lambda.1se: largest lambda whose CV-MSE is within one standard error
         of the minimum (more parsimonious / more heavily regularized choice)
     """
-    lambdas = np.asarray(cv.lambdas())
-    mse = np.asarray(cv.cv_mse())
-    sem = np.asarray(cv.cv_sem())
+    lambdas = np.asarray(cv.get_lambdas())
+    mse = np.asarray(cv.get_cv_mse())
+    sem = np.asarray(cv.get_cv_sem())
     K = len(lambdas)
-    i_min = cv.index_min()
-    i_1se = cv.index_1se()
+    i_min = cv.get_index_min()
+    i_1se = cv.get_index_1se()
 
-    print(f"  lambda.min : {cv.cv_min():.4f}  "
+    print(f"  lambda.min : {cv.get_cv_min():.4f}  "
           f"(CV-MSE={mse[i_min]:.4f} +/- {sem[i_min]:.4f})")
-    print(f"  lambda.1se : {cv.cv_1se():.4f}  "
+    print(f"  lambda.1se : {cv.get_cv_1se():.4f}  "
           f"(CV-MSE={mse[i_1se]:.4f} +/- {sem[i_1se]:.4f})\n")
 
     print(f"  CV-MSE curve (every {step_size} steps):")
@@ -116,12 +114,12 @@ def fit_and_report(X, y, n_folds, seed, lambda_ratio=1000.0):
 
     print_cv_summary(cv, 10)
 
-    order_ok = cv.cv_min() <= cv.cv_1se()
+    order_ok = cv.get_cv_min() <= cv.get_cv_1se()
     print(f"  Ordering check (lambda.min <= lambda.1se): "
           f"{'PASS' if order_ok else 'FAIL'}")
     # A pick on the first or last grid point is the grid boundary, not a minimum
     print(f"  Grid-edge check (both picks inside the grid): "
-          f"{'FAIL' if cv.selection_at_grid_edge() else 'PASS'}\n")
+          f"{'FAIL' if cv.is_selection_at_grid_edge() else 'PASS'}\n")
     return cv
 
 
@@ -131,7 +129,7 @@ def fit_and_report(X, y, n_folds, seed, lambda_ratio=1000.0):
 
 def demo_kfold_low_dim():
     print_section_header(
-        "Demo MS-01 | ridge_cv_svd | Low-Dimensional (n=1000, p=500, 10-fold)")
+        "Demo MS-01 | RidgeCV | Low-Dimensional (n=1000, p=500, 10-fold)")
 
     n, p, sigma, n_folds = 1_000, 500, 1.0, 10
 
@@ -149,7 +147,7 @@ def demo_kfold_low_dim():
 
 def demo_kfold_high_dim():
     print_section_header(
-        "Demo MS-01 | ridge_cv_svd | High-Dimensional (n=300, p=500, 10-fold)")
+        "Demo MS-01 | RidgeCV | High-Dimensional (n=300, p=500, 10-fold)")
 
     n, p, sigma, n_folds = 300, 500, 1.0, 10
 
@@ -167,7 +165,7 @@ def demo_kfold_high_dim():
 
 def demo_kfold_very_high_dim():
     print_section_header(
-        "Demo MS-01 | ridge_cv_svd | Very High-Dimensional (n=300, p=1000, 5-fold)")
+        "Demo MS-01 | RidgeCV | Very High-Dimensional (n=300, p=1000, 5-fold)")
 
     n, p, sigma, n_folds = 300, 1_000, 1.0, 5
 
@@ -189,12 +187,12 @@ def demo_kfold_mmap():
     """K-fold CV when the design matrix is backed by a mmap file.
 
     RidgeCV.fit() accepts any Fortran-ordered float64 array, so the zero-copy
-    to_numpy() view of a MemoryMappedMatrix binds without copying the full
-    matrix. Internally each fold materializes dense X_train / X_test
+    to_numpy() view of a read-only MemoryMappedMatrix binds without copying
+    the full matrix. Internally each fold materializes dense X_train / X_test
     sub-matrices in RAM, so there is no out-of-core streaming path.
     """
     print_section_header(
-        "Demo MS-01 | ridge_cv_svd | Memory-Mapped Dataset (n=5000, p=500, 10-fold)")
+        "Demo MS-01 | RidgeCV | Memory-Mapped Dataset (n=5000, p=500, 10-fold)")
 
     n, p, sigma, n_folds = 5_000, 500, 1.0, 10
     # n >> p: the CV optimum lies below lambda_max / 1000, so the grid is widened
@@ -212,13 +210,12 @@ def demo_kfold_mmap():
     print(f"  Active coefs: {int(np.sum(beta_true != 0))}\n")
 
     try:
-        mmap_w = numpy_to_memmap(mmap_path, X_dense)
-        del mmap_w  # flush + unmap the writer before re-opening
+        # close() writes the pages back and unmaps the writer before re-opening
+        MemoryMappedMatrix.from_array(X_dense, mmap_path).close()
 
-        # cpp re-opens the file ReadOnly and binds a ConstMapType; the Python
-        # zero-copy view requires ReadWrite mode, so ReadWrite is used here.
-        print(f"Re-opening mmap and fitting ridge CV ({n_folds}-fold)...\n")
-        mmap_r = MemoryMappedMatrix(mmap_path, n, p, AccessMode.ReadWrite)
+        # The fit only reads, so the file is re-opened read-only
+        print(f"Re-opening mmap read-only and fitting RidgeCV ({n_folds}-fold)...\n")
+        mmap_r = MemoryMappedMatrix(mmap_path, n, p, AccessMode.READ_ONLY)
         X_ro = mmap_r.to_numpy()
 
         fit_and_report(X_ro, y, n_folds, seed=444, lambda_ratio=lambda_ratio)
@@ -238,11 +235,11 @@ def demo_kfold_mmap():
 
 if __name__ == "__main__":
     print_section_header(
-        "ridge_cv_svd Demo Suite  (demo_mlm_ms_01_ridge_cv_svd)")
+        "RidgeCV Demo Suite  (demo_mlm_ms_01_ridge_cv)")
 
     demo_kfold_low_dim()
     demo_kfold_high_dim()
     demo_kfold_very_high_dim()
     demo_kfold_mmap()
 
-    print("\nAll ridge_cv_svd demos complete.\n")
+    print("\nAll RidgeCV demos complete.\n")

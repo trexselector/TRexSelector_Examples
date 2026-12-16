@@ -126,12 +126,18 @@ make_support_one_per_block <- function(s, p, block_size = 0L) {
 # Control-parameter builders
 # ==============================================================================
 
-#' Build a trex_control() list from a solver descriptor (mirrors Python
-#' _make_trex_ctrl / cpp make_trex_control + the per-solver fields set by
-#' run_param_sweep).
-.make_trex_ctrl <- function(solver_desc, K) {
-  TRexSelector::trex_control(
-    solver                   = solver_desc$solver,
+#' Base T-Rex settings of a solver descriptor as an argument list (mirrors
+#' Python _make_trex_ctrl / cpp make_trex_control + the per-solver fields set by
+#' run_param_sweep). trex_control() and trex_da_control() both take them.
+#'
+#' @param solver_desc One element of default_solvers().
+#' @param K           Number of random experiments.
+#' @param tFDR        Target FDR level.
+#' @return Named list of control arguments (selector seed -1, quiet).
+.base_ctrl_args <- function(solver_desc, K, tFDR) {
+  list(
+    tFDR                     = tFDR,
+    solver_type              = solver_desc$solver,
     K                        = as.integer(K),
     max_dummy_multiplier     = 10,
     use_max_T_stop           = TRUE,
@@ -141,27 +147,44 @@ make_support_one_per_block <- function(s, p, block_size = 0L) {
     tloop_max_stagnant_steps = 7,
     use_memory_mapping       = FALSE,
     rho_afs                  = solver_desc$rho_afs,
-    exch_tie_alpha           = solver_desc$exch_tie_alpha
+    exch_tie_alpha           = solver_desc$exch_tie_alpha,
+    seed                     = -1L,
+    verbose                  = FALSE
   )
 }
 
 
-#' Build a trex_da_control() list from a spec list (mirrors Python
-#' _make_da_ctrl).
+#' Build a trex_control() list from a solver descriptor (base T-Rex row).
 #'
-#' Keys: method ("AR1" | "EQUI" | "NN" | "BT"), hc_linkage ("Single" |
+#' @inheritParams .base_ctrl_args
+#' @return A trex_control() list.
+.make_trex_ctrl <- function(solver_desc, K, tFDR) {
+  do.call(TRexSelector::trex_control, .base_ctrl_args(solver_desc, K, tFDR))
+}
+
+
+#' Build a trex_da_control() list from a spec list and a solver descriptor
+#' (mirrors Python _make_da_ctrl). The DA settings and the base settings go
+#' into the one control of the selector.
+#'
+#' Keys: da_method ("AR1" | "EQUI" | "NN" | "BT"), hc_linkage ("Single" |
 #' "Complete" | "Average"), prior_groups (list of label vectors; when present
-#' the method field is ignored by the selector), rho_thr_DA, cor_coef.
-.make_da_ctrl <- function(da_spec) {
+#' the da_method field is ignored by the selector), rho_thresh_da, corr_coef.
+#'
+#' @inheritParams .base_ctrl_args
+#' @param da_spec DA spec list (keys above).
+#' @return A trex_da_control() list.
+.make_da_ctrl <- function(da_spec, solver_desc, K, tFDR) {
   da_args <- list()
-  if (!is.null(da_spec$method))       da_args$da_method  <- da_spec$method
-  if (!is.null(da_spec$hc_linkage))   da_args$hc_linkage <- da_spec$hc_linkage
+  if (!is.null(da_spec$da_method))     da_args$da_method     <- da_spec$da_method
+  if (!is.null(da_spec$hc_linkage))    da_args$hc_linkage    <- da_spec$hc_linkage
   if (!is.null(da_spec$prior_groups)) {
     da_args$prior_groups <- lapply(da_spec$prior_groups, as.integer)
   }
-  if (!is.null(da_spec$rho_thr_DA))   da_args$rho_thr_DA <- da_spec$rho_thr_DA
-  if (!is.null(da_spec$cor_coef))     da_args$cor_coef   <- da_spec$cor_coef
-  do.call(TRexSelector::trex_da_control, da_args)
+  if (!is.null(da_spec$rho_thresh_da)) da_args$rho_thresh_da <- da_spec$rho_thresh_da
+  if (!is.null(da_spec$corr_coef))     da_args$corr_coef     <- da_spec$corr_coef
+  do.call(TRexSelector::trex_da_control,
+          c(da_args, .base_ctrl_args(solver_desc, K, tFDR)))
 }
 
 
@@ -199,24 +222,21 @@ run_mc_trials <- function(num_MC, progress_label, n, p, dgp, dgp_kwargs,
     if (pass_p) dgp_args$p <- p
     dat <- do.call(dgp_fun, dgp_args)
 
-    ctrl <- .make_trex_ctrl(solver_desc, K)
     sel <- if (!is.null(da_spec)) {
-      TRexSelector::TRexDASelector$new(
-        dat$X, dat$y, tFDR = tFDR, seed = -1L, verbose = FALSE,
-        da_control = .make_da_ctrl(da_spec), control = ctrl
+      TRexSelector::trex_da_selector(
+        dat$X, dat$y, .make_da_ctrl(da_spec, solver_desc, K, tFDR)
       )
     } else {
-      TRexSelector::TRexSelector$new(
-        dat$X, dat$y, tFDR = tFDR, seed = -1L, verbose = FALSE,
-        control = ctrl
+      TRexSelector::trex_selector(
+        dat$X, dat$y, .make_trex_ctrl(solver_desc, K, tFDR)
       )
     }
     sel$select()
 
     ts <- dat$true_support
-    c(FDP = TRexSelector::trex_fdp(sel$selected_indices, ts),
-      TPP = TRexSelector::trex_tpp(sel$selected_indices, ts),
-      L   = as.numeric(sel$L),
+    c(FDP = TRexSelector::metric_fdp(sel$selected_indices, ts),
+      TPP = TRexSelector::metric_tpp(sel$selected_indices, ts),
+      L   = as.numeric(sel$dummy_multiplier_L),
       T   = as.numeric(sel$T_stop))
   }
 

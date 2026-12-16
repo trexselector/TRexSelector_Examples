@@ -110,25 +110,24 @@ As elsewhere in this project,
 
 ## Screen-TRex specific concepts
 
-- **`ScreenTRexMethod`** — the screening variant: `TREX` (ordinary voting-based screening, with or without
+- **`ScreeningMethod`** — the screening variant: `TREX` (ordinary voting-based screening, with or without
    the bootstrap rule) and the dependency-aware variants `TREX_DA_AR1`, `TREX_DA_EQUI`,
    `TREX_DA_BLOCK_EQUI` (Demo 03).
-- **Ordinary vs. Bootstrap-CI** (`ScreenTRexControlParameter::use_bootstrap_CI`) — the **Ordinary** rule
+- **Ordinary vs. Bootstrap-CI** (`TRexScreeningControl::use_bootstrap_ci`) — the **Ordinary** rule
    thresholds at $\Phi_j > 0.5$, while the **Bootstrap-CI** rule builds a bootstrap confidence band
    (`R_boot = 1000` replicates, grid granularity `ci_grid_step = 0.001`) around the estimated FDR curve and
    picks its threshold from that band.
-- **Dependency-aware (DA) screening** (`rho_thr_DA`, `n_blocks`) — deflates each voting proportion by its
+- **Dependency-aware (DA) screening** (`rho_thresh_da`, `n_blocks`) — deflates each voting proportion by its
    distance to the nearest one among its correlated neighbours (the AR(1) window, all variables, or the
    variables of the same block), so redundant correlated variables cannot pass the vote together. Screen-TRex
    runs a single step, so the proportions are coarse, and under (block-)equicorrelation many of them tie. A
    tied proportion is halved onto the threshold and rejected, which makes DA-EQUI select nothing and
-   DA-BLOCK-EQUI select very little in Demo 03. For DA-EQUI the reference R package selects nothing on
-   identical data as well.
-- **Biobank / "Algorithm 1"** (`BiobankScreenTRexControl`, Demos 04–05) — screens **multiple phenotypes
+   DA-BLOCK-EQUI select very little in Demo 03.
+- **Biobank / "Algorithm 1"** (`TRexBiobankScreeningControl`, Demos 04–05) — screens **multiple phenotypes
    against one shared design matrix**. Per phenotype, one Screen-TRex run yields an Ordinary and a
    Bootstrap-CI estimated FDR. A rule whose estimate lies in `[lower_bound_FDR, upper_bound_FDR]` is used, and
    if both do, the larger estimate wins (a tie goes to Bootstrap-CI). If neither does, the classical T-Rex
-   selector runs as the fallback at `target_FDR_trex`. The share routed to each method is reported as
+   selector runs as the fallback at `tFDR`. The share routed to each method is reported as
    **Usage %**.
 
 ---

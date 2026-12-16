@@ -19,11 +19,11 @@
 # ==============================================================================
 
 #' Name, family and factory of one compared solver; make(X, D, y) builds it as a reader.
-.solver_spec <- function(cls, name, family, ...) {
+.solver_spec <- function(ctor, name, family, ...) {
   extra <- list(...)
   make <- function(X, D, y) {
     options <- do.call(tsolver_options, c(list(normalize = FALSE, intercept = FALSE, precentered = TRUE), extra))
-    cls$new(X, D, y, options = options)
+    ctor(X, D, y, options = options)
   }
   list(name = name, family = family, make = make)
 }
@@ -55,21 +55,21 @@ demo_solvers <- function() {
   omp <- "OMP-based"
   afs <- "AFS-based"
   specs <- list(
-    .solver_spec(TLARS_Solver, "T-LARS", lars),
-    .solver_spec(TLASSO_Solver, "T-LASSO", lars),
-    .solver_spec(TSTEPWISE_Solver, "T-Stepwise", lars),
-    .solver_spec(TENET_Solver, "T-ENET (lambda2 0.5)", lars, lambda2 = 0.5),
-    .solver_spec(TSTAGEWISE_Solver, "T-Stagewise", lars),
-    .solver_spec(TOMP_Solver, "T-OMP", omp),
-    .solver_spec(TGP_Solver, "T-GP", omp),
-    .solver_spec(TACGP_Solver, "T-ACGP", omp),
-    .solver_spec(TMP_Solver, "T-MP", omp),
-    .solver_spec(TNCGMP_Solver, "T-NCGMP", omp, ncgmp_variant = "line_search"),
-    .solver_spec(TOOLS_Solver, "T-OLS", omp),
-    .solver_spec(TAFS_Solver, "T-AFS (rho 0.1)", afs, rho_afs = 0.1),
-    .solver_spec(TAFS_Solver, "T-AFS (rho 0.3)", afs, rho_afs = 0.3),
-    .solver_spec(TAFS_Solver, "T-AFS (rho 0.5)", afs, rho_afs = 0.5),
-    .solver_spec(TAFS_Solver, "T-AFS (rho 1)", afs, rho_afs = 1.0)
+    .solver_spec(tsolver_lars, "T-LARS", lars),
+    .solver_spec(tsolver_lasso, "T-LASSO", lars),
+    .solver_spec(tsolver_stepwise, "T-Stepwise", lars),
+    .solver_spec(tsolver_enet, "T-ENET (lambda2 0.5)", lars, lambda2 = 0.5),
+    .solver_spec(tsolver_stagewise, "T-Stagewise", lars),
+    .solver_spec(tsolver_omp, "T-OMP", omp),
+    .solver_spec(tsolver_gp, "T-GP", omp),
+    .solver_spec(tsolver_acgp, "T-ACGP", omp),
+    .solver_spec(tsolver_mp, "T-MP", omp),
+    .solver_spec(tsolver_ncgmp, "T-NCGMP", omp, ncgmp_variant = "LINE_SEARCH"),
+    .solver_spec(tsolver_ools, "T-OLS", omp),
+    .solver_spec(tsolver_afs, "T-AFS (rho 0.1)", afs, rho_afs = 0.1),
+    .solver_spec(tsolver_afs, "T-AFS (rho 0.3)", afs, rho_afs = 0.3),
+    .solver_spec(tsolver_afs, "T-AFS (rho 0.5)", afs, rho_afs = 0.5),
+    .solver_spec(tsolver_afs, "T-AFS (rho 1)", afs, rho_afs = 1.0)
   )
   Filter(function(spec) solver_selected(spec$name), specs)
 }

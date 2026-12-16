@@ -41,7 +41,7 @@ _OUT_DIR = os.path.join(_THIS_DIR, "simulation_results", "data")
 
 # Monte Carlo count mirrors the cpp reference (num_MC = 200).
 _NUM_MC = 200
-_NUM_WORKERS = resolve_workers(os.environ.get("SCR_NUM_WORKERS"))
+_NUM_WORKERS = resolve_workers()
 
 N, P, SUPPORT_SIZE = 300, 1000, 10
 SNR_GRID = [0.01, 0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0]
@@ -94,7 +94,7 @@ def run_solver_sweep(title, variants, file_stem, num_MC=_NUM_MC, num_workers=_NU
         trex_args = {"solver": v["solver"], "use_memory_mapping": False, "K": 20,
                      "tloop_stagnation_stop": True, "tloop_max_stagnant_steps": 5,
                      "rho_afs": v["rho_afs"]}
-        screen_args = {"trex_method": "TREX", "bootstrap": v["bootstrap"]}
+        screen_args = {"screening_method": "TREX", "bootstrap": v["bootstrap"]}
         for si, snr in enumerate(SNR_GRID):
             dgp_args = {"dgp_kind": "iid", "n": N, "p": P,
                         "support_size": SUPPORT_SIZE, "snr": snr, "rnd_coef": False}

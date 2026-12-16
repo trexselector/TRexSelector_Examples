@@ -45,16 +45,15 @@ The known three-level hierarchy is passed via `da_control.prior_groups` (when no
 
 Negative group labels are rejected by the Python binding.
 
-**Why not use the raw groups as neighbourhoods?** That was the earlier behaviour, and it
-fails by design, because the nearest-partner penalty
+**Why not use the raw groups as neighbourhoods?** That fails by design, because the
+nearest-partner penalty
 $\Psi_j = 1/(2 - \min_{j' \in \mathrm{Gr}(j)} |\Phi_j - \Phi_{j'}|)$ presumes tight, near-exchangeable
 neighbourhoods. Inside a 10/50/250-member group nearly every variable has *some*
 member with an almost identical occurrence, so the denominator of $\Psi_j$ tends to $2$ uniformly and the
-shadow/active ranking is left invariant. The full analysis, including the archived results of the old behaviour,
-is in `TRex_Research/documentation/Prior_Groups_Deflation_Mismatch_DA_TRex.md` (§1–§8 the
-mismatch, §9 this resolution).
+shadow/active ranking is left invariant. The full analysis is in
+`TRex_Research/documentation/Prior_Groups_Deflation_Mismatch_DA_TRex.md` (§1–§8 the mismatch, §9 this resolution).
 
-**Relation to BT.** The method is now exactly "BT, tightened by prior knowledge". It uses the same
+**Relation to BT.** The method is exactly "BT, tightened by prior knowledge". It uses the same
 machinery, but the tree can never merge across known group boundaries, so actives are never deflated against
 unrelated variables. The BT reference run in the C++ README shows that the constraints buy power, not a different
 failure mode. The figures label the

@@ -5,7 +5,8 @@
 # DA-TRex+AR1 Monte Carlo simulations for the AR(1) Toeplitz DGP.
 #
 #   Part 1: MC SNR sweep (n=300, p=1000, s=10, rho=0.7, 200 MC; CappedSpread
-#           and Random support; 3 DA solvers + base T-Rex comparison rows).
+#           and Random support; 4 DA solvers (TLARS, TAFS, TOMP, TLARS_STAG) + base
+#           T-Rex comparison rows).
 #   Part 2: MC rho sweep (SNR=2.0; same layout as Part 1).
 #   Part 3: 2D Gap x Rho sweep — probes the kappa boundary where gap < kappa
 #           collapses TPP (CappedSpread(gap) matrices + Random column).
@@ -62,7 +63,7 @@ NUM_MC <- 200L
 BASE_SEED <- 2026L
 MAX_GAP <- 20L
 
-DA_SPEC <- list(method = "AR1")
+DA_SPEC <- list(da_method = "AR1")
 
 
 # ==============================================================================

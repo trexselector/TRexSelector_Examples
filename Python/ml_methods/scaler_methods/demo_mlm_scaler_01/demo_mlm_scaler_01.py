@@ -221,7 +221,7 @@ def demo_scaler_on_mmap_matrix():
     fd, mmap_filename = tempfile.mkstemp(prefix="trex_scaler_mmap_", suffix=".bin")
     os.close(fd)
     try:
-        mmap_matrix = MemoryMappedMatrix(mmap_filename, n, p, AccessMode.ReadWrite)
+        mmap_matrix = MemoryMappedMatrix(mmap_filename, n, p, AccessMode.READ_WRITE)
         X_map = mmap_matrix.to_numpy()  # zero-copy view into the file
 
         # Step 2. Populate matrix: X(i, j) = 2*i + j/100

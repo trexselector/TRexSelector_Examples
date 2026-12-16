@@ -4,21 +4,21 @@
 
 This demo shows `MLElasticNet`, which fits elastic-net regularization paths by cyclic coordinate descent (CCD), and
 `MLElasticNetCV`, which selects the penalty $\lambda$ by K-fold cross-validation (CV). Both are R6 classes of the
-TRexSelector R package, bind the library's `enet_gaussian` and `enet_cv_ccd`, and follow the semantics of the R
+TRexSelector R package, bind the library's `ElasticNet` and `ElasticNetCV`, and follow the semantics of the R
 package glmnet. The demo shows how the path changes with the mixing parameter $\alpha$ and how CV picks $\lambda$ for
 ridge, elastic net and lasso, including the ridge conversion used by Grouped Variable Selection (GVS) in TRexSelector
-(`TRexGVS`). It has four scenarios:
+(`TRexGVSSelector`). It has four scenarios:
 
 1. **Low-dimensional path fitting**: paths for $\alpha \in \lbrace 0, 0.5, 1 \rbrace$ with $n = 300$, $p = 100$.
 2. **High-dimensional path fitting**: paths for $\alpha \in \lbrace 0, 1 \rbrace$ with $n = 200$, $p = 500$.
 3. **Low-dimensional cross-validation**: 10-fold CV for $\alpha \in \lbrace 0, 0.5, 1 \rbrace$ with $n = 300$,
    $p = 100$.
 4. **Ridge CV with the TRexGVS conversion**: 10-fold CV for $\alpha = 0$ with $n = 300$, $p = 200$, and the conversion
-   of the CV pick to the `lambda_2_lars` scale used downstream.
+   of the CV pick to the `lambda2_lars` scale used downstream.
 
 The same workflow is implemented in
-[C++](../../../../cpp/ml_methods/model_selection/demo_mlm_ms_02_enet_cv_ccd/) and
-[Python](../../../../Python/ml_methods/model_selection/demo_mlm_ms_02_enet_cv_ccd/). Like the Python demo, the R demo
+[C++](../../../../cpp/ml_methods/model_selection/demo_mlm_ms_02_elastic_net_cv/) and
+[Python](../../../../Python/ml_methods/model_selection/demo_mlm_ms_02_elastic_net_cv/). Like the Python demo, the R demo
 adds a reproduction check to every path fit, which the C++ demo does not have.
 
 ---
@@ -77,7 +77,7 @@ $\alpha = 1$ the lasso, and $0 < \alpha < 1$ the elastic net.
 
 ## Path fitting
 
-For a fixed $\alpha$, `MLElasticNet$new()$fit(X, y, alpha)` fits a decreasing sequence
+For a fixed $\alpha$, `ml_elastic_net()$fit(X, y, alpha)` fits a decreasing sequence
 $\lambda_1 > \lambda_2 > \cdots > \lambda_K$ and returns the coefficient vectors
 $\widehat{\boldsymbol\beta}(\lambda_k,\alpha)$. As in glmnet:
 
@@ -102,7 +102,7 @@ fit.
 
 ## Cross-validation criterion
 
-For a fixed $\alpha$, `MLElasticNetCV$new()` with `$fit(X, y, alpha = alpha, n_folds = 10L, seed = 0L)` builds the
+For a fixed $\alpha$, `ml_elastic_net_cv()` with `$fit(X, y, alpha = alpha, n_folds = 10L, seed = 0L)` builds the
 $\lambda$ grid once on the full data and reuses it in every fold, as glmnet does. Averaging the held-out errors gives
 the curve of the cross-validated mean squared error (MSE), $\mathrm{CV\text{-}MSE}(\lambda)$, with a standard error
 (SE) per grid point. The demo reports
@@ -118,7 +118,7 @@ Like glmnet, the routine divides $\boldsymbol{y}$ by its standard deviation $\ma
 reports $\lambda$ in the original units. The lasso term is unaffected, but the ridge penalty actually applied is
 $\lambda/\mathrm{sd}(y)$.
 With the ridge reference from the
-[ridge CV demo](../demo_mlm_ms_01_ridge_cv_svd/README.md#cross-validation-criterion), the expected ridge pick on the
+[ridge CV demo](../demo_mlm_ms_01_ridge_cv/README.md#cross-validation-criterion), the expected ridge pick on the
 reported scale is therefore about
 
 ```math
@@ -138,7 +138,7 @@ From the repository root, with the TRexSelector R package installed as described
 [`LIBRARY_TARGET.txt`](../../../../LIBRARY_TARGET.txt):
 
 ```bash
-Rscript R/ml_methods/model_selection/demo_mlm_ms_02_enet_cv_ccd/demo_mlm_ms_02_enet_cv_ccd.R
+Rscript R/ml_methods/model_selection/demo_mlm_ms_02_elastic_net_cv/demo_mlm_ms_02_elastic_net_cv.R
 ```
 
 The demo prints to the console only and finishes in about a second. The output below is a run against library
@@ -151,7 +151,7 @@ different data, and their numbers agree qualitatively, not bitwise.
 
 ## Console walk-through
 
-The run opens with a banner for the suite and closes with `All enet_cv_ccd demos complete.`, and every scenario
+The run opens with a banner for the suite and closes with `All ElasticNetCV demos complete.`, and every scenario
 prints its own block.
 
 ### Scenario 1: Low-dimensional path fitting
@@ -278,8 +278,8 @@ The three penalties see the same data and the same folds. Lasso and elastic net 
 1.32, close to the noise floor of 1, because the truth is sparse. Ridge keeps all 100 coefficients and stays at 1.69.
 The ridge pick $\lambda_{\min} = 0.11893$ agrees with the reference value $100 \cdot 3.3/(270 \cdot 10) \approx 0.12$.
 It sits near the low end of the ridge grid, which the $n > p$ rule puts at $\lambda_{\max}/10{,}000 \approx 0.099$,
-while the elastic-net and lasso picks lie well inside their grids. The curves list the grid in decreasing $\lambda$,
-as their header `lambda descending` states. All six picks fall between printed grid points, so their marker rows
+while the elastic-net and lasso picks lie well inside their grids. The curves list the grid in decreasing $\lambda$.
+All six picks fall between printed grid points, so their marker rows
 follow the curve.
 
 ```text
@@ -416,10 +416,10 @@ Data: n=300, p=200, folds=10, active coefs=10
   rebuilding a grid for every fold. The grid is stored in glmnet's descending order (largest penalty first), unlike
   the ascending grid of `MLRidgeCV`.
 - The demo reads the paths with `$get_lambdas()`, `$get_coef()` (a $p \times K$ matrix on the original predictor
-  scale) and `$get_dev_ratio()`, and the CV results with `$cv_min()`, `$cv_1se()`, `$index_min()`, `$index_1se()`,
-  `$get_cv_errors()` and `$get_cv_std()`.
-- `$index_min()` and `$index_1se()` return 1-based indices into the descending grid, the R convention, while the C++
-  and Python accessors are 0-based.
+  scale) and `$get_dev_ratio()`, and the CV results with `$get_cv_min()`, `$get_cv_1se()`, `$get_index_min()`,
+  `$get_index_1se()`, `$get_cv_mse()` and `$get_cv_sem()`.
+- `$get_index_min()` and `$get_index_1se()` return 1-based indices into the descending grid, the R convention, while the
+  C++ and Python accessors are 0-based.
 - The data seeds are 101, 202, 303 and 404 as in the C++ demo, and both CV scenarios fix the fold seed to 0, which is
   also the C++ default. The fold permutation runs in the library, so it does not depend on R's generator.
 - The `fit_grid()` reproduction check and the silent deviance-ratio assertion also run in the Python demo, while the

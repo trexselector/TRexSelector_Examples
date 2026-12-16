@@ -18,10 +18,9 @@
 #
 # Result accessors (from selector$select()): a vector y returns ONE record;
 # a matrix Y returns a plain list of records, one per phenotype. Each record is
-# a named list with fields phenotype_index, estimated_FDR, method_used,
-# used_fallback_trex, estimated_FDR_screen_ordinary,
-# estimated_FDR_screen_bootstrap, selected_indices (1-based),
-# selected_indices_screen_ordinary, selected_indices_screen_bootstrap.
+# a named list with fields phenotype_index, selected_indices (1-based),
+# estimated_FDR, method_used, estimated_FDR_ordinary, estimated_FDR_bootstrap,
+# selected_indices_ordinary, selected_indices_bootstrap, fallback_used.
 # method_used values: "Screen-TRex (ordinary)", "Screen-TRex (bootstrap-CI)",
 # "T-Rex (fallback)".
 #
@@ -77,7 +76,7 @@ NUM_MC_MULTI <- 200L
 N <- 300L
 P <- 1000L
 SNR_GRID        <- c(0.1, 0.5, 1.0, 2.0, 5.0)
-TARGET_FDR_TREX <- 0.10
+TFDR <- 0.10
 R_BOOT          <- 1000L   # mirrors the cpp reference (R_boot = 1000)
 USE_MMAP        <- FALSE
 
@@ -125,10 +124,10 @@ part_1 <- function() {
       biobank_single_trial(N, P, support_size, snr,
                            seed = 1000L * (si - 1L) + mc,
                            use_memory_mapping = USE_MMAP, R_boot = R_BOOT,
-                           tFDR = TARGET_FDR_TREX)
+                           tFDR = TFDR)
     }
     agg <- run_biobank_snr_cell(sprintf("part1|snr=%.2f", snr), NUM_MC, trial_fn,
-                                num_cores, TARGET_FDR_TREX)
+                                num_cores, TFDR)
     maps <- store_agg(agg, maps, si)
     cat(sprintf("  SNR %.2f - completed %d runs.\n", snr, NUM_MC))
   }
@@ -163,11 +162,11 @@ part_2 <- function() {
         N, P, q, support_size, snr,
         x_seed        = 5000L * (si - 1L) + mc + 1L,   # shared X per trial
         sup_seed_base = 770000L + q * (NUM_MC_MULTI * (si - 1L) + mc),
-        use_memory_mapping = USE_MMAP, R_boot = R_BOOT, tFDR = TARGET_FDR_TREX
+        use_memory_mapping = USE_MMAP, R_boot = R_BOOT, tFDR = TFDR
       )
     }
     agg <- run_biobank_snr_cell(sprintf("part2|snr=%.2f|q=%d", snr, q), NUM_MC_MULTI,
-                                trial_fn, num_cores, TARGET_FDR_TREX)
+                                trial_fn, num_cores, TFDR)
     maps <- store_agg(agg, maps, si)
     cat(sprintf("  SNR %.2f - completed %d runs (%d phenotypes each).\n",
                 snr, NUM_MC_MULTI, q))

@@ -38,15 +38,15 @@ columns, so the column-correlation is essentially the identity:
 ## Control Parameters
 
 ```text
-solver_name           = TLARS      # Base solver
+solver_type           = TLARS      # Base solver
 K                     = 20         # Random experiments per T-loop iteration
 max_dummy_multiplier  = 10         # Max L = 10p
 use_max_T_stop        = True       # Cap T <= ceil(n/2)
-dummy_distribution    = Normal     # Dummy predictors drawn from N(0,1)
+dummy_distribution    = normal()   # Dummy predictors drawn from N(0,1)
 lloop_strategy        = HCONCAT    # Horizontally concatenated dummy columns
 tloop_stagnation_stop = True       # Early exit when R_mat stagnates
 tloop_max_stagnant_steps = 7       # Stagnation window (-> "sw7" in the stem)
-opt_threshold         = 0.75       # Optimization grid point
+opt_thresh            = 0.75       # Optimization grid point
 use_memory_mapping    = True       # D mmap + solver serialization
 tFDR                  = 0.1        # Target FDR control level
 ```
@@ -60,7 +60,7 @@ tFDR                  = 0.1        # Target FDR control level
   pipeline yields stable, reproducible false discovery rate (FDR) and true
   positive rate (TPR) over many runs.
 - **Part D** (`trx_03_part_d`) — fully memory-mapped pipeline, where each MC trial
-  writes $\mathbf{X}$ to a unique temp binary file (`numpy_to_memmap`), passes the
+  writes $\mathbf{X}$ to a unique temp binary file (`MemoryMappedMatrix.from_array`), passes the
   zero-copy `X_mmap.to_numpy()` view to `TRexSelector`, and deletes the file in a
   `finally` block. Adds X-mmap on top of D-mmap + solver serialization.
 

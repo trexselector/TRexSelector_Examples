@@ -109,10 +109,10 @@ next point.
 A calibration run measured $L$ and $T$ at $p = 1{,}000{,}000$ before the grid was fixed (TLARS, one trial per
 point, cap 5, library commit `788cc46`). At $n = 300$ one `select()` took 1,575 s, reached the cap $L = 5$ with
 $T = 2$ and selected none of the 10 true variables. At $n = 500$ it took 1,102 s with $L = 3$ and found 4 of them
-(TPR $0.40$). The process peak RSS was 45–49 GiB, mostly page cache of the mapped files. The earlier grid with
-$n \in \lbrace300, 500\rbrace$ and $p$ up to $5{,}000{,}000$ would have taken about three weeks of machine time, so
-the large-p block now stops at $n = 300$, $p = 1{,}000{,}000$. The calibration trial at $n = 300$ uses the seed of
-trial 1 and counts as that trial of the large-p block.
+(TPR $0.40$). The process peak RSS was 45–49 GiB, mostly page cache of the mapped files. A grid with
+$n \in \lbrace300, 500\rbrace$ and $p$ up to $5{,}000{,}000$ would take about three weeks of machine time, so the
+large-p block stops at $n = 300$, $p = 1{,}000{,}000$. The calibration trial at $n = 300$ uses the seed of trial 1 and
+counts as that trial of the large-p block.
 
 ---
 
@@ -148,8 +148,8 @@ diverge):
 K                        = 20        # Random experiments per T-loop iteration
 max_dummy_multiplier     = 10 / 5    # Cap on L (base block / large-p block); drives the D volume
 use_max_T_stop           = true      # Cap T <= ceil(n/2)
-opt_threshold            = 0.75      # Voting/optimization threshold (C++ 0.75, Python default 0.02 — pinned)
-dummy_distribution       = Normal    # Dummy predictors drawn from N(0,1)
+opt_thresh               = 0.75      # Voting/optimization threshold
+dummy_distribution       = normal()  # Dummy predictors drawn from N(0,1)
 lloop_strategy           = STANDARD  # Fresh i.i.d. dummy matrix per L-loop iteration
 tloop_stagnation_stop    = true      # Early exit when R_mat stagnates
 tloop_max_stagnant_steps = 5         # Stagnation window

@@ -44,15 +44,15 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 
-import trexselector as trex
+import trexselector as tsn
+from trexselector import metrics
 from trexselector.ml_methods.clustering import LinkageMethod
-from trexselector.utils import compute_fdp, compute_tpp
 
 # Family folder: cell_cache.py (resumable grid cells).
 _FAMILY_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if _FAMILY_DIR not in sys.path:
     sys.path.insert(0, _FAMILY_DIR)
-import cell_cache
+import cell_cache  # noqa: E402
 
 # ------------------------------------------------------------------------------
 # Ensure this directory is on sys.path so that spawned workers (ProcessPool-
@@ -113,21 +113,21 @@ def resolve_workers(requested=None):
 N_CORES = resolve_workers()
 
 # DA method keys
-_DA_METHOD = {"AR1": trex.DAMethod.AR1,
-              "NN": trex.DAMethod.NN,
-              "EQUI": trex.DAMethod.EQUI,
-              "BT": trex.DAMethod.BT,
-              "PRIOR_GROUPS": trex.DAMethod.PRIOR_GROUPS}
+_DA_METHOD = {"AR1": tsn.DAMethod.AR1,
+              "NN": tsn.DAMethod.NN,
+              "EQUI": tsn.DAMethod.EQUI,
+              "BT": tsn.DAMethod.BT,
+              "PRIOR_GROUPS": tsn.DAMethod.PRIOR_GROUPS}
 
 # Solver Keys
-_SOLVER = {"TLARS": trex.SolverTypeForTRex.TLARS,
-           "TAFS": trex.SolverTypeForTRex.TAFS,
-           "TOMP": trex.SolverTypeForTRex.TOMP}
+_SOLVER = {"TLARS": tsn.TSolverType.TLARS,
+           "TAFS": tsn.TSolverType.TAFS,
+           "TOMP": tsn.TSolverType.TOMP}
 
 # Linkage Keys follow the cpp (Single / Complete / Average).
-_LINKAGE = {"Single": LinkageMethod.Single,
-            "Complete": LinkageMethod.Complete,
-            "Average": LinkageMethod.Average}
+_LINKAGE = {"Single": LinkageMethod.SINGLE,
+            "Complete": LinkageMethod.COMPLETE,
+            "Average": LinkageMethod.AVERAGE}
 
 
 # ==============================================================================
@@ -211,15 +211,17 @@ def make_support_one_per_block(s, p, block_size=0):
 # Worker-side control-parameter builders
 # ==============================================================================
 
-def _make_trex_ctrl(args):
-    """Build a TRexControlParameter from the flat args dict (mirrors cpp
+def _make_trex_ctrl(args, tc=None):
+    """Set the T-Rex fields of the flat args dict on tc, a TRexControl or a
+    control derived from it, a new TRexControl when None (mirrors cpp
     make_trex_control + the per-solver fields set by run_param_sweep)."""
-    tc = trex.TRexControlParameter()
+    if tc is None:
+        tc = tsn.TRexControl()
     tc.K = int(args["K"])
     tc.max_dummy_multiplier = 10
     tc.use_max_T_stop = True
-    tc.dummy_distribution = trex.DummyDistribution.normal()
-    tc.lloop_strategy = trex.LLoopStrategy.STANDARD
+    tc.dummy_distribution = tsn.DummyDistribution.normal()
+    tc.lloop_strategy = tsn.LLoopStrategy.STANDARD
     tc.tloop_stagnation_stop = bool(args["use_stagnation"])
     tc.tloop_max_stagnant_steps = 7
     tc.use_memory_mapping = False
@@ -230,23 +232,23 @@ def _make_trex_ctrl(args):
 
 
 def _make_da_ctrl(da_spec):
-    """Build a TRexDAControlParameter from a picklable spec dict.
+    """Build a TRexDAControl with the DA fields of a picklable spec dict.
 
-    Keys: method ("AR1" | "EQUI" | "NN" | "BT"), hc_linkage ("Single" |
+    Keys: da_method ("AR1" | "EQUI" | "NN" | "BT"), hc_linkage ("Single" |
     "Complete" | "Average"), prior_groups (list of label vectors; when present
-    the method field is ignored by the selector), rho_thr_DA, cor_coef.
+    the da_method field is ignored by the selector), rho_thresh_da, corr_coef.
     """
-    da = trex.TRexDAControlParameter()
-    if da_spec.get("method") is not None:
-        da.method = _DA_METHOD[da_spec["method"]]
+    da = tsn.TRexDAControl()
+    if da_spec.get("da_method") is not None:
+        da.da_method = _DA_METHOD[da_spec["da_method"]]
     if da_spec.get("hc_linkage") is not None:
         da.hc_linkage = _LINKAGE[da_spec["hc_linkage"]]
     if da_spec.get("prior_groups") is not None:
         da.prior_groups = [list(map(int, g)) for g in da_spec["prior_groups"]]
-    if da_spec.get("rho_thr_DA") is not None:
-        da.rho_thr_DA = float(da_spec["rho_thr_DA"])
-    if da_spec.get("cor_coef") is not None:
-        da.cor_coef = float(da_spec["cor_coef"])
+    if da_spec.get("rho_thresh_da") is not None:
+        da.rho_thresh_da = float(da_spec["rho_thresh_da"])
+    if da_spec.get("corr_coef") is not None:
+        da.corr_coef = float(da_spec["corr_coef"])
     return da
 
 
@@ -275,23 +277,24 @@ def _mc_worker(args):
     dat = getattr(dg, args["dgp"])(n, p, supp, seed=trial_seed,
                                    **args["dgp_kwargs"])
 
-    tc = _make_trex_ctrl(args)
-    if args["da_spec"] is not None:
-        sel = trex.TRexDASelector(np.asfortranarray(dat["X"]), dat["y"],
-                                 tFDR=args["tFDR"],
-                                 da_control=_make_da_ctrl(args["da_spec"]),
-                                 trex_control=tc, seed=-1, verbose=False)
+    # One control per selector: the DA fields and the T-Rex fields on one level
+    use_da = args["da_spec"] is not None
+    ctrl = _make_trex_ctrl(args, _make_da_ctrl(args["da_spec"]) if use_da else None)
+    ctrl.tFDR = args["tFDR"]
+    ctrl.seed = -1          # hardware entropy, required for valid MC FDR
+    ctrl.verbose = False
+    X = np.asfortranarray(dat["X"])
+    if use_da:
+        sel = tsn.TRexDASelector(X, dat["y"], ctrl)
     else:
-        sel = trex.TRexSelector(np.asfortranarray(dat["X"]), dat["y"],
-                               tFDR=args["tFDR"],
-                               trex_control=tc, seed=-1, verbose=False)
+        sel = tsn.TRexSelector(X, dat["y"], ctrl)
     sel.select()
 
     selected = list(sel.selected_indices)
     true_support = dat["true_support"].tolist()
-    return (compute_fdp(selected, true_support),
-            compute_tpp(selected, true_support),
-            float(sel.L), float(sel.T_stop))
+    return (metrics.fdp(selected, true_support),
+            metrics.tpp(selected, true_support),
+            float(sel.dummy_multiplier_L), float(sel.T_stop))
 
 
 # Workers are recycled after _RECYCLE_AFTER_TASKS trials. Measured worker RSS
@@ -311,7 +314,7 @@ def _mc_worker(args):
 #
 # mp_context is pinned to "spawn" for two reasons: forking a parent that has already initialised the
 # extension's OpenMP runtime risks deadlocking the child; and spawn is what
-# macOS and Windows use anyway, so all three platforms now behave identically.
+# macOS and Windows use anyway, so all three platforms behave identically.
 # (That is also why this module puts its own directory on sys.path above —
 # spawned children re-import it instead of inheriting the parent's memory.)
 _RECYCLE_AFTER_TASKS = 500

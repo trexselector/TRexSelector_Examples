@@ -43,7 +43,7 @@
 #include <trex_selector_methods/ad/trex_core/trex.hpp>
 #include <utils/datageneration/utils_datagen.hpp>
 #include <utils/eval_metrics/utils_eval_cdiagnostics.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
+#include <metrics/metrics.hpp>
 
 // Demo utilities
 #include "trex_sim_utils.hpp"
@@ -59,8 +59,8 @@ namespace dummygen    = trex::utils::datageneration::dummygen;
 
 // T-Rex types
 using trex::trex_selector_methods::ad::trex_core::LLoopStrategy;
-using trex::trex_selector_methods::ad::trex_core::TRexControlParameter;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex;
+using trex::trex_selector_methods::ad::trex_core::TRexControl;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
 
 // ==============================================================================
 
@@ -70,22 +70,22 @@ using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex
 // ==============================================================================
 
 /**
- * @brief Shared TRexControlParameter baseline for all mmap demos.
+ * @brief Shared TRexControl baseline for all mmap demos.
  * @note  use_memory_mapping = true couples two behaviours:
- *   (1) Internal dummy matrices D are memory-mapped (TRexMemMapManager).
+ *   (1) Internal dummy matrices D are memory-mapped (MemmapManager).
  *   (2) Solver warm-start state is serialized to disk between T-loop iterations
  *       (SERIALIZED WarmStartMode). Solver footprint scales as O(T * (p + L)).
  */
-static TRexControlParameter make_mmap_trex_ctrl() {
-    TRexControlParameter ctrl;
+static TRexControl make_mmap_trex_ctrl() {
+    TRexControl ctrl;
     ctrl.K                     = 20;
     ctrl.max_dummy_multiplier  = 10;
     ctrl.use_max_T_stop        = true;
-    ctrl.dummy_distribution    = dummygen::Distribution::Normal();
+    ctrl.dummy_distribution    = dummygen::DummyDistribution::normal();
     ctrl.lloop_strategy        = LLoopStrategy::HCONCAT;
     ctrl.tloop_stagnation_stop = true;
     ctrl.use_memory_mapping    = true;  // enables D mmap + solver serialization
-    ctrl.solver_type           = SolverTypeForTRex::TLARS;
+    ctrl.solver_type           = TSolverType::TLARS;
     return ctrl;
 }
 
@@ -126,10 +126,10 @@ void demo_TRexSelector_d_mmap_MonteCarlo(std::size_t num_MC, bool high_dim, bool
         avg_T_results_map[name] = Eigen::VectorXd(snr_values.size());
     }
 
-    TRexControlParameter trex_ctrl = make_mmap_trex_ctrl();
+    TRexControl trex_ctrl = make_mmap_trex_ctrl();
     trex_ctrl.tloop_max_stagnant_steps = 7;
     trex_ctrl.parallel_rnd_experiments = false;
-    trex_ctrl.opt_threshold            = 0.75;
+    trex_ctrl.opt_thresh               = 0.75;
 
     // ===================================================================
     // Generate fixed true support and coefficients (shared across all MC runs)
@@ -166,7 +166,7 @@ void demo_TRexSelector_d_mmap_MonteCarlo(std::size_t num_MC, bool high_dim, bool
                 datagen::SyntheticData data(
                     n, p, true_support, true_coefs, snr,
                     static_cast<int>(seed));
-                return {data.getX(), data.getY(), true_support};
+                return {data.get_X(), data.get_y(), true_support};
             };
 
             std::ostringstream lbl;
@@ -232,10 +232,10 @@ void demo_TRexSelector_full_mmap_MonteCarlo(std::size_t num_MC, bool high_dim, b
         avg_T_results_map[name] = Eigen::VectorXd(snr_values.size());
     }
 
-    TRexControlParameter trex_ctrl = make_mmap_trex_ctrl();
+    TRexControl trex_ctrl = make_mmap_trex_ctrl();
     trex_ctrl.tloop_max_stagnant_steps = 7;
     trex_ctrl.parallel_rnd_experiments = false;
-    trex_ctrl.opt_threshold            = 0.75;
+    trex_ctrl.opt_thresh               = 0.75;
 
     // ===================================================================
     // Generate fixed true support and coefficients (shared across all MC runs)
@@ -283,9 +283,9 @@ void demo_TRexSelector_full_mmap_MonteCarlo(std::size_t num_MC, bool high_dim, b
                     X_path, y_path,
                     n, p, true_support, true_coefs, snr,
                     static_cast<int>(seed));
-                Eigen::MatrixXd X_copy = sdm.getX();
+                Eigen::MatrixXd X_copy = sdm.get_X();
                 Eigen::VectorXd y_copy = Eigen::Map<Eigen::VectorXd>(
-                    sdm.getY().data(), sdm.rows());
+                    sdm.get_y().data(), sdm.rows());
                 return {std::move(X_copy), std::move(y_copy), true_support};
             };
 

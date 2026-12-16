@@ -62,7 +62,7 @@ X_{ij} \sim \mathcal{N}(0,1) \quad \text{i.i.d.}
 K = 20                       # Random experiments per T-loop iteration
 lower_bound_FDR = 0.05       # Lower edge of the acceptable estimated-FDR window
 upper_bound_FDR = 0.15       # Upper edge of the acceptable estimated-FDR window
-target_FDR_trex = 0.10       # Target FDR of the classical T-Rex fallback
+tFDR = 0.10                  # Target FDR of the classical T-Rex fallback
 R_boot = 1000                # Bootstrap replicates (Bootstrap-CI rule only)
 ci_grid_step = 0.001         # Bootstrap-CI threshold grid granularity
 solver = TLARS               # T-Rex solver backend
@@ -77,11 +77,11 @@ The only difference from demo 04 is `use_memory_mapping = true`. The window $\lb
 
 ## Methods Compared
 
-The three routing outcomes of Algorithm 1 [[1]](#references), all using `ScreenTRexMethod::TREX`:
+The three routing outcomes of Algorithm 1 [[1]](#references), all using `ScreeningMethod::TREX`:
 
 - **Screen-TRex Ordinary** — the majority-vote rule ($\Phi_j > 0.5$).
 - **Screen-TRex Bootstrap-CI** — the bootstrap confidence-band rule (`R_boot = 1000` replicates).
-- **T-Rex fallback: TLARS** — the classical T-Rex selector at `target_FDR_trex = 0.10`, used when neither
+- **T-Rex fallback: TLARS** — the classical T-Rex selector at `tFDR = 0.10`, used when neither
    screening rule produces an acceptable estimate.
 
 Both estimates come from the same $K$ random experiments, because the Bootstrap-CI rule is applied to the result of

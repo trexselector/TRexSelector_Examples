@@ -73,7 +73,7 @@ Empirical Pearson correlation of an exemplary design drawn from this DGP (`dgp_i
 K = 20                             # Random experiments per T-loop iteration
 R_boot = 1000                      # Bootstrap replicates (Bootstrap-CI rule only, package default)
 ci_grid_step = 0.001               # Bootstrap-CI threshold grid granularity (package default)
-solver = "TLARS" / "TAFS" / "TOMP" # T-Rex solver backends compared
+solver_type = "TLARS" / "TAFS" / "TOMP" # T-Rex solver backends compared
 rho_afs = 0.3                      # Adaptive forward stepwise shrinkage step (read by TAFS only)
 tloop_stagnation_stop = TRUE       # Stagnation stop enabled for every backend here
 tloop_max_stagnant_steps = 5       # Stagnant T-loop steps before the stop
@@ -91,7 +91,7 @@ figures, labelled `tFDR = 0.1`, is the plotter's reference level only.
 
 ## Methods Compared
 
-Three T-Rex solver backends [[1]](#references), all driving `trex_method = "TREX"`:
+Three T-Rex solver backends [[1]](#references), all driving `screening_method = "TREX"`:
 
 - **TLARS**, terminating LARS, the default backend, which follows the least-angle regression path until the
   dummy-based stopping criterion fires.
@@ -107,29 +107,27 @@ Each backend is combined with the Screen-TRex thresholding rules:
 - **Bootstrap-CI** builds a bootstrap confidence band around the estimated FDR curve (`R_boot = 1000` replicates)
   and picks its threshold from that band.
 
-Each Monte Carlo trial builds the selector through the TRexSelector class interface, here for TAFS-0.3 under the
+Each Monte Carlo trial builds the selector with `trex_screening_selector()`, here for TAFS-0.3 under the
 Bootstrap-CI rule:
 
 ```r
 library(TRexSelector)
 
-ctrl <- trex_control(
-  solver = "TAFS", K = 20L, max_dummy_multiplier = 10L, use_max_T_stop = TRUE,
+ctrl <- trex_screening_control(
+  screening_method = "TREX", use_bootstrap_ci = TRUE,
+  solver_type = "TAFS", K = 20L, max_dummy_multiplier = 10L, use_max_T_stop = TRUE,
   lloop_strategy = "STANDARD", use_memory_mapping = FALSE, rho_afs = 0.3,
-  tloop_stagnation_stop = TRUE, tloop_max_stagnant_steps = 5L
+  tloop_stagnation_stop = TRUE, tloop_max_stagnant_steps = 5L,
+  seed = -1L, verbose = FALSE
 )
-sc <- TRexScreeningSelector$new(
-  X, y, seed = -1L, verbose = FALSE,
-  screen_control = trex_screen_control(trex_method = "TREX", use_bootstrap_CI = TRUE),
-  control        = ctrl
-)
+sc <- trex_screening_selector(X, y, ctrl)
 sc$select()
-fdp <- trex_fdp(sc$selected_indices, true_support)
-tpp <- trex_tpp(sc$selected_indices, true_support)
+fdp <- metric_fdp(sc$selected_indices, true_support)
+tpp <- metric_tpp(sc$selected_indices, true_support)
 est <- sc$estimated_FDR
 ```
 
-`make_scr_trex_ctrl()` and `run_mc_screen()` in [`../trex_scr_sim_utils.R`](../trex_scr_sim_utils.R) set these
+`make_scr_trex_args()` and `run_mc_screen()` in [`../trex_scr_sim_utils.R`](../trex_scr_sim_utils.R) set these
 fields. Every series passes `rho_afs = 0.3`, which only TAFS reads, and the selector seed `-1L` draws the dummies from
 hardware entropy in every trial.
 

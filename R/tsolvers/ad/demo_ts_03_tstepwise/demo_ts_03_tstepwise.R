@@ -13,9 +13,9 @@
 #           solver run with normalize = FALSE, intercept = FALSE.
 #   Demo 3: Serialization & warm start — save a partial path, reload,
 #           continue, and compare against a reference run.
-#   Demo 4: Memory-mapped X via mem_matrix_from(). The R binding
-#           accepts an mmap X (D and y stay in memory); cpp maps all three
-#           and generates p = 500,000 on disk — scaled to p = 5,000 here.
+#   Demo 4: Memory-mapped X and D via mem_matrix_from(); y stays a numeric
+#           vector (the R binding takes y in memory). cpp also maps y and
+#           generates p = 500,000 on disk, scaled to p = 5,000 here.
 #
 # ==============================================================================
 
@@ -57,7 +57,7 @@ demo_early_stopping <- function(high_dim, rnd_coef, T_stop) {
   dat <- gen_synthetic_data(n, p, num_dummies, true_support, true_coefs,
                             snr, seed = 42)
 
-  solver <- TSTEPWISE_Solver$new(
+  solver <- tsolver_stepwise(
     dat$X, dat$D, dat$y,
     options = tsolver_options(normalize = TRUE, intercept = TRUE, verbose = TRUE)
   )
@@ -93,17 +93,17 @@ demo_with_external_normalizer <- function(high_dim, rnd_coef, T_stop) {
 
   # External normalization: center + unit-L2 columns for X and D, center y.
   cat("Applying external L2 normalization...\n")
-  l2scaler_X <- MLLpNormScaler$new(norm_type = 2, center = TRUE)
+  l2scaler_X <- ml_lp_norm_scaler(norm_type = "L2", center = TRUE)
   l2scaler_X$fit(dat$X)
   l2scaler_X$transform_inplace(dat$X)
 
-  l2scaler_D <- MLLpNormScaler$new(norm_type = 2, center = TRUE)
+  l2scaler_D <- ml_lp_norm_scaler(norm_type = "L2", center = TRUE)
   l2scaler_D$fit(dat$D)
   l2scaler_D$transform_inplace(dat$D)
 
   dat$y <- dat$y - mean(dat$y)
 
-  solver <- TSTEPWISE_Solver$new(
+  solver <- tsolver_stepwise(
     dat$X, dat$D, dat$y,
     options = tsolver_options(normalize = FALSE, intercept = FALSE, verbose = TRUE)
   )
@@ -139,24 +139,20 @@ demo_serialization <- function() {
   dat <- gen_synthetic_data(n, p, num_dummies, true_support, true_coefs,
                             snr, seed = 42)
 
-  # Normalize ONCE in front; the three solvers below are READERS.
-  # The reference, checkpoint and resumed solvers share dat$X and dat$D (the
-  # R6 solvers map the R matrices, no copy). A solver with normalize = TRUE /
-  # intercept = TRUE is a WRITER that preprocesses them in place, so three
-  # writers would center and scale the data three times, which moves it by
-  # rounding and made the paths differ (the 2026-09-25 finding; a second
-  # writer on a held matrix errors since the library's in-place contract).
-  # So: the statistics live in the scalers, the solvers run as constructed
-  # (normalize = FALSE, intercept = FALSE), no copies, bit-identical paths.
-  l2scaler_X <- MLLpNormScaler$new(norm_type = 2, center = TRUE)
+  # Normalize once in front, so the three solvers below are readers: they share
+  # dat$X and dat$D without a copy. A writer (normalize = TRUE or intercept =
+  # TRUE) preprocesses them in place, so three writers would scale the data three
+  # times, which moves it by rounding and makes the paths differ, and a second
+  # writer on a held matrix is an error. The statistics live in the scalers.
+  l2scaler_X <- ml_lp_norm_scaler(norm_type = "L2", center = TRUE)
   l2scaler_X$fit_transform_inplace(dat$X)
-  l2scaler_D <- MLLpNormScaler$new(norm_type = 2, center = TRUE)
+  l2scaler_D <- ml_lp_norm_scaler(norm_type = "L2", center = TRUE)
   l2scaler_D$fit_transform_inplace(dat$D)
   y_mean <- mean(dat$y)
   dat$y <- dat$y - y_mean
 
   # Reference solver: run until T_stop_final.
-  solver_ref <- TSTEPWISE_Solver$new(
+  solver_ref <- tsolver_stepwise(
     dat$X, dat$D, dat$y,
     options = tsolver_options(normalize = FALSE, intercept = FALSE, verbose = FALSE)
   )
@@ -168,7 +164,7 @@ demo_serialization <- function() {
   filename <- relative_path(file.path(this_dir_, "tstepwise_checkpoint.bin"))
 
   # STEP 1: Run partial path and save checkpoint.
-  solver1 <- TSTEPWISE_Solver$new(
+  solver1 <- tsolver_stepwise(
     dat$X, dat$D, dat$y,
     options = tsolver_options(normalize = FALSE, intercept = FALSE, verbose = FALSE)
   )
@@ -179,10 +175,10 @@ demo_serialization <- function() {
 
   # STEP 2: Load from checkpoint and continue.
   # The R binding hydrates an existing instance (cpp: static
-  # load(filename, X, D)); $new() re-binds the data views. The receiving
+  # load(filename, X, D)); tsolver_stepwise() binds the data views. The receiving
   # solver is a reader on the pre-scaled data, the state the checkpoint
   # was saved in.
-  solver2 <- TSTEPWISE_Solver$new(
+  solver2 <- tsolver_stepwise(
     dat$X, dat$D, dat$y,
     options = tsolver_options(normalize = FALSE, intercept = FALSE, verbose = FALSE)
   )
@@ -232,6 +228,7 @@ demo_memory_mapped <- function(high_dim, rnd_coef, T_stop) {
 
   cat("Generating memory-mapped data...\n")
   X_file <- file.path(this_dir_, "demo_tstepwise_X.bin")
+  D_file <- file.path(this_dir_, "demo_tstepwise_D.bin")
 
   dat <- gen_synthetic_data(n, p, num_dummies, true_support, true_coefs,
                             snr, seed = 42)
@@ -239,19 +236,21 @@ demo_memory_mapped <- function(high_dim, rnd_coef, T_stop) {
   on.exit({
     cat("\nCleaning up files...\n")
     if (file.exists(X_file)) file.remove(X_file)
+    if (file.exists(D_file)) file.remove(D_file)
     cat("\u2713 All files removed\n\n")
   }, add = TRUE)
 
-  # Write X to disk and pass the mmap view to the solver. The R binding
-  # accepts an mmap_matrix for X only; D and y remain in memory (cpp maps
-  # all three via SyntheticDataMapped).
+  # Write X and D to disk and pass the mmap views to the solver; y stays in
+  # memory (cpp maps all three via SyntheticDataMapped).
   X_mmap <- mem_matrix_from(dat$X, X_file)
+  D_mmap <- mem_matrix_from(dat$D, D_file)
   dat$X <- NULL
+  dat$D <- NULL
   cat("\u2713 Data generated on disk\n\n")
 
   cat("Running T-Stepwise on memory-mapped data...\n")
-  solver <- TSTEPWISE_Solver$new(
-    X_mmap, dat$D, dat$y,
+  solver <- tsolver_stepwise(
+    X_mmap, D_mmap, dat$y,
     options = tsolver_options(normalize = TRUE, intercept = TRUE, verbose = TRUE)
   )
   solver$execute_step(T_stop, early_stop = TRUE)
@@ -289,7 +288,7 @@ demo_terminated_paths <- function() {
                             snr, seed = 42)
 
   # One solver object; every execute_step() call continues its path
-  solver <- TSTEPWISE_Solver$new(
+  solver <- tsolver_stepwise(
     dat$X, dat$D, dat$y,
     options = tsolver_options(normalize = TRUE, intercept = TRUE, verbose = FALSE)
   )
@@ -303,7 +302,7 @@ demo_terminated_paths <- function() {
     cat(sprintf("T_stop = %d: steps = %2d, predictors = %2d, dummies = %d, FDP = %.3f, TPP = %.3f\n",
                 T_stop, solver$get_num_steps(), length(selected),
                 length(solver$get_active_dummy_indices()),
-                trex_fdp(selected, true_support), trex_tpp(selected, true_support)))
+                metric_fdp(selected, true_support), metric_tpp(selected, true_support)))
   }
 
   print_selection(solver, true_support)

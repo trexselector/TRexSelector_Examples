@@ -48,11 +48,11 @@ structure** — the empirical column-correlation matrix is essentially the ident
 ## Control Parameters
 
 ```text
-solver_name           = TLARS      # Base solver (least-angle regression)
+solver_type           = TLARS      # Base solver (least-angle regression)
 K                     = 20         # Random experiments per T-loop iteration
 max_dummy_multiplier  = 10         # Max L = 10 x p
 use_max_T_stop        = True       # Cap T <= ceil(n/2)
-dummy_distribution    = Normal     # Dummy predictors drawn from N(0,1)
+dummy_distribution    = normal()   # Dummy predictors drawn from N(0,1)
 lloop_strategy        = STANDARD   # Fresh i.i.d. dummies each L-loop iteration
 tloop_stagnation_stop = False      # No stagnation early-exit
 tFDR                  = 0.1        # Target FDR control level
@@ -70,8 +70,8 @@ per scenario in `simulation_results/data/`, stem `d01_trex_basic_n{n}_p{p}.txt`:
 
 Each file records the data/calibration header, then the C++-style selection
 block with the selected indices, the false discovery proportion (FDP), the true
-positive proportion (TPP), the sparsely-printed `phi_prime` and `phi_mat`
-(nonzero entries with indices), `fdp_hat_mat`, `r_mat`, and the voting grid.
+positive proportion (TPP), the sparsely-printed `Phi_prime` and `Phi_mat`
+(nonzero entries with indices), `FDP_hat_mat`, `R_mat`, and the voting grid.
 
 ---
 

@@ -29,11 +29,11 @@ Let
 
 ## PCA representation
 
-`MLPCA$new(X, M, center = TRUE, normalize = TRUE)` binds the object to $\boldsymbol{X}$ and, like the C++ constructor,
-centers every column in place and scales it to unit $\ell_2$-norm right away. `$fit()` then computes the truncated
-singular value decomposition (SVD) $\boldsymbol X \approx \boldsymbol U_M \boldsymbol\Sigma_M \boldsymbol V^\top$ of
-the preprocessed matrix and caches the result, which `$get_scores()`, `$get_loadings()` and
-`$get_explained_variance()` return,
+`ml_pca(center = TRUE, normalize = TRUE)` takes the settings, and `$fit(X, M)` binds the object to $\boldsymbol{X}$
+and, like the C++ `fit(X, M)`, centers every column in place and scales it to unit $\ell_2$-norm. It then computes the
+truncated singular value decomposition (SVD)
+$\boldsymbol X \approx \boldsymbol U_M \boldsymbol\Sigma_M \boldsymbol V^\top$ of the preprocessed matrix and caches the
+result, which `$get_scores()`, `$get_loadings()` and `$get_explained_variance()` return,
 
 ```math
 \boldsymbol{Z} = \boldsymbol{U}_M \boldsymbol{\Sigma}_M,
@@ -52,7 +52,7 @@ onto $\boldsymbol{V}$.
 
 ## Running the demo
 
-From the repository root, with the TRexSelector R package 2.0.0 installed:
+From the repository root, with the TRexSelector R package 2.1.0 installed:
 
 ```bash
 Rscript R/ml_methods/pca/demo_mlm_pca_01/demo_mlm_pca_01.R
@@ -79,8 +79,8 @@ eigenvalue of a finite sample typically lies, and the Python run prints the same
 The ten leading of 200 components correspond to the top 5% of the Marchenko-Pastur law, which predicts that they hold
 11.97% of the variance. The R run finds 11.89%, all of it noise, while the Python and C++ runs find 11.92% and 12.00%.
 
-The `stopifnot()` check that the R version adds confirms that the EV does not increase from one component to the
-next, up to a tolerance of $10^{-12}$.
+The `stopifnot()` check that the R version adds (not in the C++ demo) confirms that the EV does not increase from one
+component to the next, up to a tolerance of $10^{-12}$.
 
 ```text
 ==============================================================================
@@ -111,8 +111,9 @@ Explained variance per component (% of total):
 
 ### Subproblem 2: Restore round-trip
 
-`MLPCA$new()` preprocesses a $300 \times 100$ matrix in place, and the demo keeps a deep copy from before, taken with
-`X + 0`. After the fit, the R version prints the largest deviation of the bound matrix from that copy. It amounts to
+`$fit()` preprocesses a $300 \times 100$ matrix in place, and the demo keeps a deep copy from before, taken with
+`X + 0`. After the fit, a line of the port that the C++ demo does not have prints the largest deviation of the bound
+matrix from that copy. It amounts to
 4.07, because the unit-norm scaling shrinks the entries to the order of $1/\sqrt{300} \approx 0.06$, so the deviation
 reflects the largest entries of the draw. `$restore()` then brings the matrix back. The largest remaining deviation
 from the original, $4.4 \cdot 10^{-16}$, is one unit in the last place of the entries between 2 and 4. The mean
@@ -165,16 +166,17 @@ Max diff (fit scores vs transform on same data): 4.8295e-15
 
 ## Technical notes
 
-- `MLPCA$new(X, M)` maps the memory of the R matrix through an `Eigen::Map` and preprocesses it in place at
-  construction. The object stays bound to `X`, so `$restore()` takes no argument, unlike the C++ `restore(X)`.
-  `$restore()` may run before or after `$fit()` and is idempotent, while `$fit()` is single-use.
+- `$fit(X, M)` maps the memory of the R matrix through an `Eigen::Map` and preprocesses it in place. The object stays
+  bound to `X`, so `$restore()` takes no argument, as the C++ `restore()` does. `$restore()` is idempotent and does
+  nothing before `$fit()`, and a second `$fit()` gives the matrix of the first one back and fits the new data.
 - If the object is garbage-collected before `$restore()`, its finalizer writes the original data back.
 - A plain alias `X_orig <- X` shares the buffer that the library changes, so the demo takes deep copies with `X + 0`
   where the original values are needed while the object is bound. A matrix of another storage mode, such as integer,
   is converted to a double copy first, and only that copy is preprocessed.
-- `MLPCA$new()` also accepts an `mmap_matrix` handle, which must be open in `"readwrite"` mode because the
-  preprocessing writes to the file. The binding has no counterpart of the C++ `PCA::readOnly(X, M)`.
+- `$fit()` also accepts an `mmap_matrix` handle, which must be open in `"READ_WRITE"` mode when the preprocessing
+  writes to the file. With `center = FALSE` and `normalize = FALSE` it fits a `"READ_ONLY"` handle without a write,
+  the counterpart of the C++ `fit_read_only(X, M)`.
 - The in-place, zero-copy design lets the same interface serve in-memory matrices and memory-mapped data larger than
   random-access memory (RAM), because the library never takes a hidden copy of `X`.
-- `$fit()` relies on the dimensionality-aware `SVDSolver`, which R exposes as `MLSVD` and
+- `$fit()` relies on the dimensionality-aware `SVD`, which R exposes as `MLSVD` and
   [demo_mlm_svd_01](../../svd/demo_mlm_svd_01/README.md) shows.

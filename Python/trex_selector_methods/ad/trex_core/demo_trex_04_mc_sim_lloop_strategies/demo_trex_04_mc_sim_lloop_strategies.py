@@ -7,9 +7,9 @@
 # stop on).
 #
 # Mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies/demo_trex_04_mc_sim_lloop_strategies.cpp
 # and
-# R/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies.R
+# R/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies/demo_trex_04_mc_sim_lloop_strategies.R
 #
 # L-loop strategies (8 rows):
 #
@@ -147,7 +147,7 @@ def trx_04_lloop_strategies(num_MC=_NUM_MC, num_workers=_NUM_WORKERS,
                 K                        = 20,
                 max_dummy_multiplier     = strat["max_dummy_mult"],
                 use_max_T_stop           = True,
-                opt_threshold            = 0.75,
+                opt_thresh               = 0.75,
                 lloop_strategy           = strat["strategy"],
                 tloop_stagnation_stop    = solver_desc.get("stagnation_stop"),  # None: AUTO
                 tloop_max_stagnant_steps = 5,

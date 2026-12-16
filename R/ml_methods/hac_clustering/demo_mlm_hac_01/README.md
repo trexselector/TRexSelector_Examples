@@ -546,7 +546,7 @@ at the R sizes in [Python](../../../../Python/ml_methods/hac_clustering/demo_mlm
 
 ## Running the demo
 
-From the repository root, with the TRexSelector R package 2.0.0 built from library commit b95b984:
+From the repository root, with the TRexSelector R package 2.1.0 installed:
 
 ```bash
 Rscript R/ml_methods/hac_clustering/demo_mlm_hac_01/demo_mlm_hac_01.R
@@ -569,13 +569,13 @@ script, which only the C++ folder has.
   0-based. The ARI does not depend on the label encoding.
 - The R wrapper rejects Ward, median and centroid linkage with an error for the correlation and Manhattan metrics,
   because their update rules are defined in Euclidean geometry. The one exception is Ward with
-  `Correlation_LSH_Approx`, which the dispatcher runs in a 64-dimensional SimHash-projected Euclidean space.
-  Subproblem 4 therefore passes `ml_distance_metric$Euclidean` for these three rules.
+  `"CORRELATION_LSH_APPROX"`, which the dispatcher runs in a 64-dimensional SimHash-projected Euclidean space.
+  Subproblem 4 therefore passes `metric = "EUCLIDEAN"` for these three rules.
 - All six subproblems are enabled in the main block, and each is guarded by its own `if (TRUE)` toggle so an individual
   part can be switched off while iterating on another, as in the C++ `main()`. The helpers (`compute_ari()`, the three
   generators, `standardize_for_correlation()`) are inlined in the script.
 - The matrix-based linkage rules (complete, UPGMA, WPGMA, Ward, centroid, median) fill the full $p \times p$ distance
-  matrix as a `double` buffer, 2 MB at $p = 500$ and 8 MB at $p = 1{,}000$. The `use_mmap` argument of
+  matrix as a `double` buffer, 2 MB at $p = 500$ and 8 MB at $p = 1{,}000$. The `use_memory_mapping` argument of
   `ml_agglomerative_cluster()` would place that buffer in a memory-mapped file instead, but the demo leaves it at its
   default `FALSE` in every call, including those whose labels read "Disk/Matrix Bound". Every buffer therefore lives in
   RAM, as the backend lines say.

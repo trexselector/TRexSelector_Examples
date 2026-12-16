@@ -134,7 +134,7 @@ Latent RAM (N x K)   : 7.63 MB
     N=100000, P=400000, K=10
     Done. (335.5 s)
 
-=== Phase 2: Standardising columns (mean=0, L2=1) in-place ===
+=== Phase 2: Standardizing variables (mean=0, L2=1) in-place ===
     Done. (390.3 s)
 ```
 
@@ -173,9 +173,8 @@ The third subproblem is skipped for the same reason as the second. The dispatche
 unweighted pair group method with arithmetic mean (UPGMA), to the exact Lance-Williams matrix engine for every metric,
 because the geometric centroid update of the projected engine does not implement the UPGMA formula and would break the
 reducibility the nearest-neighbor chain (NN-chain) relies on. At $p = 400{,}000$
-that matrix is 1.28 TB, in RAM or on disk. An earlier version of this demo ran UPGMA here in the belief that it used the
-projected engine. The RAM matrix engine zero-fills its buffer before it reports, and the process was killed by memory
-without a message.
+that matrix is 1.28 TB, in RAM or on disk. The RAM matrix engine zero-fills its buffer before it reports, so such a
+run would be killed by memory without a message.
 
 ### Subproblem 4: Ward linkage
 
@@ -274,7 +273,7 @@ The demo prints to the console only. It needs 320 GB of free disk for the durati
   is written, a run that is interrupted mid-generation can leave behind a same-sized but incomplete file that this
   check cannot distinguish from a valid one.
 - Cleanup is handled automatically on normal exit by unmapping first and then removing the backing file. A run that is
-  killed leaves the file behind, so move it to the Trash or let the next run reuse it.
+  killed leaves the file behind, so delete it at once or let the next run reuse it.
 - Resident memory during the run reaches the size of the machine, because the operating system keeps the touched pages
   of the mapped file in the page cache. Those pages are file-backed and reclaimable, while the process's own allocations
   are the latent matrix (7.6 MB), the LSH signatures and planes, and Ward's 64 x p projection (195 MB).

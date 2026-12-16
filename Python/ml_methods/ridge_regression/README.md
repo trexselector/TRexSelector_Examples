@@ -15,7 +15,7 @@ toward zero:
 ```
 
 The folder has one demo, `demo_mlm_ridge_01/`, with the script and a README that walks through the console output. It
-runs `RidgeSolver` on the primal path for $n \ge p$, on the dual path for $n < p$ and over a sweep of $\lambda$, and
+runs `Ridge` on the primal path for $n \ge p$, on the dual path for $n < p$ and over a sweep of $\lambda$, and
 the Python version adds a monotone-shrinkage check to the sweep. The demo prints to the console only and finishes in
 well under a second. Choosing $\lambda$ by cross-validation is covered in
 [model_selection/](../model_selection/README.md). The C++ and R packages have the same demo in

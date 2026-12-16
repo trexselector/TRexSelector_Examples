@@ -6,14 +6,15 @@
 #
 # The predictors carry a known 3-level hierarchical group structure (groups of
 # 10 / 50 / 250, fine -> coarse), passed to the selector via
-# trex_da_control(prior_groups = ...). The PRIOR_GROUPS method (redefined
-# 2026-07-17) treats these labels as merge CONSTRAINTS: the selector
+# trex_da_control(prior_groups = ...). The PRIOR_GROUPS method treats these
+# labels as merge CONSTRAINTS: the selector
 # sub-clusters within their finest common refinement (hc_linkage, correlation
 # distance) and calibrates over a data-driven ascending rho grid terminated by
 # the conservative rho = 1 singleton anchor. Data is drawn from a multi-level
 # latent-factor model with Toeplitz leaf blocks.
 #
-#   Part 1: SNR sweep (n=300, p=1000, s=10, Random support, 200 MC, 3 solvers).
+#   Part 1: SNR sweep (n=300, p=1000, s=10, Random support, 200 MC, 4 solvers
+#           (TLARS, TAFS, TOMP, TLARS_STAG)).
 #
 # Mirrors:
 #  cpp/trex_selector_methods/ad/trex_da/demo_trex_da_06_mc_sim_groups

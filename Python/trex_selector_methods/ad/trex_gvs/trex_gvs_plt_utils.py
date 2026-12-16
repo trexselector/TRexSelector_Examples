@@ -113,7 +113,7 @@ def legend_tfdr_lead(handles: list, labels: list, group_label: str = "Method"):
         header = plt.Line2D([], [], linestyle="None", alpha=0.0)
         ordered.append((header, f"{group_label}:"))
         ordered.extend(methods)
-    return [h for h, _ in ordered], [l for _, l in ordered]
+    return [h for h, _ in ordered], [label for _, label in ordered]
 
 
 def place_figure_legend(fig, handles, labels, group_label: str = "Method",
@@ -174,8 +174,8 @@ def apply_sweep_xaxis(ax, values: list[float], xscale: str = "linear") -> None:
     locators rather than from the swept values, so labels cannot collide however
     tightly the grid is spaced, and both carry minor ticks with a faint minor
     x-grid. ``sqrt`` additionally stretches the region near zero (keeping 0
-    on-axis), which is useful when the grid clusters there. ``log`` keeps the
-    logarithmic axis this module used to hard-code for the SNR sweeps.
+    on-axis), which is useful when the grid clusters there. ``log`` gives a
+    logarithmic axis for the SNR sweeps.
 
     Mirrors ``../trex_screening/trex_scr_plt_utils.apply_linear_minor_xaxis``
     and the DA-TRex suite's ``_apply_sweep_xaxis``.
@@ -274,7 +274,8 @@ def plot_method_bars(df: pd.DataFrame, param_col: str, title: str,
                      param_label: str, tfdr: float = DEFAULT_TFDR) -> plt.Figure:
     levels = list(dict.fromkeys(df[param_col]))
     solvers = [s for s in SOLVER_ORDER if s in set(df["method"])]
-    colors = plt.get_cmap("tab10").colors
+    cmap = plt.get_cmap("tab10")
+    colors = [cmap(i) for i in range(cmap.N)]
 
     panels = [("mean_TPP", "TPR (true positive rate)"),
               ("mean_FDP", "FDR (false discovery rate)")]
@@ -348,7 +349,8 @@ def plot_block_bench(df: pd.DataFrame, title: str,
             raise ValueError(f"--panels {panels} matches no {panel_col} value "
                              f"in the CSV ({sorted(df[panel_col].unique())})")
     methods = list(dict.fromkeys(df["method"]))
-    colors = plt.get_cmap("tab10").colors
+    cmap = plt.get_cmap("tab10")
+    colors = [cmap(i) for i in range(cmap.N)]
     # Shared across panels (sharex=True), so the axis is configured from the
     # full swept grid rather than one panel's slice.
     x_values = sorted(df[x_col].unique())

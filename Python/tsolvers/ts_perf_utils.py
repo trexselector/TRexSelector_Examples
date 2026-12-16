@@ -7,7 +7,7 @@
 # support, reader-ready data, the selection read from the coefficients,
 # positive integer arguments and the worker pool.
 #
-# The memory demo reads the solvers' own memory report (getMemoryBytes())
+# The memory demo reads the solvers' own memory report (get_memory_bytes())
 # instead of a peak resident set, so no helper here needs the Unix-only
 # resource module: portable to Windows, and deterministic for given data.
 #
@@ -46,7 +46,7 @@ def selected_predictors(solver, p):
     T-Rex selector reads them (T-Stagewise keeps the coefficient of a variable
     it removes from the active set, so the active set can be smaller).
     """
-    beta = np.asarray(solver.getBeta()).ravel()[:p]
+    beta = np.asarray(solver.get_beta()).ravel()[:p]
     return [int(j) for j in np.flatnonzero(beta)]
 
 
@@ -57,7 +57,7 @@ def included_dummies(solver, p):
     counts them). The active set can hold fewer: T-Stagewise keeps the
     coefficient of a dummy it drops.
     """
-    return int(np.count_nonzero(np.asarray(solver.getBeta()).ravel()[p:]))
+    return int(np.count_nonzero(np.asarray(solver.get_beta()).ravel()[p:]))
 
 
 def parse_positive(argv, index, fallback):

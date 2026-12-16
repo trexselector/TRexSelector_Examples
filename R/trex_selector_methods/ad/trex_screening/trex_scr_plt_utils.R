@@ -41,7 +41,7 @@ suppressMessages({
   library(patchwork)
 })
 
-# Target FDR of the screening demos (target_FDR_trex = 0.10); 0 disables.
+# Target FDR of the T-Rex fallback of the screening demos (0.10); 0 disables.
 DEFAULT_TFDR <- 0.1
 
 # Routing FDR window of the biobank workflow (BiobankScreenTRexControl).

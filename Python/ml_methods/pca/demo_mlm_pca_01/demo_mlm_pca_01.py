@@ -25,8 +25,7 @@
 #   - PCA.fit(X, M) preprocesses X in place (centering / normalization), so X
 #     must be a writeable, Fortran-ordered float64 array; pass a copy if the
 #     original values are needed afterwards. PCA.restore() undoes the in-place
-#     preprocessing of the fitted matrix (the cpp API passes the map
-#     explicitly: pca.restore(X_map)).
+#     preprocessing of the fitted matrix.
 #
 #   - The C++ demo seeds std::mt19937; here numpy's default_rng is seeded with
 #     the same values. The RNG streams differ, so the printed numbers match
@@ -109,7 +108,7 @@ def demo_pca_restore():
     # Step 2. Work on a copy so we can compare to original
     X = X_orig.copy(order="F")
 
-    pca = PCA()
+    pca = PCA(center=True, normalize=True)
     pca.fit(X, M)
 
     # Step 3. Restore and measure reconstruction error. fit() has centered /
@@ -152,7 +151,7 @@ def demo_pca_transform():
     X_test = np.asfortranarray(rng.standard_normal((n_test, p)))
 
     # Step 2. Fit PCA on training data
-    pca = PCA()
+    pca = PCA(center=True, normalize=True)
     res = pca.fit(X_train, M)
 
     print(f"Train scores Z dimensions: {res.Z.shape[0]} x {res.Z.shape[1]}")

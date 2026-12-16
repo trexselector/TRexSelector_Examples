@@ -149,30 +149,32 @@ dgp_block_equi <- function(n, p, p1, rho, n_blocks, snr, beta_val, seed) {
 # Section 2 — Control-parameter factories
 # ==============================================================================
 
-#' Default TRexControlParameter for Screen-TRex (mirrors make_trex_control()).
+#' Base T-Rex settings for Screen-TRex as an argument list (mirrors
+#' make_trex_control()). trex_screening_control() and
+#' trex_biobank_screening_control() take them behind their own arguments.
 #'
-#' @param solver             T-Rex solver backend (default "TLARS").
+#' @param solver_type        T-Rex solver backend (default "TLARS").
 #' @param use_memory_mapping Enable D-mmap + solver serialization.
-#' @param ...                Extra trex_control() overrides (e.g. rho_afs).
-make_scr_trex_ctrl <- function(solver = "TLARS",
+#' @param ...                Extra base-setting overrides (e.g. rho_afs).
+#' @return Named list of control arguments.
+make_scr_trex_args <- function(solver_type = "TLARS",
                                use_memory_mapping = FALSE, ...) {
-  trex_control(
-    solver               = solver,
+  c(list(
+    solver_type          = solver_type,
     K                    = 20L,
     max_dummy_multiplier = 10L,
     use_max_T_stop       = TRUE,
     lloop_strategy       = "STANDARD",
-    use_memory_mapping   = use_memory_mapping,
-    ...
-  )
+    use_memory_mapping   = use_memory_mapping
+  ), list(...))
 }
 
 #' Screen-TRex method descriptors for the Ordinary-vs-Bootstrap comparison
 #' (mirrors default_scr_methods() in trex_scr_common.py).
 default_scr_methods <- function() {
   list(
-    list(name = "Screen-TRex Ordinary: TLARS",     trex_method = "TREX", bootstrap = FALSE),
-    list(name = "Screen-TRex Bootstrap-CI: TLARS", trex_method = "TREX", bootstrap = TRUE)
+    list(name = "Screen-TRex Ordinary: TLARS",     screening_method = "TREX", bootstrap = FALSE),
+    list(name = "Screen-TRex Bootstrap-CI: TLARS", screening_method = "TREX", bootstrap = TRUE)
   )
 }
 
@@ -199,28 +201,28 @@ default_scr_methods <- function() {
 #' @param num_MC       Monte Carlo trials.
 #' @param label        Progress label.
 #' @param make_data    function(seed) -> list(X, y, true_support).
-#' @param trex_ctrl    trex_control() object (constant across trials).
-#' @param screen_args  named list of trex_screen_control() arguments.
+#' @param trex_args    base T-Rex settings, make_scr_trex_args() (constant
+#'                     across trials).
+#' @param screen_args  named list of the screening arguments of
+#'                     trex_screening_control().
 #' @param base_seed    Trial seed base.
 #' @param num_cores    Worker processes for mc_map().
 #' @return list(avg_fdr, avg_tpr, avg_est_fdr, sd_fdr, sd_tpr); a resumable grid
 #'   cell (cell_cached()).
-run_mc_screen <- function(num_MC, label, make_data, trex_ctrl,
+run_mc_screen <- function(num_MC, label, make_data, trex_args,
                           screen_args, base_seed, num_cores = 1L) {
   one_trial <- function(mc) {
-    dat <- make_data(base_seed + mc)
-    sc  <- TRexScreeningSelector$new(
-      dat$X, dat$y, seed = -1L, verbose = FALSE,
-      screen_control = do.call(trex_screen_control, screen_args),
-      control        = trex_ctrl
-    )
+    dat  <- make_data(base_seed + mc)
+    ctrl <- do.call(trex_screening_control,
+                    c(screen_args, trex_args, list(seed = -1L, verbose = FALSE)))
+    sc   <- trex_screening_selector(dat$X, dat$y, ctrl)
     sc$select()
     sel <- sc$selected_indices
-    c(fdp = trex_fdp(sel, dat$true_support),
-      tpp = trex_tpp(sel, dat$true_support),
+    c(fdp = metric_fdp(sel, dat$true_support),
+      tpp = metric_tpp(sel, dat$true_support),
       est = sc$estimated_FDR)
   }
-  key <- paste0("scr|", label, "|", cell_digest(trex_ctrl, screen_args, base_seed, num_MC))
+  key <- paste0("scr|", label, "|", cell_digest(trex_args, screen_args, base_seed, num_MC))
   out <- cell_cached(key, function() {
     res_mat <- do.call(rbind, .mc_map(num_MC, one_trial, num_cores))
     list(
@@ -369,13 +371,14 @@ BIOBANK_DISPLAY <- c("Screen-TRex Ordinary: TLARS",
 #' @return select() result: one record (vector y) or a list of records (matrix Y).
 .run_biobank_selector <- function(X, Y, use_memory_mapping = FALSE,
                                   R_boot = 1000L, tFDR = 0.10, seed = -1L) {
-  sel <- TRexBiobankScreeningSelector$new(
-    X, Y, tFDR = tFDR, seed = seed, verbose = FALSE,
-    biobank_control = trex_biobank_control(lower_bound_FDR = 0.05,
-                                           upper_bound_FDR = 0.15),
-    screen_control  = trex_screen_control(R_boot = R_boot),
-    control         = make_scr_trex_ctrl(use_memory_mapping = use_memory_mapping)
+  ctrl <- do.call(
+    trex_biobank_screening_control,
+    c(list(tFDR = tFDR, lower_bound_FDR = 0.05, upper_bound_FDR = 0.15,
+           R_boot = R_boot),
+      make_scr_trex_args(use_memory_mapping = use_memory_mapping),
+      list(seed = seed, verbose = FALSE))
   )
+  sel <- trex_biobank_screening_selector(X, Y, ctrl)
   sel$select()
 }
 
@@ -383,10 +386,10 @@ BIOBANK_DISPLAY <- c("Screen-TRex Ordinary: TLARS",
 .biobank_record <- function(rec, true_support) {
   sel <- rec$selected_indices
   list(method_used   = rec$method_used,
-       fdp           = trex_fdp(sel, true_support),
-       tpp           = trex_tpp(sel, true_support),
-       est_ordinary  = rec$estimated_FDR_screen_ordinary,
-       est_bootstrap = rec$estimated_FDR_screen_bootstrap)
+       fdp           = metric_fdp(sel, true_support),
+       tpp           = metric_tpp(sel, true_support),
+       est_ordinary  = rec$estimated_FDR_ordinary,
+       est_bootstrap = rec$estimated_FDR_bootstrap)
 }
 
 #' One single-phenotype Algorithm-1 trial (mirrors _biobank_single_worker()).
@@ -452,11 +455,11 @@ run_mc_biobank <- function(num_MC, trial_fn, num_cores = 1L) {
 #' estimated-FDR series are unconditional. Normalization is over the total
 #' number of phenotype screenings (q * num_MC for multi-phenotype trials).
 #'
-#' @param records         Flat list of per-phenotype records.
-#' @param target_FDR_trex Target FDR of the classical T-Rex fallback.
+#' @param records       Flat list of per-phenotype records.
+#' @param tFDR          Target FDR of the classical T-Rex fallback.
 #' @return Named list keyed by BIOBANK_METHODS with fields
 #'   usage (fraction in [0,1]), fdp, tpp, est.
-accumulate_snr <- function(records, target_FDR_trex) {
+accumulate_snr <- function(records, tFDR) {
   total <- length(records)
   z <- setNames(numeric(length(BIOBANK_METHODS)), BIOBANK_METHODS)
   cnt <- z
@@ -471,7 +474,7 @@ accumulate_snr <- function(records, target_FDR_trex) {
     tpp[[m]] <- tpp[[m]] + r$tpp
     est[["Screen-TRex (ordinary)"]]     <- est[["Screen-TRex (ordinary)"]]     + r$est_ordinary
     est[["Screen-TRex (bootstrap-CI)"]] <- est[["Screen-TRex (bootstrap-CI)"]] + r$est_bootstrap
-    est[["T-Rex (fallback)"]]           <- est[["T-Rex (fallback)"]]           + target_FDR_trex
+    est[["T-Rex (fallback)"]]           <- est[["T-Rex (fallback)"]]           + tFDR
   }
 
   out <- list()
@@ -495,11 +498,11 @@ accumulate_snr <- function(records, target_FDR_trex) {
 #' @param num_MC          Monte Carlo trials.
 #' @param trial_fn        function(mc) -> list of per-phenotype records.
 #' @param num_cores       Worker processes for mc_map().
-#' @param target_FDR_trex Target FDR of the classical T-Rex fallback.
-run_biobank_snr_cell <- function(label, num_MC, trial_fn, num_cores, target_FDR_trex) {
+#' @param tFDR            Target FDR of the classical T-Rex fallback.
+run_biobank_snr_cell <- function(label, num_MC, trial_fn, num_cores, tFDR) {
   fields <- c("usage", "fdp", "tpp", "est")
-  flat <- cell_cached(paste0("biobank|", label, "|", cell_digest(num_MC, target_FDR_trex)), function() {
-    agg <- accumulate_snr(run_mc_biobank(num_MC, trial_fn, num_cores), target_FDR_trex)
+  flat <- cell_cached(paste0("biobank|", label, "|", cell_digest(num_MC, tFDR)), function() {
+    agg <- accumulate_snr(run_mc_biobank(num_MC, trial_fn, num_cores), tFDR)
     unlist(lapply(seq_along(BIOBANK_METHODS), function(j) {
       setNames(vapply(fields, function(k) agg[[BIOBANK_METHODS[j]]][[k]], numeric(1)),
                paste0("m", j, ".", fields))

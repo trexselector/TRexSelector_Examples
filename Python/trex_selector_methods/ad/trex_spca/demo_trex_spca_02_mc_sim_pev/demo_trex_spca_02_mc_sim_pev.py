@@ -19,16 +19,14 @@
 # variables (ordinary PCA above all) accumulates variance the denominator does
 # not contain and climbs past 100 %, which the paper reads as inferior
 # performance. The FDR-controlled T-Rex variants stay below 100 %, with
-# plateaus of about 80-83 % (ActiveSet) and 86-96 % (Thresholded).
+# plateaus of about 80-83 % (ACTIVE_SET) and 86-96 % (THRESHOLDED).
 #
-# NOTE the cpp demo originally normalized by each method's OWN Signal + Mixed
-# EV. That self-normalized reading is structurally >= 100 % for null-capturing
+# NOTE a denominator of each method's OWN Signal + Mixed EV does not work:
+# that self-normalized reading is structurally >= 100 % for null-capturing
 # methods, INVERTS the SNR trend, and cannot reproduce the rising curves of
-# the published Fig. 3 — it is why the first Fig.-3 reproduction attempt
-# failed. The convention used now follows the legacy R reference
-# (demo_trex_spca_03_fig3.R, denominator mode "active"). It reproduces the
-# Fig. 3(b) rise from about 40 %, but no constructible denominator matches
-# all published Fig. 3 anchors. The R script documents the open conventions.
+# the published Fig. 3. The convention used is the active-column
+# denominator. It reproduces the Fig. 3(b) rise from about 40 %, but no
+# constructible denominator matches all published Fig. 3 anchors.
 #
 # Alongside it, two companions are reported: the conventional total-variance
 # PEV (bounded by 1), and PEVsigmix — the method's own Sig+Mix part over the
@@ -61,10 +59,10 @@
 # Methods compared (identical to demo 01):
 #   1. OrdPCA             — ordinary PCA (baseline; no sparsity constraint)
 #   2. OraclePCA          — thresholded PCA with known support cardinality p1
-#   3. TRexSPCA-EN-Act    — T-Rex+GVS(EN/TENET, Gram-based) + ActiveSet
-#   4. TRexSPCA-ENaug-Act — T-Rex+GVS(EN/TENETAug, augmented) + ActiveSet
-#   5. TRexSPCA-EN-Thr    — T-Rex+GVS(EN/TENET, Gram-based) + Thresholded
-#   6. TRexSPCA-ENaug-Thr — T-Rex+GVS(EN/TENETAug, augmented) + Thresholded
+#   3. TRexSPCA-EN-Act    — T-Rex+GVS(EN/TENET, Gram-based) + ACTIVE_SET
+#   4. TRexSPCA-ENaug-Act — T-Rex+GVS(EN/TENET_AUG, augmented) + ACTIVE_SET
+#   5. TRexSPCA-EN-Thr    — T-Rex+GVS(EN/TENET, Gram-based) + THRESHOLDED
+#   6. TRexSPCA-ENaug-Thr — T-Rex+GVS(EN/TENET_AUG, augmented) + THRESHOLDED
 #
 # Metrics (num_MC-averaged; TPR/FDR on PC1 support only — see evaluate_spca):
 #   - FDR     — false discovery rate of PC1's estimated loading support
@@ -89,7 +87,7 @@ for _p in (_THIS_DIR, _PARENT_DIR):
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-import trexselector as trex  # noqa: E402
+import trexselector as tsn  # noqa: E402
 from trexselector.ml_methods import PCA  # noqa: E402
 
 from trex_spca_sim_utils import (N_CORES, center_columns,  # noqa: E402
@@ -98,7 +96,7 @@ from trex_spca_sim_utils import (N_CORES, center_columns,  # noqa: E402
                                  run_mc_trials_oracle_pca, run_mc_trials_pca,
                                  run_mc_trials_trex_spca,
                                  save_and_print_spca_sweep_results)
-import cell_cache  # family folder, put on sys.path by trex_spca_sim_utils
+import cell_cache  # noqa: E402  (family folder, put on sys.path by trex_spca_sim_utils)
 
 # Optional CLI worker count, resolved like TREX_NUM_WORKERS (0 = all usable cores).
 N_WORKERS = resolve_workers(sys.argv[1]) if len(sys.argv) > 1 else N_CORES
@@ -127,7 +125,7 @@ def run_sweep(cfg, points, sweep_col, sweep_header, sweep_precision, banner,
               stem, pev_only_table=False):
     """Run one sweep over the supplied grid points and save table + CSV.
 
-    cfg carries the base configuration (n, p, M, num_MC, base_seed, lambda_2);
+    cfg carries the base configuration (n, p, M, num_MC, base_seed, lambda2);
     each point in `points` carries the varied parameter(s). `sweep_col` is the
     CSV column name for the sweep axis (e.g. "n_pcs"), `sweep_header` the
     table header label, and `sweep_precision` the decimals used when printing
@@ -183,28 +181,28 @@ def run_sweep(cfg, points, sweep_col, sweep_header, sweep_precision, banner,
             cfg["num_MC"], f"{lbl} [OraclePCA]", dgp_kwargs, pt["p1"], offset,
             num_components=pt["num_comp"], n_cores=N_WORKERS))
 
-        # 3. T-Rex SPCA — EN (Gram-based TENET) + ActiveSet
+        # 3. T-Rex SPCA — EN (Gram-based TENET) + ACTIVE_SET
         store("TRexSPCA-EN-Act", run_mc_trials_trex_spca(
             cfg["num_MC"], f"{lbl} [TRexSPCA-EN-Act]", dgp_kwargs, pt["tFDR"],
-            "ActiveSet", offset, cfg["lambda_2"], "TENET", "L2",
+            "ACTIVE_SET", offset, cfg["lambda2"], "TENET", "L2",
             num_components=pt["num_comp"], n_cores=N_WORKERS))
 
-        # 4. T-Rex SPCA — ENaug (augmented TENET) + ActiveSet
+        # 4. T-Rex SPCA — ENaug (augmented TENET) + ACTIVE_SET
         store("TRexSPCA-ENaug-Act", run_mc_trials_trex_spca(
             cfg["num_MC"], f"{lbl} [TRexSPCA-ENaug-Act]", dgp_kwargs,
-            pt["tFDR"], "ActiveSet", offset, cfg["lambda_2"], "TENET_AUG",
+            pt["tFDR"], "ACTIVE_SET", offset, cfg["lambda2"], "TENET_AUG",
             "L2", num_components=pt["num_comp"], n_cores=N_WORKERS))
 
-        # 5. T-Rex SPCA — EN (Gram-based TENET) + Thresholded
+        # 5. T-Rex SPCA — EN (Gram-based TENET) + THRESHOLDED
         store("TRexSPCA-EN-Thr", run_mc_trials_trex_spca(
             cfg["num_MC"], f"{lbl} [TRexSPCA-EN-Thr]", dgp_kwargs, pt["tFDR"],
-            "Thresholded", offset, cfg["lambda_2"], "TENET", "L2",
+            "THRESHOLDED", offset, cfg["lambda2"], "TENET", "L2",
             num_components=pt["num_comp"], n_cores=N_WORKERS))
 
-        # 6. T-Rex SPCA — ENaug (augmented TENET) + Thresholded
+        # 6. T-Rex SPCA — ENaug (augmented TENET) + THRESHOLDED
         store("TRexSPCA-ENaug-Thr", run_mc_trials_trex_spca(
             cfg["num_MC"], f"{lbl} [TRexSPCA-ENaug-Thr]", dgp_kwargs,
-            pt["tFDR"], "Thresholded", offset, cfg["lambda_2"], "TENET_AUG",
+            pt["tFDR"], "THRESHOLDED", offset, cfg["lambda2"], "TENET_AUG",
             "L2", num_components=pt["num_comp"], n_cores=N_WORKERS))
 
     save_and_print_spca_sweep_results(
@@ -252,23 +250,23 @@ def _trial_heatmap(task):
     y_oracle = dat["Z"][:, 0] - dat["Z"][:, 0].mean()
 
     # Same per-PC selector configuration as TRexSPCASelector internally.
-    gvs_ctrl = trex.TRexGVSControlParameter()
-    gvs_ctrl.gvs_type = trex.GVSType.EN
-    gvs_ctrl.en_solver = trex.ENSolverType.TENET
-    gvs_ctrl.lambda2_method = trex.LambdaSelectionMethod.CV_1SE_CCD
-    gvs_ctrl.lambda_2 = -1.0   # auto via CV
-    trex_ctrl = trex.TRexControlParameter()
-    trex_ctrl.scaling_mode = trex.ScalingMode.L2
-    trex_ctrl.solver_type = trex.SolverTypeForTRex.TENET
+    gvs_control = tsn.TRexGVSControl()
+    gvs_control.gvs_type = tsn.GVSType.EN
+    gvs_control.solver_type = tsn.TSolverType.TENET
+    gvs_control.lambda2_method = tsn.GVSLambda2Method.CV_1SE_CCD
+    gvs_control.lambda2 = -1.0   # auto via CV
+    gvs_control.cv_n_lambda = 1000
+    gvs_control.scaling_mode = tsn.ScalingMode.L2
+    gvs_control.tFDR = tfdr
+    # Selector seed -1: hardware-entropy dummies per trial (required for
+    # valid MC FDR estimates).
+    gvs_control.seed = -1
+    gvs_control.verbose = False
 
     def score(y):
-        # Selector seed -1: hardware-entropy dummies per trial (required for
-        # valid MC FDR estimates). Fresh Fortran copies per run — the selector
-        # maps X and y zero-copy and works on them in place.
-        sel = trex.TRexGVSSelector(np.asfortranarray(X), y.copy(), tFDR=tfdr,
-                                  gvs_control=gvs_ctrl,
-                                  trex_control=trex_ctrl,
-                                  seed=-1, verbose=False)
+        # Fresh Fortran copies per run — the selector maps X and y zero-copy
+        # and works on them in place.
+        sel = tsn.TRexGVSSelector(np.asfortranarray(X), y.copy(), gvs_control)
         sel.select()
         sel_idx = set(int(i) for i in np.asarray(sel.selected_indices).ravel())
         tp = len(sel_idx & true_supp)
@@ -389,7 +387,7 @@ def main():
         tFDR=0.10,
         num_MC=200,
         base_seed=42,
-        lambda_2=-1.0,  # -1 triggers k-fold CV for lambda_2 selection
+        lambda2=-1.0,  # -1 triggers k-fold CV for lambda2 selection
     )
     # Optional pilot-run override, e.g. TREX_SPCA_NUM_MC=10 python demo_...
     if os.environ.get("TREX_SPCA_NUM_MC"):

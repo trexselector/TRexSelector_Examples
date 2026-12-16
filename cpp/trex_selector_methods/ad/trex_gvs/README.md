@@ -136,16 +136,17 @@ Demo 01 Part 4 and Demo 08 additionally report group-level rates. Demo 01 Part 4
 ## T-Rex+GVS specific concepts
 
 Grouped selection introduces a few additional control parameters and types beyond the classical T-Rex selector
- (from `trex_gvs_simulation_utils.hpp` / `TRexGVSControlParameter`):
+ (from `trex_gvs_simulation_utils.hpp` / `TRexGVSControl`):
 
 - **`GVSType`** — the group-level base method:
   - `EN`: elastic-net-based grouped selection [[1]](#references),
   - `IEN`: informed (iterative) elastic-net-based grouped selection [[2]](#references).
-- **`ENSolverType`** (only applies to `GVSType::EN`) — which elastic-net solver drives the random experiments:
+- **`solver_type`** (a `TSolverType`, on the `GVSType::EN` track) — which elastic-net solver drives the random
+  experiments:
   - `TENET`: the base Gram-based elastic-net solver,
   - `TENET_AUG`: the augmented least absolute shrinkage and selection operator (LASSO) formulation of the
     elastic net.
-- **`LambdaSelectionMethod`** — how the elastic-net penalty $\lambda_2$ is chosen: `CV_1SE_CCD` (cross-validation,
+- **`GVSLambda2Method`** — how the elastic-net penalty $\lambda_2$ is chosen: `CV_1SE_CCD` (cross-validation,
    the one-standard-error rule, via coordinate descent) or `CV_1SE_SVD` (via singular value decomposition (SVD)).
    The rules `CV_1SE_IEN_CCD` and `CV_1SE_TIK_SVD`, built for the informed elastic net (IEN) geometry, select
    $\lambda_2$ on the group structure and apply to `GVSType::IEN` only (on the IEN track the library maps

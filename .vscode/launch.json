@@ -62,8 +62,8 @@
             // ml_methods
             {"label": "demo_mlm_hac_01", "value": "ml_methods/hac_clustering/demo_mlm_hac_01/demo_mlm_hac_01"},
             {"label": "demo_mlm_hac_02_mmap", "value": "ml_methods/hac_clustering/demo_mlm_hac_02_mmap/demo_mlm_hac_02_mmap"},
-            {"label": "demo_mlm_ms_01_ridge_cv_svd", "value": "ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/demo_mlm_ms_01_ridge_cv_svd"},
-            {"label": "demo_mlm_ms_02_enet_cv_ccd", "value": "ml_methods/model_selection/demo_mlm_ms_02_enet_cv_ccd/demo_mlm_ms_02_enet_cv_ccd"},
+            {"label": "demo_mlm_ms_01_ridge_cv", "value": "ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/demo_mlm_ms_01_ridge_cv"},
+            {"label": "demo_mlm_ms_02_elastic_net_cv", "value": "ml_methods/model_selection/demo_mlm_ms_02_elastic_net_cv/demo_mlm_ms_02_elastic_net_cv"},
             {"label": "demo_mlm_pca_01", "value": "ml_methods/pca/demo_mlm_pca_01/demo_mlm_pca_01"},
             {"label": "demo_mlm_ridge_01", "value": "ml_methods/ridge_regression/demo_mlm_ridge_01/demo_mlm_ridge_01"},
             {"label": "demo_mlm_scaler_01", "value": "ml_methods/scaler_methods/demo_mlm_scaler_01/demo_mlm_scaler_01"},

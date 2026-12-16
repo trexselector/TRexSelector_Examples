@@ -8,7 +8,7 @@
 # X. Per phenotype one Screen-TRex run yields both the Ordinary and the
 # Bootstrap-CI FDR estimate. A rule whose estimate lies in [lower_bound_FDR,
 # upper_bound_FDR] is used (the larger if both, a tie goes to Bootstrap-CI),
-# else the classical T-Rex fallback runs at target_FDR_trex.
+# else the classical T-Rex fallback runs at tFDR.
 # The fraction of phenotypes routed to each method is the "Usage %". FDR/TPR are
 # accumulated conditionally on which method handled a phenotype.
 #
@@ -47,11 +47,11 @@ _OUT_DIR = os.path.join(_THIS_DIR, "simulation_results", "data")
 # Monte Carlo counts mirror the cpp reference (num_MC = 200, num_MC_multi = 200).
 _NUM_MC       = 200
 _NUM_MC_MULTI = 200
-_NUM_WORKERS  = resolve_workers(os.environ.get("SCR_NUM_WORKERS"))
+_NUM_WORKERS  = resolve_workers()
 
 N, P = 300, 1000
 SNR_GRID = [0.1, 0.5, 1.0, 2.0, 5.0]
-TARGET_FDR_TREX = 0.10
+TFDR = 0.10
 R_BOOT = 1000   # mirrors the cpp reference (R_boot = 1000)
 USE_MMAP = False
 
@@ -60,7 +60,7 @@ def _bb_args(**extra):
     """Flat biobank-control dict shared by the workers."""
     d = {"use_mmap": USE_MMAP, "K": 20, "R_boot": R_BOOT,
          "lower_bound_FDR": 0.05, "upper_bound_FDR": 0.15,
-         "target_FDR_trex": TARGET_FDR_TREX}
+         "tFDR": TFDR}
     d.update(extra)
     return d
 
@@ -96,7 +96,7 @@ def part_1(num_MC=_NUM_MC, num_workers=_NUM_WORKERS):
                      trial_seed=1000 * si + mc)          # mirrors cpp seed = 1000*snr_idx + mc
             for mc in range(num_MC)
         ]
-        _store(run_biobank_snr_cell(_biobank_single_worker, args_list, num_workers, TARGET_FDR_TREX),
+        _store(run_biobank_snr_cell(_biobank_single_worker, args_list, num_workers, TFDR),
                maps, si)
         print(f"  SNR {snr:.2f} - completed {num_MC} runs.")
 
@@ -124,7 +124,7 @@ def part_2(num_MC=_NUM_MC_MULTI, num_workers=_NUM_WORKERS):
                      sup_seed_base=770000 + q * (num_MC * si + mc))
             for mc in range(num_MC)
         ]
-        _store(run_biobank_snr_cell(_biobank_multi_worker, args_list, num_workers, TARGET_FDR_TREX),
+        _store(run_biobank_snr_cell(_biobank_multi_worker, args_list, num_workers, TFDR),
                maps, si)
         print(f"  SNR {snr:.2f} - completed {num_MC} runs ({q} phenotypes each).")
 

@@ -24,8 +24,9 @@ The entry points, all from `trexselector.utils`, are:
 
 - `MemoryMappedMatrix(filename, rows, cols, mode)` with `rows()`, `cols()`, `size()`, `to_numpy()`, `write_block()` and
   `mmap[row, col]` reads and writes (block writes through slices as well),
-- `numpy_to_memmap(path, X)`, which writes a NumPy array into a file and returns a `MemoryMappedMatrix` over it,
-- `AccessMode`, with the open modes `ReadOnly` and `ReadWrite`.
+- `MemoryMappedMatrix.from_array(X, path)`, which writes a NumPy array into a file and returns a `MemoryMappedMatrix`
+  over it,
+- `AccessMode`, with the open modes `READ_ONLY` and `READ_WRITE`.
 
 ---
 

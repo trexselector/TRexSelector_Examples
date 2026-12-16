@@ -4,7 +4,7 @@
 /**
  * @file demo_mlm_ridge_01.cpp
  *
- * @brief Demonstration of RidgeSolver usage.
+ * @brief Demonstration of Ridge usage.
  *
  * Organisation:
  * -------------
@@ -40,7 +40,7 @@ namespace cdiagnostics = trex::utils::eval::cdiagnostics;
 // ============================================================================
 
 void demo_ridge_primal() {
-    cdiagnostics::print_section_header("RidgeSolver - Primal Path (n >= p)");
+    cdiagnostics::print_section_header("Ridge - Primal Path (n >= p)");
 
     // Step 1. Generate data from a known linear model: y = X * beta_true + noise
     const Eigen::Index n = 500, p = 50;
@@ -64,7 +64,7 @@ void demo_ridge_primal() {
     Eigen::VectorXd y = X * beta_true + noise;
 
     // Step 2. Solve
-    Eigen::VectorXd beta_hat = ridge::RidgeSolver::solve(X, y, lambda);
+    Eigen::VectorXd beta_hat = ridge::Ridge::solve(X, y, lambda);
 
     // Step 3. Report
     double coef_error = (beta_hat - beta_true).norm();
@@ -81,7 +81,7 @@ void demo_ridge_primal() {
 // ============================================================================
 
 void demo_ridge_dual() {
-    cdiagnostics::print_section_header("RidgeSolver - Dual Path (n < p)");
+    cdiagnostics::print_section_header("Ridge - Dual Path (n < p)");
 
     // Step 1. Generate high-dimensional data
     const Eigen::Index n = 80, p = 300;
@@ -108,7 +108,7 @@ void demo_ridge_dual() {
     Eigen::VectorXd y = X * beta_true + noise;
 
     // Step 2. Solve
-    Eigen::VectorXd beta_hat = ridge::RidgeSolver::solve(X, y, lambda);
+    Eigen::VectorXd beta_hat = ridge::Ridge::solve(X, y, lambda);
 
     // Step 3. Report
     double coef_error = (beta_hat - beta_true).norm();
@@ -125,7 +125,7 @@ void demo_ridge_dual() {
 // ============================================================================
 
 void demo_ridge_lambda_sweep() {
-    cdiagnostics::print_section_header("RidgeSolver - Lambda Sweep");
+    cdiagnostics::print_section_header("Ridge - Lambda Sweep");
 
     const Eigen::Index n = 200, p = 40;
     std::cout << "Matrix size : " << n << " x " << p << "\n\n";
@@ -154,7 +154,7 @@ void demo_ridge_lambda_sweep() {
     std::cout << std::string(56, '-') << "\n";
 
     for (double lam : lambdas) {
-        Eigen::VectorXd beta_hat = ridge::RidgeSolver::solve(X, y, lam);
+        Eigen::VectorXd beta_hat = ridge::Ridge::solve(X, y, lam);
         double coef_error = (beta_hat - beta_true).norm();
         double residual   = (y - X * beta_hat).norm();
         std::cout << std::scientific

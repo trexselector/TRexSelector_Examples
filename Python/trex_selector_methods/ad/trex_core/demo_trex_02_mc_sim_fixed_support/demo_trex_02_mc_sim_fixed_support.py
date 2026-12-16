@@ -4,9 +4,9 @@
 #
 # Classical T-Rex selector demo — Monte Carlo simulation with fixed true support.
 # Mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_02_mc_sim_fixed_support.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_02_mc_sim_fixed_support/demo_trex_02_mc_sim_fixed_support.cpp
 # and
-# R/trex_selector_methods/ad/trex_core/demo_trex_02_mc_sim_fixed_support.R
+# R/trex_selector_methods/ad/trex_core/demo_trex_02_mc_sim_fixed_support/demo_trex_02_mc_sim_fixed_support.R
 #
 # Demo content:
 #  - 14 solvers; SNR sweep {0.1, 0.5, 1.0, 2.0, 5.0}.
@@ -72,7 +72,7 @@ def trx_02_mc_sim_fixed_support(num_MC=_NUM_MC, num_workers=_NUM_WORKERS, high_d
         lloop_strategy           = "STANDARD",
         tloop_stagnation_stop    = True,
         tloop_max_stagnant_steps = stagnant_sw,
-        opt_threshold            = 0.75,
+        opt_thresh               = 0.75,
         parallel_rnd_experiments = False,
         use_memory_mapping       = False,
     )

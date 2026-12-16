@@ -11,14 +11,14 @@
  *  Parts 1-2 use the NN DGP, where all p predictors share a banded MA(kappa)
  *  covariance structure (the correctly-specified case for DAMethod::NN).
  *  Part 3 applies the same NN correction to AR(1) data — a deliberate
- *  misspecification stress test (formerly its own demo, 03b).
+ *  misspecification stress test.
  *
  *  Part 1: MC SNR sweep on NN data (n=300, p=1000, kappa=3, rho=0.7;
- *          CappedSpread and Random support; 3 solvers + base T-Rex comparison).
+ *          CappedSpread and Random support; 4 solvers (TLARS, TAFS, TOMP, TLARS_STAG) + base T-Rex comparison).
  *  Part 2: 2D kappa × rho sweep on NN data (n=300, p=1000, SNR=2.0;
- *          all 3 solvers; CappedSpread and Random sub-sections).
+ *          all 4 solvers (TLARS, TAFS, TOMP, TLARS_STAG); CappedSpread and Random sub-sections).
  *  Part 3: 2D SNR × rho sweep on AR(1) data with DA+NN (n=300, p=1000;
- *          all 3 solvers; CappedSpread and Random sub-sections).
+ *          all 4 solvers (TLARS, TAFS, TOMP, TLARS_STAG); CappedSpread and Random sub-sections).
  *
  * Results are saved to simulation_results/ as TXT and CSV files.
  */
@@ -55,8 +55,8 @@ void demo_nn_mc_snr_sweep()
 {
     const std::vector<double> snr_grid = {0.1, 0.2, 0.5, 1.0, 2.0, 5.0};
 
-    TRexDAControlParameter da_ctrl;
-    da_ctrl.method = DAMethod::NN;
+    TRexDAControl da_ctrl;
+    da_ctrl.da_method = DAMethod::NN;
 
     const auto support_fixed = capped_spread_support(mc_s, mc_p, max_gap);
 
@@ -98,7 +98,7 @@ void demo_nn_mc_snr_sweep()
 // ==============================================================================
 //  Part 2: 2D kappa × rho sweep — NN DGP
 //  Fixed: SNR=2.0, amplitude=3.0.
-//  Outer loop: solver (TLARS, TAFS, TOMP).
+//  Outer loop: solver (TLARS, TAFS, TOMP, TLARS_STAG).
 //  Section A: CappedSpread(max_gap=20); Section B: Random (per-trial).
 // ==============================================================================
 
@@ -112,8 +112,8 @@ void demo_nn_mc_kappa_rho_sweep()
     const auto n_k_idx = static_cast<Eigen::Index>(n_kappa);
     const auto n_r_idx = static_cast<Eigen::Index>(n_rho);
 
-    TRexDAControlParameter da_ctrl;
-    da_ctrl.method = DAMethod::NN;
+    TRexDAControl da_ctrl;
+    da_ctrl.da_method = DAMethod::NN;
 
     const auto support_cs = capped_spread_support(mc_s, mc_p, max_gap);
     const auto solvers    = default_solvers("+NN");
@@ -259,7 +259,7 @@ void demo_nn_mc_kappa_rho_sweep()
 //  Uses the AR(1) DGP but keeps DAMethod::NN, exploring whether the
 //  nearest-neighbour aggregation can track the AR(1) correlation structure.
 //  Fixed: amplitude=3.0.
-//  Outer loop: solver (TLARS, TAFS, TOMP).
+//  Outer loop: solver (TLARS, TAFS, TOMP, TLARS_STAG).
 //  Section A: CappedSpread(max_gap=20); Section B: Random (per-trial).
 // ==============================================================================
 
@@ -274,8 +274,8 @@ void demo_nn_ar_mc_snr_rho_sweep()
     const auto n_s_idx = static_cast<Eigen::Index>(n_snr);
     const auto n_r_idx = static_cast<Eigen::Index>(n_rho);
 
-    TRexDAControlParameter da_ctrl;
-    da_ctrl.method = DAMethod::NN;
+    TRexDAControl da_ctrl;
+    da_ctrl.da_method = DAMethod::NN;
 
     const auto support_cs = capped_spread_support(mc_s, mc_p, max_gap);
     const auto solvers    = default_solvers("+NN");

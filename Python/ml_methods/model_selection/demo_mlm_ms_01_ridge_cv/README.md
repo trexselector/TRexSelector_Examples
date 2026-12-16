@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This demo shows `RidgeCV` from `trexselector.ml_methods`, the Python binding of the library's `ridge_cv_svd`.
+This demo shows `RidgeCV` from `trexselector.ml_methods`, the Python binding of the C++ class `RidgeCV` of the library.
 It is the K-fold cross-validation (CV) routine for ridge regression that solves every fold with a singular value
 decomposition (SVD), and it selects the penalty $\lambda$ from the cross-validated prediction error in four synthetic
 Gaussian settings:
@@ -13,8 +13,8 @@ Gaussian settings:
 4. **Memory-mapped dataset**: $n = 5{,}000$, $p = 500$, 10-fold CV, the design matrix stored on disk.
 
 The same workflow is implemented in
-[C++](../../../../cpp/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/) and
-[R](../../../../R/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/).
+[C++](../../../../cpp/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/) and
+[R](../../../../R/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/).
 
 ---
 
@@ -75,7 +75,7 @@ The grid holds 100 values, geometrically spaced from
 $\lambda_{\max} = \max_j \lvert \boldsymbol x_{s,j}^\top \boldsymbol y_c \rvert$, the largest absolute inner
 product between a centered unit-norm column and the centered response, down to $\lambda_{\max}/1{,}000$. Scenario 4
 widens the range to $\lambda_{\max}/100{,}000$. Two checks close every scenario: the ordering
-$\lambda_{\min} \le \lambda_{1\mathrm{se}}$, and the grid-edge check `selection_at_grid_edge()`, which fails
+$\lambda_{\min} \le \lambda_{1\mathrm{se}}$, and the grid-edge check `is_selection_at_grid_edge()`, which fails
 when a pick lands on the first or last grid point. Such a pick is the end of the grid, not a minimum.
 
 A reference value for $\lambda_{\min}$ comes from ridge theory. For an isotropic Gaussian design, the penalty that
@@ -96,7 +96,7 @@ From the repository root, with the repository's virtual environment `.venv` set 
 [`LIBRARY_TARGET.txt`](../../../../LIBRARY_TARGET.txt):
 
 ```bash
-.venv/bin/python Python/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/demo_mlm_ms_01_ridge_cv_svd.py
+.venv/bin/python Python/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/demo_mlm_ms_01_ridge_cv.py
 ```
 
 The demo prints to the console only and takes about 40 seconds. The output below is a run against library b95b984,
@@ -108,7 +108,7 @@ generator (PCG64) via `numpy.random.default_rng`, with the same data seeds as th
 
 ## Console walk-through
 
-The run opens with a banner for the suite and closes with `All ridge_cv_svd demos complete.`, and every scenario
+The run opens with a banner for the suite and closes with `All RidgeCV demos complete.`, and every scenario
 prints its own block. The CV-MSE curve lists every tenth grid point in increasing $\lambda$, followed by the rows of
 the two picks.
 
@@ -227,13 +227,12 @@ Data: n=300, p=1000, folds=5, active coefs=10
 
 ### Scenario 4: Memory-mapped design matrix
 
-The design matrix is written with `numpy_to_memmap()` to a memory-mapped file of
+The design matrix is written with `MemoryMappedMatrix.from_array()` to a memory-mapped file of
 $5{,}000 \cdot 500 \cdot 8 = 20{,}000{,}000$ bytes (19.07 MB in the console's units of $2^{20}$ bytes). The file comes
 from `tempfile.mkstemp()` in the system temporary directory, and the demo prints its path as `<tmp>/` plus the file
-name. After the writer is released, the file is reopened as a `MemoryMappedMatrix`, and its `to_numpy()` view, a
-zero-copy Fortran-ordered `float64` array, goes to `RidgeCV.fit()` without a copy at the interface. The C++ demo
-reopens the file read-only as a `ConstMapType`. The Python zero-copy view requires `AccessMode.ReadWrite`, so the
-demo reopens the file in that mode and only reads from it. The CV routine still gathers every training and test fold
+name. After the writer is closed, the file is reopened read-only with `AccessMode.READ_ONLY`, as in the C++ demo,
+and its `to_numpy()` view, a zero-copy Fortran-ordered `float64` array that is not writable, goes to
+`RidgeCV.fit()` without a copy at the interface. The CV routine still gathers every training and test fold
 into random-access memory (RAM), so the demo is not out-of-core.
 
 With $n = 10p$, the reference value is $\lambda^\ast \approx 500/(4{,}500 \cdot 10) = 0.011$, while the default grid
@@ -293,16 +292,16 @@ Cleaned up mmap file: <tmp>/trex_mlm_demo_ms01_svd_mmap_83vn1k38.bin
 
 ## Technical notes
 
-- `RidgeCV` runs the compiled `ridge_cv_svd`, which uses `Eigen::JacobiSVD` rather than `BDCSVD` for numerical safety
-  under `-O3 -march=native`.
+- `RidgeCV` runs the compiled C++ class of the same name, which uses `Eigen::JacobiSVD` rather than `BDCSVD` for
+  numerical safety under `-O3 -march=native`.
 - The demo calls `RidgeCV().fit(X, y, n_folds=..., n_lambda=100, lambda_ratio=..., seed=...)`. The binding accepts
   only `float64` arrays in Fortran (column-major) order, which `np.asfortranarray()` provides.
 - The grid settings are the `fit()` arguments `n_lambda` (100, the default of the package, the library and the R
   package) and `lambda_ratio` (1,000, Scenario 4: 100,000).
 - The fold permutation takes the data seed of each scenario (`seed=111`, `222`, `333` and `444`), while the C++ demo
   keeps the default fold seed 0. So the Python run differs from the C++ one in the folds as well as in the data.
-- For $p \ge n_{\mathrm{train}}$, `interpolates()` reports that the low end of the grid is an interpolation regime,
-  and together with `selection_at_grid_edge()` it tells whether $\lambda_{\min}$ is a real minimum. The demo prints
+- For $p \ge n_{\mathrm{train}}$, `is_interpolating()` reports that the low end of the grid is an interpolation regime,
+  and together with `is_selection_at_grid_edge()` it tells whether $\lambda_{\min}$ is a real minimum. The demo prints
   only the grid-edge check.
 - The backing file gets the prefix `trex_mlm_demo_ms01_svd_mmap_` and a random suffix from `tempfile.mkstemp()`. It is
   removed in a `finally` block after the view and the map are deleted, while the C++ demo writes to the path in

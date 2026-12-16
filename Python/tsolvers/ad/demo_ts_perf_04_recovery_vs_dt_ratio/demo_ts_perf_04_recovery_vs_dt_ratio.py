@@ -28,21 +28,21 @@ import time
 
 import numpy as np
 
-from trexselector.utils import compute_fdp, compute_tpp
+from trexselector import metrics
 
 _THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 _PARENT_DIR = os.path.dirname(os.path.dirname(_THIS_DIR))  # tsolvers/, the shared helpers
 if _PARENT_DIR not in sys.path:
     sys.path.insert(0, _PARENT_DIR)
 
-from ts_demo_utils import (
+from ts_demo_utils import (  # noqa: E402
     PartSelection,
     display_path,
     output_dir,
     print_section_header,
 )
-from ts_perf_solvers import demo_solvers, file_suffix, selected
-from ts_perf_utils import (
+from ts_perf_solvers import demo_solvers, file_suffix, selected  # noqa: E402
+from ts_perf_utils import (  # noqa: E402
     draw_support,
     parse_positive,
     reader_data,
@@ -76,7 +76,7 @@ def n_for(p, ratio):
 def first_entries_exact(solver, support):
     """True when the first distinct variables entering the path are the support."""
     truth, seen = set(support), set()
-    for step in solver.getActions():
+    for step in solver.get_actions():
         for a in step:
             if a <= 0:
                 continue  # a drop
@@ -100,11 +100,11 @@ def run_problem(n, p, support, seed, specs):
     for spec in specs:
         try:
             solver = spec.make(X, D, y)
-            solver.setTieSeed(seed)
-            solver.executeStep(1, True)
+            solver.set_tie_seed(seed)
+            solver.execute_step(1, True)
             selected = selected_predictors(solver, p)
             outcomes.append((1.0 if first_entries_exact(solver, support) else 0.0,
-                             compute_tpp(selected, support), compute_fdp(selected, support),
+                             metrics.tpp(selected, support), metrics.fdp(selected, support),
                              1.0 if included_dummies(solver, p) > 0 else 0.0, True))
         except (RuntimeError, ValueError):
             outcomes.append((0.0, 0.0, 0.0, 0.0, False))

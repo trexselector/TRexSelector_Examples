@@ -67,7 +67,7 @@ $p = 1{,}000$, hence $\dim = 5$.
 ## Control Parameters
 
 ```text
-solver_name           = <varies>   # TLARS / TOMP / TAFS (outer sweep)
+solver_type           = <varies>   # TLARS / TOMP / TAFS (outer sweep)
 rho_afs               = 0.3        # TAFS regularization (ignored by TLARS/TOMP)
 K                     = 20         # Random experiments per T-loop iteration
 max_dummy_multiplier  = 10         # Upper bound for the adaptive L-loop

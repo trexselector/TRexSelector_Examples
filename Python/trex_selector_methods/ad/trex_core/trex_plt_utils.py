@@ -157,7 +157,7 @@ def read_mc_results(path: Path) -> pd.DataFrame:
     # read numerically -- e.g. demo 04's SKIPL_5p < SKIPL_10p < SKIPL_20p, where
     # a plain string sort would give 10p, 20p, 5p. This ordering flows straight
     # into the legend and the colour assignment. For row sets without embedded
-    # numbers it matches the previous plain alphabetical order.
+    # numbers it equals the plain alphabetical order.
     rank = {
         name: index
         for index, name in enumerate(
@@ -279,8 +279,8 @@ def apply_sweep_xaxis(ax, values: list[float], xscale: str = DEFAULT_XSCALE,
     suites) and ``sqrt`` take their major ticks from the locators rather than
     from the swept values, so labels cannot collide however tightly the grid is
     spaced, and both carry minor ticks with a faint minor x-grid. ``sqrt``
-    stretches the region near zero while keeping 0 on-axis. ``log`` is the
-    logarithmic axis this module used to hard-code, tick-marked at ``ticks``
+    stretches the region near zero while keeping 0 on-axis. ``log`` is a
+    logarithmic axis, tick-marked at ``ticks``
     (the log-spaced subset from choose_ticks()).
 
     ``ticks`` is honoured on the log axis, and on every scale when
@@ -819,7 +819,7 @@ M_FOOT = "Foot_MiB"      # physical footprint after select() (MiB) - the anonymo
 M_PEAKRSS = "PeakRSS_MiB"  # process peak RSS (MiB) - inflated by cold-heap footprint
 M_XY = "X+y_MiB"         # on-disk X/y mmap backing size (MiB)
 M_VOL = "VolGiB"         # per T-iteration volume X + K*L*X at mean L (GiB)
-M_VOL_LEGACY = "DesignGiB"  # older CSVs: logical [X|D] at the dummy cap (GiB)
+M_VOL_LEGACY = "DesignGiB"  # CSVs without VolGiB: logical [X|D] at the dummy cap (GiB)
 M_FDR = "FDR"
 M_TPR = "TPR"
 SCAL_REF_COLOR = "0.35"  # X/y backing-size reference line
@@ -927,7 +927,7 @@ def plot_scalability_dashboard(
     from matplotlib.lines import Line2D
 
     w = scal_pivot(df)
-    # Runtime line: the mean select() time (older CSVs only carry the median)
+    # Runtime line: the mean select() time, the median where a CSV has no mean
     m_sel = M_SELMEAN if M_SELMEAN in w.columns else M_SELMED
     # Large-p points at an (n, p) of the base block (the cap comparison) get
     # their own markers, all other points join the lines
@@ -1315,7 +1315,7 @@ def parse_args() -> argparse.Namespace:
             "file that needs internet to render (implies --plotly)."
         ),
     )
-    # Former switch from the time the HTML was written by default; now a no-op.
+    # Accepted and ignored: the HTML is written only with --plotly or --plotly-cdn.
     parser.add_argument("--no-plotly", action="store_true", help=argparse.SUPPRESS)
     return parser.parse_args()
 

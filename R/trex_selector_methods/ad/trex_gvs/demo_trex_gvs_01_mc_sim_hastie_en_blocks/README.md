@@ -13,7 +13,7 @@ For details on grouped variable selection and false discovery rate (FDR) control
 R port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_blocks](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md)
 with the same data-generating process (DGP), control parameters, sweep grids and result-file naming, built on the
-`TRexGVSSelector` class of `TRexSelector`. Indices are 1-based (R convention). The numbers below are this R run's
+`trex_gvs_selector()` of `TRexSelector`. Indices are 1-based (R convention). The numbers below are this R run's
 own results. R draws its own random numbers, so they differ from the C++ and
 [Python](../../../../../Python/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md)
 runs within Monte Carlo (MC) noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference
@@ -74,7 +74,7 @@ squares on the diagonal are the active groups (columns 1–50, 51–100 and 101�
 K = 20                       # Random experiments per T-loop iteration
 tFDR = 0.1                   # Target FDR
 corr_max = 0.98              # HAC cut (Part 4 adds the noise floor and oracle groups)
-hc_linkage = Single          # Single-linkage HAC
+hc_linkage = SINGLE          # Single-linkage HAC
 lambda2_method = CV_1SE_CCD  # Elastic-net penalty selection, EN rows (TENET, TENET_AUG)
 lambda2_method = CV_1SE_IEN_CCD  # IEN rows (TIENET_AUG), Part 2 adds CV_1SE_TIK_SVD
 cv_dfmax_ratio = 1.0         # IEN support cap 1.0 * n_train = 180 > s = 150 (default 0.8 gives 144)
@@ -87,27 +87,23 @@ pair of variables with an absolute correlation above $0.98$, whatever the linkag
 
 ## Selector Setup in R
 
-Each Monte Carlo trial builds the selector through the TRexSelector class interface, here for TENET in Part 1:
+Each Monte Carlo trial builds the selector with `trex_gvs_selector()`, here for TENET in Part 1:
 
 ```r
 library(TRexSelector)
 
-ctrl <- trex_control(
-  solver = "TLARS", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
+ctrl <- trex_gvs_control(
+  tFDR = 0.1, gvs_type = "EN", corr_max = 0.98, hc_linkage = "SINGLE",
+  lambda2_method = "CV_1SE_CCD", cv_seed = trial_seed,
+  solver_type = "TENET", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
   lloop_strategy = "HCONCAT", tloop_stagnation_stop = TRUE,
-  tloop_max_stagnant_steps = 5, use_memory_mapping = FALSE
+  tloop_max_stagnant_steps = 5, use_memory_mapping = FALSE,
+  seed = trial_seed, verbose = FALSE
 )
-sel <- TRexGVSSelector$new(
-  X, y, tFDR = 0.1, seed = trial_seed, verbose = FALSE,
-  gvs_control = trex_gvs_control(
-    gvs_type = "EN", en_solver = "TENET", corr_max = 0.98, hc_linkage = "Single",
-    lambda2_method = "CV_1SE_CCD", cv_seed = trial_seed
-  ),
-  control = ctrl
-)
+sel <- trex_gvs_selector(X, y, ctrl)
 sel$select()
-fdp <- trex_fdp(sel$selected_indices, true_support)
-tpp <- trex_tpp(sel$selected_indices, true_support)
+fdp <- metric_fdp(sel$selected_indices, true_support)
+tpp <- metric_tpp(sel$selected_indices, true_support)
 ```
 
 `.gvs_select()` in [`../../../simulation_utils.R`](../../../simulation_utils.R) builds this selector in every trial
@@ -120,14 +116,13 @@ the cross-validation fold seed are the trial seed, so every cell is reproducible
 
 Three T-Rex+GVS solver variants, set per row of `GVS_METHODS` at the top of the script:
 
-- **TENET** — terminating elastic net pathwise solver (`gvs_type = "EN"`, `en_solver = "TENET"`) derived on the idea
+- **TENET** — terminating elastic net pathwise solver (`gvs_type = "EN"`, `solver_type = "TENET"`) derived on the idea
   of a pathwise solver introduced in [[3]](#references).
 - **TENET_AUG** — terminating elastic net solver based on row-augmented data to solve via a terminating lasso
-  (`gvs_type = "EN"`, `en_solver = "TENET_AUG"`) as proposed in [[1]](#references).
-- **TIENET_AUG** — terminating elastic net solver based on row-augmented data to solve via a terminating lasso the
-  informed elastic net (IEN) proposed in [[2]](#references) (`gvs_type = "IEN"` with the base solver
-  `"TIENET_AUG"`). `en_solver` is not applicable and stays at the library default, which the IEN path ignores. The
-  row sets `lambda2_method = "CV_1SE_IEN_CCD"` and `cv_dfmax_ratio = 1.0` (see [Four Parts](#four-parts)).
+  (`gvs_type = "EN"`, `solver_type = "TENET_AUG"`) as proposed in [[1]](#references).
+-  **TIENET_AUG** — terminating elastic net solver based on row-augmented data to solve via a terminating lasso the
+  informed elastic net (IEN) proposed in [[2]](#references) (`gvs_type = "IEN"`, `solver_type = "TIENET_AUG"`). The row
+  sets `lambda2_method = "CV_1SE_IEN_CCD"` and `cv_dfmax_ratio = 1.0` (see [Four Parts](#four-parts)).
 
 ---
 
@@ -196,19 +191,18 @@ Rscript "$dir/demo_trex_gvs_01_mc_sim_hastie_en_blocks.R" 8    # 8 worker cores
 "$dir/generate_plots.sh"                                       # render the figures below from the saved CSVs
 ```
 
-The environment variable `TREX_GVS_PARTS` selects the parts (default `1234`, and `TREX_GVS_PARTS=4` runs only
-Part 4). Reduce `num_MC` in `CFG` and the sweep grids for a quick preview. Monte Carlo trials run in parallel on a
-parallel socket (PSOCK) cluster of spawned R worker processes
+The environment variable `TREX_GVS_PARTS` selects the parts (default `1234`, and `TREX_GVS_PARTS=4` runs only Part 4).
+For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the methods. Monte Carlo
+trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
 ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
 `TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell is appended to a cache in
 `simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the cache. The
-script also sources [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R),
-[`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R) (2-D sweep driver and result writers),
-[`../../../simulation_utils.R`](../../../simulation_utils.R) (the `.run_mc_hastie()` and `.run_mc_hastie_cut()`
-runners and the `.gvs_select()` adapter) and [`../../../support_generators.R`](../../../support_generators.R).
-Parts 1–3 of the recorded run (library commit `44cf1ab`, 8 workers) took about 3.2 hours, and Part 4 (library commit
-`61fd84c`) took 8 minutes. The TIENET_AUG rows of all four parts come from a rerun of that solver alone on library
-commit `09debc6`, with the same trial seeds.
+script also sources [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R), [`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R)
+(2-D sweep driver and result writers), [`../../../simulation_utils.R`](../../../simulation_utils.R) (the
+`.run_mc_hastie()` and `.run_mc_hastie_cut()` runners and the `.gvs_select()` adapter) and
+[`../../../support_generators.R`](../../../support_generators.R). Parts 1–3 of the recorded run (library commit
+`44cf1ab`, 8 workers) took about 3.2 hours, and Part 4 (library commit `61fd84c`) took 8 minutes. The TIENET_AUG rows of
+all four parts come from a rerun of that solver alone on library commit `09debc6`, with the same trial seeds.
 
 Afterwards, regenerate the figures from the CSV files with [`generate_plots.sh`](generate_plots.sh), which drives the
 suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_utils.R) through `Rscript` (set

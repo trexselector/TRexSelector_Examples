@@ -69,7 +69,7 @@ of neighboring columns, so it leaves every variable in its own cluster. One figu
 K = 20                          # Random experiments per T-loop iteration
 tFDR = 0.1                      # Target FDR
 corr_max = 0.98                 # HAC auto-clustering correlation threshold
-hc_linkage = Single             # Single-linkage HAC
+hc_linkage = SINGLE            # Single-linkage HAC
 lambda2_method = CV_1SE_CCD     # Elastic-net penalty selection, EN rows (TENET, TENET_AUG)
 lambda2_method = CV_1SE_IEN_CCD # IEN rows (TIENET_AUG)
 cv_dfmax_ratio = 1.0            # IEN support cap 1.0 * n_train = 180 (default 0.8 gives 144)
@@ -125,7 +125,8 @@ python demo_trex_gvs_06_mc_sim_ar1_blocks.py 8     # with 8 worker processes
 Monte Carlo trials are parallelized with `ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker processes (default 8,
 and `0` uses every usable core, see `resolve_workers()` in [`../gvs_sim_common.py`](../gvs_sim_common.py)). The
 optional first command-line interface (CLI) argument overrides this count. A full run takes about 2.2 hours on
-8 workers. For a quick smoke test, temporarily reduce `num_MC` and the sweep grids at the top of the script.
+8 workers. For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
+selects the methods.
 
 ---
 

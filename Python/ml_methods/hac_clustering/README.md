@@ -20,8 +20,8 @@ packages have the same demos, the C++ ones at full benchmark size (see
 Cross-language correctness checks against R references live in the library's test suite (`cpp/tests/validation/`), not
 in these examples.
 
-The public entry points are `agglomerative_cluster(X, method, metric, use_mmap)`, which clusters the **rows** of `X` and
-returns a SciPy-style linkage matrix, and `cut_tree(linkage, num_orig_objs, num_clusters)`, together with the
+The public entry points are `agglomerative_cluster(X, method, metric, use_memory_mapping)`, which clusters the **rows**
+of `X` and returns a SciPy-style linkage matrix, and `cut_tree(linkage, n_objects, n_clusters)`, together with the
 `LinkageMethod` and `DistanceMetric` enums.
 
 ---

@@ -30,7 +30,7 @@ and the monotone shrinkage in the ridge demo.
 | **PCA** | [pca/](pca/README.md) | `demo_mlm_pca_01` | Principal component analysis |
 | **SVD** | [svd/](svd/README.md) | `demo_mlm_svd_01` | Singular value decomposition for stable matrix computations |
 | **Ridge Regression** | [ridge_regression/](ridge_regression/README.md) | `demo_mlm_ridge_01` | L2-penalized least-squares regression |
-| **Model Selection** | [model_selection/](model_selection/README.md) | `demo_mlm_ms_01_ridge_cv_svd`, `demo_mlm_ms_02_enet_cv_ccd` | Cross-validation workflows for regularized regression methods |
+| **Model Selection** | [model_selection/](model_selection/README.md) | `demo_mlm_ms_01_ridge_cv`, `demo_mlm_ms_02_elastic_net_cv` | Cross-validation workflows for regularized regression methods |
 | **HAC Clustering** | [hac_clustering/](hac_clustering/README.md) | `demo_mlm_hac_01`, `demo_mlm_hac_02_mmap` | Hierarchical agglomerative clustering, including an out-of-core memory-mapped workflow |
 
 ---

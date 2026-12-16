@@ -5,9 +5,9 @@
 # Classical T-Rex Selector demo — single-run.
 #
 # Mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_01_single_run.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_01_single_run/demo_trex_01_single_run.cpp
 # and
-# R/trex_selector_methods/ad/trex_core/demo_trex_01_single_run.R.
+# R/trex_selector_methods/ad/trex_core/demo_trex_01_single_run/demo_trex_01_single_run.R.
 #
 # Demo content:
 #  - High- and low-dimensional settings (run in that order, as in C++).
@@ -27,7 +27,7 @@ import os
 
 import numpy as np
 
-import trexselector as trex
+import trexselector as tsn
 
 # The shared helper modules live one directory up (the trex_core/ suite
 # root); put that on sys.path before importing them so the demo runs from
@@ -73,7 +73,7 @@ def part_1_single_run():
         K                         = 20,
         max_dummy_multiplier      = 10,
         use_max_T_stop            = True,
-        opt_threshold             = 0.75,
+        opt_thresh                = 0.75,
         lloop_strategy            = "STANDARD",
         tloop_stagnation_stop     = False,
         tloop_max_stagnant_steps  = 5,
@@ -111,14 +111,10 @@ def part_1_single_run():
 
             out("Running T-Rex Selector (TLARS) ...\n\n")
             ctrl = _make_trex_ctrl_from_dict(ctrl_dict)
-            sel  = trex.TRexSelector(
-                np.asfortranarray(dat["X"]),
-                dat["y"],
-                tFDR=tFDR,
-                trex_control=ctrl,
-                seed=trex_seed,
-                verbose=True,
-            )
+            ctrl.tFDR    = tFDR
+            ctrl.seed    = trex_seed
+            ctrl.verbose = True
+            sel  = tsn.TRexSelector(np.asfortranarray(dat["X"]), dat["y"], ctrl)
             sel.select()
 
             print_single_run_result(

@@ -31,14 +31,14 @@ _PARENT_DIR = os.path.dirname(os.path.dirname(_THIS_DIR))  # tsolvers/, the shar
 if _PARENT_DIR not in sys.path:
     sys.path.insert(0, _PARENT_DIR)
 
-from ts_demo_utils import (
+from ts_demo_utils import (  # noqa: E402
     display_path,
     gen_synthetic_data,
     output_dir,
     print_section_header,
 )
-from ts_perf_solvers import demo_solvers, file_suffix
-from ts_perf_utils import (
+from ts_perf_solvers import demo_solvers, file_suffix  # noqa: E402
+from ts_perf_utils import (  # noqa: E402
     draw_support,
     parse_positive,
     run_parallel,
@@ -93,8 +93,8 @@ def run_one(mc):
             for k in range(K):
                 D = D_all[:, k * num_dummies:(k + 1) * num_dummies]  # column block, still Fortran-contiguous
                 solver = spec.make(X, D, y)
-                solver.setTieSeed(seed * K + k)
-                solver.executeStep(T_stop, True)
+                solver.set_tie_seed(seed * K + k)
+                solver.execute_step(T_stop, True)
                 selected = selected_predictors(solver, p)
                 occurrences[selected] += 1
                 included.append(sum(j not in SUPPORT_SET for j in selected))

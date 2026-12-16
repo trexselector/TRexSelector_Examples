@@ -44,7 +44,7 @@ Running with 6 threads
 
 A 100 x 50 matrix is generated in memory, written into a memory-mapped file, and read back. The block extraction
 and the full roundtrip are bit-exact because the mapped file stores the same `double`s, no conversion happens.
-Reopening in `ReadOnly` mode yields a `ConstMapType`, so a write would not even compile. The `✓` line at the end is
+Reopening in `READ_ONLY` mode yields a `ConstMapType`, so a write would not even compile. The `✓` line at the end is
 the RAII guard deleting the backing file after the map is released.
 
 ```text
@@ -129,7 +129,7 @@ results regardless of OpenMP thread scheduling order.
 
 `operator()(row, col)` gives scalar reads and writes on the mapped file, including compound assignment. The last
 two steps are the guard rails. An index past the last row throws `std::out_of_range` with the offending element
-and the matrix shape, and a write on a matrix opened in `ReadOnly` mode throws `std::runtime_error`. Both are
+and the matrix shape, and a write on a matrix opened in `READ_ONLY` mode throws `std::logic_error`. Both are
 caught and printed, and the demo continues.
 
 ```text

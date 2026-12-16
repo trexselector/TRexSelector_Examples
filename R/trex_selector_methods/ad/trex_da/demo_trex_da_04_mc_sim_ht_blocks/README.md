@@ -48,25 +48,22 @@ for the full penalty formula). The **linkage method** sets the between-cluster d
 the unweighted pair group method with arithmetic mean (UPGMA). Because heavy-tailed data make the sample correlations
 that drive HAC noisier, every sweep is run once per linkage and Part 6 probes linkage directly.
 
-Each Monte Carlo trial builds the selector through the TRexSelector class interface, here for TOMP at Average
-linkage:
+Each Monte Carlo trial builds the selector with `trex_da_selector()`, here for TOMP at Average linkage:
 
 ```r
 library(TRexSelector)
 
-ctrl <- trex_control(
-  solver = "TOMP", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
+ctrl <- trex_da_control(
+  tFDR = 0.2, da_method = "BT", hc_linkage = "Average",
+  solver_type = "TOMP", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
   lloop_strategy = "STANDARD", tloop_stagnation_stop = TRUE,
-  tloop_max_stagnant_steps = 7, rho_afs = 0, exch_tie_alpha = 0.25
+  tloop_max_stagnant_steps = 7, rho_afs = 0, exch_tie_alpha = 0.25,
+  seed = -1L, verbose = FALSE
 )
-sel <- TRexDASelector$new(
-  X, y, tFDR = 0.2, seed = -1L, verbose = FALSE,
-  da_control = trex_da_control(da_method = "BT", hc_linkage = "Average"),
-  control = ctrl
-)
+sel <- trex_da_selector(X, y, ctrl)
 sel$select()
-fdp <- trex_fdp(sel$selected_indices, true_support)
-tpp <- trex_tpp(sel$selected_indices, true_support)
+fdp <- metric_fdp(sel$selected_indices, true_support)
+tpp <- metric_tpp(sel$selected_indices, true_support)
 ```
 
 `default_solvers("+BT")` in [`../da_sim_common.R`](../da_sim_common.R) sets the per-solver fields. TLARS runs
@@ -350,10 +347,5 @@ figures draw TLARS_STAG dashed in the TLARS colour.
 
 ## References
 
-- R legacy simulation (Gaussian block baseline this demo extends with heavy tails):
-  `TRex Legacy CRAN Simulations/trex_da/simulation_results/Results_trex_da_05_bt_ar1_block_sweeps.md`.
-- R legacy simulation for the white-padded block variant (extended with heavy tails in
-  [Demo 05](../demo_trex_da_05_mc_sim_ht_blocks_plus_white/README.md)):
-  `.../Results_trex_da_06_bt_ar1_pwhiteblock_sweeps.md`.
 - Machkour, J., Muma, M., & Palomar, D. P., "The Terminating-Random Experiments Selector: Fast
   High-Dimensional Variable Selection with False Discovery Rate Control," 2024.

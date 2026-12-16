@@ -11,8 +11,7 @@
 #
 # One part:
 #   sim_neg_traps_part1() — 2-D SNR x rho grid, sd_x = sqrt((1 - rho)/rho)
-#   (subsumes the former 1-D SNR and rho sweeps as its rho = 0.99 column and
-#    SNR = 2 row)
+#   (its rho = 0.99 column and SNR = 2 row are the 1-D SNR and rho slices)
 #
 # DGP: active group (0-99) + Trap1 (100-199) + noise (200-299) +
 #      Trap2 (300-359) + noise (360+); s = 100.
@@ -76,7 +75,7 @@ def sim_neg_traps_part1(cfg, tag):
           f"  tFDR={fmt_num(cfg['tFDR'])}  K={cfg['K']}"
           f"  corr_max={fmt_num(cfg['corr_max'])}\n"
           "  methods: TENET / TENET_AUG / TIENET_AUG"
-          "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=Single\n"
+          "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=SINGLE\n"
           "  snr_grid: {" + ", ".join(fmt_num(s) for s in snr_grid_2d) + "}\n"
           "  rho_grid: {" + ", ".join(fmt_num(r) for r in rho_grid_2d) + "}")
 

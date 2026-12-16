@@ -67,21 +67,18 @@ permuted per experiment) and **storage** (*stored* vs seed-derived *on-demand*):
 6. **SKIPL_5p / SKIPL_10p / SKIPL_20p** — skip the L-loop entirely and use the
    fixed $L = \text{max\_dummy\_multiplier} \in \lbrace5, 10, 20\rbrace \times p$.
 
-(The former `DIRECT` / `PERMUTATION_DIRECT` names were renamed to `SEEDED` /
-`PERMUTATION_SEEDED`, and the old names are no longer accepted by the binding.)
-
 ---
 
 ## Control Parameters
 
 ```text
-solver_name           = <varies>   # TLARS / TOMP / TAFS / TLARS_STAG (outer sweep)
+solver_type           = <varies>   # TLARS / TOMP / TAFS / TLARS_STAG (outer sweep)
 rho_afs               = 0.3        # TAFS regularization (ignored by TLARS/TOMP)
 tloop_stagnation_stop = None       # AUTO: off for TLARS, on for TOMP/TAFS, True for TLARS_STAG
 K                     = 20         # Random experiments per T-loop iteration
 max_dummy_multiplier  = <varies>   # 10 for adaptive; 5 / 10 / 20 for SKIPL
 use_max_T_stop        = True       # Cap T <= ceil(n/2)
-dummy_distribution    = Normal     # Dummy predictors drawn from N(0,1)
+dummy_distribution    = normal()   # Dummy predictors drawn from N(0,1)
 lloop_strategy        = <varies>   # Inner sweep across the 6 strategy types (8 rows)
 tFDR                  = 0.1        # Target FDR control level
 ```

@@ -6,9 +6,10 @@
 # base solvers (TLARS, TOMP, TAFS), with the STANDARD L-loop strategy fixed.
 #
 # Mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions/
+#     demo_trex_05_mc_sim_dummy_distributions.cpp
 # and
-# R/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions.R
+# R/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions/demo_trex_05_mc_sim_dummy_distributions.R
 #
 # Base solvers compared (one result file pair per solver):
 #   TLARS — equiangular LARS path (stagnation stop AUTO-resolves to disabled).
@@ -45,8 +46,7 @@
 #
 #  Scenario:
 #  High-dimensional (n = 300, p = 1000, s = 10).
-#  SNR sweep: {0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0}  (7 values, mirrors the
-#  current C++ grid and its committed results).
+#  SNR sweep: {0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0}  (7 values, as the C++ demo).
 #
 #  Two support scenarios:
 #    random support — redrawn per trial;
@@ -90,18 +90,18 @@ def _dist(name, dist_type, **params):
     return dict(name=name, spec=dict(type=dist_type, **params))
 
 DISTRIBUTIONS = [
-    _dist("Normal",         "Normal"),
-    _dist("Uniform",        "Uniform"),
-    _dist("Rademacher",     "Rademacher"),
-    _dist("StudentT_df3",   "StudentT", df=3.0),
-    _dist("StudentT_df5",   "StudentT", df=5.0),
-    _dist("Laplace",        "Laplace"),
-    _dist("Gumbel",         "Gumbel"),
-    _dist("Triangle",       "Triangle"),
-    _dist("Logistic",       "Logistic"),
-    _dist("Mammen",         "Mammen"),
-    _dist("SparseRad_s0.1", "ConstrainedSparseRademacher", s=0.1),
-    _dist("UnifSphere_d5",  "UniformSphere", dim=5),
+    _dist("Normal",         "NORMAL"),
+    _dist("Uniform",        "UNIFORM"),
+    _dist("Rademacher",     "RADEMACHER"),
+    _dist("StudentT_df3",   "STUDENT_T", df=3.0),
+    _dist("StudentT_df5",   "STUDENT_T", df=5.0),
+    _dist("Laplace",        "LAPLACE"),
+    _dist("Gumbel",         "GUMBEL"),
+    _dist("Triangle",       "TRIANGLE"),
+    _dist("Logistic",       "LOGISTIC"),
+    _dist("Mammen",         "MAMMEN"),
+    _dist("SparseRad_s0.1", "CONSTRAINED_SPARSE_RADEMACHER", s=0.1),
+    _dist("UnifSphere_d5",  "UNIFORM_SPHERE", dim=5),
 ]
 
 # Base solvers for the outer sweep (rho_afs only meaningful for TAFS)
@@ -123,7 +123,7 @@ def trx_05_dummy_distributions(num_MC=_NUM_MC, num_workers=_NUM_WORKERS,
     p = 1000
     s = 10
     tFDR       = 0.1
-    snr_values = [0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0]  # mirrors current C++ grid
+    snr_values = [0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0]  # as the C++ grid
 
     support_label = "block" if block_support else "random"
     print(f"\n{'=' * 70}")
@@ -162,7 +162,7 @@ def trx_05_dummy_distributions(num_MC=_NUM_MC, num_workers=_NUM_WORKERS,
                 K                        = 20,
                 max_dummy_multiplier     = 10,
                 use_max_T_stop           = True,
-                opt_threshold            = 0.75,
+                opt_thresh               = 0.75,
                 lloop_strategy           = "STANDARD",
                 dummy_distribution       = dist["spec"],
                 tloop_stagnation_stop    = None,    # AUTO (C++ nullopt)

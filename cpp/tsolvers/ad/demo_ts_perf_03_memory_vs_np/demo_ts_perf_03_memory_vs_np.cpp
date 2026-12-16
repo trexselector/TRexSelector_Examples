@@ -10,11 +10,11 @@
  *          coefficients equal to 3 on a fixed random support, noise sigma
  *          about 1, T = 10. Per run and n the data are drawn and scaled once,
  *          and every solver runs on them as a precentered reader. The solver
- *          memory is the library's memory report memoryBytes() after T = 10,
- *          the heap bytes the solver holds without the borrowed X and D. Unlike
- *          the peak resident set of a forked child, the report is portable (no
- *          fork, no getrusage()) and deterministic for given data, so the runs
- *          share OpenMP threads with single-threaded solvers.
+ *          memory is the library's memory report get_memory_bytes() after T = 10,
+ *          the heap bytes the solver holds without the borrowed X and D. The
+ *          report is portable (no child process, no getrusage()) and
+ *          deterministic for given data, so the runs share OpenMP threads with
+ *          single-threaded solvers.
  *
  *          Usage: demo_ts_perf_03_memory_vs_np [num_MC] [threads]   (default 500, 6)
  */
@@ -96,7 +96,7 @@ std::vector<std::size_t> draw_support() {
 
 /** @brief Memory report and steps of one solver on the data of one run and n. */
 struct Record {
-    double solver_mib = 0.0;  ///< memoryBytes() after T_stop, in MiB.
+    double solver_mib = 0.0;  ///< get_memory_bytes() after T_stop, in MiB.
     double steps = 0.0;       ///< Steps to T_stop.
     bool ok = false;          ///< True when the solver finished.
 };
@@ -121,7 +121,7 @@ int main(int argc, char** argv) {
         omp_set_num_threads(threads);
         omp_utils::set_num_threads(threads);
         omp_set_max_active_levels(1);
-        trex::utils::logging::setWarningsEnabled(false);
+        trex::utils::logging::set_warnings_enabled(false);
 
         const auto support = draw_support();
         const std::vector<double> coefs(num_active, beta_active);
@@ -131,7 +131,7 @@ int main(int argc, char** argv) {
         std::cout << "p = " << p << ", L = p, n in {50, 100, 200, 500, 1000, 2000}, T = " << T_stop
                   << ", true coefficients: " << num_active << " x " << beta_active << ", SNR = " << snr << "\n";
         std::cout << "Solver memory: held heap bytes after T = " << T_stop
-                  << " (memoryBytes; X, D borrowed, not counted)\n";
+                  << " (get_memory_bytes; X, D borrowed, not counted)\n";
         std::cout << S << " solvers, " << num_MC << " runs on " << threads << " threads\n\n";
 
         // records[(s * K + k) * num_MC + mc]; every run writes its own entries
@@ -146,11 +146,11 @@ int main(int argc, char** argv) {
                 datagen::SyntheticData data(
                     static_cast<Eigen::Index>(n), static_cast<Eigen::Index>(p), static_cast<Eigen::Index>(num_dummies),
                     support, coefs, snr, /*seed=*/data_seed_offset + static_cast<int>(mc), /*X_seed=*/-1,
-                    /*dummy_seed=*/-1, datagen::predictor_policy::Normal(), datagen::dummygen::Distribution::Normal(),
-                    datagen::noisegen::noise_policy::Normal());
-                Eigen::Map<Eigen::MatrixXd> X_map(data.getX().data(), data.rows(), data.cols());
-                Eigen::Map<Eigen::MatrixXd> D_map(data.getD().data(), data.rows(), data.num_dummies());
-                Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(), data.rows());
+                    /*dummy_seed=*/-1, datagen::predictor_policy::Normal(),
+                    datagen::dummygen::DummyDistribution::normal(), datagen::noisegen::noise_policy::Normal());
+                Eigen::Map<Eigen::MatrixXd> X_map(data.get_X().data(), data.rows(), data.cols());
+                Eigen::Map<Eigen::MatrixXd> D_map(data.get_D().data(), data.rows(), data.num_dummies());
+                Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(), data.rows());
 
                 // Center and scale once in front; the solvers are precentered readers
                 scaler::LpNormScaler scaler_X(scaler::LpNormScaler::NormType::L2, true);
@@ -164,10 +164,10 @@ int main(int argc, char** argv) {
                     try {
                         auto solver = solvers[s].make(X_map, D_map, y_map);
                         // Seed the tie-break engine per run (default: random_device, not reproducible)
-                        solver->setTieSeed(static_cast<std::uint32_t>(data_seed_offset + mc));
-                        solver->executeStep(T_stop, /*early_stop=*/true);
-                        r.solver_mib = static_cast<double>(solver->memoryBytes()) / bytes_per_mib;
-                        r.steps = static_cast<double>(solver->getNumSteps());
+                        solver->set_tie_seed(static_cast<std::uint32_t>(data_seed_offset + mc));
+                        solver->execute_step(T_stop, /*early_stop=*/true);
+                        r.solver_mib = static_cast<double>(solver->get_memory_bytes()) / bytes_per_mib;
+                        r.steps = static_cast<double>(solver->get_num_steps());
                         r.ok = true;
                     } catch (const std::exception&) {
                         r = Record{};

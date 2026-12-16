@@ -44,9 +44,8 @@ Unlike Demo 06, the sweep parameter here is `ar_coef` (shared by the AR(1) and A
  the MA(3) block has no AR component at all, so it does not respond to the sweep.
 
 The two AR coefficients of the ARMA(2,1) block keep a ratio of 5 to 1 and sum to `ar_coef`, so the block is stationary
-for every `ar_coef` in $(0, 1)$. The former $\phi = (\texttt{ar\_coef}, \texttt{ar\_coef}/5)$ summed to
-$1.2 \cdot \texttt{ar\_coef}$ and turned the block explosive for `ar_coef` $\ge 5/6$, so at $0.9$ and $0.95$ its
-columns were nearly collinear.
+for every `ar_coef` in $(0, 1)$. AR coefficients that sum to more than 1 turn the recursion explosive, and
+standardization does not repair that.
 
 ---
 
@@ -56,7 +55,7 @@ columns were nearly collinear.
 K = 20                          # Random experiments per T-loop iteration
 tFDR = 0.1                      # Target FDR
 corr_max = 0.98                 # HAC auto-clustering correlation threshold
-hc_linkage = Single             # Single-linkage HAC
+hc_linkage = SINGLE             # Single-linkage HAC
 lambda2_method = CV_1SE_CCD     # Elastic-net penalty selection, EN rows (TENET, TENET_AUG)
 lambda2_method = CV_1SE_IEN_CCD # IEN rows (TIENET_AUG)
 cv_dfmax_ratio = 1.0            # IEN support cap 1.0 * n_train = 180 (default 0.8 gives 144)
@@ -104,6 +103,8 @@ produced by `./generate_plots.sh`.
 ./build/release/bin/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_07_mc_sim_arma_blocks/demo_trex_gvs_07_mc_sim_arma_blocks
 ./generate_plots.sh   # render the figure below from the saved CSV
 ```
+
+For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the methods.
 
 ---
 

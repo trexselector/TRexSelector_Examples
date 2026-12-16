@@ -16,9 +16,9 @@ with ten active coefficients, and report the CV-optimal penalty $\lambda_{\min}$
 regularized one-standard-error pick $\lambda_{1\mathrm{se}}$.
 
 The folder has two demos, each in its own subfolder with the script and a README that walks through the console
-output. `demo_mlm_ms_01_ridge_cv_svd/` runs ridge CV with `MLRidgeCV`, which takes a singular value decomposition
+output. `demo_mlm_ms_01_ridge_cv/` runs ridge CV with `MLRidgeCV`, which takes a singular value decomposition
 (SVD) per fold, from $n > p$ to $p \gg n$ and on a memory-mapped design matrix. In contrast,
-`demo_mlm_ms_02_enet_cv_ccd/` fits elastic-net paths with `MLElasticNet` by cyclic coordinate descent (CCD) and
+`demo_mlm_ms_02_elastic_net_cv/` fits elastic-net paths with `MLElasticNet` by cyclic coordinate descent (CCD) and
 selects $\lambda$ with `MLElasticNetCV` for ridge, elastic net and lasso, including the ridge conversion used by GVS.
 Both print to the console only and finish in under a minute. The C++ and Python examples have the same demos (see
 [cpp/ml_methods/model_selection/](../../../cpp/ml_methods/model_selection/README.md) and
@@ -30,8 +30,8 @@ Both print to the console only and finish in under a minute. The C++ and Python 
 
 | Folder | Purpose |
 | ------ | ------- |
-| [`demo_mlm_ms_01_ridge_cv_svd/`](demo_mlm_ms_01_ridge_cv_svd/) | Ridge K-fold CV with `MLRidgeCV` (JacobiSVD per fold) in four regimes, including a memory-mapped design matrix and a grid-edge check |
-| [`demo_mlm_ms_02_enet_cv_ccd/`](demo_mlm_ms_02_enet_cv_ccd/) | Elastic-net paths with `MLElasticNet` and K-fold CV with `MLElasticNetCV` for ridge, elastic net and lasso, with the TRexGVS ridge conversion |
+| [`demo_mlm_ms_01_ridge_cv/`](demo_mlm_ms_01_ridge_cv/) | Ridge K-fold CV with `MLRidgeCV` (JacobiSVD per fold) in four regimes, including a memory-mapped design matrix and a grid-edge check |
+| [`demo_mlm_ms_02_elastic_net_cv/`](demo_mlm_ms_02_elastic_net_cv/) | Elastic-net paths with `MLElasticNet` and K-fold CV with `MLElasticNetCV` for ridge, elastic net and lasso, with the TRexGVS ridge conversion |
 
 ---
 
@@ -41,12 +41,12 @@ From the repository root, with the TRexSelector R package installed as described
 [`LIBRARY_TARGET.txt`](../../../LIBRARY_TARGET.txt):
 
 ```bash
-Rscript R/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/demo_mlm_ms_01_ridge_cv_svd.R
-Rscript R/ml_methods/model_selection/demo_mlm_ms_02_enet_cv_ccd/demo_mlm_ms_02_enet_cv_ccd.R
+Rscript R/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/demo_mlm_ms_01_ridge_cv.R
+Rscript R/ml_methods/model_selection/demo_mlm_ms_02_elastic_net_cv/demo_mlm_ms_02_elastic_net_cv.R
 ```
 
 The classes take ordinary numeric R matrices, which are column-major like the library's Eigen matrices, so no
-conversion is needed. Grid indices such as `$index_min()` are 1-based, the R convention, while the C++ and Python
+conversion is needed. Grid indices such as `$get_index_min()` are 1-based, the R convention, while the C++ and Python
 accessors are 0-based. Both scripts assert their invariants with `stopifnot()`, so a violated one stops the script. The
 data seeds match the C++ demos, but R's Mersenne-Twister generator draws other numbers than `std::mt19937`, so the
 results agree with C++ qualitatively, not bitwise.

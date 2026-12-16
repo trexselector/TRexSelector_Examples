@@ -72,7 +72,7 @@ Note that Screen-TRex has **no target-FDR parameter**, because unlike the classi
 
 ## Methods Compared
 
-Three T-Rex solver backends [[1]](#references), all driving `ScreenTRexMethod::TREX`:
+Three T-Rex solver backends [[1]](#references), all driving `ScreeningMethod::TREX`:
 
 - **TLARS** — terminating LARS, the default backend, which follows the least-angle regression path until the
    dummy-based stopping criterion fires.

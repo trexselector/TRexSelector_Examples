@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This demo shows `ridge_cv_svd`, the K-fold cross-validation (CV) routine for ridge regression that solves every fold
+This demo shows `RidgeCV`, the K-fold cross-validation (CV) routine for ridge regression that solves every fold
 with a singular value decomposition (SVD). It selects the penalty $\lambda$ from the cross-validated prediction error
 in four synthetic Gaussian settings:
 
@@ -12,8 +12,8 @@ in four synthetic Gaussian settings:
 4. **Memory-mapped dataset**: $n = 5{,}000$, $p = 500$, 10-fold CV, the design matrix stored on disk.
 
 The same workflow is implemented in
-[Python](../../../../Python/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/) and
-[R](../../../../R/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/).
+[Python](../../../../Python/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/) and
+[R](../../../../R/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/).
 
 ---
 
@@ -56,7 +56,7 @@ For a given penalty parameter $\lambda$, ridge regression estimates the coeffici
 .
 ```
 
-`ridge_cv_svd` centers every training fold and scales its columns to unit $\ell_2$-norm before the solve, so
+`RidgeCV` centers every training fold and scales its columns to unit $\ell_2$-norm before the solve, so
 $\lambda$ lives on that unit-norm scale. The fold solve uses `Eigen::JacobiSVD`.
 
 ---
@@ -74,8 +74,8 @@ The grid holds 100 values, geometrically spaced from
 $\lambda_{\max} = \max_j \lvert \boldsymbol x_{s,j}^\top \boldsymbol y_c \rvert$, the largest absolute inner
 product between a centered unit-norm column and the centered response, down to $\lambda_{\max}/1{,}000$. Scenario 4
 widens the range to $\lambda_{\max}/100{,}000$. Two checks close every scenario: the ordering
-$\lambda_{\min} \le \lambda_{1\mathrm{se}}$, and the library's grid-edge check `selection_at_grid_edge()`, which fails
-when a pick lands on the first or last grid point. Such a pick is the end of the grid, not a minimum.
+$\lambda_{\min} \le \lambda_{1\mathrm{se}}$, and the library's grid-edge check `is_selection_at_grid_edge()`, which
+fails when a pick lands on the first or last grid point. Such a pick is the end of the grid, not a minimum.
 
 A reference value for $\lambda_{\min}$ comes from ridge theory. For an isotropic Gaussian design, the penalty that
 minimizes the prediction error is about
@@ -94,11 +94,11 @@ CV picks with it.
 From the repository root, after `cmake --preset release && cmake --build --preset release-build` in `cpp/`:
 
 ```bash
-cpp/build/release/bin/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/demo_mlm_ms_01_ridge_cv_svd
+cpp/build/release/bin/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/demo_mlm_ms_01_ridge_cv
 ```
 
-The demo prints to the console only. The output below is a run against library 44cf1ab on an Apple Silicon machine (the
-earlier run against 8ad3376 printed the same lines), and it takes about 40 s on a single core. The data come from
+The demo prints to the console only. The output below is a run against library 44cf1ab on an Apple Silicon machine,
+and it takes about 40 s on a single core. The data come from
 `std::mt19937` and `std::normal_distribution`. The latter is implementation-defined, so another standard library
 (libstdc++ on Linux, for example) may draw different data and print different numbers.
 
@@ -233,7 +233,7 @@ ordinary least squares (OLS), which is already close to the noise floor $\sigma^
 ============================================================
 Demo MS-01 | ridge_cv_svd | Memory-Mapped Dataset (n=5000, p=500, 10-fold)
 ============================================================
-Writing X to mmap file: .../cpp/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/trex_mlm_demo_ms01_svd_mmap.bin
+Writing X to mmap file: .../cpp/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/trex_mlm_demo_ms01_svd_mmap.bin
   File size: 19.07 MB
   Active coefs: 10
 
@@ -260,7 +260,7 @@ Re-opening mmap read-only and fitting ridge_cv_svd (10-fold)...
   Ordering check (lambda.min <= lambda.1se): PASS
   Grid-edge check (both picks inside the grid): PASS
 
-Cleaned up mmap file: .../cpp/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/trex_mlm_demo_ms01_svd_mmap.bin
+Cleaned up mmap file: .../cpp/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/trex_mlm_demo_ms01_svd_mmap.bin
 ```
 
 ---
@@ -278,10 +278,10 @@ Cleaned up mmap file: .../cpp/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv
 
 ## Technical notes
 
-- `ridge_cv_svd` uses `Eigen::JacobiSVD` rather than `BDCSVD` for numerical safety under `-O3 -march=native`.
+- `RidgeCV` uses `Eigen::JacobiSVD` rather than `BDCSVD` for numerical safety under `-O3 -march=native`.
 - The grid settings are the `fit()` arguments `n_lambda` (100, the default of the library, the R package and the
   Python package) and `lambda_ratio` (1,000, Scenario 4: 100,000). The fold permutation uses the default seed 0.
-- For $p \ge n_{\mathrm{train}}$, `interpolates()` reports that the low end of the grid is an interpolation regime,
-  and together with `selection_at_grid_edge()` it tells whether $\lambda_{\min}$ is a real minimum.
+- For $p \ge n_{\mathrm{train}}$, `is_interpolating()` reports that the low end of the grid is an interpolation regime,
+  and together with `is_selection_at_grid_edge()` it tells whether $\lambda_{\min}$ is a real minimum.
 - The backing file path is injected through `TREX_DEMO_MMAP_PATH` when the build defines it, with a file name in the
   working directory as the fallback. The file is removed at the end of Scenario 4.

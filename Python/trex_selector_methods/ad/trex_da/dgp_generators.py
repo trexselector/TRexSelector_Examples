@@ -19,10 +19,6 @@
 #   dgp_groups_toeplitz_leaf   (dgp_groups_toeplitz_leaf) — Demo 06
 #   dgp_nn_snr                 (dgp_nn)                 — Demo 07
 #   dgp_equi_snr               (dgp_equi)               — Demo 08
-#
-# The generators no longer used by the reworked suite (the two-level factor
-# model dgp_bt_snr) are archived in
-# ~/Documents/C++/TRex_Research/examples_python_rework_2026-07/trex_da/.
 # ==============================================================================
 
 import numpy as np

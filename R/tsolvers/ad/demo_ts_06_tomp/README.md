@@ -3,8 +3,8 @@
 ## Purpose
 
 This demo runs the terminating orthogonal matching pursuit (T-OMP) solver of the TRexSelector R package on its own,
-outside the Terminating-Random Experiments (T-Rex) selector, through the R6 class `TOMP_Solver`. It mirrors the [C++
-demo](../../../../cpp/tsolvers/ad/demo_ts_06_tomp/README.md) and the [Python
+outside the Terminating-Random Experiments (T-Rex) selector, through `tsolver_omp()`, which constructs an object of the
+R6 class `TSolverOMP`. It mirrors the [C++ demo](../../../../cpp/tsolvers/ad/demo_ts_06_tomp/README.md) and the [Python
 demo](../../../../Python/tsolvers/ad/demo_ts_06_tomp/README.md) part by part, with the same settings, seed values and
 console format, while R's Mersenne-Twister draws the data and all indices are 1-based, so the numbers differ from the
 other two runs. Orthogonal matching pursuit adds the variable with the largest absolute correlation with the residual
@@ -15,7 +15,7 @@ The demo has five parts:
 1. early stopping with internal normalization, for $p > n$ and $n > p$,
 2. the same data normalized outside the solver,
 3. a checkpoint saved to disk, reloaded and continued,
-4. the predictor matrix memory-mapped from disk,
+4. the predictor and dummy matrices memory-mapped from disk,
 5. terminated solution paths of one warm-started object, drawn as a figure.
 
 ---
@@ -31,7 +31,7 @@ A terminating solver does not compute the whole path. It stops once $T$ dummies 
 Part 1 of the demo calls
 
 ```r
-solver <- TOMP_Solver$new(
+solver <- tsolver_omp(
   dat$X, dat$D, dat$y,
   options = tsolver_options(normalize = TRUE, intercept = TRUE, verbose = TRUE)
 )
@@ -45,7 +45,7 @@ continues the stored path, which Part 5 uses for the warm start.
 
 ## Running the demo
 
-From the repository root, with the TRexSelector R package 2.0.0 installed from library commit b95b984:
+From the repository root, with the TRexSelector R package 2.1.0 installed:
 
 ```bash
 Rscript R/tsolvers/ad/demo_ts_06_tomp/demo_ts_06_tomp.R        # Parts 1-5
@@ -180,7 +180,7 @@ The step limit `Max steps` is $8 \min(n - 1, p + L)$, because the intercept take
 ### Part 2: external normalization
 
 Part 2 uses the same data but centers and scales $\mathbf{X}$ and $\mathbf{D}$ outside the solver with
-`MLLpNormScaler$new(norm_type = 2, center = TRUE)` (unit $L_2$ norm), through `$fit()` and `$transform_inplace()`, and
+`ml_lp_norm_scaler(norm_type = "L2", center = TRUE)` (unit $L_2$ norm), through `$fit()` and `$transform_inplace()`, and
 centers $\mathbf{y}$. T-OMP then runs without its own normalization and intercept
 (`normalize = FALSE, intercept = FALSE`). The part starts with the case $n > p$.
 
@@ -231,9 +231,9 @@ Part 3 uses a small problem with $n = 100$, $p = 50$, $L = 50$ and the three tru
 variables 11, 26 and 41 (the C++ variables 10, 25 and 40). It scales $\mathbf{X}$ and $\mathbf{D}$ once in front with
 `MLLpNormScaler$fit_transform_inplace()` and centers $\mathbf{y}$, and three readers map the same R matrices without
 copies. A reference solver runs to $T = 15$. A second solver runs to $T = 7$ and writes its state with `$save()` to
-`tomp_checkpoint.bin`. A third one is constructed with `$new()` on the same matrices, loads that file with `$load()` and
-continues to $T = 15$. The R binding loads into an existing solver, while the C++ demo uses the static factory
-`load(filename, X, D)`. At the end the scalers give the data back with `$inverse_transform_inplace()`.
+`tomp_checkpoint.bin`. A third one is constructed with `tsolver_omp()` on the same matrices, loads that file with
+`$load()` and continues to $T = 15$. The R binding loads into an existing solver, while the C++ demo uses the static
+factory `load(filename, X, D)`. At the end the scalers give the data back with `$inverse_transform_inplace()`.
 
 ```text
 ============================================================
@@ -272,12 +272,12 @@ library.
 
 ### Part 4: memory-mapped data
 
-Part 4 draws the $p > n$ data of Part 1 again ($n = 1{,}000$, $p = 5{,}000$, $L = 50{,}000$), writes $\mathbf{X}$ with
-`mem_matrix_from()` to the file `demo_tomp_X.bin` next to the script, 40 MB of doubles, and drops its in-memory copy.
-T-OMP then runs as a writer on the returned `mmap_matrix` to $T = 10$, so it centers and scales the mapped file in
-place. $\mathbf{D}$ (400 MB) and $\mathbf{y}$ stay in R memory, because the R binding accepts a memory-mapped
-$\mathbf{X}$ only. The C++ demo maps all three and generates $p = 500{,}000$ directly on disk, about 44 GB, while the R
-port keeps the size of Part 1.
+Part 4 draws the $p > n$ data of Part 1 again ($n = 1{,}000$, $p = 5{,}000$, $L = 50{,}000$), writes $\mathbf{X}$ and
+$\mathbf{D}$ with `mem_matrix_from()` to the files `demo_tomp_X.bin` and `demo_tomp_D.bin` next to the script, 40 MB and
+400 MB of doubles, and drops the in-memory copies. T-OMP then runs as a writer on the returned `mmap_matrix` handles to
+$T = 10$, so it centers and scales the mapped files in place. $\mathbf{y}$ stays in R memory, because the R binding
+takes the response as a numeric vector. The C++ demo maps all three and generates $p = 500{,}000$ directly on disk,
+about 44 GB, while the R port keeps the size of Part 1.
 
 ```text
 ============================================================
@@ -381,8 +381,8 @@ that enters at each step, with D for a dummy.
 
 - Part 3 writes the checkpoint `tomp_checkpoint.bin` next to the script, under a path relative to the working directory,
   and removes it after the comparison.
-- Part 4 writes $\mathbf{X}$ into the temporary file `demo_tomp_X.bin` of 40 MB next to the script, and an `on.exit()`
-  handler removes it at the end, also when the run fails.
+- Part 4 writes $\mathbf{X}$ and $\mathbf{D}$ into the two temporary files `demo_tomp_X.bin` and `demo_tomp_D.bin` of
+  440 MB next to the script, and an `on.exit()` handler removes them at the end, also when the run fails.
 - All indices are 1-based, in the console output, the path files and the figure, while the C++ and Python demos count
   from 0. `set.seed()` takes the C++ seed values, and R's Mersenne-Twister draws other numbers from them, so the paths
   differ from the C++ and Python runs of the same setup.

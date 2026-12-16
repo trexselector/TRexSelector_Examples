@@ -29,7 +29,7 @@ A terminating solver does not compute the whole path. It stops once $T$ dummies 
 The demo calls
 
 ```python
-solver.executeStep(T_stop, early_stop=True)
+solver.execute_step(T_stop, early_stop=True)
 ```
 
 and the path stops as soon as the number of active dummies reaches `T_stop`.
@@ -229,10 +229,10 @@ place, and a second writer on a held buffer raises an error under the in-place c
 
 ### Part 4: memory-mapped data
 
-Part 4 writes the $p > n$ data of Part 1 ($n = 1{,}000$, $p = 5{,}000$, $L = 50{,}000$) with `numpy_to_memmap` to three
-files next to the script, about 440 MB, and runs T-GP as a writer on their zero-copy views to $T = 10$. Its selection
-equals the $p > n$ selection of Part 1, and the files are removed at the end. The C++ demo runs this part with
-$p = 500{,}000$ and about 44 GB, while the Python port keeps the size of Part 1.
+Part 4 writes the $p > n$ data of Part 1 ($n = 1{,}000$, $p = 5{,}000$, $L = 50{,}000$) with
+`MemoryMappedMatrix.from_array` to three files next to the script, about 440 MB, and runs T-GP as a writer on their
+zero-copy views to $T = 10$. Its selection equals the $p > n$ selection of Part 1, and the files are removed at the end.
+The C++ demo runs this part with $p = 500{,}000$ and about 44 GB, while the Python port keeps the size of Part 1.
 
 ### Part 5: terminated solution paths
 

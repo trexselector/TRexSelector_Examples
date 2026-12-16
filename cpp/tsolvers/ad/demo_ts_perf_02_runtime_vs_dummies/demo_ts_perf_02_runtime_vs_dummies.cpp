@@ -125,7 +125,7 @@ int main(int argc, char** argv) {
         omp_set_num_threads(threads);
         omp_utils::set_num_threads(threads);
         omp_set_max_active_levels(1);
-        trex::utils::logging::setWarningsEnabled(false);
+        trex::utils::logging::set_warnings_enabled(false);
 
         const auto support = draw_support();
         const std::vector<double> coefs(num_active, beta_active);
@@ -148,12 +148,12 @@ int main(int argc, char** argv) {
             datagen::SyntheticData data(
                 static_cast<Eigen::Index>(n), static_cast<Eigen::Index>(p), static_cast<Eigen::Index>(L_max),
                 support, coefs, snr, /*seed=*/data_seed_offset + static_cast<int>(mc), /*X_seed=*/-1,
-                /*dummy_seed=*/-1, datagen::predictor_policy::Normal(), datagen::dummygen::Distribution::Normal(),
+                /*dummy_seed=*/-1, datagen::predictor_policy::Normal(), datagen::dummygen::DummyDistribution::normal(),
                 datagen::noisegen::noise_policy::Normal());
 
-            Eigen::Map<Eigen::MatrixXd> X_map(data.getX().data(), data.rows(), data.cols());
-            Eigen::Map<Eigen::MatrixXd> D_all(data.getD().data(), data.rows(), data.num_dummies());
-            Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(), data.rows());
+            Eigen::Map<Eigen::MatrixXd> X_map(data.get_X().data(), data.rows(), data.cols());
+            Eigen::Map<Eigen::MatrixXd> D_all(data.get_D().data(), data.rows(), data.num_dummies());
+            Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(), data.rows());
 
             // Center and scale once in front; the solvers are precentered readers
             scaler::LpNormScaler scaler_X(scaler::LpNormScaler::NormType::L2, true);
@@ -176,19 +176,19 @@ int main(int argc, char** argv) {
                         // Path to T, then a warm start to T + 1
                         const auto t0 = std::chrono::steady_clock::now();
                         auto solver = solvers[s].make(X_map, D_map, y_map);
-                        solver->setTieSeed(seed);
-                        solver->executeStep(T_stop, /*early_stop=*/true);
+                        solver->set_tie_seed(seed);
+                        solver->execute_step(T_stop, /*early_stop=*/true);
                         const double to_T = ms_since(t0);
-                        const auto steps = static_cast<double>(solver->getNumSteps());
+                        const auto steps = static_cast<double>(solver->get_num_steps());
                         const auto t1 = std::chrono::steady_clock::now();
-                        solver->executeStep(T_stop + 1, /*early_stop=*/true);
+                        solver->execute_step(T_stop + 1, /*early_stop=*/true);
                         const double warm = ms_since(t1);
 
                         // A fresh run to T + 1 for comparison
                         const auto t2 = std::chrono::steady_clock::now();
                         auto fresh = solvers[s].make(X_map, D_map, y_map);
-                        fresh->setTieSeed(seed);
-                        fresh->executeStep(T_stop + 1, /*early_stop=*/true);
+                        fresh->set_tie_seed(seed);
+                        fresh->execute_step(T_stop + 1, /*early_stop=*/true);
                         const double fresh_ms = ms_since(t2);
 
                         r.ms.push_back(to_T);

@@ -27,7 +27,7 @@
 
 // tsolvers includes
 #include <filesystem>
-#include <tsolvers/ad/linear_model/omp_based/tacgp_solver.hpp>
+#include <tsolvers/ad/linear_model/omp_based/tsolver_acgp.hpp>
 
 // ml_methods includes
 #include <ml_methods/scaler_methods/lp_norm_scaler.hpp>
@@ -37,8 +37,7 @@
 #include <utils/openmp/utils_openmp.hpp>
 #include <utils/datageneration/utils_datagen.hpp>
 #include <utils/eval_metrics/utils_eval_cdiagnostics.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
-#include <utils/eval_metrics/utils_eval_composites.hpp>
+#include <metrics/metrics.hpp>
 
 // demo suite includes
 #include "ts_perf_utils.hpp"
@@ -53,9 +52,7 @@ namespace memmap = trex::utils::memmap;
 namespace scaler = trex::ml_methods::scaler_methods;
 namespace omp_utils = trex::utils::openmp;
 namespace cdiagnost = trex::utils::eval::cdiagnostics;
-namespace rates = trex::utils::eval::rates;
-namespace counts = trex::utils::eval::counts;
-namespace composites = trex::utils::eval::composites;
+namespace metrics = trex::metrics;
 namespace fs = std::filesystem;
 namespace tsolvers = trex::tsolvers::ad::linear_model::omp_based;
 
@@ -104,27 +101,27 @@ void demo_TACGP_early_stopping(bool high_dim, bool rnd_coef, std::size_t T_stop)
         /*X_seed=*/-1,
         /*dummy_seed=*/-1,
         datagen::predictor_policy::Normal(),   // 1. Predictor Policy
-        datagen::dummygen::Distribution::Normal(),   // 2. Dummy Distribution
+        datagen::dummygen::DummyDistribution::normal(),   // 2. Dummy Distribution
         datagen::noisegen::noise_policy::Normal()  // 3. Noise Policy
     );
 
     // Create Maps
-    Eigen::Map<Eigen::MatrixXd> X_map(data.getX().data(), data.rows(),
+    Eigen::Map<Eigen::MatrixXd> X_map(data.get_X().data(), data.rows(),
                                       data.cols());
-    Eigen::Map<Eigen::MatrixXd> D_map(data.getD().data(), data.rows(),
+    Eigen::Map<Eigen::MatrixXd> D_map(data.get_D().data(), data.rows(),
                                       data.num_dummies());
-    Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(), data.rows());
+    Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(), data.rows());
 
     // Run T-ACGP solver with internal normalization
-    tsolvers::TACGP_Solver tacgp(
+    tsolvers::TSolverACGP tacgp(
         X_map,
         D_map,
         y_map,
-        trex::tsolvers::ad::SolverOptions{.normalize = true, .intercept = true, .verbose = true}
+        trex::tsolvers::ad::TSolverOptions{.normalize = true, .intercept = true, .verbose = true}
     );
 
     // Execute with early stopping
-    tacgp.executeStep(T_stop, /*early_stop=*/true);
+    tacgp.execute_step(T_stop, /*early_stop=*/true);
 
     // Results
     // -----------------------------
@@ -174,26 +171,26 @@ void demo_TACGP_with_external_normalizer(bool high_dim, bool rnd_coef, std::size
         /*X_seed=*/-1,
         /*dummy_seed=*/-1,
         datagen::predictor_policy::Normal(),   // 1. Predictor Policy
-        datagen::dummygen::Distribution::Normal(),   // 2. Dummy Distribution
+        datagen::dummygen::DummyDistribution::normal(),   // 2. Dummy Distribution
         datagen::noisegen::noise_policy::Normal()  // 3. Noise Policy
     );
 
 
     // Create maps
     Eigen::Map<Eigen::MatrixXd> X_map(
-        data.getX().data(),
+        data.get_X().data(),
         data.rows(),
         data.cols()
     );
 
     Eigen::Map<Eigen::MatrixXd> D_map(
-        data.getD().data(),
+        data.get_D().data(),
         data.rows(),
         data.num_dummies()
     );
 
     Eigen::Map<Eigen::VectorXd> y_map(
-        data.getY().data(),
+        data.get_y().data(),
         data.rows()
     );
 
@@ -214,15 +211,15 @@ void demo_TACGP_with_external_normalizer(bool high_dim, bool rnd_coef, std::size
     y_map.array() -= y_map.mean();
 
     // Run T-ACGP
-    tsolvers::TACGP_Solver tacgp(
+    tsolvers::TSolverACGP tacgp(
         X_map,
         D_map,
         y_map,
-        trex::tsolvers::ad::SolverOptions{.normalize = false, .intercept = false, .verbose = true}
+        trex::tsolvers::ad::TSolverOptions{.normalize = false, .intercept = false, .verbose = true}
     );
 
     // Execute with early stopping
-    tacgp.executeStep(T_stop, /*early_stop=*/true);
+    tacgp.execute_step(T_stop, /*early_stop=*/true);
 
     // Results
     // Print selection path
@@ -271,24 +268,24 @@ void demo_TACGP_serialization() {
         /*X_seed=*/-1,
         /*dummy_seed=*/-1,
         datagen::predictor_policy::Normal(),
-        datagen::dummygen::Distribution::Normal(),
+        datagen::dummygen::DummyDistribution::normal(),
         datagen::noisegen::noise_policy::Normal()
     );
 
     // Create Maps
-    Eigen::Map<Eigen::MatrixXd> X_map(data.getX().data(), data.rows(),
+    Eigen::Map<Eigen::MatrixXd> X_map(data.get_X().data(), data.rows(),
                                         data.cols());
-    Eigen::Map<Eigen::MatrixXd> D_map(data.getD().data(), data.rows(),
+    Eigen::Map<Eigen::MatrixXd> D_map(data.get_D().data(), data.rows(),
                                         data.num_dummies());
-    Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(), data.rows());
+    Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(), data.rows());
 
     // --------- Normalize ONCE in front; the solvers below are READERS ---------
     // The three solvers of this section (reference, checkpoint, resumed) share
     // these maps. A solver constructed with normalize = true / intercept = true
     // is a WRITER that preprocesses X and D in place, so three writers on one
     // buffer would center and scale it three times, which moves the data by
-    // rounding and made the paths differ (the 2026-09-25 finding; since the
-    // library's in-place contract a second writer on a held buffer throws).
+    // rounding and makes the paths differ. Under the library's in-place
+    // contract a second writer on a held buffer throws.
     // So: the statistics live in the scalers, the solvers run as constructed
     // (normalize = false, intercept = false), no copies, bit-identical paths.
     scaler::LpNormScaler l2scaler_X(scaler::LpNormScaler::NormType::L2, true);
@@ -300,29 +297,29 @@ void demo_TACGP_serialization() {
 
 
     // Create reference solver: run until T_stop_final
-    tsolvers::TACGP_Solver solver_ref(
+    tsolvers::TSolverACGP solver_ref(
         X_map,
         D_map,
         y_map,
-        trex::tsolvers::ad::SolverOptions{.normalize = false, .intercept = false, .verbose = false}
+        trex::tsolvers::ad::TSolverOptions{.normalize = false, .intercept = false, .verbose = false}
     );
 
-    solver_ref.executeStep(T_stop_final, /*early_stop=*/true);
-    std::cout << "✓ Reference completed with " << solver_ref.getNumSteps() << " steps\n\n";
+    solver_ref.execute_step(T_stop_final, /*early_stop=*/true);
+    std::cout << "✓ Reference completed with " << solver_ref.get_num_steps() << " steps\n\n";
 
     std::string filename = "tacgp_checkpoint.bin";
 
     // --------- STEP 1: Run partial path and save checkpoint (scoped) ---------
     {
-        tsolvers::TACGP_Solver solver1(
+        tsolvers::TSolverACGP solver1(
             X_map,
             D_map,
             y_map,
-            trex::tsolvers::ad::SolverOptions{.normalize = false, .intercept = false, .verbose = false}
+            trex::tsolvers::ad::TSolverOptions{.normalize = false, .intercept = false, .verbose = false}
         );
-        solver1.executeStep(/*T_stop=*/T_stop_partial, /*early_stop=*/true);
+        solver1.execute_step(/*T_stop=*/T_stop_partial, /*early_stop=*/true);
 
-        std::cout << "Checkpoint at partial stop: " << solver1.getNumSteps() << " steps\n";
+        std::cout << "Checkpoint at partial stop: " << solver1.get_num_steps() << " steps\n";
         const char* checkpoint = filename.c_str();
         solver1.save(checkpoint);
         std::cout << "✓ Checkpoint saved at '" << checkpoint << "'\n";
@@ -330,25 +327,25 @@ void demo_TACGP_serialization() {
 
     // --------- STEP 2: Load from checkpoint and continue (scoped) ---------
     {
-        tsolvers::TACGP_Solver solver2 =
-            tsolvers::TACGP_Solver::load(filename, X_map, D_map);
+        tsolvers::TSolverACGP solver2 =
+            tsolvers::TSolverACGP::load(filename, X_map, D_map);
 
         std::cout << "Loaded from checkpoint: "
-                  << solver2.getNumSteps() << " steps\n";
-        solver2.executeStep(T_stop_final, /*early_stop=*/true); // Continue to full path
+                  << solver2.get_num_steps() << " steps\n";
+        solver2.execute_step(T_stop_final, /*early_stop=*/true); // Continue to full path
 
         // --------- Comparison to reference ---------
         std::cout << "\nCOMPARISON:\n";
-        std::cout << "Reference steps: " << solver_ref.getNumSteps() << "\n";
-        std::cout << "Reloaded steps:  " << solver2.getNumSteps() << "\n";
+        std::cout << "Reference steps: " << solver_ref.get_num_steps() << "\n";
+        std::cout << "Reloaded steps:  " << solver2.get_num_steps() << "\n";
         std::cout << "RSS diff:   "
-                  << std::abs(solver_ref.getRSS().back() - solver2.getRSS().back())
+                  << std::abs(solver_ref.get_rss().back() - solver2.get_rss().back())
                   << "\n";
         std::cout << "R2 diff:    "
-                  << std::abs(solver_ref.getR2().back() - solver2.getR2().back())
+                  << std::abs(solver_ref.get_r2().back() - solver2.get_r2().back())
                   << "\n";
-        auto& ref_path = solver_ref.getActions();
-        auto& loaded_path = solver2.getActions();
+        auto& ref_path = solver_ref.get_actions();
+        auto& loaded_path = solver2.get_actions();
         std::cout << (ref_path == loaded_path ? "✓ Paths match\n" :
                                                 "✗ Paths differ!\n");
     }
@@ -392,7 +389,7 @@ void demo_memory_mapped(bool high_dim, bool rnd_coef, std::size_t T_stop) {
 
     std::cout << "Generating memory-mapped data...\n";
 
-    // We now define separate filepaths for X, D, and y
+    // Separate file paths for X, D and y
     const std::string X_file = "demo_tacgp_X.bin";
     const std::string D_file = "demo_tacgp_D.bin";
     const std::string y_file = "demo_tacgp_y.bin";
@@ -413,21 +410,21 @@ void demo_memory_mapped(bool high_dim, bool rnd_coef, std::size_t T_stop) {
     std::cout << "✓ Data generated on disk\n\n";
 
     // Retrieve Maps from the memory-mapped files
-    auto X_map = data.getX();
-    auto D_map = data.getD();
-    Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(), data.rows());
+    auto X_map = data.get_X();
+    auto D_map = data.get_D();
+    Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(), data.rows());
 
     // Run T-ACGP
     std::cout << "Running T-ACGP on memory-mapped data...\n";
-    tsolvers::TACGP_Solver tacgp(
+    tsolvers::TSolverACGP tacgp(
         X_map,
         D_map,
         y_map,
-        trex::tsolvers::ad::SolverOptions{.normalize = true, .intercept = true, .verbose = true}
+        trex::tsolvers::ad::TSolverOptions{.normalize = true, .intercept = true, .verbose = true}
     );
 
     // Execute
-    tacgp.executeStep(T_stop, /*early_stop=*/true);
+    tacgp.execute_step(T_stop, /*early_stop=*/true);
     std::cout << "✓ T-ACGP completed\n\n";
 
     // Results
@@ -487,36 +484,36 @@ void demo_TACGP_terminated_paths() {
         /*X_seed=*/-1,
         /*dummy_seed=*/-1,
         datagen::predictor_policy::Normal(),
-        datagen::dummygen::Distribution::Normal(),
+        datagen::dummygen::DummyDistribution::normal(),
         datagen::noisegen::noise_policy::Normal()
     );
 
     // Create Maps
-    Eigen::Map<Eigen::MatrixXd> X_map(data.getX().data(), data.rows(), data.cols());
-    Eigen::Map<Eigen::MatrixXd> D_map(data.getD().data(), data.rows(), data.num_dummies());
-    Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(), data.rows());
+    Eigen::Map<Eigen::MatrixXd> X_map(data.get_X().data(), data.rows(), data.cols());
+    Eigen::Map<Eigen::MatrixXd> D_map(data.get_D().data(), data.rows(), data.num_dummies());
+    Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(), data.rows());
 
-    // One solver object; every executeStep() call continues its path
-    tsolvers::TACGP_Solver tacgp(
+    // One solver object; every execute_step() call continues its path
+    tsolvers::TSolverACGP tacgp(
         X_map,
         D_map,
         y_map,
-        trex::tsolvers::ad::SolverOptions{.normalize = true, .intercept = true, .verbose = false}
+        trex::tsolvers::ad::TSolverOptions{.normalize = true, .intercept = true, .verbose = false}
     );
 
     ts_perf::PathRecorder recorder("tacgp_terminated_paths");
     std::cout << std::fixed << std::setprecision(3);
     for (const std::size_t T_stop : T_stops) {
-        tacgp.executeStep(T_stop, /*early_stop=*/true);
+        tacgp.execute_step(T_stop, /*early_stop=*/true);
         recorder.record(tacgp, T_stop);
 
-        const auto selected = tacgp.getActivePredictorIndices();
+        const auto selected = tacgp.get_active_predictor_indices();
         std::cout << "T_stop = " << T_stop << ": "
-                  << "steps = " << std::setw(2) << tacgp.getNumSteps() << ", "
+                  << "steps = " << std::setw(2) << tacgp.get_num_steps() << ", "
                   << "predictors = " << std::setw(2) << selected.size() << ", "
-                  << "dummies = " << tacgp.getActiveDummyIndices().size() << ", "
-                  << "FDP = " << rates::compute_fdp(selected, true_support) << ", "
-                  << "TPP = " << rates::compute_tpp(selected, true_support) << "\n";
+                  << "dummies = " << tacgp.get_active_dummy_indices().size() << ", "
+                  << "FDP = " << metrics::fdp(selected, true_support) << ", "
+                  << "TPP = " << metrics::tpp(selected, true_support) << "\n";
     }
     std::cout << std::defaultfloat;
 

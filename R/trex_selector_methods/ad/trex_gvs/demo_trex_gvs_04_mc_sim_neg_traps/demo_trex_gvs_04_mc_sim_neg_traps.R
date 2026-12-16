@@ -11,8 +11,7 @@
 #
 # One part:
 #   1. 2-D SNR x rho grid, sd_x = sqrt((1 - rho)/rho)
-#      (subsumes the former 1-D SNR and rho sweeps as its rho = 0.99 column and
-#       SNR = 2 row)
+#      (its rho = 0.99 column and SNR = 2 row are the 1-D SNR and rho slices)
 #
 # DGP: active group (1-100) + Trap1 (101-200) + noise (201-300) +
 #      Trap2 (301-360) + noise (361+); s = 100.
@@ -73,15 +72,13 @@ CFG <- list(
 
 SCENARIO_TAG <- "Neg-Traps"
 
-# The TIENET_AUG (IEN) row leaves en_solver at the library default (NULL ->
-# "TENET" in trex_gvs_control(), ignored on the IEN path — its solver is
-# always TIENET_AUG), mirroring the Python demos' en_solver=None, and names the
+# The TIENET_AUG (IEN) row runs the row-augmented IEN solver and names the
 # IEN-geometry lambda2 tuner CV_1SE_IEN_CCD.
 GVS_METHODS <- list(
-  list(label = "TENET",      GVS_type = "EN",  en_solver = "TENET",     lambda2_method = "CV_1SE_CCD"),
-  list(label = "TENET_AUG",  GVS_type = "EN",  en_solver = "TENET_AUG", lambda2_method = "CV_1SE_CCD"),
+  list(label = "TENET",      gvs_type = "EN",  solver_type = "TENET",      lambda2_method = "CV_1SE_CCD"),
+  list(label = "TENET_AUG",  gvs_type = "EN",  solver_type = "TENET_AUG",  lambda2_method = "CV_1SE_CCD"),
   # support cap 180 as in the s = 150 demos (library default 0.8 gives 144)
-  list(label = "TIENET_AUG", GVS_type = "IEN", en_solver = NULL,        lambda2_method = "CV_1SE_IEN_CCD",
+  list(label = "TIENET_AUG", gvs_type = "IEN", solver_type = "TIENET_AUG", lambda2_method = "CV_1SE_IEN_CCD",
        cv_dfmax_ratio = 1.0)
 )
 
@@ -95,8 +92,8 @@ GVS_METHODS <- list(
   .run_mc_neg_traps(
     n = CFG$n, p = CFG$p, snr = snr, sd_x = sd_x,
     tFDR = CFG$tFDR, K = CFG$K, num_MC = CFG$num_MC, seed = CFG$seed,
-    GVS_type = method$GVS_type, corr_max = CFG$corr_max, hc_dist = "Single",
-    en_solver = method$en_solver, lambda2_method = method$lambda2_method,
+    gvs_type = method$gvs_type, corr_max = CFG$corr_max, hc_dist = "Single",
+    solver_type = method$solver_type, lambda2_method = method$lambda2_method,
     cv_dfmax_ratio = method$cv_dfmax_ratio,
     n_cores = num_cores
   )
@@ -116,7 +113,7 @@ sim_neg_traps_part1 <- function(cfg, tag) {
               cfg$n, cfg$p, cfg$num_MC, fmt_num(cfg$tFDR), cfg$K,
               fmt_num(cfg$corr_max)))
   cat("  methods: TENET / TENET_AUG / TIENET_AUG",
-      "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=Single\n", sep = "")
+      "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=SINGLE\n", sep = "")
   cat("  snr_grid: {", paste(fmt_num(snr_grid_2d), collapse = ", "), "}\n",
       sep = "")
   cat("  rho_grid: {", paste(fmt_num(rho_grid_2d), collapse = ", "), "}\n",

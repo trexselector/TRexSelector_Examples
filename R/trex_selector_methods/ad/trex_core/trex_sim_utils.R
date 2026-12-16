@@ -321,22 +321,22 @@ dgp_chunked_gauss_snr <- function(n,
 
   out(paste0("Selected indices: ", paste(selected, collapse = " "), " \n"))
 
-  fdp <- TRexSelector::trex_fdp(selected, true_support)
-  tpp <- TRexSelector::trex_tpp(selected, true_support)
+  fdp <- TRexSelector::metric_fdp(selected, true_support)
+  tpp <- TRexSelector::metric_tpp(selected, true_support)
   out(sprintf("False Discovery Proportion (FDP): %.4f\n", fdp))
   out(sprintf("True Positive Proportion (TPP):   %.4f\n", tpp))
 
   .print_sparse_vector("Adjusted Relative Occurrences (Phi_prime)",
-                       selector$phi_prime, out)
+                       selector$Phi_prime, out)
 
-  .print_sparse_matrix("Phi Matrix (Phi)", selector$phi_mat, out)
+  .print_sparse_matrix("Phi Matrix (Phi)", selector$Phi_mat, out)
 
   out("\nEstimated FDP Matrix (FDP_hat):\n")
-  out(paste0(paste(utils::capture.output(print(round(selector$fdp_hat_mat, 4L))),
+  out(paste0(paste(utils::capture.output(print(round(selector$FDP_hat_mat, 4L))),
                    collapse = "\n"), "\n"))
 
   out("\nR Matrix (R):\n")
-  out(paste0(paste(utils::capture.output(print(round(selector$r_mat, 4L))),
+  out(paste0(paste(utils::capture.output(print(round(selector$R_mat, 4L))),
                    collapse = "\n"), "\n"))
 
   out("\nVoting Grid:\n")
@@ -376,7 +376,7 @@ dgp_chunked_gauss_snr <- function(n,
               paste(sprintf("%.3f", dat$beta[true_support]), collapse = ", ")))
   out(paste0(dash_, "\n"))
   out(sprintf("  Calibration:  T_stop = %d,  L = %d\n",
-              selector$T_stop, selector$L))
+              selector$T_stop, selector$dummy_multiplier_L))
   out(sprintf("  Selection:    %d selected  |  TP = %d  FP = %d\n",
               n_sel, n_tp, n_fp))
   out(paste0(dash_, "\n"))
@@ -474,7 +474,7 @@ make_mmap_trex_ctrl <- function(...) {
     K                        = 20L,
     max_dummy_multiplier     = 10L,
     use_max_T_stop           = TRUE,
-    opt_threshold            = 0.75,
+    opt_thresh               = 0.75,
     lloop_strategy           = "HCONCAT",
     tloop_stagnation_stop    = TRUE,
     tloop_max_stagnant_steps = 5L,
@@ -566,14 +566,14 @@ execute_with_temp_mmap <- function(X_matrix, expr_func) {
 #'                  lambda2, rho_afs, ncgmp_variant).
 #'
 #' @param base      Named list of shared control parameters forwarded verbatim
-#'                  to trex_control(). Must NOT include solver, lambda2,
+#'                  to trex_control(). Must NOT include solver_type, lambda2,
 #'                  rho_afs or ncgmp_variant (those come from `solver`).
 #'
 #' @return A trex_control() object.
 .make_trex_ctrl <- function(solver, base) {
   do.call(
     trex_control,
-    c(list(solver        = solver$solver,
+    c(list(solver_type   = solver$solver,
            lambda2       = solver$lambda2,
            rho_afs       = solver$rho_afs,
            ncgmp_variant = solver$ncgmp_variant),
@@ -589,8 +589,9 @@ execute_with_temp_mmap <- function(X_matrix, expr_func) {
 #' Parallel MC runner for classical T-Rex (TRexSelector OOP API).
 #'
 #' Runs `num_MC` independent trials. Each trial calls `make_data_fn(mc,
-#' trial_seed)` to obtain the data, builds a TRexSelector with `ctrl`, and
-#' records FDP / TPP (and optionally L and T_stop).
+#' trial_seed)` to obtain the data, builds a trex_selector() with `ctrl` plus
+#' the trial's tFDR, seed and verbose fields, and records FDP / TPP (and
+#' optionally L and T_stop).
 #'
 #' Parallelism uses spawned PSOCK workers via mc_map() (mc_runtime.R, which the
 #' demos source first); each worker is its own R process, so set.seed() inside
@@ -622,22 +623,19 @@ execute_with_temp_mmap <- function(X_matrix, expr_func) {
   one_trial <- function(mc) {
     trial_seed <- base_seed + mc - 1L
     dat <- make_data_fn(mc, trial_seed)
-    sel <- TRexSelector$new(
-      X       = dat$X,
-      y       = dat$y,
-      tFDR    = tFDR,
-      # Hardware entropy per trial (independent random experiments), or the
-      # trial seed (distinct per trial and reproducible) for seeded_selector
-      seed    = if (seeded_selector) as.integer(trial_seed) else -1L,
-      verbose = FALSE,
-      control = ctrl
-    )
+    trial_ctrl <- ctrl
+    trial_ctrl$tFDR <- tFDR
+    # Hardware entropy per trial (independent random experiments), or the
+    # trial seed (distinct per trial and reproducible) for seeded_selector
+    trial_ctrl$seed <- if (seeded_selector) as.integer(trial_seed) else -1L
+    trial_ctrl$verbose <- FALSE
+    sel <- TRexSelector::trex_selector(dat$X, dat$y, trial_ctrl)
     sel$select()
     res <- c(
-      FDP = TRexSelector::trex_fdp(sel$selected_indices, dat$true_support),
-      TPP = TRexSelector::trex_tpp(sel$selected_indices, dat$true_support)
+      FDP = TRexSelector::metric_fdp(sel$selected_indices, dat$true_support),
+      TPP = TRexSelector::metric_tpp(sel$selected_indices, dat$true_support)
     )
-    if (track_L_T) res <- c(res, L = sel$L, T = sel$T_stop)
+    if (track_L_T) res <- c(res, L = sel$dummy_multiplier_L, T = sel$T_stop)
     res
   }
 
@@ -710,20 +708,17 @@ execute_with_temp_mmap <- function(X_matrix, expr_func) {
     # the selector runs on the mmap view inside the callback (exception-safe
     # RAII equivalent \u2014 mirrors C++ MmapFileGuard before SyntheticDataMapped).
     execute_with_temp_mmap(dat$X, function(X_mmap) {
-      sel <- TRexSelector$new(
-        X       = X_mmap,
-        y       = dat$y,
-        tFDR    = tFDR,
-        seed    = -1L,  # hardware entropy per trial (independent random experiments)
-        verbose = FALSE,
-        control = ctrl
-      )
+      trial_ctrl <- ctrl
+      trial_ctrl$tFDR <- tFDR
+      trial_ctrl$seed <- -1L  # hardware entropy per trial (independent random experiments)
+      trial_ctrl$verbose <- FALSE
+      sel <- TRexSelector::trex_selector(X_mmap, dat$y, trial_ctrl)
       sel$select()
       res <- c(
-        FDP = TRexSelector::trex_fdp(sel$selected_indices, dat$true_support),
-        TPP = TRexSelector::trex_tpp(sel$selected_indices, dat$true_support)
+        FDP = TRexSelector::metric_fdp(sel$selected_indices, dat$true_support),
+        TPP = TRexSelector::metric_tpp(sel$selected_indices, dat$true_support)
       )
-      if (track_L_T) res <- c(res, L = sel$L, T = sel$T_stop)
+      if (track_L_T) res <- c(res, L = sel$dummy_multiplier_L, T = sel$T_stop)
       res
     })
   }

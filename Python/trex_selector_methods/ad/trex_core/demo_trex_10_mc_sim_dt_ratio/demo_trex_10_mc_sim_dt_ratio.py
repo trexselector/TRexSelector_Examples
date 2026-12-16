@@ -6,7 +6,7 @@
 # ratio c = n / (s ln p), for three base solvers (TLARS, TOMP, TAFS).
 #
 # Mirrors:
-#  cpp/trex_selector_methods/ad/trex_core/demo_trex_10_mc_sim_dt_ratio.cpp.
+#  cpp/trex_selector_methods/ad/trex_core/demo_trex_10_mc_sim_dt_ratio/demo_trex_10_mc_sim_dt_ratio.cpp.
 #
 # Sparse recovery needs n to grow like s log p (Donoho-Tanner scaling). The demo
 # sets n = round(c * s * ln p) for a grid of ratios c and two p, and records FDR
@@ -45,7 +45,7 @@ for _p in (_THIS_DIR, _PARENT_DIR):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from trex_sim_common import resolve_workers, run_mc_trex
+from trex_sim_common import resolve_workers, run_mc_trex  # noqa: E402
 
 # ==============================================================================
 # Global parameters
@@ -77,9 +77,9 @@ _BASE_CTRL = dict(
     K                        = 20,
     max_dummy_multiplier     = 10,
     use_max_T_stop           = True,
-    opt_threshold            = 0.75,
+    opt_thresh               = 0.75,
     lloop_strategy           = "STANDARD",
-    dummy_distribution       = dict(type="Normal"),
+    dummy_distribution       = dict(type="NORMAL"),
     tloop_stagnation_stop    = None,    # AUTO (C++ nullopt)
     tloop_max_stagnant_steps = 5,
     parallel_rnd_experiments = False,

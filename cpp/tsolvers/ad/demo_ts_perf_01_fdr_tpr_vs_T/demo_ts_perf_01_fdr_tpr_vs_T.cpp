@@ -53,7 +53,7 @@
 // utils includes
 #include <utils/datageneration/utils_datagen.hpp>
 #include <utils/eval_metrics/utils_eval_cdiagnostics.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
+#include <metrics/metrics.hpp>
 #include <utils/logging/logger.hpp>
 #include <utils/openmp/utils_openmp.hpp>
 
@@ -69,7 +69,7 @@ namespace datagen = trex::utils::datageneration::datagen;
 namespace scaler = trex::ml_methods::scaler_methods;
 namespace omp_utils = trex::utils::openmp;
 namespace cdiagnost = trex::utils::eval::cdiagnostics;
-namespace rates = trex::utils::eval::rates;
+namespace metrics = trex::metrics;
 
 
 // ============================================================================
@@ -194,7 +194,7 @@ int main(int argc, char** argv) {
         omp_set_num_threads(threads);
         omp_utils::set_num_threads(threads);
         omp_set_max_active_levels(1);
-        trex::utils::logging::setWarningsEnabled(false);
+        trex::utils::logging::set_warnings_enabled(false);
 
         const auto support = draw_support();
         const std::vector<double> coefs(num_active, beta_active);
@@ -224,23 +224,23 @@ int main(int argc, char** argv) {
                 static_cast<Eigen::Index>(n), static_cast<Eigen::Index>(p),
                 static_cast<Eigen::Index>(num_dummies), support, coefs, snr,
                 /*seed=*/data_seed_offset + static_cast<int>(mc), /*X_seed=*/-1, /*dummy_seed=*/-1,
-                datagen::predictor_policy::Normal(), datagen::dummygen::Distribution::Normal(),
+                datagen::predictor_policy::Normal(), datagen::dummygen::DummyDistribution::normal(),
                 datagen::noisegen::noise_policy::Normal());
 
-            Eigen::Map<Eigen::MatrixXd> X_map(data.getX().data(), data.rows(), data.cols());
-            Eigen::Map<Eigen::MatrixXd> D_map(data.getD().data(), data.rows(), data.num_dummies());
-            Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(), data.rows());
+            Eigen::Map<Eigen::MatrixXd> X_map(data.get_X().data(), data.rows(), data.cols());
+            Eigen::Map<Eigen::MatrixXd> D_map(data.get_D().data(), data.rows(), data.num_dummies());
+            Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(), data.rows());
 
             // Original-scale copies for the refit, a fresh test set, and the oracle refit
-            const Eigen::MatrixXd X_raw = data.getX();
-            const Eigen::VectorXd y_raw = data.getY();
+            const Eigen::MatrixXd X_raw = data.get_X();
+            const Eigen::VectorXd y_raw = data.get_y();
             datagen::SyntheticData test(
                 static_cast<Eigen::Index>(n_test), static_cast<Eigen::Index>(p), /*num_dummies=*/0,
                 support, coefs, snr, /*seed=*/test_seed_offset + static_cast<int>(mc), /*X_seed=*/-1,
-                /*dummy_seed=*/-1, datagen::predictor_policy::Normal(), datagen::dummygen::Distribution::Normal(),
+                /*dummy_seed=*/-1, datagen::predictor_policy::Normal(), datagen::dummygen::DummyDistribution::normal(),
                 datagen::noisegen::noise_policy::Normal());
             std::tie(oracle_rmse[static_cast<std::size_t>(mc)], oracle_coef_err[static_cast<std::size_t>(mc)]) =
-                refit_errors(X_raw, y_raw, test.getX(), test.getY(), support, beta_true);
+                refit_errors(X_raw, y_raw, test.get_X(), test.get_y(), support, beta_true);
 
             // Center and scale once in front; every solver below is a reader on
             // these buffers (precentered: active sets stop at the rank n - 1)
@@ -258,14 +258,14 @@ int main(int argc, char** argv) {
                 try {
                     auto solver = solvers[s].make(X_map, D_map, y_map);
                     // Seed the tie-break engine per run (default: random_device, not reproducible)
-                    solver->setTieSeed(static_cast<std::uint32_t>(data_seed_offset + mc));
+                    solver->set_tie_seed(static_cast<std::uint32_t>(data_seed_offset + mc));
                     for (const std::size_t T : T_grid) {
-                        solver->executeStep(T, /*early_stop=*/true); // warm start from the previous T
+                        solver->execute_step(T, /*early_stop=*/true); // warm start from the previous T
                         const auto selected = ts_perf::selected_predictors(*solver);
-                        r.fdp.push_back(rates::compute_fdp(selected, support));
-                        r.tpp.push_back(rates::compute_tpp(selected, support));
+                        r.fdp.push_back(metrics::fdp(selected, support));
+                        r.tpp.push_back(metrics::tpp(selected, support));
                         r.selected.push_back(static_cast<double>(selected.size()));
-                        r.steps.push_back(static_cast<double>(solver->getNumSteps()));
+                        r.steps.push_back(static_cast<double>(solver->get_num_steps()));
                         const auto c0 = std::chrono::steady_clock::now();
                         r.reached.push_back(ts_perf::included_dummies(*solver) >= T ? 1.0 : 0.0);
                         untimed += std::chrono::steady_clock::now() - c0;
@@ -275,7 +275,7 @@ int main(int argc, char** argv) {
                     }
                     // Refits after the timed path, so they stay out of the solver times
                     for (const auto& selected : selections) {
-                        const auto [rmse, coef_err] = refit_errors(X_raw, y_raw, test.getX(), test.getY(),
+                        const auto [rmse, coef_err] = refit_errors(X_raw, y_raw, test.get_X(), test.get_y(),
                                                                    selected, beta_true);
                         r.rmse.push_back(rmse);
                         r.coef_err.push_back(coef_err);

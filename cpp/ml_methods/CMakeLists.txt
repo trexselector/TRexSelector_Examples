@@ -23,16 +23,16 @@ target_compile_definitions(demo_mlm_hac_02_mmap PRIVATE
     "TREX_DEMO_MMAP_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/hac_clustering/demo_mlm_hac_02_mmap/trex_mlm_demo_02_hac_mmap.bin\""
 )
 
-add_demo_target(demo_mlm_ms_01_ridge_cv_svd
-    model_selection/demo_mlm_ms_01_ridge_cv_svd/demo_mlm_ms_01_ridge_cv_svd.cpp
+add_demo_target(demo_mlm_ms_01_ridge_cv
+    model_selection/demo_mlm_ms_01_ridge_cv/demo_mlm_ms_01_ridge_cv.cpp
     DATA_PREPROCESSING_LIBS
 )
-target_compile_definitions(demo_mlm_ms_01_ridge_cv_svd PRIVATE
-    "TREX_DEMO_MMAP_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/model_selection/demo_mlm_ms_01_ridge_cv_svd/trex_mlm_demo_ms01_svd_mmap.bin\""
+target_compile_definitions(demo_mlm_ms_01_ridge_cv PRIVATE
+    "TREX_DEMO_MMAP_PATH=\"${CMAKE_CURRENT_SOURCE_DIR}/model_selection/demo_mlm_ms_01_ridge_cv/trex_mlm_demo_ms01_svd_mmap.bin\""
 )
 
-add_demo_target(demo_mlm_ms_02_enet_cv_ccd
-    model_selection/demo_mlm_ms_02_enet_cv_ccd/demo_mlm_ms_02_enet_cv_ccd.cpp
+add_demo_target(demo_mlm_ms_02_elastic_net_cv
+    model_selection/demo_mlm_ms_02_elastic_net_cv/demo_mlm_ms_02_elastic_net_cv.cpp
     DATA_PREPROCESSING_LIBS
 )
 

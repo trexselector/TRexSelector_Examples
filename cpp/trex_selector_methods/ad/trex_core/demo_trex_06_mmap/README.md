@@ -60,7 +60,7 @@ range.)
 K = 20                           # Random experiments per T-loop iteration
 max_dummy_multiplier = 10        # Max L = 10p
 use_max_T_stop = true            # Cap T ≤ ceil(n/2)
-dummy_distribution = Normal      # Dummy predictors drawn from N(0,1)
+dummy_distribution = normal()    # Dummy predictors drawn from N(0,1)
 lloop_strategy = HCONCAT         # Horizontally concatenated dummy columns
 tloop_stagnation_stop = true     # Early exit when R_mat stagnates
 use_memory_mapping = true        # D mmap + solver serialization (both demos)

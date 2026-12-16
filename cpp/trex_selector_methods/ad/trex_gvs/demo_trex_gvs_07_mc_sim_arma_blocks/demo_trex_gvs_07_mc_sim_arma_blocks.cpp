@@ -9,8 +9,6 @@
  * @details
  * One part:
  *   1. 2-D SNR × ar_coef sweep
- *      (subsumes the former 1-D SNR and ar_coef sweeps as its ar_coef = 0.8
- *       column and SNR = 2 row)
  *
  * DGP:
  *   make_arma_blocks_dgp()
@@ -57,10 +55,10 @@ struct ARMABlocksPreset {
 };
 
 struct ARMABlocksMethodSet {
-    TRexControlParameter trex_ctrl;
-    TRexGVSControlParameter en;
-    TRexGVSControlParameter en_aug;
-    TRexGVSControlParameter ien;
+    TRexControl    base_ctrl;
+    TRexGVSControl en;
+    TRexGVSControl en_aug;
+    TRexGVSControl ien;
 };
 
 // =============================================================================
@@ -86,22 +84,22 @@ static ARMABlocksPreset make_arma_blocks_preset()
 static ARMABlocksMethodSet make_method_set(const GVSSimConfig& cfg)
 {
     ARMABlocksMethodSet ms;
-    ms.trex_ctrl = make_gvs_trex_control(cfg.K);
+    ms.base_ctrl = make_gvs_trex_control(cfg.K);
 
     ms.en.gvs_type = GVSType::EN;
-    ms.en.lambda2_method = LambdaSelectionMethod::CV_1SE_CCD;
+    ms.en.lambda2_method = GVSLambda2Method::CV_1SE_CCD;
     ms.en.corr_max = cfg.corr_max;
-    ms.en.hc_linkage = hac::LinkageMethod::Single;
-    ms.en.en_solver = ENSolverType::TENET;
+    ms.en.hc_linkage = hac::LinkageMethod::SINGLE;
+    ms.en.solver_type = TSolverType::TENET;
 
     ms.en_aug = ms.en;
-    ms.en_aug.en_solver = ENSolverType::TENET_AUG;
+    ms.en_aug.solver_type = TSolverType::TENET_AUG;
 
     ms.ien.gvs_type = GVSType::IEN;
-    ms.ien.lambda2_method = LambdaSelectionMethod::CV_1SE_IEN_CCD;
+    ms.ien.lambda2_method = GVSLambda2Method::CV_1SE_IEN_CCD;
     ms.ien.cv_dfmax_ratio = 1.0;  // support cap 180 > s = 150 (library default 0.8 gives 144)
     ms.ien.corr_max = cfg.corr_max;
-    ms.ien.hc_linkage = hac::LinkageMethod::Single;
+    ms.ien.hc_linkage = hac::LinkageMethod::SINGLE;
 
     return ms;
 }
@@ -128,7 +126,7 @@ static void run_arma_part1_2d_sweep(
               << "  MC=" << cfg.num_MC << "  tFDR=" << fmt_num(cfg.tFDR)
               << "  K=" << cfg.K << "  corr_max=" << fmt_num(cfg.corr_max) << "\n"
               << "  methods: TENET / TENET_AUG / TIENET_AUG"
-              << "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=Single\n"
+              << "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=SINGLE\n"
               << "  snr_grid: {";
     for (std::size_t i = 0; i < preset.snr_grid_2d.size(); ++i)
         std::cout << (i ? ", " : "") << fmt_num(preset.snr_grid_2d[i]);
@@ -143,7 +141,7 @@ static void run_arma_part1_2d_sweep(
         preset.ar_coef_grid_2d,
         cfg,
         ms.en,
-        ms.trex_ctrl,
+        ms.base_ctrl,
         "TENET");
 
     auto en_aug = run_gvs_2d_sweep(
@@ -152,7 +150,7 @@ static void run_arma_part1_2d_sweep(
         preset.ar_coef_grid_2d,
         cfg,
         ms.en_aug,
-        ms.trex_ctrl,
+        ms.base_ctrl,
         "TENET_AUG");
 
     auto ien = run_gvs_2d_sweep(
@@ -161,7 +159,7 @@ static void run_arma_part1_2d_sweep(
         preset.ar_coef_grid_2d,
         cfg,
         ms.ien,
-        ms.trex_ctrl,
+        ms.base_ctrl,
         "TIENET_AUG");
 
     std::vector<std::string> snr_labels, ar_labels;

@@ -24,23 +24,23 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from trexselector.tsolvers.ad import SolverOptions
-from trexselector.tsolvers.ad.afs_based import TAFS_Solver
+from trexselector.tsolvers.ad import TSolverOptions
+from trexselector.tsolvers.ad.afs_based import TSolverAFS
 from trexselector.tsolvers.ad.lars_based import (
-    TENET_Solver,
-    TLARS_Solver,
-    TLASSO_Solver,
-    TSTAGEWISE_Solver,
-    TSTEPWISE_Solver,
+    TSolverENET,
+    TSolverLARS,
+    TSolverLASSO,
+    TSolverStagewise,
+    TSolverStepwise,
 )
 from trexselector.tsolvers.ad.omp_based import (
     NCGMPVariant,
-    TACGP_Solver,
-    TGP_Solver,
-    TMP_Solver,
-    TNCGMP_Solver,
-    TOMP_Solver,
-    TOOLS_Solver,
+    TSolverACGP,
+    TSolverGP,
+    TSolverMP,
+    TSolverNCGMP,
+    TSolverOMP,
+    TSolverOOLS,
 )
 
 
@@ -56,7 +56,7 @@ class SolverSpec:
 def _spec(cls, name, family, **extra):
     """Spec for solver class `cls` with the reader options plus `extra`."""
     def make(X, D, y):
-        return cls(X, D, y, SolverOptions(normalize=False, intercept=False, precentered=True, **extra))
+        return cls(X, D, y, TSolverOptions(normalize=False, intercept=False, precentered=True, **extra))
     return SolverSpec(name, family, make)
 
 
@@ -84,20 +84,20 @@ def demo_solvers():
     only those TREX_SOLVERS selects."""
     lars, omp, afs = "LARS-based", "OMP-based", "AFS-based"
     specs = [
-        _spec(TLARS_Solver, "T-LARS", lars),
-        _spec(TLASSO_Solver, "T-LASSO", lars),
-        _spec(TSTEPWISE_Solver, "T-Stepwise", lars),
-        _spec(TENET_Solver, "T-ENET (lambda2 0.5)", lars, lambda2=0.5),
-        _spec(TSTAGEWISE_Solver, "T-Stagewise", lars),
-        _spec(TOMP_Solver, "T-OMP", omp),
-        _spec(TGP_Solver, "T-GP", omp),
-        _spec(TACGP_Solver, "T-ACGP", omp),
-        _spec(TMP_Solver, "T-MP", omp),
-        _spec(TNCGMP_Solver, "T-NCGMP", omp, ncgmp_variant=NCGMPVariant.LineSearch),
-        _spec(TOOLS_Solver, "T-OLS", omp),
-        _spec(TAFS_Solver, "T-AFS (rho 0.1)", afs, rho_afs=0.1),
-        _spec(TAFS_Solver, "T-AFS (rho 0.3)", afs, rho_afs=0.3),
-        _spec(TAFS_Solver, "T-AFS (rho 0.5)", afs, rho_afs=0.5),
-        _spec(TAFS_Solver, "T-AFS (rho 1)", afs, rho_afs=1.0),
+        _spec(TSolverLARS, "T-LARS", lars),
+        _spec(TSolverLASSO, "T-LASSO", lars),
+        _spec(TSolverStepwise, "T-Stepwise", lars),
+        _spec(TSolverENET, "T-ENET (lambda2 0.5)", lars, lambda2=0.5),
+        _spec(TSolverStagewise, "T-Stagewise", lars),
+        _spec(TSolverOMP, "T-OMP", omp),
+        _spec(TSolverGP, "T-GP", omp),
+        _spec(TSolverACGP, "T-ACGP", omp),
+        _spec(TSolverMP, "T-MP", omp),
+        _spec(TSolverNCGMP, "T-NCGMP", omp, ncgmp_variant=NCGMPVariant.LINE_SEARCH),
+        _spec(TSolverOOLS, "T-OLS", omp),
+        _spec(TSolverAFS, "T-AFS (rho 0.1)", afs, rho_afs=0.1),
+        _spec(TSolverAFS, "T-AFS (rho 0.3)", afs, rho_afs=0.3),
+        _spec(TSolverAFS, "T-AFS (rho 0.5)", afs, rho_afs=0.5),
+        _spec(TSolverAFS, "T-AFS (rho 1)", afs, rho_afs=1.0),
     ]
     return [spec for spec in specs if selected(spec.name)]

@@ -8,13 +8,14 @@
 # Parts 1-2 use the NN DGP, where all p predictors share a banded MA(kappa)
 # covariance structure (the correctly-specified case for the NN method). Part 3
 # applies the same NN correction to AR(1) data — a deliberate misspecification
-# stress test (formerly its own demo, 03b, in the legacy R numbering).
+# stress test.
 #
 #   Part 1: MC SNR sweep on NN data (n=300, p=1000, kappa=3, rho=0.7;
-#           CappedSpread and Random support; 3 solvers + base T-Rex comparison).
-#   Part 2: 2D kappa x rho sweep on NN data (SNR=2.0; all 3 solvers;
+#           CappedSpread and Random support; 4 solvers (TLARS, TAFS, TOMP, TLARS_STAG)
+#           + base T-Rex comparison).
+#   Part 2: 2D kappa x rho sweep on NN data (SNR=2.0; all 4 solvers;
 #           CappedSpread and Random sub-sections).
-#   Part 3: 2D SNR x rho sweep on AR(1) data with DA+NN (all 3 solvers;
+#   Part 3: 2D SNR x rho sweep on AR(1) data with DA+NN (all 4 solvers;
 #           CappedSpread and Random sub-sections).
 #
 # Mirrors:
@@ -72,7 +73,7 @@ NUM_MC <- 200L
 BASE_SEED <- 2026L
 MAX_GAP <- 20L
 
-DA_SPEC <- list(method = "NN")
+DA_SPEC <- list(da_method = "NN")
 
 
 # ==============================================================================

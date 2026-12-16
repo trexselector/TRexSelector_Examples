@@ -91,7 +91,7 @@ demo_screen_trex_monte_carlo <- function() {
   tpr_map <- init()
   est_fdr_map <- init()
 
-  trex_ctrl <- make_scr_trex_ctrl()
+  trex_args <- make_scr_trex_args()
 
   for (m in methods) {
     cat(strrep("=", 70L), "\n", sep = "")
@@ -106,8 +106,8 @@ demo_screen_trex_monte_carlo <- function() {
       }
       base_seed <- 24L + (si - 1L) * 1000L  # mirrors cpp base_seed = 24 + snr_idx * 1000
       res <- run_mc_screen(
-        NUM_MC, sprintf("%s  SNR=%.2f", m$name, snr), make_data, trex_ctrl,
-        screen_args = list(trex_method = m$trex_method, use_bootstrap_CI = m$bootstrap),
+        NUM_MC, sprintf("%s  SNR=%.2f", m$name, snr), make_data, trex_args,
+        screen_args = list(screening_method = m$screening_method, use_bootstrap_ci = m$bootstrap),
         base_seed = base_seed, num_cores = num_cores
       )
       fdr_map[[m$name]][si]     <- res$avg_fdr

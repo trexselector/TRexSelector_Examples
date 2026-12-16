@@ -3,7 +3,7 @@
 ## Overview
 
 This folder holds the R example for ridge regression in the TRexSelector package, where the R6 class `MLRidge`
-wraps the C++ `RidgeSolver`. Ridge regression adds an $\ell_2$-penalty to least squares, which stabilizes the estimate
+wraps the C++ `Ridge`. Ridge regression adds an $\ell_2$-penalty to least squares, which stabilizes the estimate
 and shrinks the coefficients toward zero:
 
 ```math

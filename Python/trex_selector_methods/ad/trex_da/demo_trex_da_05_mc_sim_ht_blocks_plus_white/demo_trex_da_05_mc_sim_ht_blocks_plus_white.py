@@ -9,8 +9,8 @@
 # Active variables (s = M = 5, one per AR block) lie in the heavy-tailed AR part.
 #
 # Outer loops: h_noise in {False ("s1_Gauss"), True ("s2_Heavy")} and linkage
-# in {Single, Complete, Average}. All 3 solvers (TLARS, TAFS, TOMP) run inside
-# each linkage iteration.
+# in {Single, Complete, Average}. All 4 solvers (TLARS, TAFS, TOMP, TLARS_STAG)
+# run inside each linkage iteration.
 #
 #   Part 1: SNR sweep      SNR in {0.1, ..., 5.0}.
 #   Part 2: rho sweep      rho in {0.0, ..., 0.9}.
@@ -95,7 +95,7 @@ def part_1_snr_sweep():
                                  kwargs=_kwargs(P_AR_BASE, P_WHITE_BASE, M,
                                                 RHO, snr, h_noise),
                                  support=SUPPORT_BASE, s=M),
-                {"method": "BT", "hc_linkage": lnk}, K,
+                {"da_method": "BT", "hc_linkage": lnk}, K,
                 f"HT+white SNR sweep  n={N}  p_total={P_TOTAL}  M={M}  Q={Q}"
                 f"  p_ar={P_AR_BASE}  s={M}  rho={fmt_num(RHO)}"
                 f"  nu={fmt_num(NU)}  noise={scen}  linkage={lnk}",
@@ -120,7 +120,7 @@ def part_2_rho_sweep():
                                  kwargs=_kwargs(P_AR_BASE, P_WHITE_BASE, M,
                                                 rho, SNR, h_noise),
                                  support=SUPPORT_BASE, s=M),
-                {"method": "BT", "hc_linkage": lnk}, K,
+                {"da_method": "BT", "hc_linkage": lnk}, K,
                 f"HT+white rho sweep  n={N}  p_total={P_TOTAL}  M={M}  Q={Q}"
                 f"  s={M}  SNR={fmt_num(SNR)}  nu={fmt_num(NU)}  noise={scen}"
                 f"  linkage={lnk}",
@@ -152,7 +152,7 @@ def part_3_q_sweep():
             run_param_sweep(
                 OUT_DIR, f"da_ht_blocks_plus_white_Q_{scen}_{lnk}", "Q",
                 q_grid, NUM_MC, TFDR, BASE_SEED, default_solvers("+BT"),
-                make_dgp, {"method": "BT", "hc_linkage": lnk}, K,
+                make_dgp, {"da_method": "BT", "hc_linkage": lnk}, K,
                 f"HT+white Q sweep  n={N}  p_total={P_TOTAL}  M={M}  s={M}"
                 f"  rho={fmt_num(RHO)}  SNR={fmt_num(SNR)}  nu={fmt_num(NU)}"
                 f"  p_ar=M*Q varies  noise={scen}  linkage={lnk}",
@@ -185,7 +185,7 @@ def part_4_m_sweep():
             run_param_sweep(
                 OUT_DIR, f"da_ht_blocks_plus_white_M_{scen}_{lnk}", "M",
                 m_grid, NUM_MC, TFDR, BASE_SEED, default_solvers("+BT"),
-                make_dgp, {"method": "BT", "hc_linkage": lnk}, K,
+                make_dgp, {"da_method": "BT", "hc_linkage": lnk}, K,
                 f"HT+white M sweep  n={N}  p_total={P_TOTAL}  Q={Q}"
                 f"  rho={fmt_num(RHO)}  SNR={fmt_num(SNR)}  nu={fmt_num(NU)}"
                 f"  p_ar=M*Q and s=M vary  noise={scen}  linkage={lnk}",
@@ -206,7 +206,7 @@ def part_5_tfdr_sweep():
 
     for scen, h_noise in SCENARIOS:
         for lnk in LINKAGES:
-            da_spec = {"method": "BT", "hc_linkage": lnk}
+            da_spec = {"da_method": "BT", "hc_linkage": lnk}
             solvers = default_solvers("+BT")
             names = [sv["name"] for sv in solvers]
             fdr, tpr, sd_fdr, sd_tpr, avg_L, avg_T = (

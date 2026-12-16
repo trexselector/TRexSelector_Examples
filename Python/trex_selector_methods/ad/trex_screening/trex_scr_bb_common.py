@@ -13,7 +13,7 @@
 # shared design matrix X. Per phenotype, one Screen-TRex run yields both an
 # Ordinary and a Bootstrap-CI estimated FDR. A rule whose estimate lies in
 # [lower_bound_FDR, upper_bound_FDR] is used (the larger if both, a tie goes
-# to Bootstrap-CI), else the classical T-Rex selector runs at target_FDR_trex.
+# to Bootstrap-CI), else the classical T-Rex selector runs at tFDR.
 # The fraction of phenotypes routed to each method is the "Usage %".
 #
 # Support sets and selected indices are 0-BASED (matching the C++ sources).
@@ -29,7 +29,8 @@ import sys
 import numpy as np
 import pandas as pd
 
-import trexselector as trex
+import trexselector as tsn
+from trexselector import metrics
 
 _THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 if _THIS_DIR not in sys.path:
@@ -37,7 +38,7 @@ if _THIS_DIR not in sys.path:
 
 from trex_scr_common import (dgp_iid_snr, _make_response,  # noqa: E402
                              _get_executor)
-import cell_cache  # family folder, put on sys.path by trex_scr_common
+import cell_cache  # noqa: E402  (family folder, put on sys.path by trex_scr_common)
 
 # Canonical method-name keys returned in each result's `method_used` field.
 BIOBANK_METHODS = ["Screen-TRex (ordinary)",
@@ -55,29 +56,29 @@ BIOBANK_DISPLAY = ["Screen-TRex Ordinary: TLARS",
 # ==============================================================================
 
 def _build_biobank_ctrl(d):
-    """Build a trex.BiobankScreenTRexControl from a flat dict (mirrors makeBiobankControl()).
+    """Build a tsn.TRexBiobankScreeningControl from a flat dict (mirrors makeBiobankControl()).
 
-    BiobankScreenTRexControl nests ScreenTRexControlParameter as
-    trex_screen_ctrl, which in turn nests its own trex_ctrl. Rebuilt inside
-    worker processes.
+    One control holds the acceptance window, the fallback target tFDR, the
+    screening fields and the T-Rex fields. Rebuilt inside worker processes.
     """
-    ctrl = trex.BiobankScreenTRexControl()
+    ctrl = tsn.TRexBiobankScreeningControl()
     ctrl.lower_bound_FDR = float(d.get("lower_bound_FDR", 0.05))
     ctrl.upper_bound_FDR = float(d.get("upper_bound_FDR", 0.15))
-    ctrl.target_FDR_trex = float(d.get("target_FDR_trex", 0.10))
+    ctrl.tFDR = float(d.get("tFDR", 0.10))
 
-    ctrl.trex_screen_ctrl.trex_method = trex.ScreenTRexMethod.TREX
-    ctrl.trex_screen_ctrl.R_boot = int(d.get("R_boot", 1000))
-    ctrl.trex_screen_ctrl.ci_grid_step = float(d.get("ci_grid_step", 0.001))
+    ctrl.screening_method = tsn.ScreeningMethod.TREX
+    ctrl.R_boot = int(d.get("R_boot", 1000))
+    ctrl.ci_grid_step = float(d.get("ci_grid_step", 0.001))
 
-    tc = ctrl.trex_screen_ctrl.trex_ctrl
-    tc.K = int(d.get("K", 20))
-    tc.max_dummy_multiplier = 10
-    tc.use_max_T_stop = True
-    tc.dummy_distribution = trex.DummyDistribution.normal()
-    tc.lloop_strategy = trex.LLoopStrategy.STANDARD
-    tc.solver_type = trex.SolverTypeForTRex.TLARS
-    tc.use_memory_mapping = bool(d.get("use_mmap", False))
+    ctrl.K = int(d.get("K", 20))
+    ctrl.max_dummy_multiplier = 10
+    ctrl.use_max_T_stop = True
+    ctrl.dummy_distribution = tsn.DummyDistribution.normal()
+    ctrl.lloop_strategy = tsn.LLoopStrategy.STANDARD
+    ctrl.solver_type = tsn.TSolverType.TLARS
+    ctrl.use_memory_mapping = bool(d.get("use_mmap", False))
+    ctrl.seed = -1
+    ctrl.verbose = False
     return ctrl
 
 
@@ -91,9 +92,6 @@ def _biobank_single_worker(args):
     Support drawn from an RNG stream offset from the trial seed (by 500000),
     matching the cpp isolation of the support draw from design/noise.
     """
-    import trexselector as _tsn
-    from trexselector.utils import compute_fdp as _fdp, compute_tpp as _tpp
-
     n, p = args["n"], args["p"]
     support_size, snr = args["support_size"], args["snr"]
     seed = args["trial_seed"]
@@ -103,11 +101,11 @@ def _biobank_single_worker(args):
     dat = dgp_iid_snr(n, p, support, [1.0] * support_size, snr, seed)
 
     ctrl = _build_biobank_ctrl(args)
-    res = _tsn.TRexBiobankScreeningSelector(
-        dat["X"], dat["y"], bio_ctrl=ctrl, seed=-1, verbose=False).select()
+    # The selector reads X without a copy, so X comes in Fortran order
+    res = tsn.TRexBiobankScreeningSelector(np.asfortranarray(dat["X"]), dat["y"], ctrl).select()
 
     tsup = list(dat["true_support"])
-    return [_record(res, tsup, _fdp, _tpp)]
+    return [_record(res, tsup)]
 
 
 def _biobank_multi_worker(args):
@@ -116,16 +114,13 @@ def _biobank_multi_worker(args):
     Returns a list of q records. All phenotypes share the design matrix X drawn
     with x_seed; each phenotype gets its own random support and noise draw.
     """
-    import trexselector as _tsn
-    from trexselector.utils import compute_fdp as _fdp, compute_tpp as _tpp
-
     n, p, q = args["n"], args["p"], args["q"]
     support_size, snr = args["support_size"], args["snr"]
     x_seed = args["trial_seed"]
     sup_seed_base = args["sup_seed_base"]
 
     rng_x = np.random.default_rng(x_seed)
-    X = rng_x.standard_normal((n, p))                       # shared design matrix
+    X = np.asfortranarray(rng_x.standard_normal((n, p)))    # shared design matrix, Fortran order
     true_supports = []
     Y = np.zeros((n, q))
     for k in range(q):
@@ -137,22 +132,20 @@ def _biobank_multi_worker(args):
         Y[:, k] = _make_response(X, beta, snr, rng_k)
 
     ctrl = _build_biobank_ctrl(args)
-    results = _tsn.TRexBiobankScreeningSelector(
-        X, Y, bio_ctrl=ctrl, seed=-1, verbose=False).select()
+    results = tsn.TRexBiobankScreeningSelector(X, Y, ctrl).select()
 
-    return [_record(results[k], list(true_supports[k]), _fdp, _tpp)
-            for k in range(q)]
+    return [_record(results[k], list(true_supports[k])) for k in range(q)]
 
 
-def _record(res, true_support, fdp_fn, tpp_fn):
-    """Build one picklable per-phenotype record from a BiobankScreenTRexResult."""
+def _record(res, true_support):
+    """Build one picklable per-phenotype record from a TRexBiobankScreeningResult."""
     sel = list(res.selected_indices)
     return {
         "method_used":   res.method_used,
-        "fdp":           fdp_fn(sel, true_support),
-        "tpp":           tpp_fn(sel, true_support),
-        "est_ordinary":  float(res.estimated_FDR_screen_ordinary),
-        "est_bootstrap": float(res.estimated_FDR_screen_bootstrap),
+        "fdp":           metrics.fdp(sel, true_support),
+        "tpp":           metrics.tpp(sel, true_support),
+        "est_ordinary":  float(res.estimated_FDR_ordinary),
+        "est_bootstrap": float(res.estimated_FDR_bootstrap),
     }
 
 
@@ -169,7 +162,7 @@ def run_mc_biobank(worker, args_list, max_workers):
     return records
 
 
-def accumulate_snr(records, target_FDR_trex):
+def accumulate_snr(records, tFDR):
     """Aggregate one SNR level's records into per-method statistics.
 
     FDR/TPR are conditional on which method a phenotype was routed to; the
@@ -191,7 +184,7 @@ def accumulate_snr(records, target_FDR_trex):
         tpp[m] += r["tpp"]
         est["Screen-TRex (ordinary)"]     += r["est_ordinary"]
         est["Screen-TRex (bootstrap-CI)"] += r["est_bootstrap"]
-        est["T-Rex (fallback)"]           += target_FDR_trex
+        est["T-Rex (fallback)"]           += tFDR
 
     out = {}
     for m in BIOBANK_METHODS:
@@ -204,16 +197,16 @@ def accumulate_snr(records, target_FDR_trex):
     return out
 
 
-def run_biobank_snr_cell(worker, args_list, max_workers, target_FDR_trex):
+def run_biobank_snr_cell(worker, args_list, max_workers, tFDR):
     """One SNR level as a resumable grid cell: run_mc_biobank + accumulate_snr,
     restored from the cell cache after a restart. Same return as accumulate_snr."""
     fields = ("usage", "fdp", "tpp", "est")
 
     def compute():
-        stats = accumulate_snr(run_mc_biobank(worker, args_list, max_workers), target_FDR_trex)
+        stats = accumulate_snr(run_mc_biobank(worker, args_list, max_workers), tFDR)
         return {f"m{i}.{k}": stats[m][k] for i, m in enumerate(BIOBANK_METHODS) for k in fields}
 
-    key = f"biobank|{worker.__name__}|{cell_cache.digest(args_list, target_FDR_trex)}"
+    key = f"biobank|{worker.__name__}|{cell_cache.digest(args_list, tFDR)}"
     flat = cell_cache.cached(key, compute)
     return {m: {k: flat[f"m{i}.{k}"] for k in fields} for i, m in enumerate(BIOBANK_METHODS)}
 

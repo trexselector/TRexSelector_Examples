@@ -92,7 +92,7 @@ CFG <- list(
   b               = 3.0,
   base_seed       = 2026L,
   num_MC          = 200L,
-  en_solver       = "TENET_AUG",  # EN solver variant for the M1/M2 methods
+  solver_type     = "TENET_AUG",  # EN solver of the M1/M2 methods
   snr_grid        = c(0.1, 0.2, 0.5, 1.0, 2.0, 5.0),
   # Headline WHOLE-truth sweep: crosses the corr_max = 0.5 discoverability
   # boundary (0.2/0.35 undiscoverable, 0.5 partial, 0.65-0.9 discovered).
@@ -156,7 +156,7 @@ CFG <- list(
 
 #' Fraction of true blocks whose members all share one cluster label
 #' (1.0 by construction for oracle runs). `groups_vec` is the selector's
-#' per-variable cluster assignment (`$groups`, 1-based).
+#' per-variable cluster assignment (`$assigned_groups`, 1-based).
 .block_purity_rate <- function(groups_vec, G, block_size) {
   pure <- sum(vapply(seq_len(G), function(k) {
     idx <- .block_cols(k, block_size)
@@ -181,54 +181,53 @@ CFG <- list(
 #'
 #' @param dat      A dgp_block_equicorr() result.
 #' @param gvs_type "EN" or "IEN".
-#' @param oracle   TRUE to supply true block labels (groups); FALSE for HAC.
+#' @param oracle   TRUE to supply true block labels (prior_groups); FALSE for HAC.
 #' @param cfg      Benchmark configuration list.
 #' @param seed     Trial seed (passed as the selector seed).
 .run_block_method <- function(dat, gvs_type, oracle, cfg, seed) {
+  # EN rows run cfg$solver_type (TENET / TENET_AUG), IEN rows TIENET_AUG
+  # (the solver the cpp/Python benchmarks run). All base fields of the cpp
+  # make_gvs_trex_control() explicit (the R AUTO stagnation default would
+  # switch the stop off for the EN rows).
   gvs_args <- list(
-    gvs_type       = gvs_type,
-    corr_max       = cfg$corr_max,
-    hc_linkage     = "Single",
-    lambda2_method = if (gvs_type == "IEN") "CV_1SE_IEN_CCD" else "CV_1SE_CCD"
+    tFDR                     = cfg$tFDR,
+    gvs_type                 = gvs_type,
+    corr_max                 = cfg$corr_max,
+    hc_linkage               = "SINGLE",
+    lambda2_method           = if (gvs_type == "IEN") "CV_1SE_IEN_CCD" else "CV_1SE_CCD",
+    solver_type              = if (gvs_type == "IEN") "TIENET_AUG" else cfg$solver_type,
+    K                        = cfg$K,
+    max_dummy_multiplier     = 10,
+    use_max_T_stop           = TRUE,
+    lloop_strategy           = "HCONCAT",
+    tloop_stagnation_stop    = TRUE,
+    tloop_max_stagnant_steps = 5,
+    use_memory_mapping       = FALSE,
+    seed                     = seed,
+    verbose                  = FALSE
   )
-  # en_solver applies to EN only (TENET / TENET_AUG). For IEN the en_solver
-  # field is not applicable and is left at its library default, mirroring the
-  # Python demos' en_solver=None; the IEN solver itself is pinned to
-  # TIENET_AUG below (the solver the cpp/Python benchmarks run).
-  if (gvs_type == "EN") gvs_args$en_solver <- cfg$en_solver
-  if (oracle)           gvs_args$groups    <- dat$prior_groups
+  if (oracle) gvs_args$prior_groups <- dat$prior_groups
 
-  solver <- if (gvs_type == "IEN") "TIENET_AUG" else "TLARS"
-  # All fields of the cpp make_gvs_trex_control() explicit (the R AUTO
-  # stagnation default would switch the stop off for the EN rows).
-  ctrl <- TRexSelector::trex_control(
-    solver = solver, K = cfg$K, max_dummy_multiplier = 10,
-    use_max_T_stop = TRUE, lloop_strategy = "HCONCAT",
-    tloop_stagnation_stop = TRUE, tloop_max_stagnant_steps = 5,
-    use_memory_mapping = FALSE
-  )
-  sel <- TRexSelector::TRexGVSSelector$new(
-    dat$X, dat$y, tFDR = cfg$tFDR, seed = seed, verbose = FALSE,
-    gvs_control = do.call(TRexSelector::trex_gvs_control, gvs_args),
-    control     = ctrl
+  sel <- TRexSelector::trex_gvs_selector(
+    dat$X, dat$y, do.call(TRexSelector::trex_gvs_control, gvs_args)
   )
   sel$select()
 
   si <- sel$selected_indices
   ts <- dat$true_support
   list(
-    coord_fdp     = TRexSelector::trex_fdp(si, ts),
-    coord_tpr     = TRexSelector::trex_tpp(si, ts),
+    coord_fdp     = TRexSelector::metric_fdp(si, ts),
+    coord_tpr     = TRexSelector::metric_tpp(si, ts),
     exact_support = .exact_support(si, ts),
     block_hit     = .block_hit_rate(si, dat$active_blocks, dat$block_size),
     block_fdp     = .block_fdp(si, dat$active_blocks, dat$G, dat$block_size),
     full_block    = .full_block_rate(si, dat$active_blocks, dat$block_size),
     null_act      = .null_block_activation(si, dat$active_blocks, dat$G,
                                            dat$block_size),
-    purity        = .block_purity_rate(sel$groups, dat$G, dat$block_size),
+    purity        = .block_purity_rate(sel$assigned_groups, dat$G, dat$block_size),
     lambda2       = sel$lambda2_used,
     T_stop        = as.numeric(sel$T_stop),
-    M_found       = as.numeric(sel$max_clusters)
+    M_found       = as.numeric(sel$num_groups)
   )
 }
 
@@ -262,16 +261,12 @@ CFG <- list(
     .run_block_all_methods(dat, cfg, seed = trial_seed)
   }
 
-  # A failed trial is dropped, as before (it returns NULL instead of a list).
-  safe_trial <- function(mc) tryCatch(one_trial(mc), error = function(e) NULL)
-
   # One resumable grid cell (cell_cached() of mc_runtime.R), flattened to
-  # "M1.mean_coord_tpr" etc.; the trials run on PSOCK workers.
+  # "M1.mean_coord_tpr" etc.; the trials run on PSOCK workers, and an error of
+  # a trial stops the run, as in the C++ and Python demos.
   key <- paste0("block|", scenario, "|", cell_digest(cfg, rho, snr, cell_base_seed))
   flat <- cell_cached(key, function() {
-    trials <- mc_map(seq_len(cfg$num_MC), safe_trial, num_cores)
-    ok <- vapply(trials, is.list, logical(1L))
-    trials <- trials[ok]
+    trials <- mc_map(seq_len(cfg$num_MC), one_trial, num_cores)
 
     agg_method <- function(mkey) {
       out <- list()

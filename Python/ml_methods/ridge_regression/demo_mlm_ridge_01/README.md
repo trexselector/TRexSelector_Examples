@@ -1,8 +1,8 @@
-# Demo: Ridge Regression via `RidgeSolver`
+# Demo: Ridge Regression via `Ridge`
 
 ## Purpose
 
-This demo shows `RidgeSolver`, the ridge regression solver for a single penalty, in three settings:
+This demo shows `Ridge`, the ridge regression solver for a single penalty, in three settings:
 
 1. the **primal path** for $n \ge p$,
 2. the **dual path** for $n < p$,
@@ -47,7 +47,7 @@ For a fixed penalty $\lambda$, ridge regression solves
 \lambda \lVert \boldsymbol{\beta} \rVert_2^2 .
 ```
 
-`RidgeSolver` works on $\boldsymbol{X}$ as given, without centering or scaling, and solves the smaller of two
+`Ridge` works on $\boldsymbol{X}$ as given, without centering or scaling, and solves the smaller of two
 equivalent linear systems:
 
 ```math
@@ -173,8 +173,9 @@ increases monotonically in lambda.
 
 ## Technical notes
 
-- `RidgeSolver.solve(X, y, lambda_val)` is a static method with read-only `Eigen::Ref` arguments. Fortran-ordered
-  `float64` arrays bind without a copy, while a C-ordered array is copied once. The result is a NumPy vector.
+- `Ridge.solve(X, y, lambda_)` is a static method with read-only `Eigen::Ref` arguments. Fortran-ordered `float64`
+  arrays bind without a copy, while a C-ordered array is refused with a `TypeError` that names the conversion. The
+  result is a NumPy vector.
 - The solver fits no intercept and does not standardize. Center and scale the data first if the penalty should
   treat all columns alike.
 - For a penalty grid with cross-validation, `model_selection/` offers `RidgeCV`, which reuses one singular value

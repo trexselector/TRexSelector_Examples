@@ -87,7 +87,7 @@ def sim_hastie_part_1(cfg, tag):
           f"  corr_max={fmt_num(cfg['corr_max'])}\n"
           "  methods: TENET / TENET_AUG / TIENET_AUG"
           "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)"
-          "  linkage=Single\n"
+          "  linkage=SINGLE\n"
           "  snr_grid: {" + ", ".join(fmt_num(s) for s in snr_grid_2d) + "}\n"
           "  rho_grid: {" + ", ".join(fmt_num(r) for r in rho_grid_2d) + "}\n")
 
@@ -156,13 +156,13 @@ def sim_hastie_part_2(cfg, tag):
         en_results.append(run_gvs_mc_trials(
             "dgp_hastie_snr", dgp_kwargs, cfg["num_MC"], f"TENET+{lm_en}",
             cfg["tFDR"], cfg["K"], "EN", cfg["corr_max"],
-            hc_linkage="Single", en_solver="TENET", lambda2_method=lm_en,
+            hc_linkage="Single", solver_type="TENET", lambda2_method=lm_en,
             base_seed=cfg["base_seed"], max_workers=N_WORKERS))
         ien_results.append(run_gvs_mc_trials(
             "dgp_hastie_snr", dgp_kwargs, cfg["num_MC"],
             f"TIENET_AUG+{lm_ien}",
             cfg["tFDR"], cfg["K"], "IEN", cfg["corr_max"],
-            hc_linkage="Single", en_solver=None, lambda2_method=lm_ien,
+            hc_linkage="Single", solver_type=None, lambda2_method=lm_ien,
             base_seed=cfg["base_seed"], max_workers=N_WORKERS,
             cv_dfmax_ratio=1.0))
 
@@ -202,12 +202,12 @@ def sim_hastie_part_3(cfg, tag):
         en_results.append(run_gvs_mc_trials(
             "dgp_hastie_snr", dgp_kwargs, cfg["num_MC"], f"TENET+{lk}",
             cfg["tFDR"], cfg["K"], "EN", cfg["corr_max"],
-            hc_linkage=lk, en_solver="TENET", lambda2_method="CV_1SE_CCD",
+            hc_linkage=lk, solver_type="TENET", lambda2_method="CV_1SE_CCD",
             base_seed=cfg["base_seed"], max_workers=N_WORKERS))
         ien_results.append(run_gvs_mc_trials(
             "dgp_hastie_snr", dgp_kwargs, cfg["num_MC"], f"TIENET_AUG+{lk}",
             cfg["tFDR"], cfg["K"], "IEN", cfg["corr_max"],
-            hc_linkage=lk, en_solver=None, lambda2_method="CV_1SE_IEN_CCD",
+            hc_linkage=lk, solver_type=None, lambda2_method="CV_1SE_IEN_CCD",
             base_seed=cfg["base_seed"], max_workers=N_WORKERS,
             cv_dfmax_ratio=1.0))
 
@@ -240,7 +240,7 @@ def sim_hastie_part_4(cfg, tag):
     print_section_header(f"Part 4/4: Clustering-cut Comparison  |  {tag}")
     print(f"  n={cfg['n']}  p={cfg['p']}  s=150  MC={cfg['num_MC']}"
           f"  tFDR={fmt_num(cfg['tFDR'])}  K={cfg['K']}"
-          "  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=Single\n"
+          "  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=SINGLE\n"
           f"  fixed operating point: SNR={fmt_num(fixed_snr)}"
           f"  rho={fmt_num(fixed_rho)}\n"
           f"  cuts: corr_max {fmt_num(cfg['corr_max'])} / noise floor"
@@ -252,12 +252,12 @@ def sim_hastie_part_4(cfg, tag):
         en_results.append(run_gvs_mc_trials_cut(
             "dgp_hastie_snr", dgp_kwargs, cfg["num_MC"], f"TENET+{label}",
             cfg["tFDR"], cfg["K"], "EN", corr_max, hc_linkage="Single",
-            en_solver="TENET", lambda2_method="CV_1SE_CCD",
+            solver_type="TENET", lambda2_method="CV_1SE_CCD",
             base_seed=cfg["base_seed"], oracle=oracle, max_workers=N_WORKERS))
         ien_results.append(run_gvs_mc_trials_cut(
             "dgp_hastie_snr", dgp_kwargs, cfg["num_MC"], f"TIENET_AUG+{label}",
             cfg["tFDR"], cfg["K"], "IEN", corr_max, hc_linkage="Single",
-            en_solver=None, lambda2_method="CV_1SE_IEN_CCD",
+            solver_type=None, lambda2_method="CV_1SE_IEN_CCD",
             base_seed=cfg["base_seed"], oracle=oracle, max_workers=N_WORKERS,
             cv_dfmax_ratio=1.0))
 

@@ -40,18 +40,14 @@ which is 0.76 mebibytes (MiB, $2^{20}$ bytes) at $n = 50$ and 30.5 MiB at $n = 2
 ### The solver memory
 
 The solver memory is the number of heap bytes that a solver holds after $T = 10$. `$get_memory_bytes()` returns the
-count of the C++ `memoryBytes()`, which covers the copy of $\mathbf{y}$, the residual, the correlations, the Cholesky
-factor of the active set, the sparse coefficient path with the running coefficients, the diagnostics of every step,
-the index sets and every reservation made up front. Vectors count with their capacity and Eigen objects with their
-size. The data do not count, because the solver borrows the R matrices $\mathbf{X}$ and $\mathbf{D}$ without a copy.
-The temporaries inside a step do not count either, and neither does the solver object itself, about 3,300 bytes in
-C++. The R6 object of the solver, the binding and the R session stay outside the count.
+count of the C++ `get_memory_bytes()`, which covers the copy of $\mathbf{y}$, the residual, the correlations, the
+Cholesky factor of the active set, the sparse coefficient path with the running coefficients, the diagnostics of every
+step, the index sets and every reservation made up front. Vectors count with their capacity and Eigen objects with their
+size. The data do not count, because the solver borrows the R matrices $\mathbf{X}$ and $\mathbf{D}$ without a copy. The
+temporaries inside a step do not count either, and neither does the solver object itself, about 3,300 bytes in C++. The
+R6 object of the solver, the binding and the R session stay outside the count.
 
 This is the state that a solver keeps between two calls, and for given data it comes out the same in every run.
-Earlier versions of this demo measured another quantity, the rise of the peak resident set size of a forked child
-process while it ran one solver. That peak also held the temporaries of a step, the page granularity of the allocator
-and what the binding and the R session allocated, so its numbers are not comparable with the ones below. The
-technical notes give the reasons for the change.
 
 ---
 
@@ -249,15 +245,12 @@ Wall time: 342.2 s
 ```
 
 From $n = 200$ on most solvers need 29 to 31 steps, and T-MP and T-NCGMP need 36, as at $L = p$ in
-[demo_ts_perf_02](../demo_ts_perf_02_runtime_vs_dummies/README.md). By the exchangeability count of that demo, a path
-to the tenth dummy holds the ten dummies and about ten null variables. The 21 to 26 steps at $n = 50$ therefore leave
-room for only one to six of the ten true variables. T-Stagewise takes 26 and 31 steps at $n = 50$ and $n = 100$,
-within one step of T-LASSO. Its paths were longer, with 34 and 41 steps, until library 09debc6 made a variable removed
-within a step no candidate for the move of that step and let the dummies of the support count toward $T$. The steps
-set only the part of the memory that grows along the path, the entry of the sparse path with the active coefficients
-and the diagnostics of each step, several hundred bytes to about 1,000 bytes per step. The reservations depend on $n$
-alone, so the path length moves the median little. With eight steps fewer at $n = 50$ the median of T-Stagewise fell
-by 7,300 bytes, about 900 bytes per step. No solver run fails.
+[demo_ts_perf_02](../demo_ts_perf_02_runtime_vs_dummies/README.md). By the exchangeability count of that demo, a path to
+the tenth dummy holds the ten dummies and about ten null variables. The 21 to 26 steps at $n = 50$ therefore leave room
+for only one to six of the ten true variables. T-Stagewise takes 26 and 31 steps at $n = 50$ and $n = 100$, within one
+step of T-LASSO. The steps set only the part of the memory that grows along the path, the entry of the sparse path with
+the active coefficients and the diagnostics of each step, several hundred bytes to about 1,000 bytes per step. The
+reservations depend on $n$ alone, so the path length moves the median little. No solver run fails.
 
 ### Comparison with the C++ and Python runs
 
@@ -289,17 +282,12 @@ stays nearly flat.
 
 ## Technical notes
 
-- `$get_memory_bytes()` is a method of the solver base class `TSolver_Base`, so every solver of the package has it.
-  It calls the C++ `memoryBytes()` of the wrapped solver and returns a double, because a byte count overflows R
+- `$get_memory_bytes()` is a method of the solver base class `TSolverBase`, so every solver of the package has it.
+  It calls the C++ `get_memory_bytes()` of the wrapped solver and returns a double, because a byte count overflows R
   integers at $2^{31}$ bytes. The [C++ demo](../../../../cpp/tsolvers/ad/demo_ts_perf_03_memory_vs_np/README.md) gives
   the library's check of the report against the allocator and the peak inside a step, which the report leaves out.
-- Earlier versions ran every solver in a child forked by `parallel::mclapply()` and reported the rise of its peak
-  resident set size, which a small C++ reader of `getrusage()` took. This was dropped for three reasons. On macOS
-  the Open Multi-Processing (OpenMP) runtime resets the thread count in a forked child, so the children meant to run
-  single-threaded ran the solvers on 12 threads. A fork does not exist on Windows. A spawned child is portable, but
-  a fresh R or Python interpreter serves the small allocations of a solver from memory it already holds, so R read
-  about 0 MiB per solver. The memory report needs neither a fork nor a compiled reader, so the demo runs on macOS,
-  Linux and Windows alike.
+- The memory report needs neither a forked child nor a compiled reader, so the demo runs on macOS, Linux and Windows
+  alike.
 - `run_parallel()` exports the globals of the demo script to the workers and hands out the runs one at a time with
   `parallel::parLapplyLB()`. A worker runs whole runs, and no solver runs in a process of its own.
 - A writer, a solver with `normalize = TRUE` or `intercept = TRUE`, centers and scales the caller's $\mathbf{X}$ and

@@ -116,17 +116,15 @@ $\sigma^2 = \widehat{\mathrm{Var}}(X\beta)/\mathrm{SNR}$.
 [`../da_sim_common.R`](../da_sim_common.R). For the TAFS row under Complete linkage it reads
 
 ```r
-ctrl <- trex_control(
-  solver = "TAFS", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
+ctrl <- trex_da_control(
+  tFDR = 0.1, da_method = "BT", hc_linkage = "Complete",
+  solver_type = "TAFS", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
   dummy_distribution = trex_dummy_distribution(), lloop_strategy = "STANDARD",
   tloop_stagnation_stop = TRUE, tloop_max_stagnant_steps = 7,
-  use_memory_mapping = FALSE, rho_afs = 0.3, exch_tie_alpha = 0.25
+  use_memory_mapping = FALSE, rho_afs = 0.3, exch_tie_alpha = 0.25,
+  seed = -1L, verbose = FALSE
 )
-sel <- TRexDASelector$new(
-  X, y, tFDR = 0.1, seed = -1L, verbose = FALSE,
-  da_control = trex_da_control(da_method = "BT", hc_linkage = "Complete"),
-  control = ctrl
-)
+sel <- trex_da_selector(X, y, ctrl)
 sel$select()
 ```
 

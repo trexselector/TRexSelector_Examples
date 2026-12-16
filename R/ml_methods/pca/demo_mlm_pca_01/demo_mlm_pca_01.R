@@ -12,7 +12,7 @@
 #                            loading matrix V, and explained variance per
 #                            retained component.
 #
-#   Demo 2 | Restore       : n = 300, p = 100, M = 5 — MLPCA$new() preprocesses
+#   Demo 2 | Restore       : n = 300, p = 100, M = 5 — $fit() preprocesses
 #                            X in place; $restore() must return it to its
 #                            original state.
 #
@@ -22,11 +22,11 @@
 #                            fit scores on the training data.
 #
 # Notes on the port:
-#   - In-place (zero-copy) design: MLPCA$new(X, ...) maps the memory of the R
+#   - In-place (zero-copy) design: ml_pca()$fit(X, M) maps the memory of the R
 #     matrix X directly, the same Eigen::Map interface that serves both
 #     in-memory and memory-mapped data. This is deliberate — the library
 #     targets data volumes that can exceed RAM, so it never takes hidden
-#     copies of X. Consequently MLPCA$new() standardizes X in place and
+#     copies of X. Consequently $fit() standardizes X in place and
 #     $restore() undoes the preprocessing exactly. A plain alias (`X_orig <- X`) shares
 #     the same buffer; where a pristine copy is needed, take an explicit deep
 #     copy with `X_orig <- X + 0`.
@@ -64,10 +64,10 @@ demo_pca_fit <- function() {
   X <- matrix(rnorm(n * p), nrow = n, ncol = p)
 
   # Step 2. Construct and fit. center = TRUE subtracts the column means,
-  #         normalize = TRUE scales the columns; the constructor does both
+  #         normalize = TRUE scales the columns; $fit() does both
   #         in place on X, and $restore() undoes them.
-  pca <- MLPCA$new(X, M = M, center = TRUE, normalize = TRUE)
-  pca$fit()
+  pca <- ml_pca(center = TRUE, normalize = TRUE)
+  pca$fit(X, M = M)
 
   # Step 3. Print result dimensions. Z holds the principal-component scores:
   #         each row is an observation expressed in the M-dimensional
@@ -82,7 +82,7 @@ demo_pca_fit <- function() {
   cat(sprintf("explained_variance size: %d\n\n", length(ev)))
 
   # Step 4. Explained variance as a share of the total variance of the
-  #         preprocessed X (MLPCA$new() centered and scaled X in place)
+  #         preprocessed X ($fit() centered and scaled X in place)
   total_var <- sum(X^2) / (n - 1)
   pct <- 100 * ev[seq_len(M)] / total_var
   cat("Explained variance per component (% of total):\n")
@@ -91,7 +91,8 @@ demo_pca_fit <- function() {
   }
   cat(sprintf("  Cumulative (%d of %d): %.2f%%\n", M, p, sum(pct)))
 
-  # Didactic check: components are ordered by decreasing explained variance.
+  # Check of the port (not in the C++ demo): components are ordered by
+  # decreasing explained variance.
   stopifnot(all(diff(ev) <= 1e-12))
   cat("✓ Explained variance is non-increasing across PCs\n")
 
@@ -121,13 +122,14 @@ demo_pca_restore <- function() {
   X <- matrix(rnorm(n * p), nrow = n, ncol = p)
 
   # Step 2. Forced deep copy (`+ 0`): a plain `X_orig <- X` would alias the
-  #         same buffer and be mutated together with X by MLPCA$new().
+  #         same buffer and be mutated together with X by $fit().
   X_orig <- X + 0
 
-  pca <- MLPCA$new(X, M = M, center = TRUE, normalize = TRUE)
-  pca$fit()
+  pca <- ml_pca(center = TRUE, normalize = TRUE)
+  pca$fit(X, M = M)
 
-  # X holds the standardized data since MLPCA$new() (in-place preprocessing).
+  # Line of the port (not in the C++ demo): X holds the standardized data
+  # since $fit() (in-place preprocessing).
   cat(sprintf("Max |X - X_orig| after fit()     : %.4e  (X standardized in place)\n",
               max(abs(X - X_orig))))
 
@@ -178,8 +180,8 @@ demo_pca_transform <- function() {
   X_test <- matrix(rnorm(n_test * p), nrow = n_test, ncol = p)
 
   # Step 2. Fit PCA on training data
-  pca <- MLPCA$new(X_train, M = M, center = TRUE, normalize = TRUE)
-  pca$fit()
+  pca <- ml_pca(center = TRUE, normalize = TRUE)
+  pca$fit(X_train, M = M)
   Z_train <- pca$get_scores()
 
   cat(sprintf("Train scores Z dimensions: %d x %d\n", nrow(Z_train), ncol(Z_train)))

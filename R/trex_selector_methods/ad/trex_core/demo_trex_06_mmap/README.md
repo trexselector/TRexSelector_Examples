@@ -12,8 +12,9 @@ Part B additionally memory-maps the design matrix `X` itself.
 `dgp_gauss_snr` — independent and identically distributed (i.i.d.) Gaussian design, `y = X beta + eps` calibrated
 to a signal-to-noise ratio (SNR). Shared config (`DEMO_CFG`): fixed true support `c(28, 150, 399, 421, 5)` (1-based,
 C++ 0-based `{27, 149, 398, 420, 4}`, `s = 5`), coefficients `beta_j = 1`, `SNR = 1.0`,
-`tFDR = 0.1`, `seed = 58`. Each part runs twice, first low-dimensional `n = 5000, p = 1000`
-and then high-dimensional `n = 1000, p = 5000`. Control via `make_mmap_trex_ctrl(solver = "TLARS")`.
+`tFDR = 0.1`, data seed 58, selector seed 42. Each part runs twice, first low-dimensional `n = 5000, p = 1000`
+and then high-dimensional `n = 1000, p = 5000`. Control via
+`make_mmap_trex_ctrl(solver_type = "TLARS", tFDR = 0.1, seed = 42, verbose = TRUE)`.
 
 The design belongs to the suite's shared i.i.d. Gaussian family — independent
 columns, so the empirical column-correlation matrix is essentially the identity

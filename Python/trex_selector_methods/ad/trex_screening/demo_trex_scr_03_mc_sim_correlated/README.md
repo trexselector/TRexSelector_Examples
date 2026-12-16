@@ -83,7 +83,7 @@ Regenerate the whole suite with [`../generate_corr_plots.sh`](../generate_corr_p
 
 ```text
 K = 20                       # Random experiments per T-loop iteration
-rho_thr_DA = 0.02            # DA skip threshold (EQUI, BLOCK-EQUI), sets the DA-AR1 window
+rho_thresh_da = 0.02         # DA skip threshold (EQUI, BLOCK-EQUI), sets the DA-AR1 window
 n_blocks = 5                 # Blocks assumed by the DA-BLOCK-EQUI variant (Part 5)
 R_boot = 1000                # Bootstrap replicates (Bootstrap-CI rule only)
 ci_grid_step = 0.001         # Bootstrap-CI threshold grid granularity
@@ -103,11 +103,11 @@ Every part compares four methods — the two thresholding rules of Demo 01, plai
  [[1]](#references):
 
 - **Screen-TRex Ordinary: TLARS** — majority vote $\lbrace j : \Phi_j > 0.5 \rbrace$, no correlation handling
-   (`ScreenTRexMethod.TREX`).
+   (`ScreeningMethod.TREX`).
 - **Screen-TRex Bootstrap-CI: TLARS** — bootstrap confidence band around the estimated FDR curve
    (`R_boot = 1000` replicates), no correlation handling.
 - **Screen-TRex Ordinary+DA / Bootstrap-CI+DA: TLARS** — the same two rules on top of a
-   **dependency-aware** adjustment (`ScreenTRexMethod.TREX_DA_AR1`, `.TREX_DA_EQUI`, or
+   **dependency-aware** adjustment (`ScreeningMethod.TREX_DA_AR1`, `.TREX_DA_EQUI`, or
    `.TREX_DA_BLOCK_EQUI`), defined below.
 
 The DA adjustment deflates each vote share before the threshold is applied,
@@ -119,7 +119,7 @@ The DA adjustment deflates each vote share before the threshold is applied,
 where the neighbourhood $\mathcal{N}(j)$ holds the variables within the AR(1) window, all variables (EQUI), or
  the variables of the same block (BLOCK-EQUI). A variable whose vote share matches a correlated neighbour's is
  divided by up to 2, so a cluster of near-duplicate predictors cannot inflate the selection on its own. The
- EQUI and BLOCK-EQUI adjustments are skipped when the estimated correlation does not exceed `rho_thr_DA = 0.02`,
+ EQUI and BLOCK-EQUI adjustments are skipped when the estimated correlation does not exceed `rho_thresh_da = 0.02`,
  while for AR1 the threshold sets the window half-width $\kappa = \lceil \log 0.02 / \log \hat\rho \rceil$.
 
 The DA variant is always matched to the design that generated the data — this demo therefore reports the
@@ -169,8 +169,8 @@ python demo_trex_scr_03_mc_sim_correlated.py   # full run (~20 min with 8 worker
 ```
 
 Monte Carlo trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
-(default 8, capped at the usable cores, and `0` uses all of them). The suite's older `SCR_NUM_WORKERS` still
-works and takes precedence. This is the longest of the four non-biobank demos, with five parts $\times$ four
+(default 8, capped at the usable cores, and `0` uses all of them).
+This is the longest of the four non-biobank demos, with five parts $\times$ four
 methods $\times$ 8–9 grid points $\times$ 200 trials.
 
 ---
@@ -223,10 +223,7 @@ the realized FDR and the dashed line the procedure's own estimated FDR.
    true discovery in 200 trials). Screen-TRex runs a single step ($T = 1$), so the vote shares are coarse and
    dozens of variables reach exactly $\Phi_j = 1$, the ten active ones together with the nulls that share
    their factor. Every one of them has a twin with the same share, the adjustment divides it by $2 - 0 = 2$,
-   and $\Phi_j' = 0.5$ fails the strict majority rule $\Phi_j' > 0.5$. The reference R package TRexSelector
-   (`screen_trex()`) uses the same adjustment and the same strict rule, and on identical data it selects
-   nothing as well (details in the
-   [C++ README](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_03_mc_sim_correlated/README.md#simulation-results)).
+   and $\Phi_j' = 0.5$ fails the strict majority rule $\Phi_j' > 0.5$.
    Under equicorrelation the DA-EQUI variants of Screen-TRex therefore carry no information.
 - **A non-monotone artifact at the bottom of the sweep.** The realized Ordinary FDR is *lower* at
    $\mathrm{SNR} = 0.01$ ($0.552$) than at $\mathrm{SNR} = 0.1$ ($0.959$). This is not a sweet spot, because at

@@ -57,7 +57,7 @@ independent noise.
 * **Execution:** Generate one instance of the $200 \times 500$ matrix.
   Plot the correlation matrix `cor(X_train)` to visually confirm the three dense $50 \times 50$
   blocks on the diagonal.
-* **Evaluation:** Run `TRexSelector` with `method = "trex+GVS"` for both `EN` and `IEN`.
+* **Evaluation:** Run `trex_gvs_selector()` with `gvs_type = "EN"` and with `gvs_type = "IEN"`.
   Output the single-run TPP and FDP to the console.
 
 ---

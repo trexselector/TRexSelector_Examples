@@ -28,7 +28,7 @@ A terminating solver does not compute the whole path. It stops once $T$ dummies 
 The demo calls
 
 ```cpp
-executeStep(T_stop, /*early_stop=*/true)
+execute_step(T_stop, /*early_stop=*/true)
 ```
 
 and the path stops as soon as the number of active dummies reaches `T_stop`.

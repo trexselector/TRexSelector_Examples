@@ -7,7 +7,7 @@
 #   SKIP_HEAVY=1 ./run_overnight.sh # skip the RAM/time-heavy demos
 #
 # demo_trex_08_mc_sim_scalability is intentionally NOT run here: it is a heavy
-# out-of-core benchmark over an n x p grid up to 200k columns with its own
+# out-of-core benchmark over an n x p grid with p up to 1,000,000, with its own
 # CLI (smoke mode + num_MC) and per-trial cache.
 #
 # Run it separately, e.g.:

@@ -64,7 +64,7 @@ $\rho \approx 0.99$, while the 350 background columns are mutually uncorrelated.
 K = 20                       # Random experiments per T-loop iteration
 tFDR = 0.1                   # Target FDR
 corr_max = 0.98              # HAC cut (Part 4 adds the noise floor and oracle groups)
-hc_linkage = Single          # Single-linkage HAC
+hc_linkage = SINGLE         # Single-linkage HAC
 lambda2_method = CV_1SE_CCD  # Elastic-net penalty selection, EN rows (TENET, TENET_AUG)
 lambda2_method = CV_1SE_IEN_CCD  # IEN rows (TIENET_AUG), Part 2 adds CV_1SE_TIK_SVD
 cv_dfmax_ratio = 1.0         # IEN support cap 1.0 * n_train = 180 > s = 150 (default 0.8 gives 144)
@@ -77,10 +77,10 @@ MC = 200                     # Monte Carlo repetitions per grid point
 
 Three T-Rex+GVS solver variants:
 
-- **TENET** — terminating elastic net pathwise solver (`GVSType.EN`, `ENSolverType.TENET`) derived on the idea of a
+- **TENET** — terminating elastic net pathwise solver (`GVSType.EN`, `TSolverType.TENET`) derived on the idea of a
   pathwise solver introduced in [[3]](#references).
 - **TENET_AUG** — terminating elastic net solver based on row-augmented data to solve via a terminating lasso
-   (`GVSType.EN`, `ENSolverType.TENET_AUG`) as proposed in [[1]](#references).
+   (`GVSType.EN`, `TSolverType.TENET_AUG`) as proposed in [[1]](#references).
 - **TIENET_AUG** — terminating elastic net solver based on row-augmented data to solve via a terminating lasso
    the informed elastic net (`GVSType.IEN`) proposed in [[2]](#references).
 
@@ -152,9 +152,9 @@ python demo_trex_gvs_01_mc_sim_hastie_en_blocks.py 8     # with 8 worker process
 
 Monte Carlo trials are parallelized with `ProcessPoolExecutor`, and the optional first command-line interface (CLI)
 argument sets the number of worker processes. Without it the demo uses `TREX_NUM_WORKERS` workers (default 8, and `0`
-uses every usable core). For a quick smoke test, temporarily reduce `num_MC` and the sweep grids at the top of the
-script. The environment variable `TREX_GVS_PARTS` selects the parts (default `1234`, and `TREX_GVS_PARTS=4` runs
-only Part 4).
+uses every usable core). For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
+selects the methods. The environment variable `TREX_GVS_PARTS` selects the parts (default `1234`, and
+`TREX_GVS_PARTS=4` runs only Part 4).
 
 ---
 

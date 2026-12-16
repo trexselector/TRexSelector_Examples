@@ -90,7 +90,7 @@ void demo_ScreenTRex_MonteCarlo(std::size_t num_MC,
         std::cout << "Method: " << method.name << "\n";
         std::cout << std::string(70, '=') << "\n";
 
-        auto screen_ctrl = make_screen_control(method.method, method.bootstrap);
+        auto screen_ctrl = make_screen_control(method.screening_method, method.bootstrap);
 
         // SNR loop -----------------------------------------------------------
         for (std::size_t snr_idx = 0; snr_idx < snr_values.size(); ++snr_idx) {

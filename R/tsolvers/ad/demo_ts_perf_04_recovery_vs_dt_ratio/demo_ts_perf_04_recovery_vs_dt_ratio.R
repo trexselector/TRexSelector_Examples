@@ -82,8 +82,8 @@ run_problem <- function(n, p, support, seed, specs) {
       solver$set_tie_seed(seed)
       solver$execute_step(1L, early_stop = TRUE)
       selected <- selected_predictors(solver)
-      c(as.numeric(first_entries_exact(solver, support)), trex_tpp(selected, support),
-        trex_fdp(selected, support), as.numeric(included_dummies(solver) > 0L), 1)
+      c(as.numeric(first_entries_exact(solver, support)), metric_tpp(selected, support),
+        metric_fdp(selected, support), as.numeric(included_dummies(solver) > 0L), 1)
     }, error = function(e) c(0, 0, 0, 0, 0))
   })
   do.call(rbind, rows)

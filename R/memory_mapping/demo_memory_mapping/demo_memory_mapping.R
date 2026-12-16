@@ -109,8 +109,8 @@ demo_mmap_basics <- function() {
 
   # 7. Re-open as read-only. Writes through the handle raise at runtime
   #    (R has no compile-time const guard — see Demo 4).
-  mmap_ro <- mem_matrix(path, rows = n_rows, cols = n_cols, mode = "readonly")
-  cat(sprintf(paste0("7. Re-opened in ReadOnly mode: %d x %d",
+  mmap_ro <- mem_matrix(path, rows = n_rows, cols = n_cols, mode = "READ_ONLY")
+  cat(sprintf(paste0("7. Re-opened in READ_ONLY mode: %d x %d",
                      "  (writes raise an error)\n\n"),
               dim(mmap_ro)[1], dim(mmap_ro)[2]))
 
@@ -149,7 +149,7 @@ demo_out_of_core_streaming <- function() {
   cat("✓ All columns written.\n\n")
 
   # Verify column 1: re-generate with seed 1000 and compare.
-  mmap_mat <- mem_matrix(path, rows = n_rows, cols = n_cols, mode = "readonly")
+  mmap_mat <- mem_matrix(path, rows = n_rows, cols = n_cols, mode = "READ_ONLY")
   set.seed(1000L)
   col1_ref  <- rnorm(n_rows)
   col1_mmap <- mmap_mat[1:n_rows, 1]
@@ -263,8 +263,8 @@ demo_element_wise_access <- function() {
   )
 
   # 6. Mode guard — writing through a read-only handle raises
-  mmap_ro <- mem_matrix(path, rows = n_rows, cols = n_cols, mode = "readonly")
-  cat("6. Write attempt on ReadOnly matrix:\n")
+  mmap_ro <- mem_matrix(path, rows = n_rows, cols = n_cols, mode = "READ_ONLY")
+  cat("6. Write attempt on READ_ONLY matrix:\n")
   tryCatch(
     mmap_ro[1, 1] <- 1.0,
     error = function(e) cat(sprintf("   Caught error: %s\n\n", conditionMessage(e)))

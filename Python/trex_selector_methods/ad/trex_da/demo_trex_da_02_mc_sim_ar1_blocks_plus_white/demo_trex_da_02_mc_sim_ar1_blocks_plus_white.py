@@ -8,8 +8,8 @@
 # i.i.d. N(0,1) white-noise columns; p_total = p_ar + p_white = 1000 fixed.
 # Active variables (s = M, one per AR block) lie in the AR part only.
 #
-# Every part loops over linkage in {Single, Complete, Average}. All 3 solvers
-# (TLARS, TAFS, TOMP) run inside each linkage iteration.
+# Every part loops over linkage in {Single, Complete, Average}. All 4 solvers
+# (TLARS, TAFS, TOMP, TLARS_STAG) run inside each linkage iteration.
 #
 #   Part 1: SNR sweep    SNR in {0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0}.
 #   Part 2: rho sweep    rho in {0.0, 0.1, ..., 0.9}.
@@ -84,7 +84,7 @@ def part_1_snr_sweep():
                                          p_white=p_white_base, n_blocks=M,
                                          rho=RHO, snr=snr),
                              support=support_base, s=M),
-            {"method": "BT", "hc_linkage": lnk}, K,
+            {"da_method": "BT", "hc_linkage": lnk}, K,
             f"AR(1)+white SNR sweep  n={N}  p_total={P_TOTAL}  M={M}  Q={Q}"
             f"  p_ar={P_AR_BASE}  s={M}  rho={fmt_num(RHO)}  linkage={lnk}",
             include_base_trex=False)
@@ -109,7 +109,7 @@ def part_2_rho_sweep():
                                          p_white=p_white_base, n_blocks=M,
                                          rho=rho, snr=SNR),
                              support=support_base, s=M),
-            {"method": "BT", "hc_linkage": lnk}, K,
+            {"da_method": "BT", "hc_linkage": lnk}, K,
             f"AR(1)+white rho sweep  n={N}  p_total={P_TOTAL}  M={M}  Q={Q}"
             f"  s={M}  SNR={fmt_num(SNR)}  linkage={lnk}",
             include_base_trex=False)
@@ -138,7 +138,7 @@ def part_3_q_sweep():
         run_param_sweep(
             OUT_DIR, f"da_ar1_blocks_plus_white_Q_{lnk}", "Q", q_grid, NUM_MC,
             TFDR, BASE_SEED, default_solvers("+BT"), make_dgp,
-            {"method": "BT", "hc_linkage": lnk}, K,
+            {"da_method": "BT", "hc_linkage": lnk}, K,
             f"AR(1)+white Q sweep  n={N}  p_total={P_TOTAL}  M={M}  s={M}"
             f"  rho={fmt_num(RHO)}  SNR={fmt_num(SNR)}  p_ar=M*Q varies"
             f"  linkage={lnk}",
@@ -169,7 +169,7 @@ def part_4_m_sweep():
         run_param_sweep(
             OUT_DIR, f"da_ar1_blocks_plus_white_M_{lnk}", "M", m_grid, NUM_MC,
             TFDR, BASE_SEED, default_solvers("+BT"), make_dgp,
-            {"method": "BT", "hc_linkage": lnk}, K,
+            {"da_method": "BT", "hc_linkage": lnk}, K,
             f"AR(1)+white M sweep  n={N}  p_total={P_TOTAL}  Q={Q}"
             f"  rho={fmt_num(RHO)}  SNR={fmt_num(SNR)}  p_ar=M*Q and s=M vary"
             f"  linkage={lnk}",

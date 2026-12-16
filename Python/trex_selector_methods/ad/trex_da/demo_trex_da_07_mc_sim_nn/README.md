@@ -11,8 +11,7 @@ is TLARS with the T-loop stagnation stop on (window 7). Part 1 additionally runs
 Python port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn/README.md)
 — same data-generating processes (DGPs), control parameters, sweep axes, console summaries, and result-file naming.
-The AR(1) mismatch study was its own demo (03b) in the legacy Python numbering, and it is Part 3 here. The numbers
-below are this Python run's own results, and they agree with the C++ reference up to Monte-Carlo noise
+The numbers below are this Python run's own results, and they agree with the C++ reference up to Monte-Carlo noise
 (independent random number generator (RNG) streams).
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for TLARS

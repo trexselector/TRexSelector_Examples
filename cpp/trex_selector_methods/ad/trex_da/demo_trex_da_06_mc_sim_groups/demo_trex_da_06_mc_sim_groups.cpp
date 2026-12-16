@@ -8,7 +8,7 @@
  *
  * @details
  *  Functions:
- *   demo_groups_mc_snr_sweep() -- SNR sweep (n=300, p=1000, s=10, 200 MC, 3 solvers).
+ *   demo_groups_mc_snr_sweep() -- SNR sweep (n=300, p=1000, s=10, 200 MC, 4 solvers (TLARS, TAFS, TOMP, TLARS_STAG)).
  */
 // ==============================================================================
 
@@ -63,7 +63,7 @@ void demo_groups_mc_snr_sweep()
     // The prior groups act as merge CONSTRAINTS: the selector sub-clusters
     // within their finest common refinement (the groups of 10) and calibrates
     // over a data-driven rho grid ending at the conservative rho = 1 anchor.
-    TRexDAControlParameter da_ctrl;
+    TRexDAControl da_ctrl;
     da_ctrl.prior_groups = groups;
 
     run_snr_sweep(

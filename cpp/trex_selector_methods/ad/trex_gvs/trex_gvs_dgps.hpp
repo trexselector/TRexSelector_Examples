@@ -77,7 +77,7 @@ struct GVSDGPResult {
     /**
      * @brief 0-based cluster (group) assignment per column (length p).
      *
-     * Suitable for passing directly to TRexGVSControlParameter::prior_groups.
+     * Suitable for passing directly to TRexGVSControl::prior_groups.
      * Blocks carry labels 0 .. G-1, and background (i.i.d.) columns each get a
      * singleton label G, G+1, ... in column order, so the labels are
      * contiguous in [0, M-1].
@@ -1059,7 +1059,7 @@ inline GVSDGPResult make_neg_traps_dgp(int n, int p, double snr,
  *  all other DGPs in this header).
  *
  *  prior_groups[j] = j / block_size (0-based, contiguous [0, G-1]) so that the
- *  result can be passed directly to TRexGVSControlParameter::prior_groups.
+ *  result can be passed directly to TRexGVSControl::prior_groups.
  *
  * @param n               Number of observations.
  * @param p               Number of predictors; must equal G * block_size.
@@ -1490,9 +1490,9 @@ inline GVSDGPResult make_ar1_blocks_dgp(int n, int p, double snr,
  *  are standardised to unit empirical variance.
  *
  *  The two ARMA(2,1) AR terms keep a 5:1 ratio and sum to ar_coef, as in the
- *  AR(1) blocks, so the block is stationary for every ar_coef in (0, 1). (The
- *  former (ar_coef, ar_coef/5) summed to 1.2 * ar_coef and turned explosive for
- *  ar_coef >= 5/6, which standardisation does not repair.)
+ *  AR(1) blocks, so the block is stationary for every ar_coef in (0, 1). AR
+ *  terms that sum to more than 1 turn the recursion explosive, which
+ *  standardisation does not repair.
  *
  * @param n        Number of observations.
  * @param p        Number of predictors (>= 218).

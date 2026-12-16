@@ -39,14 +39,9 @@ attributable to the dummy machinery rather than to design correlation:
 - SKIPL_5p / SKIPL_10p / SKIPL_20p — skip the L-loop, fixed
   `L = max_dummy_multiplier * p` at 5p / 10p / 20p.
 
-(The former `ONDEMAND` / `PERMUTATION_ONDEMAND` strategy names, and before
-them `DIRECT` / `PERMUTATION_DIRECT`, were renamed to `SEEDED` /
-`PERMUTATION_SEEDED`, and the old names are no longer accepted. The C++, Python and
-R demos all use the current names.)
-
 The solver sweep (`SOLVERS`) is the outer loop, and one `.txt` + `.csv` file pair is
 written per solver. Shared control per solver x strategy: `K = 20`,
-`use_max_T_stop = TRUE`, `opt_threshold = 0.75`, `tloop_max_stagnant_steps = 5`,
+`use_max_T_stop = TRUE`, `opt_thresh = 0.75`, `tloop_max_stagnant_steps = 5`,
 `parallel_rnd_experiments = FALSE`, `use_memory_mapping = FALSE`, `lloop_strategy` and
 `max_dummy_multiplier` swept. The `tloop_stagnation_stop` option is left unset (AUTO — the
 per-solver-family default, off for TLARS and on for TOMP and TAFS), except for TLARS_STAG, which sets it to `TRUE`

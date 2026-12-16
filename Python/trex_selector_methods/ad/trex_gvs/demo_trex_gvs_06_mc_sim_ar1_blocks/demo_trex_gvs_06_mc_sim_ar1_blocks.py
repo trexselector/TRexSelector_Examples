@@ -12,8 +12,8 @@
 #
 # One part:
 #   1. 2-D SNR x rho sweep
-#      (subsumes the former 1-D SNR and rho sweeps as its rho = 0.85 column and
-#       SNR = 2 row)
+#      (its rho = 0.85 column and SNR = 2 row are the 1-D SNR and rho
+#       slices)
 #
 # DGP: dgp_ar1_blocks_snr — within-block covariance Sigma(i,j) = rho^|i-j|,
 #      block sizes {20, 50, 80, 65}, active blocks {0, 1, 2}, inactive trap
@@ -80,7 +80,7 @@ def run_ar1_part1_2d_sweep(cfg, preset):
           f"  MC={cfg['num_MC']}  tFDR={fmt_num(cfg['tFDR'])}  K={cfg['K']}"
           f"  corr_max={fmt_num(cfg['corr_max'])}\n"
           "  methods: TENET / TENET_AUG / TIENET_AUG"
-          "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=Single\n"
+          "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=SINGLE\n"
           "  snr_grid: {"
           + ", ".join(fmt_num(s) for s in preset["snr_grid_2d"]) + "}\n"
           "  rho_grid: {"

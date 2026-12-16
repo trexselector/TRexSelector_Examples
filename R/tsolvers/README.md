@@ -3,13 +3,13 @@
 ## Overview
 
 This folder holds the R demos of the terminating solvers (T-solvers) that the TRexSelector R package exposes as R6
-classes. They mirror [cpp/tsolvers/](../../cpp/tsolvers/README.md) and
-[Python/tsolvers/](../../Python/tsolvers/README.md) demo by demo, with the same numbering, parts, settings, seed values
-and console format, while R's Mersenne-Twister draws the data and all indices are 1-based, so the numbers differ from
-the C++ and Python runs. The solvers are variable-selection algorithms for high-dimensional linear models inside the
-Terminating-Random Experiments (T-Rex) framework. Each one follows its own path-following, greedy or pursuit strategy,
-and all of them share the terminating principle. Instead of the whole path they compute only its start, up to the
-$T$-th dummy that enters the active set.
+classes, each built by a function of the prefix `tsolver_`. They mirror [cpp/tsolvers/](../../cpp/tsolvers/README.md)
+and [Python/tsolvers/](../../Python/tsolvers/README.md) demo by demo, with the same numbering, parts, settings, seed
+values and console format, while R's Mersenne-Twister draws the data and all indices are 1-based, so the numbers differ
+from the C++ and Python runs. The solvers are variable-selection algorithms for high-dimensional linear models inside
+the Terminating-Random Experiments (T-Rex) framework. Each one follows its own path-following, greedy or pursuit
+strategy, and all of them share the terminating principle. Instead of the whole path they compute only its start, up to
+the $T$-th dummy that enters the active set.
 
 Five solvers build on the machinery of least angle regression, namely terminating least angle regression (T-LARS), the
 terminating least absolute shrinkage and selection operator (T-LASSO), terminating forward stepwise regression
@@ -23,28 +23,29 @@ adaptive forward stepwise (T-AFS) moves between the two families with its shrink
 
 ## Demo overview
 
-| # | Solver | Folder | Strategy | R6 class |
+| # | Solver | Folder | Strategy | Constructor |
 | --- | ------ | ------ | -------- | -------- |
-| 01 | **T-LARS** | [demo_ts_01_tlars/](ad/demo_ts_01_tlars/README.md) | Least angle regression | `TLARS_Solver` |
-| 02 | **T-LASSO** | [demo_ts_02_tlasso/](ad/demo_ts_02_tlasso/README.md) | Lasso path | `TLASSO_Solver` |
-| 03 | **T-Stepwise** | [demo_ts_03_tstepwise/](ad/demo_ts_03_tstepwise/README.md) | Forward stepwise regression | `TSTEPWISE_Solver` |
-| 04 | **T-ENET** | [demo_ts_04_tenet/](ad/demo_ts_04_tenet/README.md) | Elastic net | `TENET_Solver` |
-| 05 | **T-Stagewise** | [demo_ts_05_tstagewise/](ad/demo_ts_05_tstagewise/README.md) | Forward stagewise regression | `TSTAGEWISE_Solver` |
-| 06 | **T-OMP** | [demo_ts_06_tomp/](ad/demo_ts_06_tomp/README.md) | Orthogonal matching pursuit | `TOMP_Solver` |
-| 07 | **T-GP** | [demo_ts_07_tgp/](ad/demo_ts_07_tgp/README.md) | Gradient pursuit | `TGP_Solver` |
-| 08 | **T-ACGP** | [demo_ts_08_tacgp/](ad/demo_ts_08_tacgp/README.md) | Approximate conjugate gradient pursuit | `TACGP_Solver` |
-| 09 | **T-MP** | [demo_ts_09_tmp/](ad/demo_ts_09_tmp/README.md) | Matching pursuit | `TMP_Solver` |
-| 10 | **T-NCGMP** | [demo_ts_10_tncgmp/](ad/demo_ts_10_tncgmp/README.md) | Norm-corrective generalized matching pursuit | `TNCGMP_Solver` |
-| 11 | **T-OLS** | [demo_ts_11_tools/](ad/demo_ts_11_tools/README.md) | Orthogonal least squares | `TOOLS_Solver` |
-| 12 | **T-AFS** | [demo_ts_12_tafs/](ad/demo_ts_12_tafs/README.md) | Adaptive forward stepwise | `TAFS_Solver` |
+| 01 | **T-LARS** | [demo_ts_01_tlars/](ad/demo_ts_01_tlars/README.md) | Least angle regression | `tsolver_lars()` |
+| 02 | **T-LASSO** | [demo_ts_02_tlasso/](ad/demo_ts_02_tlasso/README.md) | Lasso path | `tsolver_lasso()` |
+| 03 | **T-Stepwise** | [demo_ts_03_tstepwise/](ad/demo_ts_03_tstepwise/README.md) | Forward stepwise regression | `tsolver_stepwise()` |
+| 04 | **T-ENET** | [demo_ts_04_tenet/](ad/demo_ts_04_tenet/README.md) | Elastic net | `tsolver_enet()` |
+| 05 | **T-Stagewise** | [demo_ts_05_tstagewise/](ad/demo_ts_05_tstagewise/README.md) | Forward stagewise regression | `tsolver_stagewise()` |
+| 06 | **T-OMP** | [demo_ts_06_tomp/](ad/demo_ts_06_tomp/README.md) | Orthogonal matching pursuit | `tsolver_omp()` |
+| 07 | **T-GP** | [demo_ts_07_tgp/](ad/demo_ts_07_tgp/README.md) | Gradient pursuit | `tsolver_gp()` |
+| 08 | **T-ACGP** | [demo_ts_08_tacgp/](ad/demo_ts_08_tacgp/README.md) | Approximate conjugate gradient pursuit | `tsolver_acgp()` |
+| 09 | **T-MP** | [demo_ts_09_tmp/](ad/demo_ts_09_tmp/README.md) | Matching pursuit | `tsolver_mp()` |
+| 10 | **T-NCGMP** | [demo_ts_10_tncgmp/](ad/demo_ts_10_tncgmp/README.md) | Norm-corrective generalized matching pursuit | `tsolver_ncgmp()` |
+| 11 | **T-OLS** | [demo_ts_11_tools/](ad/demo_ts_11_tools/README.md) | Orthogonal least squares | `tsolver_ools()` |
+| 12 | **T-AFS** | [demo_ts_12_tafs/](ad/demo_ts_12_tafs/README.md) | Adaptive forward stepwise | `tsolver_afs()` |
 
 Every demo has the five parts of its C++ counterpart:
 
 1. early stopping with internal normalization, for $p > n$ and $n > p$,
-2. the same data normalized outside the solver with `MLLpNormScaler`,
+2. the same data normalized outside the solver with `ml_lp_norm_scaler()`,
 3. a checkpoint saved to disk with `$save()`, loaded into a new solver with `$load()` and continued,
-4. the predictor matrix memory-mapped from disk with `mem_matrix_from()` (the C++ demos map $\mathbf{X}$,
-   $\mathbf{D}$ and $\mathbf{y}$ with $p = 500{,}000$, the R port maps $\mathbf{X}$ with $p = 5{,}000$),
+4. the predictor and dummy matrices memory-mapped from disk with `mem_matrix_from()` (the C++ demos map
+   $\mathbf{X}$, $\mathbf{D}$ and $\mathbf{y}$ with $p = 500{,}000$, the R port maps $\mathbf{X}$ and
+   $\mathbf{D}$ with $p = 5{,}000$),
 5. terminated solution paths of one warm-started object, drawn as a figure.
 
 The performance demos compare all solvers side by side, for example by false discovery rate (FDR) and true positive
@@ -78,17 +79,17 @@ The solvers work on the caller's matrices without copying, in one of two modes:
   the data back on `$restore()` or at garbage collection, and a second writer on a matrix that another writer holds
   raises an error.
 - A **reader** (`normalize = FALSE, intercept = FALSE`) runs on data that the caller prepared once, for example with
-  `MLLpNormScaler`, and any number of readers share the same double matrices without copies. With
+  `ml_lp_norm_scaler()`, and any number of readers share the same double matrices without copies. With
   `precentered = TRUE` the solver knows that the data are centered and caps the active set at the rank $n - 1$.
 
 In both modes $\mathbf{y}$ stays untouched, because the solver centers an internal copy.
 
 ### Checkpoints
 
-The binding saves the solver state with `solver$save(path)`. A new solver constructed with `$new()` on the same
-matrices loads it with `solver$load(path)` and continues from the same point, while the C++ demos use the static
-factory `load(filename, X, D)`. `$load()` expects $\mathbf{X}$ and $\mathbf{D}$ in the state they were saved in, so
-Part 3 loads into a reader on the pre-scaled data.
+The binding saves the solver state with `solver$save(path)`. A new solver built by the same constructor function, such
+as `tsolver_lars()`, on the same matrices loads it with `solver$load(path)` and continues from the same point, while the
+C++ demos use the static factory `load(filename, X, D)`. `$load()` expects $\mathbf{X}$ and $\mathbf{D}$ in the state
+they were saved in, so Part 3 loads into a reader on the pre-scaled data.
 
 ### Indices
 
@@ -135,7 +136,7 @@ $p > n$. The T-AFS figure shows four values of $\rho$ from 0.1 to 1, and the T-N
 
 ## Running
 
-Run any demo from the repository root, with the TRexSelector R package 2.0.0 installed:
+Run any demo from the repository root, with the TRexSelector R package 2.1.0 installed:
 
 ```bash
 Rscript R/tsolvers/ad/demo_ts_01_tlars/demo_ts_01_tlars.R      # Parts 1-5

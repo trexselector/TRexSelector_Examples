@@ -8,7 +8,7 @@
  *        drawn by ts_plt_utils.py.
  *
  * @details Part 5 of every solver demo (terminated solution paths) records
- *          one snapshot per executeStep() call of a warm-started solver into
+ *          one snapshot per execute_step() call of a warm-started solver into
  *          two tidy CSV files in DEMO_OUTPUT_DIR:
  *
  *            <stem>_path.csv    : T_stop,step,index,is_dummy,beta
@@ -19,7 +19,7 @@
  *          1-based getActions() entries are converted), the path lists nonzero
  *          coefficients only, on the original scale.
  *
- *          The memory demo reads the solvers' own memory report (memoryBytes())
+ *          The memory demo reads the solvers' own memory report (get_memory_bytes())
  *          instead of a peak resident set, so no helper here needs POSIX
  *          getrusage(): portable to Windows, and deterministic for given data.
  */
@@ -108,15 +108,15 @@ inline double median(std::vector<double> values) {
  *          active set can be smaller: T-Stagewise freezes a variable it drops
  *          from the active set, and the variable keeps its coefficient.
  *
- * @param solver Solver after executeStep().
+ * @param solver Solver after execute_step().
  * @return 0-based indices of the original variables with a nonzero coefficient.
  */
-inline std::vector<std::size_t> selected_predictors(const trex::tsolvers::ad::TSolver_Base& solver) {
-    const auto path = solver.getBetaPathSparse();
+inline std::vector<std::size_t> selected_predictors(const trex::tsolvers::ad::TSolverBase& solver) {
+    const auto path = solver.get_beta_path();
     std::vector<std::size_t> selected;
     if (path.steps.empty()) return selected;
     const auto& last = path.steps.back();
-    const std::size_t p = solver.getDummyStartIndex();
+    const std::size_t p = solver.get_dummy_start_index();
     for (std::size_t k = 0; k < last.idx.size(); ++k)
         if (last.idx[k] < p && last.val[k] != 0.0) selected.push_back(last.idx[k]);
     std::sort(selected.begin(), selected.end());
@@ -130,14 +130,14 @@ inline std::vector<std::size_t> selected_predictors(const trex::tsolvers::ad::TS
  *          as the T-Rex selector counts them. The active set can hold fewer:
  *          T-Stagewise keeps the coefficient of a dummy it drops.
  *
- * @param solver Solver after executeStep().
+ * @param solver Solver after execute_step().
  * @return Number of dummies with a nonzero coefficient.
  */
-inline std::size_t included_dummies(const trex::tsolvers::ad::TSolver_Base& solver) {
-    const auto path = solver.getBetaPathSparse();
+inline std::size_t included_dummies(const trex::tsolvers::ad::TSolverBase& solver) {
+    const auto path = solver.get_beta_path();
     if (path.steps.empty()) return 0;
     const auto& last = path.steps.back();
-    const std::size_t p = solver.getDummyStartIndex();
+    const std::size_t p = solver.get_dummy_start_index();
     std::size_t count = 0;
     for (std::size_t k = 0; k < last.idx.size(); ++k)
         if (last.idx[k] >= p && last.val[k] != 0.0) ++count;
@@ -177,7 +177,7 @@ private:
  * @brief Writes the terminated solution paths of one warm-started solver.
  *
  * @details Each record() call appends the full path computed so far, labelled
- *          with the T_stop of the preceding executeStep() call.
+ *          with the T_stop of the preceding execute_step() call.
  */
 class PathRecorder {
 public:
@@ -199,13 +199,13 @@ public:
 
     /**
      * @brief Append the current path and actions of @p solver.
-     * @param solver Solver after executeStep(T_stop).
+     * @param solver Solver after execute_step(T_stop).
      * @param T_stop Number of included dummies the path was run to.
      */
-    void record(const trex::tsolvers::ad::TSolver_Base& solver, std::size_t T_stop) {
-        const std::size_t p = solver.getDummyStartIndex();
+    void record(const trex::tsolvers::ad::TSolverBase& solver, std::size_t T_stop) {
+        const std::size_t p = solver.get_dummy_start_index();
 
-        const auto path = solver.getBetaPathSparse();
+        const auto path = solver.get_beta_path();
         for (std::size_t s = 0; s < path.steps.size(); ++s) {
             const auto& step = path.steps[s];
             for (std::size_t k = 0; k < step.idx.size(); ++k) {
@@ -215,7 +215,7 @@ public:
             }
         }
 
-        const auto& actions = solver.getActions();
+        const auto& actions = solver.get_actions();
         for (std::size_t k = 0; k < actions.size(); ++k) {
             for (const int a : actions[k]) {
                 const auto index = static_cast<std::size_t>(std::abs(a)) - 1;

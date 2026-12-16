@@ -54,9 +54,9 @@ demo and 545.5 s for the Python one. The result files carry the number of runs i
 (`runtime_vs_dummies_mc500.csv` and `.txt`), so a short test run does not overwrite the full one. `generate_plots.sh`
 draws the figures with the ggplot2 module [`ts_plt_utils.R`](../../ts_plt_utils.R) into `simulation_results/plots/`, and
 its `.pdf` files carry no creation date (`pdf(timestamp = FALSE)`), so a redraw of the same results gives the same
-bytes. The output below is a run against library b95b984 (TRexSelector 2.0.0). Two fixes in library 09debc6 change
-the paths of T-Stagewise, so its rows come from a rerun of the 500 runs on that library in a session of their own, with
-the same seeds and workers. The wall times quoted here are those of the first runs.
+bytes. The output below is a run against library b95b984 (TRexSelector 2.0.0), and its T-Stagewise rows come from a
+rerun of the 500 runs on library 09debc6 in a session of their own, with the same seeds and workers. The wall times
+quoted here are those of the first runs.
 
 ---
 

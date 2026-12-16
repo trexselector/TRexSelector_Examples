@@ -7,7 +7,7 @@ The demo shows that the **memory-mapped Screen-TRex workflow** reproduces the in
 The study is the same experiment as [Demo 01](../demo_trex_scr_01_mc_sim_screen_trex/README.md) — same
  independent and identically distributed (i.i.d.) Gaussian design, same signal-to-noise ratio (SNR) sweep, same two
  thresholding rules (**Ordinary** and **Bootstrap-CI**, the latter built on a bootstrap confidence interval (CI)) —
- with the single change `TRexControlParameter.use_memory_mapping = True`.
+ with the single change `TRexScreeningControl.use_memory_mapping = True`.
 The point of this demo is therefore *equivalence at a lower memory footprint*, not a different statistical
  regime, because memory mapping is what makes very large $p$ feasible on machines that cannot hold the dummy
  matrices in RAM.
@@ -80,13 +80,13 @@ Note that Screen-TRex has **no target-FDR parameter**, because unlike the classi
 
 ## Methods Compared
 
-Two Screen-TRex thresholding rules [[1]](#references), both using `ScreenTRexMethod.TREX`:
+Two Screen-TRex thresholding rules [[1]](#references), both using `ScreeningMethod.TREX`:
 
 - **Screen-TRex Ordinary: TLARS** — selects $\lbrace j : \Phi_j > 0.5 \rbrace$, a simple majority vote of the
-   random experiments (`use_bootstrap_CI = False`).
+   random experiments (`use_bootstrap_ci = False`).
 - **Screen-TRex Bootstrap-CI: TLARS** — builds a bootstrap confidence band around the estimated FDR
    curve (`R_boot = 1000` replicates) and picks its threshold from that band
-   (`use_bootstrap_CI = True`).
+   (`use_bootstrap_ci = True`).
 
 Both report an **estimated FDR** alongside the realized FDR/TPR.
 
@@ -125,8 +125,8 @@ python demo_trex_scr_02_mc_sim_screen_trex_mmap.py   # full run (~2 min with 8 w
 ```
 
 Monte Carlo trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
-(default 8, capped at the usable cores, and `0` uses all of them). The suite's older `SCR_NUM_WORKERS` still
-works and takes precedence. Each worker pins its inner Open Multi-Processing (OpenMP) pool to one thread, so
+(default 8, capped at the usable cores, and `0` uses all of them).
+Each worker pins its inner Open Multi-Processing (OpenMP) pool to one thread, so
 the demo never exceeds the worker count in total cores. Note that every worker process drives its own
 memory-mapped dummy files, so disk input/output (I/O) — not RAM — is what scales with the worker count here.
 

@@ -18,9 +18,9 @@ synthetic sparse-factor-model dataset. They are the R counterparts of the C++ de
 
 - A **sparse M-factor data-generating process** $X = ZV^\top + E$, where the loading matrix $V$ has exactly `p1`
   nonzero entries per factor, drawn from a shared overlap pool so factor supports can partially coincide.
-- Four **T-Rex SPCA** solver/mode combinations (elastic-net solver `TENET` vs. `TENET_AUG`, and loading-assembly mode
-  `ActiveSet` vs. `Thresholded`) benchmarked against **ordinary PCA** (no sparsity) and **oracle-thresholded PCA**
-  (knows the true support size). The PCA baselines use base-R `svd()`.
+-  Four **T-Rex SPCA** solver/mode combinations (elastic-net solver `TENET` vs. `TENET_AUG`, and loading-assembly mode
+  `ACTIVE_SET` vs. `THRESHOLDED`) benchmarked against **ordinary PCA** (no sparsity) and **oracle-thresholded PCA**
+  (knows the true support size). The PCA baselines use `ml_pca()` of the library.
 - The cumulative proportion of explained variance under the reference paper's Definition 1, swept over four axes as in
   its Fig. 3, and the realized error rate and power of the first component's support over a grid of target levels and
   noise levels (demo 02).
@@ -58,13 +58,13 @@ is that the T-Rex SPCA FDR degrades from $\approx 0.13$ to $\approx 0.53$ (see t
 
 ## T-Rex SPCA specific concepts
 
-- **`mode`** (in `trex_spca_control()`) — how the sparse loading vector for each principal component is assembled
+- **`spca_mode`** (in `trex_spca_control()`) — how the sparse loading vector for each principal component is assembled
   from the underlying T-Rex+GVS selection:
-  - `"ActiveSet"`: refit the plug-in PC on the T-Rex+GVS *selected* variables by ridge regression and use
+  - `"ACTIVE_SET"`: refit the plug-in PC on the T-Rex+GVS *selected* variables by ridge regression and use
     those coefficients as loadings.
-  - `"Thresholded"`: keep the largest-magnitude entries of the ordinary-PCA loading vector, as many as
+  - `"THRESHOLDED"`: keep the largest-magnitude entries of the ordinary-PCA loading vector, as many as
     T-Rex+GVS selected, so only the support size comes from the selector.
-- **`en_solver`** — the elastic-net solver driving each per-component T-Rex+GVS selection: `"TENET"` (Gram-based) or
+- **`solver_type`** — the elastic-net solver driving each per-component T-Rex+GVS selection: `"TENET"` (Gram-based) or
   `"TENET_AUG"` (augmented least absolute shrinkage and selection operator (LASSO) formulation). See
   [../trex_gvs/README.md](../trex_gvs/README.md) for the shared elastic-net background.
 - **PC1-only FDR/TPR** — FDR and the true positive rate (TPR) are evaluated **strictly on the loading support of the
@@ -75,9 +75,8 @@ is that the T-Rex SPCA FDR degrades from $\approx 0.13$ to $\approx 0.53$ (see t
 - **Cumulative PEV** — the proportion of explained variance (PEV) is instead evaluated cumulatively across **all** $M$
   components (via an orthogonal-triangular (QR) decomposition of the estimated score matrix), since this metric does
   not suffer from the same per-component ambiguity.
-- **Internal scaling (R binding note)** — `trex_spca_control()` does not expose the per-PC selector's internal
-  `scaling_mode`, but this is moot, because the C++ demo and the Python port also use the library default (unit-L2
-  column scaling), which matches the legacy `lm_dummy.R` centering + L2 normalization.
+- **Internal scaling** — the per-PC selector runs with the default `scaling_mode = "L2"` of `trex_spca_control()`
+  (unit-L2 column scaling), as the C++ demo and the Python port do.
 
 ---
 
@@ -181,11 +180,6 @@ against the gaps between Python and C++. Over the 951 FDR and TPR cells of both 
 0.002–0.010 between R and C++ and 0.003–0.011 between Python and C++. The explained-variance cells differ by
 0.002–0.003 on average in both comparisons, and the signed bias of R against C++ stays below 0.003 in every table.
 
-> **History note (z-scoring episode)**: an earlier version of this pipeline z-score-standardized
-> $\boldsymbol{X}$, which destroyed the factor amplitude signal and inflated the measured T-Rex FDR to $\approx 0.53$ at
-> $-10$ dB. The C++ `validation_trex_spca_06_handrolled_comparison` isolated the cause, and the pipeline is back to
-> center-only.
-
 ---
 
 ## Running the demos
@@ -224,17 +218,6 @@ The old `elasticnet`/`glmnet` dependencies are gone from this suite.
 
 ---
 
-## Cross-check probes (relocated)
-
-The R↔C++ cross-check material that used to live in this folder — `demo_trex_spca_02.R` (R reference-dump generator),
-`lambda2_probe.R`, `lambda2_foldmatch.R`, `probe_R_dummy_variance.R`, `r_dummy_variance_probe.R`, and the baked
-`rdump/` / `rdump10/` data folders — moved to the TRexSelector library test suite
-(`TRexSelector/cpp/tests/validation/trex_selector_methods/ad/trex_spca/`). The `rdump_snr7_backup/` folder was
-intentionally dropped, not carried over. See that suite for the stage-by-stage pipeline comparisons. This README no
-longer reproduces the old probe tables.
-
----
-
 ## Notes for new users
 
 - Start with `demo_trex_spca_01_mc_sim/`, then `demo_trex_spca_02_mc_sim_pev/`.
@@ -245,7 +228,7 @@ longer reproduces the old probe tables.
   [../../../../cpp/trex_selector_methods/ad/trex_spca/](../../../../cpp/trex_selector_methods/ad/trex_spca/), the
   Python suite at
   [../../../../Python/trex_selector_methods/ad/trex_spca/](../../../../Python/trex_selector_methods/ad/trex_spca/),
-  and the C++/R validation probes, now in the TRexSelector library test suite
+  and the C++/R validation probes in the TRexSelector library test suite
   (`TRexSelector/cpp/tests/validation/trex_selector_methods/ad/trex_spca/`).
 
 ---
@@ -254,4 +237,4 @@ longer reproduces the old probe tables.
 
 - See [../../README.md](../../README.md) for the category overview of all T-Rex selector variants.
 - See [../trex_gvs/README.md](../trex_gvs/README.md) for the shared T-Rex+GVS elastic-net background (`gvs_type`,
-  `en_solver`, `lambda2_method`).
+  `solver_type`, `lambda2_method`).

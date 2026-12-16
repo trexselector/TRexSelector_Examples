@@ -10,12 +10,11 @@ is TLARS with the T-loop stagnation stop on (window 7). Part 1 additionally runs
 
 R port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn/README.md)
-— same data-generating processes (DGPs), control parameters, sweep axes, console summaries, and result-file naming.
-The AR(1) mismatch study was its own demo (03b) in the legacy R numbering, and it is Part 3 here. The numbers below
-come from the R run against library commit `09debc6` (200 MC trials per cell, 8 workers, 6.7 h). R draws its own
-random numbers, so its cells agree with C++ and Python up to Monte Carlo noise, not exactly. Of the 1,728 FDR and true
-positive rate (TPR) cells compared with the C++ run, none lies more than three combined Monte Carlo standard errors
-away. Over the whole suite it is 29 of 9,344 cells (0.31 %), the rate noise alone produces.
+— same data-generating processes (DGPs), control parameters, sweep axes, console summaries, and result-file naming. The
+numbers below come from the R run against library commit `09debc6` (200 MC trials per cell, 8 workers, 6.7 h). R draws
+its own random numbers, so its cells agree with C++ and Python up to Monte Carlo noise, not exactly. Of the 1,728 FDR
+and true positive rate (TPR) cells compared with the C++ run, none lies more than three combined Monte Carlo standard
+errors away. Over the whole suite it is 29 of 9,344 cells (0.31 %), the rate noise alone produces.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for TLARS
 and TLARS_STAG) in every part, as in C++. TAFS and TOMP run with the T-loop stagnation stop, TLARS without it.
@@ -56,16 +55,14 @@ $\widehat{\mathcal{A}} = \lbrace j : \Phi_{T,L}^{\mathrm{NN}}(j, \rho_{\text{thr
 In R every trial builds and runs the selector as
 
 ```r
-sel <- TRexDASelector$new(X, y, tFDR = 0.2, seed = -1,
-                          da_control = trex_da_control(da_method = "NN"),
-                          control = trex_control(...))
+sel <- trex_da_selector(X, y, trex_da_control(tFDR = 0.2, da_method = "NN", ..., seed = -1))
 sel$select()
 ```
 
-with `seed = -1` (hardware entropy) as in all MC demos. The four solver rows come from
-`default_solvers("+NN")` in [`../da_sim_common.R`](../da_sim_common.R), and the shared control is `K = 20`,
-`max_dummy_multiplier = 10`, `use_max_T_stop = TRUE`, `lloop_strategy = "STANDARD"` and
-`tloop_max_stagnant_steps = 7`. The base rows of Part 1 build the plain `TRexSelector` with the same control.
+with `seed = -1` (hardware entropy) as in all MC demos. The four solver rows come from `default_solvers("+NN")` in
+[`../da_sim_common.R`](../da_sim_common.R), and the shared control is `K = 20`, `max_dummy_multiplier = 10`,
+`use_max_T_stop = TRUE`, `lloop_strategy = "STANDARD"` and `tloop_max_stagnant_steps = 7`. The base rows of Part 1 build
+`trex_selector()` with the same base settings in a `trex_control()`.
 
 ## Setup — data generating processes
 

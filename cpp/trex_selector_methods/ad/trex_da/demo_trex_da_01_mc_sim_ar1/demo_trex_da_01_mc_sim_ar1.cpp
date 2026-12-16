@@ -8,14 +8,14 @@
  *
  * @details
  *  Part 1: MC simulation sweeping SNR (n=300, p=1000, s=10, rho=0.7, 200 MC,
- *          3 solvers: TLARS, TAFS, TOMP).
+ *          4 solvers (TLARS, TAFS, TOMP, TLARS_STAG)).
  *
  *  Part 2: MC simulation sweeping rho (n=300, p=1000, s=10, SNR=2.0, 200 MC,
- *          3 solvers: TLARS, TAFS, TOMP).
+ *          4 solvers (TLARS, TAFS, TOMP, TLARS_STAG)).
  *
  *  Part 3: 2D Gap × Rho sweep. Explores the kappa-boundary where
  *          gap < kappa collapses TPP. Support is generated via
- *          CappedSpread(gap) and Random policies. 3 solvers: TLARS, TAFS, TOMP.
+ *          CappedSpread(gap) and Random policies. 4 solvers (TLARS, TAFS, TOMP, TLARS_STAG).
  *
  *          gap_grid : {100, 50, 20, 15, 10, 5, 1}
  *          rho_grid : {0.0, 0.1, ..., 0.9}
@@ -46,8 +46,8 @@ void demo_ar1_mc_snr_sweep()
     constexpr int max_gap = 20;
     constexpr double rho = 0.7;
 
-    TRexDAControlParameter da_ctrl;
-    da_ctrl.method = DAMethod::AR1;
+    TRexDAControl da_ctrl;
+    da_ctrl.da_method = DAMethod::AR1;
 
 
     const std::vector<double> snr_grid = {0.1, 0.2, 0.5, 1.0, 2.0, 5.0};
@@ -119,8 +119,8 @@ void demo_ar1_mc_rho_sweep()
     constexpr int    max_gap   = 20;
     constexpr double snr_fixed = 2.0;
 
-    TRexDAControlParameter da_ctrl;
-    da_ctrl.method = DAMethod::AR1;
+    TRexDAControl da_ctrl;
+    da_ctrl.da_method = DAMethod::AR1;
 
     const std::vector<double> rho_grid = {
         0.0, 0.1, 0.2, 0.3, 0.4,
@@ -243,8 +243,8 @@ void demo_ar1_mc_gap_rho_sweep()
         sd_fdp_rand_map[sv.name] = Eigen::VectorXd::Zero(n_rho_idx);
     }
 
-    TRexDAControlParameter da_ctrl;
-    da_ctrl.method = DAMethod::AR1;
+    TRexDAControl da_ctrl;
+    da_ctrl.da_method = DAMethod::AR1;
 
     const unsigned base_offset = static_cast<unsigned>(cfg.base_seed);
 

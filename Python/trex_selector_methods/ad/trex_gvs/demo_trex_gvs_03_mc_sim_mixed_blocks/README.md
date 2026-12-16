@@ -66,7 +66,7 @@ this demo. One figure per DGP lives in [`../dgp_corr_plots/`](../dgp_corr_plots/
 K = 20                          # Random experiments per T-loop iteration
 tFDR = 0.1                      # Target FDR
 corr_max = 0.98                 # HAC auto-clustering correlation threshold
-hc_linkage = Single             # Single-linkage HAC
+hc_linkage = SINGLE            # Single-linkage HAC
 lambda2_method = CV_1SE_CCD     # Elastic-net penalty selection, EN rows (TENET, TENET_AUG)
 lambda2_method = CV_1SE_IEN_CCD # IEN rows (TIENET_AUG)
 cv_dfmax_ratio = 1.0            # IEN support cap 1.0 * n_train = 180 (default 0.8 gives 144)
@@ -121,8 +121,8 @@ python demo_trex_gvs_03_mc_sim_mixed_blocks.py 8     # with 8 worker processes
 
 Monte Carlo trials are parallelized with `ProcessPoolExecutor`, and the optional first command-line interface (CLI)
 argument sets the number of worker processes. Without it the demo uses `TREX_NUM_WORKERS` workers (default 8, and `0`
-uses every usable core). For a quick smoke test, temporarily reduce `num_MC` and the sweep grids at the top of the
-script.
+uses every usable core). For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
+selects the methods.
 
 ---
 

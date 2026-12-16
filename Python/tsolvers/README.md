@@ -20,26 +20,26 @@ forward selectors.
 
 | # | Solver | Folder | Strategy | Binding class |
 |---|--------|--------|----------|---------------|
-| 01 | **T-LARS** | [demo_ts_01_tlars/](ad/demo_ts_01_tlars/README.md) | Least angle regression | `tsolvers.ad.lars_based.TLARS_Solver` |
-| 02 | **T-LASSO** | [demo_ts_02_tlasso/](ad/demo_ts_02_tlasso/README.md) | Lasso path | `tsolvers.ad.lars_based.TLASSO_Solver` |
-| 03 | **T-Stepwise** | [demo_ts_03_tstepwise/](ad/demo_ts_03_tstepwise/README.md) | Forward stepwise regression | `tsolvers.ad.lars_based.TSTEPWISE_Solver` |
-| 04 | **T-ENET** | [demo_ts_04_tenet/](ad/demo_ts_04_tenet/README.md) | Elastic net | `tsolvers.ad.lars_based.TENET_Solver` |
-| 05 | **T-Stagewise** | [demo_ts_05_tstagewise/](ad/demo_ts_05_tstagewise/README.md) | Forward stagewise regression | `tsolvers.ad.lars_based.TSTAGEWISE_Solver` |
-| 06 | **T-OMP** | [demo_ts_06_tomp/](ad/demo_ts_06_tomp/README.md) | Orthogonal matching pursuit | `tsolvers.ad.omp_based.TOMP_Solver` |
-| 07 | **T-GP** | [demo_ts_07_tgp/](ad/demo_ts_07_tgp/README.md) | Gradient pursuit | `tsolvers.ad.omp_based.TGP_Solver` |
-| 08 | **T-ACGP** | [demo_ts_08_tacgp/](ad/demo_ts_08_tacgp/README.md) | Approximate conjugate gradient pursuit | `tsolvers.ad.omp_based.TACGP_Solver` |
-| 09 | **T-MP** | [demo_ts_09_tmp/](ad/demo_ts_09_tmp/README.md) | Matching pursuit | `tsolvers.ad.omp_based.TMP_Solver` |
-| 10 | **T-NCGMP** | [demo_ts_10_tncgmp/](ad/demo_ts_10_tncgmp/README.md) | Norm-corrective generalized matching pursuit | `tsolvers.ad.omp_based.TNCGMP_Solver` |
-| 11 | **T-OLS** | [demo_ts_11_tools/](ad/demo_ts_11_tools/README.md) | Orthogonal least squares | `tsolvers.ad.omp_based.TOOLS_Solver` |
-| 12 | **T-AFS** | [demo_ts_12_tafs/](ad/demo_ts_12_tafs/README.md) | Adaptive forward stepwise | `tsolvers.ad.afs_based.TAFS_Solver` |
+| 01 | **T-LARS** | [demo_ts_01_tlars/](ad/demo_ts_01_tlars/README.md) | Least angle regression | `tsolvers.ad.lars_based.TSolverLARS` |
+| 02 | **T-LASSO** | [demo_ts_02_tlasso/](ad/demo_ts_02_tlasso/README.md) | Lasso path | `tsolvers.ad.lars_based.TSolverLASSO` |
+| 03 | **T-Stepwise** | [demo_ts_03_tstepwise/](ad/demo_ts_03_tstepwise/README.md) | Forward stepwise regression | `tsolvers.ad.lars_based.TSolverStepwise` |
+| 04 | **T-ENET** | [demo_ts_04_tenet/](ad/demo_ts_04_tenet/README.md) | Elastic net | `tsolvers.ad.lars_based.TSolverENET` |
+| 05 | **T-Stagewise** | [demo_ts_05_tstagewise/](ad/demo_ts_05_tstagewise/README.md) | Forward stagewise regression | `tsolvers.ad.lars_based.TSolverStagewise` |
+| 06 | **T-OMP** | [demo_ts_06_tomp/](ad/demo_ts_06_tomp/README.md) | Orthogonal matching pursuit | `tsolvers.ad.omp_based.TSolverOMP` |
+| 07 | **T-GP** | [demo_ts_07_tgp/](ad/demo_ts_07_tgp/README.md) | Gradient pursuit | `tsolvers.ad.omp_based.TSolverGP` |
+| 08 | **T-ACGP** | [demo_ts_08_tacgp/](ad/demo_ts_08_tacgp/README.md) | Approximate conjugate gradient pursuit | `tsolvers.ad.omp_based.TSolverACGP` |
+| 09 | **T-MP** | [demo_ts_09_tmp/](ad/demo_ts_09_tmp/README.md) | Matching pursuit | `tsolvers.ad.omp_based.TSolverMP` |
+| 10 | **T-NCGMP** | [demo_ts_10_tncgmp/](ad/demo_ts_10_tncgmp/README.md) | Norm-corrective generalized matching pursuit | `tsolvers.ad.omp_based.TSolverNCGMP` |
+| 11 | **T-OLS** | [demo_ts_11_tools/](ad/demo_ts_11_tools/README.md) | Orthogonal least squares | `tsolvers.ad.omp_based.TSolverOOLS` |
+| 12 | **T-AFS** | [demo_ts_12_tafs/](ad/demo_ts_12_tafs/README.md) | Adaptive forward stepwise | `tsolvers.ad.afs_based.TSolverAFS` |
 
 Every demo has the five parts of its C++ counterpart:
 
 1. early stopping with internal normalization, for $p > n$ and $n > p$,
 2. the same data normalized outside the solver with `LpNormScaler`,
 3. a checkpoint saved to disk, reloaded and continued,
-4. data memory-mapped from disk with `numpy_to_memmap()` (the C++ demos use $p = 500{,}000$, the Python port keeps
-   $p = 5{,}000$),
+4. data memory-mapped from disk with `MemoryMappedMatrix.from_array()` (the C++ demos use $p = 500{,}000$, the Python
+   port keeps $p = 5{,}000$),
 5. terminated solution paths of one warm-started object, drawn as a figure.
 
 The performance demos compare all solvers side by side, for example by false discovery rate (FDR) and true positive rate
@@ -60,7 +60,7 @@ The performance demos compare all solvers side by side, for example by false dis
 
 ### Terminating principle
 
-A terminating solver runs its path with `executeStep(T_stop, early_stop=True)` and stops as soon as `T_stop` dummies
+A terminating solver runs its path with `execute_step(T_stop, early_stop=True)` and stops as soon as `T_stop` dummies
 are in the active set, usually long before the whole path. The coefficients along the path serve the selection only.
 
 ### Normalization modes

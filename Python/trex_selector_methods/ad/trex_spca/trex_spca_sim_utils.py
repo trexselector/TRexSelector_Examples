@@ -50,14 +50,14 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 
-import trexselector as trex
+import trexselector as tsn
 from trexselector.ml_methods import PCA
 
 # Family folder: cell_cache.py (resumable grid cells).
 _FAMILY_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if _FAMILY_DIR not in sys.path:
     sys.path.insert(0, _FAMILY_DIR)
-import cell_cache
+import cell_cache  # noqa: E402
 
 # ------------------------------------------------------------------------------
 # Worker budget  (identical helper in every suite's *_common / *_utils module)
@@ -136,7 +136,7 @@ N_CORES = resolve_workers()
 #
 # mp_context is pinned to "spawn" for two reasons: forking a parent that has already initialised the
 # extension's OpenMP runtime risks deadlocking the child; and spawn is what
-# macOS and Windows use anyway, so all three platforms now behave identically.
+# macOS and Windows use anyway, so all three platforms behave identically.
 # ------------------------------------------------------------------------------
 _RECYCLE_AFTER_TASKS = 500
 _TASKS_SINCE_SPAWN = 0
@@ -176,12 +176,12 @@ def get_executor(n_cores, n_tasks=0):
 
 # String -> enum maps: only plain strings cross the process boundary; workers
 # resolve them to trexselector enums on their side.
-_SPCA_MODE = {"ActiveSet": trex.SPCAMode.ActiveSet,
-              "Thresholded": trex.SPCAMode.Thresholded}
-_EN_SOLVER = {"TENET": trex.ENSolverType.TENET,
-              "TENET_AUG": trex.ENSolverType.TENET_AUG}
-_SCALING = {"L2": trex.ScalingMode.L2,
-            "ZSCORE": trex.ScalingMode.ZSCORE}
+_SPCA_MODE = {"ACTIVE_SET": tsn.SPCAMode.ACTIVE_SET,
+              "THRESHOLDED": tsn.SPCAMode.THRESHOLDED}
+_EN_SOLVER = {"TENET": tsn.TSolverType.TENET,
+              "TENET_AUG": tsn.TSolverType.TENET_AUG}
+_SCALING = {"L2": tsn.ScalingMode.L2,
+            "ZSCORE": tsn.ScalingMode.ZSCORE}
 
 
 # ==============================================================================
@@ -275,9 +275,8 @@ def evaluate_spca(X, V_est, Z_est, V_true):
                    methods. Deliberately uncapped: a method that spends
                    loadings on null variables accumulates variance the
                    denominator does not contain and climbs past 1. Denominator
-                   follows the active-column convention of the legacy R
-                   reference (demo_trex_spca_03_fig3.R, mode
-                   "active"); it is NOT the method's own Signal + Mixed EV —
+                   follows the active-column convention; it is NOT the
+                   method's own Signal + Mixed EV —
                    that self-normalized reading is structurally >= 1 for
                    null-capturing methods and inverts the SNR trend.
       pev_sigmix — the method's OWN Signal + Mixed part (raw EV minus the Null
@@ -340,28 +339,32 @@ def evaluate_spca(X, V_est, Z_est, V_true):
 # ==============================================================================
 
 def _trial_trex_spca(task):
-    (seed, dgp_kwargs, tFDR, mode, lambda_2, en_solver, scaling_mode,
+    (seed, dgp_kwargs, tFDR, spca_mode, lambda2, solver_type, scaling_mode,
      num_components) = task
     dat = generate_sparse_factor_model(seed=seed, **dgp_kwargs)
     X = center_columns(dat["X"])
-
-    ctrl = trex.TRexSPCAControlParameter()
-    ctrl.mode = _SPCA_MODE[mode]
-    ctrl.en_solver = _EN_SOLVER[en_solver]
-    # The base control parameters live under gvs_ctrl.trex_ctrl (GVS
-    # sub-selector) — TRexSPCAControlParameter has no top-level trex_ctrl.
-    ctrl.gvs_ctrl.trex_ctrl.scaling_mode = _SCALING[scaling_mode]
-    ctrl.gvs_ctrl.lambda2_method = trex.LambdaSelectionMethod.CV_1SE_CCD
-    ctrl.gvs_ctrl.lambda_2 = lambda_2  # < 0: auto via CV; 0: no ridge; > 0: fixed
 
     # 0 means "extract as many components as there are true factors"; a
     # positive value decouples the two (Fig. 3(a) sweeps the PC count).
     n_comp = num_components if num_components > 0 else dat["V"].shape[1]
 
+    # One control: the SPCA, GVS and T-Rex fields on one level
+    ctrl = tsn.TRexSPCAControl()
+    ctrl.spca_mode = _SPCA_MODE[spca_mode]
+    ctrl.solver_type = _EN_SOLVER[solver_type]
+    ctrl.scaling_mode = _SCALING[scaling_mode]
+    ctrl.lambda2_method = tsn.GVSLambda2Method.CV_1SE_CCD
+    ctrl.lambda2 = lambda2  # < 0: auto via CV; 0: no ridge; > 0: fixed
+    ctrl.M = n_comp
+    ctrl.tFDR = tFDR
     # Selector seed -1: hardware entropy per trial (dummies independent across
-    # trials). The wrapper maps X zero-copy — hand it a Fortran-ordered copy.
-    sel = trex.TRexSPCASelector(np.asfortranarray(X), spca_ctrl=ctrl, seed=-1)
-    sel.select(n_comp, tFDR)
+    # trials).
+    ctrl.seed = -1
+    ctrl.verbose = False
+
+    # The selector maps X zero-copy — hand it a Fortran-ordered copy.
+    sel = tsn.TRexSPCASelector(np.asfortranarray(X), ctrl)
+    sel.select()
 
     m = evaluate_spca(X, np.asarray(sel.V), np.asarray(sel.Z), dat["V"])
     return m["tpr"], m["fdr"], m["pev"], m["pev_sig"], m["pev_sigmix"]
@@ -436,22 +439,22 @@ def _run_mc(worker, tasks, label, n_cores):
 # Parallel MC inner loops
 # ==============================================================================
 
-def run_mc_trials_trex_spca(num_MC, progress_label, dgp_kwargs, tFDR, mode,
-                            base_seed_offset, lambda_2=-1.0, en_solver="TENET",
+def run_mc_trials_trex_spca(num_MC, progress_label, dgp_kwargs, tFDR, spca_mode,
+                            base_seed_offset, lambda2=-1.0, solver_type="TENET",
                             scaling_mode="L2", num_components=0,
                             n_cores=N_CORES):
     """Run num_MC parallel T-Rex SPCA trials.
 
     Per trial: the DGP draws data from seed base_seed_offset + mc*1000; the
     pipeline centers X once (covariance PCA); this same X is shared by the
-    selector and by evaluate_spca(). mode is "ActiveSet" or "Thresholded";
-    en_solver is "TENET" or "TENET_AUG"; scaling_mode is "L2" or "ZSCORE"
+    selector and by evaluate_spca(). spca_mode is "ACTIVE_SET" or "THRESHOLDED";
+    solver_type is "TENET" or "TENET_AUG"; scaling_mode is "L2" or "ZSCORE"
     (per-PC selector column scaling); num_components > 0 extracts that many
     PCs instead of the number of true factors. Returns dict(avg_tpr, avg_fdr,
     avg_pev, avg_pev_sig, avg_pev_sigmix, sd_tpr, sd_fdr).
     """
-    tasks = [(base_seed_offset + mc * 1000, dgp_kwargs, tFDR, mode,
-              lambda_2, en_solver, scaling_mode, num_components)
+    tasks = [(base_seed_offset + mc * 1000, dgp_kwargs, tFDR, spca_mode,
+              lambda2, solver_type, scaling_mode, num_components)
              for mc in range(num_MC)]
     return _run_mc(_trial_trex_spca, tasks, progress_label, n_cores)
 

@@ -20,7 +20,7 @@ The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for 
 TLARS_STAG). Look up `Exchangeable_Tie_Breaking_DA_TRex.md` in the TRex_Research documentation.
 TAFS additionally runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3`
 (`0` for TLARS, TLARS_STAG and TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
-With this fix, **all four DA solvers stay below the target in every cell of all three parts** (at most $0.19$),
+With this tie-breaking, **all four DA solvers stay below the target in every cell of all three parts** (at most $0.19$),
 including the greedy-solver cells at $\rho = 0.9$ that keep power. There the FDR of TAFS is $0.18$ at gap=100
 (Part 3) and $0.19$ under Random support (Part 2), TOMP holds $0.15$ in both, and TAFS/TOMP also retain more power
 than DA-TLARS (TPR $0.64$ and $0.67$ vs. $0.45$ at gap=100).
@@ -79,23 +79,23 @@ to assess the performance of the method.
 [`../da_sim_common.R`](../da_sim_common.R). For the TAFS row it reads
 
 ```r
-ctrl <- trex_control(
-  solver = "TAFS", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
+ctrl <- trex_da_control(
+  tFDR = 0.2, da_method = "AR1",
+  solver_type = "TAFS", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
   dummy_distribution = trex_dummy_distribution(), lloop_strategy = "STANDARD",
   tloop_stagnation_stop = TRUE, tloop_max_stagnant_steps = 7,
-  use_memory_mapping = FALSE, rho_afs = 0.3, exch_tie_alpha = 0.25
+  use_memory_mapping = FALSE, rho_afs = 0.3, exch_tie_alpha = 0.25,
+  seed = -1L, verbose = FALSE
 )
-sel <- TRexDASelector$new(X, y, tFDR = 0.2, seed = -1L, verbose = FALSE,
-                          da_control = trex_da_control(da_method = "AR1"),
-                          control = ctrl)
+sel <- trex_da_selector(X, y, ctrl)
 sel$select()
 ```
 
-`default_solvers("+AR1")` sets the per-solver values. TLARS runs with the stagnation stop off and
-`exch_tie_alpha = 0`, TAFS and TOMP with the stop on and `exch_tie_alpha = 0.25`, and TLARS_STAG is TLARS with the
-stop on. The stagnation window is 7 steps for every solver that uses it. The base (no-DA) rows build a plain
-`TRexSelector` with the same control and no `da_control`. With `seed = -1L` the selector draws its seed from hardware
-entropy, as a valid Monte Carlo estimate of the FDR requires.
+`default_solvers("+AR1")` sets the per-solver values. TLARS runs with the stagnation stop off and `exch_tie_alpha = 0`,
+TAFS and TOMP with the stop on and `exch_tie_alpha = 0.25`, and TLARS_STAG is TLARS with the stop on. The stagnation
+window is 7 steps for every solver that uses it. The base (no-DA) rows build `trex_selector()` with a `trex_control()`
+of the same base settings. With `seed = -1L` the selector draws its seed from hardware entropy, as a valid Monte Carlo
+estimate of the FDR requires.
 
 ---
 
@@ -206,7 +206,7 @@ by construction.
 
 - **Heatmaps (top row)** show the **mean over the four DA solvers** per (gap, $\rho$) cell. The cyan dashed curve is
   the DA correction-window threshold gap $= \lceil \log 0.02 / \log \rho \rceil$ ($\varepsilon = 0.02$ =
-  `rho_thr_DA`, the `trex_da_control()` default), explained in the figure caption. It is a property of the correction
+  `rho_thresh_da`, the `trex_da_control()` default), explained in the figure caption. It is a property of the correction
   itself, identical for all four solvers.
 - **Random-support baseline (bottom row)** shows one line per method. There the TAFS FDR ends at $0.18$ at
   $\rho = 0.9$, close to the $0.19$ that Part 2 measures for this setting with other random draws, and TOMP ends at

@@ -48,7 +48,7 @@
 #     objects.
 #   - Ward / Median / Centroid require Euclidean geometry: their Lance-Williams
 #     updates are derived from the law of cosines. The one exception is
-#     Ward + Correlation_LSH_Approx, which the dispatcher routes through a
+#     "WARD" with "CORRELATION_LSH_APPROX", which the dispatcher routes through a
 #     64-dimensional SimHash-projected Euclidean space.
 #   - ml_cut_tree() returns 1-based cluster labels in R (0-based in C++/Python);
 #     compute_ari() below is invariant to the label encoding.
@@ -190,10 +190,10 @@ standardize_for_correlation <- function(X) {
 cluster_and_score <- function(objects, method, metric, true_labels, k_clusters) {
   n_objs <- nrow(objects)
   t0 <- Sys.time()
-  merges <- ml_agglomerative_cluster(objects, method = method, metric = metric)
+  merges <- ml_agglomerative_cluster(objects, method = method, metric = metric, verbose = TRUE)
   elapsed <- as.numeric(difftime(Sys.time(), t0, units = "secs"))
-  pred_labels <- ml_cut_tree(merges, num_orig_objs = n_objs,
-                             num_clusters = k_clusters)
+  pred_labels <- ml_cut_tree(merges, n_objects = n_objs,
+                             n_clusters = k_clusters)
   list(elapsed = elapsed,
        ari = compute_ari(true_labels, pred_labels),
        pred_labels = pred_labels)
@@ -232,7 +232,7 @@ demo_slink_sample_clustering <- function() {
 
   # Samples are the rows, which is exactly what the binding clusters.
   cat("Building Single Linkage tree (SLINK)...\n")
-  res <- cluster_and_score(dat$X, ml_linkage_method$Single, ml_distance_metric$Euclidean,
+  res <- cluster_and_score(dat$X, "SINGLE", "EUCLIDEAN",
                            dat$true_labels, k_clusters)
   cat(sprintf("✓ Tree built successfully in %.6f seconds.\n\n", res$elapsed))
 
@@ -271,8 +271,8 @@ demo_slink_variable_clustering <- function() {
 
   # Variables are the columns; transpose so they become the clustered rows.
   cat("Building Single Linkage tree for Variables...\n")
-  res <- cluster_and_score(t(X_std), ml_linkage_method$Single,
-                           ml_distance_metric$Correlation, dat$true_labels,
+  res <- cluster_and_score(t(X_std), "SINGLE",
+                           "CORRELATION", dat$true_labels,
                            k_clusters)
   cat(sprintf("✓ Tree built successfully in %.6f seconds.\n\n", res$elapsed))
 
@@ -310,16 +310,16 @@ demo_slink_variable_clustering_lsh <- function() {  # nolint: object_length_lint
 
   tests <- list(
     list(title = "[Test A] Exact Pearson Correlation (The Baseline)",
-         metric = ml_distance_metric$Correlation, show_sizes = FALSE),
+         metric = "CORRELATION", show_sizes = FALSE),
     list(title = "[Test B] LSH Filter (Gatekeeper to Exact Dot Product)",
-         metric = ml_distance_metric$Correlation_LSH_Filter, show_sizes = FALSE),
+         metric = "CORRELATION_LSH_FILTER", show_sizes = FALSE),
     list(title = "[Test C] LSH Approx (Pure O(1) SimHash Angular Estimation)",
-         metric = ml_distance_metric$Correlation_LSH_Approx, show_sizes = TRUE)
+         metric = "CORRELATION_LSH_APPROX", show_sizes = TRUE)
   )
   for (tst in tests) {
     cat("\n", strrep("-", 60), "\n", sep = "")
     cat(tst$title, "\n", sep = "")
-    res <- cluster_and_score(XT, ml_linkage_method$Single, tst$metric,
+    res <- cluster_and_score(XT, "SINGLE", tst$metric,
                              dat$true_labels, k_clusters)
     cat(sprintf("✓ Tree built successfully in %.6f seconds.\n", res$elapsed))
     if (tst$show_sizes) {
@@ -359,16 +359,16 @@ demo_compare_linkage <- function() {
   # cpp runs Single linkage twice (direct SLINK and via the dispatcher);
   # the R binding exposes one entry point, so it appears once here.
   corr_tests <- list(
-    list(title = "[Test A] Single Linkage (SLINK)", method = ml_linkage_method$Single),
+    list(title = "[Test A] Single Linkage (SLINK)", method = "SINGLE"),
     list(title = "[Test B] Complete Linkage (Disk/Matrix Bound)",
-         method = ml_linkage_method$Complete),
+         method = "COMPLETE"),
     list(title = "[Test C] UPGMA (RAM/Geometric Bound)",
-         method = ml_linkage_method$Average),
-    list(title = "[Test D] WPGMA (Disk/Matrix Bound)", method = ml_linkage_method$WPGMA)
+         method = "AVERAGE"),
+    list(title = "[Test D] WPGMA (Disk/Matrix Bound)", method = "WPGMA")
   )
   for (tst in corr_tests) {
     cat(sprintf("\n%s:\n", tst$title))
-    res <- cluster_and_score(XT, tst$method, ml_distance_metric$Correlation,
+    res <- cluster_and_score(XT, tst$method, "CORRELATION",
                              dat$true_labels, k_clusters)
     cat(sprintf("Time: %.6f seconds\n", res$elapsed))
     cat(sprintf("ARI:  %.4f / 1.0000\n", res$ari))
@@ -376,18 +376,18 @@ demo_compare_linkage <- function() {
 
   # Ward, Centroid, and Median require Euclidean geometry.
   euclid_tests <- list(
-    list(title = "[Test E] WARD (RAM/Geometric Bound)", method = ml_linkage_method$Ward),
+    list(title = "[Test E] WARD (RAM/Geometric Bound)", method = "WARD"),
     list(title = "[Test F] Centroid Linkage (Generic Linkage)",
-         method = ml_linkage_method$Centroid),
+         method = "CENTROID"),
     list(title = "[Test G] Median Linkage (Generic Linkage)",
-         method = ml_linkage_method$Median)
+         method = "MEDIAN")
   )
   for (tst in euclid_tests) {
     cat(sprintf("\n%s:\n", tst$title))
-    if (identical(tst$method, ml_linkage_method$Ward)) {
+    if (identical(tst$method, "WARD")) {
       cat(" -> Note: Switching to Squared Euclidean Distance!\n")
     }
-    res <- cluster_and_score(XT, tst$method, ml_distance_metric$Euclidean,
+    res <- cluster_and_score(XT, tst$method, "EUCLIDEAN",
                              dat$true_labels, k_clusters)
     cat(sprintf("Time: %.6f seconds\n", res$elapsed))
     cat(sprintf("ARI:  %.4f / 1.0000\n", res$ari))
@@ -426,18 +426,18 @@ demo_lsh_linkage_comparison <- function() {
   cat("3. Setting distance policy (Pure O(1) Correlation LSH Approx)...\n")
   tests <- list(
     list(title = "[Test A] Single Linkage (SLINK with LSH)",
-         method = ml_linkage_method$Single),
+         method = "SINGLE"),
     list(title = "[Test B] Complete Linkage (Disk/Matrix Bound)",
-         method = ml_linkage_method$Complete),
+         method = "COMPLETE"),
     list(title = "[Test C] UPGMA (RAM/Geometric Bound)",
-         method = ml_linkage_method$Average),
+         method = "AVERAGE"),
     list(title = "[Test D] WPGMA (Disk/Matrix Bound)",
-         method = ml_linkage_method$WPGMA)
+         method = "WPGMA")
   )
   for (tst in tests) {
     cat(sprintf("\n%s:\n", tst$title))
     res <- cluster_and_score(XT, tst$method,
-                             ml_distance_metric$Correlation_LSH_Approx,
+                             "CORRELATION_LSH_APPROX",
                              dat$true_labels, k_clusters)
     cat(sprintf("Time: %.6f seconds\n", res$elapsed))
     cat(sprintf("ARI:  %.4f / 1.0000\n", res$ari))
@@ -477,15 +477,15 @@ demo_ar1_linkage_comparison <- function() {
 
   cat("3. Setting distance policy (Exact Pearson Correlation)...\n")
   tests <- list(
-    list(title = "[Test A] Single Linkage (SLINK)", method = ml_linkage_method$Single),
+    list(title = "[Test A] Single Linkage (SLINK)", method = "SINGLE"),
     list(title = "[Test B] Complete Linkage (Disk/Matrix Bound)",
-         method = ml_linkage_method$Complete),
+         method = "COMPLETE"),
     list(title = "[Test C] UPGMA (RAM/Geometric Bound)",
-         method = ml_linkage_method$Average)
+         method = "AVERAGE")
   )
   for (tst in tests) {
     cat(sprintf("\n%s:\n", tst$title))
-    res <- cluster_and_score(XT, tst$method, ml_distance_metric$Correlation,
+    res <- cluster_and_score(XT, tst$method, "CORRELATION",
                              dat$true_labels, k_clusters)
     cat(sprintf("Time: %.6f seconds\n", res$elapsed))
     cat(sprintf("ARI:  %.4f / 1.0000\n", res$ari))

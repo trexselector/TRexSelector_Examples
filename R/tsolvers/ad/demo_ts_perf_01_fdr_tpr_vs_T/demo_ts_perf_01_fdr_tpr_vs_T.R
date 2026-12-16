@@ -92,8 +92,8 @@ run_solver <- function(spec, data, raw, test, seed) {
     for (k in seq_along(T_grid)) {
       solver$execute_step(T_grid[k], early_stop = TRUE)  # warm start from the previous T
       selected <- selected_predictors(solver)
-      r[k, "fdp"] <- trex_fdp(selected, SUPPORT)
-      r[k, "tpp"] <- trex_tpp(selected, SUPPORT)
+      r[k, "fdp"] <- metric_fdp(selected, SUPPORT)
+      r[k, "tpp"] <- metric_tpp(selected, SUPPORT)
       r[k, "selected"] <- length(selected)
       r[k, "steps"] <- solver$get_num_steps()
       c0 <- now()

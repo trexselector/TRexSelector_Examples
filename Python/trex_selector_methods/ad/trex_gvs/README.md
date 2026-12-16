@@ -97,16 +97,18 @@ patterns).
 ## T-Rex+GVS specific concepts
 
 Grouped selection introduces a few additional control parameters and types beyond the classical T-Rex selector
- (all accessed via `import trexselector as trex`, e.g. `trex.TRexGVSControlParameter`):
+ (all accessed via `import trexselector as tsn`, e.g. `tsn.TRexGVSControl`, the one control of the selector, which
+ also holds the T-Rex settings, `tFDR`, `seed` and `verbose`):
 
-- **`trex.GVSType`** — the group-level base method:
+- **`tsn.GVSType`** — the group-level base method:
   - `EN`: elastic-net-based grouped selection [[1]](#references),
   - `IEN`: informed (iterative) elastic-net-based grouped selection [[2]](#references).
-- **`trex.ENSolverType`** (only applies to `GVSType.EN`) — which elastic-net solver drives the random experiments:
+- **`tsn.TSolverType`** in `solver_type` (`TENET` or `TENET_AUG` with `GVSType.EN`) — which elastic-net solver
+  drives the random experiments:
   - `TENET`: the base Gram-based elastic-net solver,
   - `TENET_AUG`: the augmented least absolute shrinkage and selection operator (LASSO) formulation of the
     elastic net.
-- **`trex.LambdaSelectionMethod`** — how the elastic-net penalty $\lambda_2$ is chosen: `CV_1SE_CCD`
+- **`tsn.GVSLambda2Method`** — how the elastic-net penalty $\lambda_2$ is chosen: `CV_1SE_CCD`
    (cross-validation, rule of one standard error (SE), via coordinate descent) or `CV_1SE_SVD` (via singular value
    decomposition (SVD)). The rules `CV_1SE_IEN_CCD` and `CV_1SE_TIK_SVD`, built for the IEN geometry, select
    $\lambda_2$ on the group structure and apply to `GVSType.IEN` only (on the IEN track the library maps
@@ -121,11 +123,11 @@ Grouped selection introduces a few additional control parameters and types beyon
    HAC clustering (with a `corr_max` correlation threshold and a chosen linkage method) is used to build
    `prior_groups` automatically — this is what Demo 08 compares directly against oracle groups.
 
-The demos build the selector through `build_gvs_selector` in [gvs_sim_common.py](gvs_sim_common.py), which calls
-the raw `TRexGVSSelector` binding. For EN the binding derives the solver (TENET or TENET_AUG) from `en_solver`, and
-for IEN the helper sets `trex_control.solver_type` to TIENET_AUG explicitly, while the demos name the tuner
-`CV_1SE_IEN_CCD`. The Python wrapper of the same name would run the IEN track with the native TIENET solver by
-default, so the demos bypass it and run exactly the configuration of the C++ suite.
+The demos build the selector through `build_gvs_selector` in [gvs_sim_common.py](gvs_sim_common.py), which fills
+one `TRexGVSControl` and calls `tsn.TRexGVSSelector(X, y, control)`. For EN the control names the solver (TENET or
+TENET_AUG) in `solver_type`, and for IEN the helper sets `solver_type` to TIENET_AUG explicitly, while the demos name
+the tuner `CV_1SE_IEN_CCD`. At its default `TENET` the IEN track would run the native TIENET solver, so the demos set
+both and run exactly the configuration of the C++ suite.
 
 ---
 
@@ -206,7 +208,8 @@ Notes:
   first command-line interface (CLI) argument sets the number of worker processes. Without it the demos use
   `TREX_NUM_WORKERS` workers (default 8, and `0` uses every usable core).
 - The committed settings match the C++ suite (200 MC trials per grid point) and take hours per demo.
-  For a quick smoke test, temporarily reduce `num_MC` and the sweep grids at the top of a script.
+  For a shorter run of demos 01-07, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
+  selects the methods.
 - Seeding mirrors the cpp MC loops. Trial i uses data seed `base_seed + i`, which is also passed as
   the selector seed (and as `cv_seed` in demos 01–07), while demo 08 staggers seeds per grid cell.
 - Indices are **0-based** (Python convention), while the R counterparts are 1-based.

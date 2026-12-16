@@ -38,9 +38,9 @@ The two optional arguments are the number of runs and of threads. The runs are s
 solver runs single-threaded inside its run, so the times show the cost of the algorithms rather than their parallel
 speed. The 500 runs take about 9 minutes on an Apple Silicon machine with 6 threads. The result files carry the number
 of runs in their name (`runtime_vs_dummies_mc500.csv` and `.txt`), so a short test run does not overwrite the full
-one. The output below is a run against library b95b984. Two fixes in library 09debc6 change the paths of T-Stagewise,
-so its rows come from a rerun of the 500 runs on that library in a session of their own, with the same seeds and
-threads. The wall time in the output is that of the first run.
+one. The output below is a run against library b95b984, and its T-Stagewise rows come from a rerun of the 500 runs on
+library 09debc6 in a session of their own, with the same seeds and threads. The wall time in the output is that of
+the first run.
 
 ---
 

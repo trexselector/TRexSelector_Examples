@@ -13,9 +13,8 @@
 #
 # One part:
 #   1. 2-D SNR x rho sweep, using sd_x = sqrt((1 - rho)/rho)
-#      (subsumes the former 1-D SNR/rho sweeps and the former second "Rho075"
-#       preset — its fixed operating points lie on or between the merged rho
-#       grid's columns)
+#      (the operating point rho = 0.75 lies on or between the rho grid's
+#       columns)
 #
 # Selector: K=20, tFDR=0.1, corr_max=0.98, single-linkage HAC,
 #   lambda2 = CV_1SE_CCD (EN rows), CV_1SE_IEN_CCD (IEN rows).
@@ -54,9 +53,8 @@ CFG = dict(
     corr_max=0.98,
 )
 
-# Preset (mirrors cpp make_mixed_blocks_preset()). The rho grid is the union
-# of the two former presets' grids (0.85 from Rho075, 0.95 from the default
-# sd_x preset).
+# Preset (mirrors cpp make_mixed_blocks_preset()). The rho grid adds 0.85 to
+# the rho grid of demos 01, 02 and 04.
 PRESET = dict(
     scenario_tag="Mixed-Blocks",
     file_stem_prefix="gvs_mixed_blocks",
@@ -82,7 +80,7 @@ def run_part1_2d_sweep(cfg, preset):
           f"  MC={cfg['num_MC']}  tFDR={fmt_num(cfg['tFDR'])}  K={cfg['K']}"
           f"  corr_max={fmt_num(cfg['corr_max'])}\n"
           "  methods: TENET / TENET_AUG / TIENET_AUG"
-          "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=Single\n"
+          "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=SINGLE\n"
           "  snr_grid: {"
           + ", ".join(fmt_num(s) for s in preset["snr_grid_2d"]) + "}\n"
           "  rho_grid: {"

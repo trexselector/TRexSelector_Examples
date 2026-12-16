@@ -5,9 +5,9 @@
 # Classical T-Rex Selector demo — memory-mapped workflows.
 #
 # Mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_06_mmap.cpp.
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_06_mmap/demo_trex_06_mmap.cpp.
 # and
-# R/trex_selector_methods/ad/trex_core/demo_trex_06_mmap.R
+# R/trex_selector_methods/ad/trex_core/demo_trex_06_mmap/demo_trex_06_mmap.R
 #
 # Demo content:
 #
@@ -19,16 +19,17 @@
 #          Exact mirror of C++ Demo A.
 #
 #  Part B: Fully memory-mapped pipeline.
-#          X is written to a temporary binary file via numpy_to_memmap().
+#          X is written to a temporary binary file via
+#          MemoryMappedMatrix.from_array().
 #          X_mmap.to_numpy() (a zero-copy OS-paged view) is passed to
 #          TRexSelector; use_memory_mapping=True adds D-mmap + solver
 #          serialization on top.
 #          Mirrors C++ Demo B (SyntheticDataMapped).
 #
 # Seed note:
-#   Both parts use seed=58 for DGP and TRexSelector (single-run reproducibility,
-#   mirrors R Part A/B).  This is intentional for a single-run demo; MC demos
-#   use seed=-1 (hardware entropy) for valid FDR estimates.
+#   Both parts use data seed 58 and selector seed 42, as in C++ (single-run
+#   reproducibility). MC demos use seed=-1 (hardware entropy) for valid FDR
+#   estimates.
 #
 # Output (mirrors C++): per configuration one .txt (dual console + file, with
 # the sparse Phi_prime/Phi block) and one per-variable selection .csv, both in
@@ -49,8 +50,8 @@ import tempfile  # noqa: E402
 
 import numpy as np  # noqa: E402
 
-import trexselector as trex  # noqa: E402
-from trexselector.utils import numpy_to_memmap  # noqa: E402
+import trexselector as tsn  # noqa: E402
+from trexselector.utils import MemoryMappedMatrix  # noqa: E402
 
 from dgp_gauss_snr import dgp_gauss_snr  # noqa: E402
 from trex_helpers import make_dual_out, print_selection_results, save_selection_csv  # noqa: E402
@@ -68,7 +69,8 @@ _TRUE_SUPPORT = np.array([27, 149, 398, 420, 4], dtype=np.intp)
 _TRUE_COEFS   = np.ones(5, dtype=np.float64)     # rnd_coef = False
 _SNR          = 1.0
 _TFDR         = 0.1
-_SEED         = 58
+_SEED         = 58     # data seed
+_TREX_SEED    = 42     # selector seed, as in C++
 
 _OUT_DIR = os.path.join(_THIS_DIR, "simulation_results", "data")
 
@@ -80,7 +82,7 @@ _MMAP_CTRL_DICT = dict(
     K                         = 20,
     max_dummy_multiplier      = 10,
     use_max_T_stop            = True,
-    opt_threshold             = 0.75,
+    opt_thresh                = 0.75,
     lloop_strategy            = "HCONCAT",
     tloop_stagnation_stop     = True,
     tloop_max_stagnant_steps  = 5,
@@ -102,12 +104,12 @@ def _print_and_save(stem, dat, sel, tFDR, out):
     selected     = list(sel.selected_indices)
 
     print_selection_results(selected, true_support.tolist(), sel, out)
-    out(f"\nT_stop = {sel.T_stop},  L = {sel.L}  (target tFDR <= {tFDR:.2f})\n\n")
+    out(f"\nT_stop = {sel.T_stop},  L = {sel.dummy_multiplier_L}  (target tFDR <= {tFDR:.2f})\n\n")
 
     save_selection_csv(
         _OUT_DIR, stem,
         p=dat["p"],
-        phi_prime=sel.phi_prime,
+        phi_prime=sel.Phi_prime,
         selected_0based=selected,
         true_support_0based=true_support.tolist(),
     )
@@ -143,16 +145,12 @@ def part_a_d_mmap_solver_serial():
                                 snr=_SNR, seed=_SEED)
 
             ctrl = _make_trex_ctrl_from_dict(_MMAP_CTRL_DICT)
+            ctrl.tFDR    = _TFDR
+            ctrl.seed    = _TREX_SEED
+            ctrl.verbose = True
 
             out("Running T-Rex Selector ...\n\n")
-            sel = trex.TRexSelector(
-                np.asfortranarray(dat["X"]),
-                dat["y"],
-                tFDR=_TFDR,
-                trex_control=ctrl,
-                seed=_SEED,
-                verbose=True,
-            )
+            sel = tsn.TRexSelector(np.asfortranarray(dat["X"]), dat["y"], ctrl)
             sel.select()
 
             _print_and_save(stem, dat, sel, _TFDR, out)
@@ -198,29 +196,24 @@ def part_b_full_mmap():
                                 snr=_SNR, seed=_SEED)
 
             ctrl = _make_trex_ctrl_from_dict(_MMAP_CTRL_DICT)
+            ctrl.tFDR    = _TFDR
+            ctrl.seed    = _TREX_SEED
+            ctrl.verbose = True
 
             # Create temporary backing file.  os.close(fd) releases the OS file
-            # descriptor; numpy_to_memmap re-opens the path for writing.
+            # descriptor; from_array() re-opens the path for writing.
             fd, mmap_path = tempfile.mkstemp(suffix=".bin")
             os.close(fd)
 
             try:
                 # The temp path stays out of the output: it is machine-specific.
                 out("Converting X to memory-mapped file (mmap_path) ...\n")
-                X_mmap = numpy_to_memmap(mmap_path, dat["X"])
+                X_mmap = MemoryMappedMatrix.from_array(dat["X"], mmap_path)
 
                 out("Running T-Rex Selector ...\n\n")
-                # X_mmap.to_numpy() → Fortran-contiguous float64 mmap view.
-                # TRexSelector.__init__ calls np.asfortranarray(X) which returns
-                # the view unchanged (already F-contiguous float64, zero copy).
-                sel = trex.TRexSelector(
-                    X_mmap.to_numpy(),
-                    dat["y"],
-                    tFDR=_TFDR,
-                    trex_control=ctrl,
-                    seed=_SEED,
-                    verbose=True,
-                )
+                # X_mmap.to_numpy() → Fortran-contiguous float64 mmap view,
+                # which the selector binds without a copy.
+                sel = tsn.TRexSelector(X_mmap.to_numpy(), dat["y"], ctrl)
                 sel.select()
             finally:
                 # Exception-safe cleanup.  On CPython the MemoryMappedMatrix is

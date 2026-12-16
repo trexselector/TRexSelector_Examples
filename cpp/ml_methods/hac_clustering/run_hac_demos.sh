@@ -4,9 +4,9 @@
 # ==============================================================================
 # Run the hac_clustering demos sequentially and keep their console output.
 #
-# Default order: 01 02  (pass demo numbers to override, e.g.
-#   ./run_hac_demos.sh 01
-# runs only the in-memory suite).
+# Default: 01 (pass 02 explicitly for the 298 GB memory-mapped demo, e.g.
+#   ./run_hac_demos.sh 01 02
+# runs both demos).
 #
 # Threads: THREADS=8 ./run_hac_demos.sh   (default 6; passed to each demo as
 # its first argument, the demos call omp_set_num_threads with it).
@@ -44,7 +44,7 @@ demo_name() {
 
 DEMOS=("$@")
 if [ ${#DEMOS[@]} -eq 0 ]; then
-    DEMOS=(01 02)
+    DEMOS=(01)
 fi
 
 TS="$(date +%Y%m%d_%H%M%S)"

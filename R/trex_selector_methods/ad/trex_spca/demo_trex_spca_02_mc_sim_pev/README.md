@@ -18,7 +18,7 @@ The pairing is the point. Under one denominator ordinary principal component ana
 
 This is the R port of the
 [C++ demo](../../../../../cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/README.md),
-using the `TRexSPCASelector` and `TRexGVSSelector` classes of the TRexSelector package. It keeps the
+using `trex_spca_selector()` and `trex_gvs_selector()` of the TRexSelector package. It keeps the
 data-generating process (DGP), the sweeps, the measurement definitions and the result-file naming of the C++ demo and
 of the
 [Python port](../../../../../Python/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/README.md).
@@ -29,8 +29,8 @@ The Definition-1 denominator is the **Signal + Mixed explained variance (EV) of 
  C++ and Python demos, in `evaluate_spca()` of [`../trex_spca_sim_utils.R`](../trex_spca_sim_utils.R), as
  $\lVert \boldsymbol X_{\mathcal A} \rVert_F^2 / (n-1)$ over the columns in the union of the true factor supports.
  This convention reproduces the published panels' qualitative behaviour (curves *rising* with the SNR from about
- $40\%$, ordinary PCA overshooting far past $100\%$). An earlier revision of the C++ demo instead normalized each
- method by its **own** Signal + Mixed EV ("Definition 1 as printed"), which is structurally $\geq 100\%$ for
+ $40\%$, ordinary PCA overshooting far past $100\%$). Normalizing each
+ method by its **own** Signal + Mixed EV ("Definition 1 as printed") instead is structurally $\geq 100\%$ for
  null-capturing methods and inverts the SNR trend, so the published curves are unreachable under it. Digit-level
  coincidence with the paper's Fig. 3 remains impossible either way, because the paper's exact normalization cannot
  be reconstructed from its text (see [the dedicated section below](#relation-to-the-papers-fig-3)).
@@ -59,7 +59,7 @@ The sparse $M$-factor model of
 
 ```text
 tFDR = 0.10           # Target FDR (swept in Part 4)
-lambda_2 = -1         # < 0 selects the ridge penalty by k-fold CV (lambda2_method = "CV_1SE_CCD")
+lambda2 = -1          # < 0 selects the ridge penalty by k-fold CV (lambda2_method = "CV_1SE_CCD")
 scaling = L2          # Per-component selector scaling (library default)
 num_MC = 200          # Monte Carlo repetitions per grid point
 base_seed = 42        # Per-grid-point seed band, derived from the swept value
@@ -79,7 +79,7 @@ As in demo 01, only the **data** is seeded deterministically, while each trial's
 ## Methods Compared
 
 The methods are those of [demo 01](../demo_trex_spca_01_mc_sim/README.md#methods-compared), namely **OrdPCA**,
- **OraclePCA** and the four T-Rex SPCA variants crossing `TENET`/`TENET_AUG` with `ActiveSet`/`Thresholded`.
+ **OraclePCA** and the four T-Rex SPCA variants crossing `TENET`/`TENET_AUG` with `ACTIVE_SET`/`THRESHOLDED`.
 
 The metrics are those of [demo 01](../demo_trex_spca_01_mc_sim/README.md#metrics), the classical EV, corrected
  to the adjusted EV of [[3]](#references), reported as `PEV` (total-variance share), `PEVsig`
@@ -128,23 +128,21 @@ Notes on the grids:
    overshoot at loose targets (see the caveat section below). The data seed of a cell depends on the trial and the
    SNR only, so each heatmap row reuses the same datasets across its targets.
 
-Part 5 calls the selector class directly, with the configuration that `TRexSPCASelector` uses internally:
+Part 5 calls `trex_gvs_selector()` directly, with the configuration that `trex_spca_selector()` uses per component:
 
 ```r
-sel <- TRexGVSSelector$new(
-  X + 0, y + 0, tFDR = tfdr, seed = -1L, verbose = FALSE,
-  gvs_control = trex_gvs_control(gvs_type = "EN", en_solver = "TENET",
-                                 lambda_2 = -1, lambda2_method = "CV_1SE_CCD"),
-  control = trex_control(solver = "TENET", scaling_mode = "L2",
-                         lloop_strategy = "STANDARD")
-)
+ctrl <- trex_gvs_control(tFDR = tfdr, gvs_type = "EN", lambda2 = -1,
+                         lambda2_method = "CV_1SE_CCD", cv_n_lambda = 1000L,
+                         solver_type = "TENET", scaling_mode = "L2",
+                         seed = -1L, verbose = FALSE)
+sel <- trex_gvs_selector(X + 0, y + 0, ctrl)
 sel$select()
-fdr_tpr <- score(sel$selected_indices, which(dat$V[, 1L] != 0))
+sel_idx <- sel$selected_indices
 ```
 
-Here `y` is `X` times the first right singular vector from base-R `svd()` for the plug-in response and the centered
-first column of the true scores for the oracle response, and `score()` stands for the PC1 FDR and TPR computation in
-`.trial_heatmap()` of the demo script. Parts 1–4 build `TRexSPCASelector` exactly as in
+Here `y` is the first principal component score of `X` from `ml_pca()` for the plug-in response and the centered first
+column of the true scores for the oracle response, and `score()` stands for the PC1 FDR and TPR computation in
+`.trial_heatmap()` of the demo script. Parts 1–4 build `trex_spca_selector()` exactly as in
 [demo 01](../demo_trex_spca_01_mc_sim/README.md#control-parameters).
 
 ---
@@ -247,8 +245,8 @@ from C++.
    and the renormalization hands them full weight, so knowing the cardinality does not protect against thresholding
    noise.
 - **The four T-Rex variants stay nearly flat.** From 3 to 49 PCs they gain only $4.2\text{–}4.7$ points
-   ($75.8\text{–}75.9\% \to 80.1\text{–}80.2\%$ for `ActiveSet`,
-   $81.3\% \to 85.8\text{–}85.9\%$ for `Thresholded`),
+   ($75.8\text{–}75.9\% \to 80.1\text{–}80.2\%$ for `ACTIVE_SET`,
+   $81.3\% \to 85.8\text{–}85.9\%$ for `THRESHOLDED`),
    while OraclePCA gains $35.1$ points and ordinary PCA $74.2$. They decline to claim variance that is not theirs
    even when handed 46 components they do not need. The data do not record the supports on the extra components,
    so whether the selector returns (near-)empty supports there is not measured.
@@ -256,23 +254,23 @@ from C++.
    dominated by noise that no 3-component method can capture, so everything sits low, at $40.3\text{–}45.3\%$ for
    the T-Rex variants, $47.9\%$ for OraclePCA and $71.6\%$ for ordinary PCA. Ordinary PCA's dashed Sig + Mix curve
    sits at $51.7\%$ there, so $19.9$ points of its $23.8$-point lead over OraclePCA are Null EV. With rising SNR the
-   `Thresholded` variants and OraclePCA converge toward the line ($93.1\%$ and $94.5\%$ at $+10$ dB), the
-   `ActiveSet` variants level off at $81.9\text{–}83.0\%$ from $+5$ dB up, and ordinary PCA's solid and dashed curves
+   `THRESHOLDED` variants and OraclePCA converge toward the line ($93.1\%$ and $94.5\%$ at $+10$ dB), the
+   `ACTIVE_SET` variants level off at $81.9\text{–}83.0\%$ from $+5$ dB up, and ordinary PCA's solid and dashed curves
    merge at $98.8\%$. At high SNR there is hardly any null variance left to harvest.
 - **Panel (c) is non-monotone.** All methods start near or above $100\%$ at $p_1 = 1$ ($99.2\text{–}99.6\%$ for
    the sparse methods, $106.7\%$ for ordinary PCA, split again by its dashed curve at $103.6\%$). They sag to a
-   minimum at $p_1 = 15$ ($74.4\%$ `ActiveSet`, $78.4\text{–}78.5\%$ `Thresholded`, $79.9\%$ OraclePCA) or
+   minimum at $p_1 = 15$ ($74.4\%$ `ACTIVE_SET`, $78.4\text{–}78.5\%$ `THRESHOLDED`, $79.9\%$ OraclePCA) or
    $p_1 = 20$ ($85.7\%$ ordinary PCA) and recover toward $p_1 = 30$ ($78.9\text{–}79.0\%$, $81.1\text{–}81.2\%$,
    $84.9\%$ and $87.5\%$). At $p_1 = 1$ the union of the factor supports holds at most three variables, and at
    $p_1 = 30$ every factor's support is the whole overlap pool, so the three supports coincide. The middle of the
    range is where support selection actually matters.
 - **Panel (d) shows the price of a strict target.** The two ordinary-PCA references are `tFDR`-blind and sit flat
    ($90.8\text{–}91.0\%$ solid, $88.6\text{–}88.8\%$ dashed), as does OraclePCA ($82.3\text{–}82.7\%$). The T-Rex
-   variants pay most at the strictest target ($60.6\text{–}60.7\%$ `ActiveSet` and $64.4\%$ `Thresholded` at
+   variants pay most at the strictest target ($60.6\text{–}60.7\%$ `ACTIVE_SET` and $64.4\%$ `THRESHOLDED` at
    $\mathrm{tFDR} = 0.01$). The step to $\mathrm{tFDR} = 0.05$ adds $12.5\text{–}12.6$ and $14.9\text{–}15.0$
    points, and the whole range from $0.05$ to $0.50$ adds only $8.4\text{–}8.6$ and $9.4\text{–}9.5$ more
    ($75.6\text{–}75.8\% \to 81.6\text{–}81.7\%$ and $81.3\% \to 88.8\%$ from $\mathrm{tFDR} = 0.10$ to $0.50$).
-   `Thresholded` passes OraclePCA from $\mathrm{tFDR} = 0.20$ on. Loosening the target buys captured variance
+   `THRESHOLDED` passes OraclePCA from $\mathrm{tFDR} = 0.20$ on. Loosening the target buys captured variance
    slowly, and it pays for it in realized FDR (see the caveat below).
 
 ![T-Rex SPCA: cumulative PEV (Definition 1)](simulation_results/plots/demo_trex_spca_02_mc_sim_pev_signal.png)
@@ -354,7 +352,7 @@ What the grid shows:
 **Consequences.** At this suite's default $\mathrm{tFDR} = 0.10$ the realized PC1 FDR stays within $0.07$ of the
  target over the whole SNR range, with the excess concentrated at $0$ dB and above. Loosening the target is a poor
  trade under factor-model scoring, because from $0.10$ to $0.50$ it buys about six PEV points (panel (d),
- `ActiveSet`) while the realized factor-model FDR climbs to $0.62\text{–}0.68$.
+ `ACTIVE_SET`) while the realized factor-model FDR climbs to $0.62\text{–}0.68$.
 The general lesson is the conditional nature of the guarantee.
  **T-Rex SPCA controls the FDR of the regression it is handed, and that transfers to the factor model
  only insofar as the plug-in PC is a faithful proxy for the factor** (see also demo 01's union-FDR

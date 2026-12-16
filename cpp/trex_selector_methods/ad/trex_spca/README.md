@@ -18,8 +18,8 @@ The demos in this folder are designed to help users understand:
 1. whether the FDR of the estimated loading support is actually held at the target,
 2. what that control costs in explained variance, measured against ordinary PCA and an oracle that is told
     the true support size,
-3. how the elastic-net solver (`TENET` vs. `TENET_AUG`) and the loading-assembly mode (`ActiveSet` vs.
-    `Thresholded`) affect the outcome,
+3. how the elastic-net solver (`TENET` vs. `TENET_AUG`) and the loading-assembly mode (`ACTIVE_SET` vs.
+    `THRESHOLDED`) affect the outcome,
 4. and why the *choice of denominator* for the explained variance decides how the same numbers read.
 
 ---
@@ -116,16 +116,13 @@ It answers "how much of what is in front of us did the $M$
 {\lVert \boldsymbol{X}_{\mathcal{A}} \rVert_F^2 \,/\, (n-1)}.
 ```
 
-The denominator is **fixed per dataset and shared by all methods** — that is what lets the metric compare
- methods on a common scale, and what the paper's Fig. 3 requires, because its curves *rise* with SNR from far below
- $100\%$, which no method-specific (self-normalized) denominator can produce. This convention follows the legacy
- R reference (`TRex_Simulations/.../trex_spca/demo_trex_spca_03_fig3.R`, denominator mode `"active"`), which
- reproduces the rise of the published Fig. 3(b) from about $40\%$ and also documents the remaining conventions the
- paper text leaves open. No constructible denominator reproduces all published anchors of Fig. 3 (see the demo-02
- README). An earlier revision of this suite
- normalized each method by its *own* Signal + Mixed EV instead ("Definition 1 as printed"), which is
- structurally $\geq 100\%$ for null-capturing methods and inverts the SNR trend — see the demo-02 README
- for the full account.
+The denominator is **fixed per dataset and shared by all methods** — that is what lets the metric compare methods on a
+ common scale, and what the paper's Fig. 3 requires, because its curves *rise* with SNR from far below $100\%$, which no
+ method-specific (self-normalized) denominator can produce. This active-column convention reproduces the rise of the
+ published Fig. 3(b) from about $40\%$. No constructible denominator reproduces all published anchors of Fig. 3 (see the
+ demo-02 README). Normalizing each method by its *own* Signal + Mixed EV instead ("Definition 1 as printed") is
+ structurally $\geq 100\%$ for null-capturing methods and inverts the SNR trend. The demo-02 README gives the full
+ account.
 
 The goal, in the words of [[1]](#references), is *"to explain the signal and mixed EV with few PCs and sparse
  loadings to allow for interpretability of the obtained PCs"*. Non-sparse PCA methods, or methods that do not
@@ -137,7 +134,7 @@ The consequence is the whole point of the metric. It is **not capped**. A method
  [[1]](#references) puts it, exceeding $100\%$ "indicates an inferior performance of the respective method".
  Ordinary PCA, using all $p$ loadings, overshoots hardest. The T-Rex variants stay below $100\%$ in every sweep
  of both demos. The gap to $100\%$ is variance on the active columns that the $M$ sparse components do not
- capture, and at high SNR it is larger for `ActiveSet` than for `Thresholded` (demo 01, $80.6\text{–}80.8\%$ vs.
+ capture, and at high SNR it is larger for `ACTIVE_SET` than for `THRESHOLDED` (demo 01, $80.6\text{–}80.8\%$ vs.
  $95.7\%$ at $+10$ dB).
 
 A third reading, the metric `PEVsigmix`, reports a method's *own* Signal + Mixed part — its raw EV
@@ -161,14 +158,14 @@ Keeping all readings is what makes the trade-off legible. The first prices the s
    good. Demo 01 (union-FDR section) and demo 02 (FDR-heatmap section) measure where the condition holds
    and where it fails.
 - **`SPCAMode`** — how the sparse loading vector is assembled once a support has been selected:
-  - `ActiveSet`: refit the plug-in PC on the T-Rex+GVS selected variables by ridge regression
+  - `ACTIVE_SET`: refit the plug-in PC on the T-Rex+GVS selected variables by ridge regression
      (`lambda2_ridge_loadings`, default $10^{-6}$) and use those coefficients as loadings,
-  - `Thresholded`: keep the largest-magnitude entries of the ordinary-PCA loading vector, as many as T-Rex+GVS
+  - `THRESHOLDED`: keep the largest-magnitude entries of the ordinary-PCA loading vector, as many as T-Rex+GVS
      selected, so only the support size comes from the selector.
-- **`ENSolverType`** — the elastic-net solver driving each per-component selection: `TENET` (Gram-based) or
-   `TENET_AUG` (augmented least absolute shrinkage and selection operator (LASSO) formulation). See
+- **`solver_type`** (a `TSolverType`) — the elastic-net solver driving each per-component selection: `TENET`
+   (Gram-based) or `TENET_AUG` (augmented least absolute shrinkage and selection operator (LASSO) formulation). See
    [../trex_gvs/](../trex_gvs/README.md) for the shared elastic-net background.
-- **`lambda_2`** — the ridge penalty. A negative value selects it by $k$-fold cross-validation, $0$ disables
+- **`lambda2`** — the ridge penalty. A negative value selects it by $k$-fold cross-validation, $0$ disables
    the ridge term, and a positive value fixes it.
 - **`tFDR`** — the target FDR handed to the per-component T-Rex selector.
 

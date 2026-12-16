@@ -30,13 +30,7 @@ import sys
 
 import numpy as np
 
-from trexselector.utils import (
-    compute_fdp,
-    compute_precision,
-    compute_recall,
-    compute_tpp,
-    f1_score,
-)
+from trexselector import metrics
 
 
 def _line_buffered_output():
@@ -149,14 +143,14 @@ def selected_variables(solver):
     coefficient outside the active set (T-Stagewise keeps the coefficient of a
     variable it removes) follow in index order and are also listed in frozen.
     """
-    path = np.asarray(solver.getBetaPath())
+    path = np.asarray(solver.get_beta_path())
     if path.size == 0:
         return [], [], []
     eps = np.finfo(np.float64).eps
     support = {int(j) for j in np.flatnonzero(np.abs(path[:, -1]) > eps)}
-    dummy_start = solver.getDummyStartIndex()
+    dummy_start = solver.get_dummy_start_index()
     predictors, dummies, frozen, listed = [], [], [], set()
-    for j in solver.getActives():
+    for j in solver.get_actives():
         j = int(j)
         if j in support:
             (dummies if j >= dummy_start else predictors).append(j)
@@ -183,9 +177,9 @@ def print_selection(solver, true_support):
     print(line)
 
     truth = {int(i) for i in true_support}
-    dummy_start = solver.getDummyStartIndex()
+    dummy_start = solver.get_dummy_start_index()
     tokens = []
-    for step in solver.getActions():
+    for step in solver.get_actions():
         for action in step:
             idx = abs(int(action)) - 1
             if action < 0:
@@ -205,10 +199,10 @@ def print_selection_quality(solver, true_support):
     selected = selected_variables(solver)[0]
     true_support = [int(i) for i in true_support]
     true_positives = len(set(selected) & set(true_support))
-    fdp = compute_fdp(selected, true_support)
-    tpp = compute_tpp(selected, true_support)
-    precision = compute_precision(selected, true_support)
-    recall = compute_recall(selected, true_support)
+    fdp = metrics.fdp(selected, true_support)
+    tpp = metrics.tpp(selected, true_support)
+    precision = metrics.precision(selected, true_support)
+    recall = metrics.recall(selected, true_support)
     print("\nSelection Quality:")
     print(f"  True Positives:  {true_positives}")
     print(f"  False Positives: {len(selected) - true_positives}")
@@ -217,7 +211,7 @@ def print_selection_quality(solver, true_support):
     print(f"  TPP:             {_num(tpp)}")
     print(f"  Precision:       {_num(precision)}")
     print(f"  Recall:          {_num(recall)}")
-    print(f"  F1 Score:        {_num(f1_score(precision, recall))}")
+    print(f"  F1 Score:        {_num(metrics.f1_score(precision, recall))}")
 
 
 # ==============================================================================
@@ -279,14 +273,14 @@ class PathRecorder:
             f.write("T_stop,step,index,is_dummy,added\n")
 
     def record(self, solver, T_stop):
-        """Append the current path and actions of `solver` after executeStep(T_stop)."""
-        p = solver.getDummyStartIndex()
-        path = np.asarray(solver.getBetaPath())
+        """Append the current path and actions of `solver` after execute_step(T_stop)."""
+        p = solver.get_dummy_start_index()
+        path = np.asarray(solver.get_beta_path())
         with open(self.path_file, "a") as f:
             for step in range(path.shape[1]):
                 f.writelines(f"{T_stop},{step},{index},{int(index >= p)},{path[index, step]:.10g}\n" for index in np.flatnonzero(path[:, step]))
         with open(self.actions_file, "a") as f:
-            for k, actions in enumerate(solver.getActions()):
+            for k, actions in enumerate(solver.get_actions()):
                 for a in actions:
                     index = abs(int(a)) - 1
                     f.write(f"{T_stop},{k + 1},{index},{int(index >= p)},{int(a > 0)}\n")

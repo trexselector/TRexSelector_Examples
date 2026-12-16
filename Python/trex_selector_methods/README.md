@@ -55,7 +55,7 @@ In particular:
 - `trex_screening` and the memory-mapped demos in `trex_core` build on the memory-mapping utilities for large design
   matrices.
 
-All selector-layer classes and enums are accessed through the package root (`import trexselector as trex`).
+All selector-layer classes and enums are accessed through the package root (`import trexselector as tsn`).
 See the [import conventions](../README.md#import-conventions) for details.
 
 ---

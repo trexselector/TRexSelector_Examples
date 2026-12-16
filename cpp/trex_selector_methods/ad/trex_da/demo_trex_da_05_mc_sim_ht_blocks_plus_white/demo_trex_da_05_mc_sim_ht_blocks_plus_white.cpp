@@ -7,8 +7,6 @@
  * @brief DA-TRex+BT MC simulations for the heavy-tailed block + white-noise DGP.
  *
  * @details
- *  Corresponds to R reference: demo_trex_da_08_bt_heavy_tailed_plus_white_block_sweeps.R.
- *
  *  DGP: dgp_ht_block_white() -- M AR(1) Toeplitz t(nu) blocks (p_ar columns)
  *  plus p_white i.i.d. t(nu) white-noise columns; p_total = p_ar + p_white = 500.
  *  Active variables (s = M = 5, one per AR block) lie in the heavy-tailed AR part.
@@ -18,7 +16,7 @@
  *
  *  Outer loops: h_noise in {false ("s1_Gauss"), true ("s2_Heavy")}
  *               linkage in {Single, Complete, Average}
- *  All 3 solvers (TLARS, TAFS, TOMP) run inside each linkage iteration.
+ *  All 4 solvers (TLARS, TAFS, TOMP, TLARS_STAG) run inside each linkage iteration.
  *
  *  Functions:
  *   demo_ht_block_white_mc_snr_sweep()  -- Section 1: SNR in {0.1,...,5.0}
@@ -62,9 +60,9 @@ inline ScenarioList all_scenarios() {
 
 inline LinkageList all_linkages() {
     return {
-        {"Single",   hac::LinkageMethod::Single},
-        {"Complete", hac::LinkageMethod::Complete},
-        {"Average",  hac::LinkageMethod::Average}
+        {"Single",   hac::LinkageMethod::SINGLE},
+        {"Complete", hac::LinkageMethod::COMPLETE},
+        {"Average",  hac::LinkageMethod::AVERAGE}
     };
 }
 

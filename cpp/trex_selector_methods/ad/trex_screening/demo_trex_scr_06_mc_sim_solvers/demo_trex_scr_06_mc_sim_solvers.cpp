@@ -55,27 +55,27 @@ namespace {
  *
  * @details Extends the library's ScreenMethodInfo with the solver backend
  *          and the TAFS shrinkage step rho_afs so that the outer MC loop can build
- *          both the TRexControlParameter and the ScreenTRexControlParameter
+ *          both the TRexControl and the TRexScreeningControl
  *          from a single object.
  */
 struct SolverVariant {
-    std::string       name;                             ///< Display name
-    SolverTypeForTRex solver_type;                      ///< T-Rex solver backend
-    double            rho_afs   = 0.0;                  ///< Shrinkage step (TAFS only)
-    ScreenTRexMethod  method    = ScreenTRexMethod::TREX; ///< Screen-TRex variant
-    bool              bootstrap = false;                 ///< Use bootstrap-CI threshold
+    std::string     name;                                      ///< Display name
+    TSolverType     solver_type;                               ///< T-Rex solver backend
+    double          rho_afs          = 0.0;                    ///< Shrinkage step (TAFS only)
+    ScreeningMethod screening_method = ScreeningMethod::TREX;  ///< Screen-TRex variant
+    bool            bootstrap        = false;                  ///< Use bootstrap-CI threshold
 };
 
 /** @brief Three-solver list — ordinary Screen-TRex only. */
 inline std::vector<SolverVariant> ordinary_solver_variants()
 {
     return {
-        {"Screen-TRex Ordinary: TLARS",    SolverTypeForTRex::TLARS, 0.0,
-         ScreenTRexMethod::TREX, false},
-        {"Screen-TRex Ordinary: TAFS-0.3", SolverTypeForTRex::TAFS,  0.3,
-         ScreenTRexMethod::TREX, false},
-        {"Screen-TRex Ordinary: TOMP",     SolverTypeForTRex::TOMP,  0.0,
-         ScreenTRexMethod::TREX, false},
+        {"Screen-TRex Ordinary: TLARS",    TSolverType::TLARS, 0.0,
+         ScreeningMethod::TREX, false},
+        {"Screen-TRex Ordinary: TAFS-0.3", TSolverType::TAFS,  0.3,
+         ScreeningMethod::TREX, false},
+        {"Screen-TRex Ordinary: TOMP",     TSolverType::TOMP,  0.0,
+         ScreeningMethod::TREX, false},
     };
 }
 
@@ -87,24 +87,24 @@ inline std::vector<SolverVariant> all_solver_variants()
     for (const bool bs : {false, true}) {
         const std::string prefix =
             bs ? "Screen-TRex Bootstrap-CI: " : "Screen-TRex Ordinary: ";
-        v.push_back({prefix + "TLARS",    SolverTypeForTRex::TLARS, 0.0,
-                     ScreenTRexMethod::TREX, bs});
-        v.push_back({prefix + "TAFS-0.3", SolverTypeForTRex::TAFS,  0.3,
-                     ScreenTRexMethod::TREX, bs});
-        v.push_back({prefix + "TOMP",     SolverTypeForTRex::TOMP,  0.0,
-                     ScreenTRexMethod::TREX, bs});
+        v.push_back({prefix + "TLARS",    TSolverType::TLARS, 0.0,
+                     ScreeningMethod::TREX, bs});
+        v.push_back({prefix + "TAFS-0.3", TSolverType::TAFS,  0.3,
+                     ScreeningMethod::TREX, bs});
+        v.push_back({prefix + "TOMP",     TSolverType::TOMP,  0.0,
+                     ScreeningMethod::TREX, bs});
     }
     return v;
 }
 
 /**
- * @brief Build a TRexControlParameter configured for the given SolverVariant.
+ * @brief Build a TRexControl configured for the given SolverVariant.
  *
  * @param sv  Solver variant whose type and rho_afs are applied to the default
- *            TRexControlParameter produced by make_trex_control().
- * @return    Ready-to-use TRexControlParameter.
+ *            TRexControl produced by make_trex_control().
+ * @return    Ready-to-use TRexControl.
  */
-inline TRexControlParameter make_trex_ctrl_for(const SolverVariant& sv)
+inline TRexControl make_trex_ctrl_for(const SolverVariant& sv)
 {
     auto ctrl = make_trex_control();
     ctrl.solver_type           = sv.solver_type;
@@ -126,7 +126,7 @@ to_screen_method_info(const std::vector<SolverVariant>& variants)
     std::vector<ScreenMethodInfo> info;
     info.reserve(variants.size());
     for (const auto& sv : variants)
-        info.push_back({sv.name, sv.method, sv.bootstrap});
+        info.push_back({sv.name, sv.screening_method, sv.bootstrap});
     return info;
 }
 
@@ -184,7 +184,7 @@ void demo_SolverComparison_MC(std::size_t num_MC, bool high_dim, bool rnd_coef)
         std::cout << std::string(70, '=') << "\n";
 
         auto trex_ctrl   = make_trex_ctrl_for(sv);
-        auto screen_ctrl = make_screen_control(sv.method, sv.bootstrap);
+        auto screen_ctrl = make_screen_control(sv.screening_method, sv.bootstrap);
 
         // SNR loop -----------------------------------------------------------
         for (std::size_t snr_idx = 0; snr_idx < snr_values.size(); ++snr_idx) {
@@ -269,7 +269,7 @@ void demo_SolverAndMethod_MC(std::size_t num_MC, bool high_dim, bool rnd_coef)
         std::cout << std::string(70, '=') << "\n";
 
         auto trex_ctrl   = make_trex_ctrl_for(sv);
-        auto screen_ctrl = make_screen_control(sv.method, sv.bootstrap);
+        auto screen_ctrl = make_screen_control(sv.screening_method, sv.bootstrap);
 
         // SNR loop -----------------------------------------------------------
         for (std::size_t snr_idx = 0; snr_idx < snr_values.size(); ++snr_idx) {

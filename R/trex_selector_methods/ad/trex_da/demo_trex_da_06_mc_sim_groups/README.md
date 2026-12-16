@@ -35,18 +35,17 @@ three label vectors `(seq_len(p) - 1L) %/% 10L`, `%/% 50L` and `%/% 250L` built 
 routes on `prior_groups` being non-empty, so `da_method` is then irrelevant. Each trial runs
 
 ```r
-sel <- TRexDASelector$new(
-  X, y, tFDR = tFDR, seed = -1L, verbose = FALSE,
-  da_control = trex_da_control(prior_groups = groups),
-  control = trex_control(solver = "TLARS", K = 20, max_dummy_multiplier = 10,
-                         use_max_T_stop = TRUE, lloop_strategy = "STANDARD",
-                         tloop_stagnation_stop = FALSE, tloop_max_stagnant_steps = 7,
-                         use_memory_mapping = FALSE, rho_afs = 0, exch_tie_alpha = 0)
-)
+ctrl <- trex_da_control(tFDR = tFDR, prior_groups = groups,
+                        solver_type = "TLARS", K = 20, max_dummy_multiplier = 10,
+                        use_max_T_stop = TRUE, lloop_strategy = "STANDARD",
+                        tloop_stagnation_stop = FALSE, tloop_max_stagnant_steps = 7,
+                        use_memory_mapping = FALSE, rho_afs = 0, exch_tie_alpha = 0,
+                        seed = -1L, verbose = FALSE)
+sel <- trex_da_selector(X, y, ctrl)
 sel$select()
 ```
 
-with the TLARS row shown, while the other rows change only `solver`, `tloop_stagnation_stop`, `rho_afs` and
+with the TLARS row shown, while the other rows change only `solver_type`, `tloop_stagnation_stop`, `rho_afs` and
 `exch_tie_alpha`. The `PRIOR_GROUPS` method treats the labels as **merge constraints**, not as deflation
 neighbourhoods:
 
@@ -63,16 +62,16 @@ neighbourhoods:
    [Demo 02](../demo_trex_da_02_mc_sim_ar1_blocks_plus_white/README.md) for the penalty formula)
    run unchanged on these tight within-group neighbourhoods.
 
-**Why not use the raw groups as neighbourhoods?** That was the earlier behaviour, and it
+**Why not use the raw groups as neighbourhoods?** That
 fails by design, because the nearest-partner penalty
 $\Psi_j = 1/(2 - \min_{j' \in \mathrm{Gr}(j)} |\Phi_j - \Phi_{j'}|)$ presumes tight, near-exchangeable
 neighbourhoods. Inside a 10/50/250-member group nearly every variable has *some*
 member with an almost identical occurrence, so the denominator of $\Psi_j$ tends to $2$ uniformly and the
-shadow/active ranking is left invariant. The full analysis, including the archived results of the old behaviour,
+shadow/active ranking is left invariant. The full analysis
 is in `TRex_Research/documentation/Prior_Groups_Deflation_Mismatch_DA_TRex.md` (§1–§8 the
 mismatch, §9 this resolution).
 
-**Relation to BT.** The method is now exactly "BT, tightened by prior knowledge". It uses the same
+**Relation to BT.** The method is exactly "BT, tightened by prior knowledge". It uses the same
 machinery, but the tree can never merge across known group boundaries, so actives are never deflated against
 unrelated variables. The BT reference run in the C++ README shows that the constraints buy power, not a different
 failure mode. The figures label the method `TREX-DA+AKG: <solver>` (applied at plot time via the plotter's

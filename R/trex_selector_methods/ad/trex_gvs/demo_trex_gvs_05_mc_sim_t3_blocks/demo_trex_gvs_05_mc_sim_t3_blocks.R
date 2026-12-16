@@ -13,8 +13,8 @@
 #
 # One part:
 #   1. 2-D SNR x rho sweep
-#      (subsumes the former 1-D SNR and rho sweeps; the former fixed operating
-#       points rho = 0.75 and SNR = 2 lie on or between the grid's columns/rows)
+#      (the operating points rho = 0.75 and SNR = 2 lie on or between the
+#       grid's columns/rows)
 #
 # DGP: block sizes = {20, 50, 80, 65}; blocks 1,2,3 active (beta = 3); block 4
 #      inactive heavy-tailed trap; total active support size s = 150.
@@ -81,15 +81,13 @@ PRESET <- list(
   rho_grid_2d      = c(0.30, 0.50, 0.70, 0.85, 0.90, 0.99)
 )
 
-# The TIENET_AUG (IEN) row leaves en_solver at the library default (NULL ->
-# "TENET" in trex_gvs_control(), ignored on the IEN path — its solver is
-# always TIENET_AUG), mirroring the Python demos' en_solver=None, and names the
+# The TIENET_AUG (IEN) row runs the row-augmented IEN solver and names the
 # IEN-geometry lambda2 tuner CV_1SE_IEN_CCD.
 GVS_METHODS <- list(
-  list(label = "TENET",      GVS_type = "EN",  en_solver = "TENET",     lambda2_method = "CV_1SE_CCD"),
-  list(label = "TENET_AUG",  GVS_type = "EN",  en_solver = "TENET_AUG", lambda2_method = "CV_1SE_CCD"),
+  list(label = "TENET",      gvs_type = "EN",  solver_type = "TENET",      lambda2_method = "CV_1SE_CCD"),
+  list(label = "TENET_AUG",  gvs_type = "EN",  solver_type = "TENET_AUG",  lambda2_method = "CV_1SE_CCD"),
   # support cap 180 > s = 150 (library default 0.8 gives 144)
-  list(label = "TIENET_AUG", GVS_type = "IEN", en_solver = NULL,        lambda2_method = "CV_1SE_IEN_CCD",
+  list(label = "TIENET_AUG", gvs_type = "IEN", solver_type = "TIENET_AUG", lambda2_method = "CV_1SE_IEN_CCD",
        cv_dfmax_ratio = 1.0)
 )
 
@@ -103,8 +101,8 @@ GVS_METHODS <- list(
   .run_mc_t3_equi_blocks(
     n = CFG$n, p = CFG$p, snr = snr, rho = rho,
     tFDR = CFG$tFDR, K = CFG$K, num_MC = CFG$num_MC, seed = CFG$seed,
-    GVS_type = method$GVS_type, corr_max = CFG$corr_max, hc_dist = "Single",
-    df = CFG$df, en_solver = method$en_solver, lambda2_method = method$lambda2_method,
+    gvs_type = method$gvs_type, corr_max = CFG$corr_max, hc_dist = "Single",
+    df = CFG$df, solver_type = method$solver_type, lambda2_method = method$lambda2_method,
     cv_dfmax_ratio = method$cv_dfmax_ratio,
     n_cores = num_cores
   )
@@ -122,7 +120,7 @@ run_t3_part1_2d_sweep <- function(cfg, preset) {
               cfg$n, cfg$p, cfg$num_MC, fmt_num(cfg$tFDR), cfg$K,
               fmt_num(cfg$corr_max)))
   cat("  methods: TENET / TENET_AUG / TIENET_AUG",
-      "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=Single\n", sep = "")
+      "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=SINGLE\n", sep = "")
   cat("  snr_grid: {", paste(fmt_num(preset$snr_grid_2d), collapse = ", "),
       "}\n", sep = "")
   cat("  rho_grid: {", paste(fmt_num(preset$rho_grid_2d), collapse = ", "),

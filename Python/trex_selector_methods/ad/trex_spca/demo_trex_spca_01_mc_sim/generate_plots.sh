@@ -36,7 +36,7 @@ fi
 for csv in "${csvs[@]}"; do
   stem="$(basename "$csv" .csv)"
   if [[ "$stem" == *union_fdr* ]]; then
-    title='T-Rex SPCA: union-support FDR per PC (ActiveSet/TENET)'
+    title='T-Rex SPCA: union-support FDR per PC (ACTIVE_SET/TENET)'
   else
     title='T-Rex SPCA: TPR/FDR vs SNR (dB)'
   fi

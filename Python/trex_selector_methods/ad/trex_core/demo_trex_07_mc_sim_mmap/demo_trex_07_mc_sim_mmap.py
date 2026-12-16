@@ -6,9 +6,9 @@
 # workflows.
 #
 # Mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap/demo_trex_07_mc_sim_mmap.cpp
 # and
-# R/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap.R
+# R/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap/demo_trex_07_mc_sim_mmap.R
 #
 # Demo content:
 #
@@ -32,7 +32,7 @@
 #   TLARS only
 #   Fixed support drawn once with seed=24 (shared across all MC trials)
 #   SNR sweep: {0.1, 0.5, 1.0, 2.0, 5.0}
-#   tloop_max_stagnant_steps=7,  opt_threshold=0.75
+#   tloop_max_stagnant_steps=7,  opt_thresh=0.75
 #   num_MC=200.
 #
 # Seed spaces (no clashes):
@@ -89,7 +89,7 @@ _MMAP_BASE_CTRL = dict(
     lloop_strategy           = "HCONCAT",
     tloop_stagnation_stop    = True,
     tloop_max_stagnant_steps = 7,
-    opt_threshold            = 0.75,
+    opt_thresh               = 0.75,
     use_memory_mapping       = True,    # D-mmap + solver serialization
     parallel_rnd_experiments = False,   # mirrors R parallel_rnd_experiments = FALSE
 )
@@ -173,7 +173,7 @@ def trx_03_part_d(num_MC=_NUM_MC, num_workers=_NUM_WORKERS, high_dim=True):
     Mirrors C++ demo_TRexSelector_full_mmap_MonteCarlo() and R trx_03_part_d().
 
     Uses run_mc_trex_full_mmap() — each worker writes X to a unique per-trial
-    temporary binary file via numpy_to_memmap(), passes X_mmap.to_numpy() to
+    temporary binary file via MemoryMappedMatrix.from_array(), passes X_mmap.to_numpy() to
     TRexSelector, and deletes the temp file in a finally block.
 
     use_memory_mapping=True in the control dict additionally activates D-mmap

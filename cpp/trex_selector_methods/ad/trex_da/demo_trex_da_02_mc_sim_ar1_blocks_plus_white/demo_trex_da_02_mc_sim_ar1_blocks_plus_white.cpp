@@ -14,8 +14,8 @@
  *  Base params: n=300, p_total=1000, M=5, Q=5 (p_ar=25, p_white=975, s=5),
  *               rho=0.7, amplitude=1.0, tFDR=0.1, K=20, num_MC=200, seed=2026.
  *
- *  Every section loops over linkage in {Single, Complete, Average}. All 3
- *  solvers (TLARS, TAFS, TOMP) run inside each linkage iteration.
+ *  Every section loops over linkage in {Single, Complete, Average}.
+ *  All 4 solvers (TLARS, TAFS, TOMP, TLARS_STAG) run inside each linkage iteration.
  *
  *  Part 1: SNR sweep    SNR in {0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0}.
  *  Part 2: rho sweep    rho in {0.0, 0.1, ..., 0.9}.
@@ -53,9 +53,9 @@ using LinkageList =
 
 inline LinkageList all_linkages() {
     return {
-        {"Single",   hac::LinkageMethod::Single},
-        {"Complete", hac::LinkageMethod::Complete},
-        {"Average",  hac::LinkageMethod::Average}
+        {"Single",   hac::LinkageMethod::SINGLE},
+        {"Complete", hac::LinkageMethod::COMPLETE},
+        {"Average",  hac::LinkageMethod::AVERAGE}
     };
 }
 

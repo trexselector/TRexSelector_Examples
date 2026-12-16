@@ -5,7 +5,7 @@
 # Data generating process for the standard i.i.d. Gaussian scenario, using
 # SNR-based noise calibration.
 #
-# Mirrors R/trex_selector_methods/ad/trex_core/dgp_gauss_snr.R and
+# Mirrors R/trex_selector_methods/ad/trex_core/trex_sim_utils.R (dgp_gauss_snr()) and
 # C++ datagen::SyntheticData with predictor_policy::Normal() and
 # noisegen::noise_policy::Normal().
 #

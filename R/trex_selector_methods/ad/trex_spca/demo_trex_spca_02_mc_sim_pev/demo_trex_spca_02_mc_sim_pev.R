@@ -19,8 +19,8 @@
 # ratio is deliberately uncapped: a method that spends loadings on null
 # variables (ordinary PCA above all) accumulates variance the denominator does
 # not contain and climbs past 100 %. The FDR-controlled T-Rex variants stay
-# below 100 %, with plateaus of about 80-83 % (ActiveSet) and 86-96 %
-# (Thresholded). Alongside it, the total-variance PEV (bounded by 1) and
+# below 100 %, with plateaus of about 80-83 % (ACTIVE_SET) and 86-96 %
+# (THRESHOLDED). Alongside it, the total-variance PEV (bounded by 1) and
 # PEVsigmix (the method's own Sig + Mix part over the same denominator; for
 # OrdPCA the paper's "Ordinary PCA (Sig + Mix)" reference curve) are reported.
 #
@@ -43,7 +43,7 @@
 #            realized-FDR overshoot at loose targets; see run_fdr_tpr_heatmap.
 #
 # Methods compared (identical to demo 01): OrdPCA, OraclePCA and the four
-# T-Rex SPCA variants (TENET / TENET_AUG x ActiveSet / Thresholded).
+# T-Rex SPCA variants (TENET / TENET_AUG x ACTIVE_SET / THRESHOLDED).
 #
 # Support indices are 1-based (R convention). The seeds keep the values of the
 # C++ and Python demos, while R's generator draws other numbers from them.
@@ -101,7 +101,7 @@ make_point <- function(snr = 0.0, p1 = 10L, tFDR = 0.10, num_comp = 0L,
 
 #' Run one sweep over the supplied grid points and save table + CSV.
 #'
-#' @param cfg             Base configuration (n, p, M, num_MC, base_seed, lambda_2).
+#' @param cfg             Base configuration (n, p, M, num_MC, base_seed, lambda2).
 #' @param points          List of make_point() grid points.
 #' @param sweep_col       CSV column name of the sweep axis (e.g. "n_pcs").
 #' @param sweep_header    Table header of the sweep axis.
@@ -154,11 +154,11 @@ run_sweep <- function(cfg, points, sweep_col, sweep_header, sweep_precision,
       store(name, cell_cached(sprintf("%s=%.4f|%s", sweep_col, pt$axis_value, name),
                               compute))
     }
-    trex_spca <- function(name, mode, en_solver) {
+    trex_spca <- function(name, spca_mode, solver_type) {
       cell(name, function() {
         run_mc_trials_trex_spca(cfg$num_MC, paste0(lbl, " [", name, "]"),
-                                make_data, pt$tFDR, mode, offset,
-                                lambda_2 = cfg$lambda_2, en_solver = en_solver,
+                                make_data, pt$tFDR, spca_mode, offset,
+                                lambda2 = cfg$lambda2, solver_type = solver_type,
                                 num_components = pt$num_comp,
                                 num_cores = num_cores)
       })
@@ -179,11 +179,11 @@ run_sweep <- function(cfg, points, sweep_col, sweep_header, sweep_precision,
     })
 
     # 3.-6. T-Rex SPCA — EN (Gram-based TENET) / ENaug (augmented TENET),
-    # each with the ActiveSet and the Thresholded loading assembly
-    trex_spca("TRexSPCA-EN-Act", "ActiveSet", "TENET")
-    trex_spca("TRexSPCA-ENaug-Act", "ActiveSet", "TENET_AUG")
-    trex_spca("TRexSPCA-EN-Thr", "Thresholded", "TENET")
-    trex_spca("TRexSPCA-ENaug-Thr", "Thresholded", "TENET_AUG")
+    # each with the ACTIVE_SET and the THRESHOLDED loading assembly
+    trex_spca("TRexSPCA-EN-Act", "ACTIVE_SET", "TENET")
+    trex_spca("TRexSPCA-ENaug-Act", "ACTIVE_SET", "TENET_AUG")
+    trex_spca("TRexSPCA-EN-Thr", "THRESHOLDED", "TENET")
+    trex_spca("TRexSPCA-ENaug-Thr", "THRESHOLDED", "TENET_AUG")
   }
 
   save_and_print_spca_sweep_results(
@@ -226,19 +226,18 @@ run_sweep <- function(cfg, points, sweep_col, sweep_header, sweep_precision,
   true_supp <- which(dat$V[, 1L] != 0)
 
   # Responses: plug-in ordinary PC1 and true factor scores.
-  y_plugin <- drop(X %*% svd(X, nu = 0L, nv = 1L)$v)
+  y_plugin <- ml_pca(center = FALSE, normalize = FALSE)$fit(X + 0, 1L)$Z[, 1L]
   y_oracle <- dat$Z[, 1L] - mean(dat$Z[, 1L])
 
   score <- function(y) {
     # Selector seed -1: hardware-entropy dummies per trial (required for valid
     # MC FDR estimates). Fresh copies: the selector maps X and y zero-copy.
-    sel <- TRexGVSSelector$new(
-      X + 0, y + 0, tFDR = tfdr, seed = -1L, verbose = FALSE,
-      gvs_control = trex_gvs_control(gvs_type = "EN", en_solver = "TENET",
-                                     lambda_2 = -1, lambda2_method = "CV_1SE_CCD"),
-      control = trex_control(solver = "TENET", scaling_mode = "L2",
-                             lloop_strategy = "STANDARD")
-    )
+    # cv_n_lambda = 1000 as in the per-PC selector of trex_spca_control()
+    ctrl <- trex_gvs_control(tFDR = tfdr, gvs_type = "EN", lambda2 = -1,
+                             lambda2_method = "CV_1SE_CCD", cv_n_lambda = 1000L,
+                             solver_type = "TENET", scaling_mode = "L2",
+                             seed = -1L, verbose = FALSE)
+    sel <- trex_gvs_selector(X + 0, y + 0, ctrl)
     sel$select()
     sel_idx <- sel$selected_indices
     tp <- length(intersect(sel_idx, true_supp))
@@ -346,7 +345,7 @@ cfg <- list(
   tFDR              = 0.10,
   num_MC            = 200L,
   base_seed         = 42L,
-  lambda_2          = -1.0  # -1 triggers k-fold CV for lambda_2 selection
+  lambda2           = -1.0  # -1 triggers k-fold CV for lambda2 selection
 )
 # Optional pilot-run override, e.g. TREX_SPCA_NUM_MC=10 Rscript demo_...
 if (nzchar(Sys.getenv("TREX_SPCA_NUM_MC"))) {

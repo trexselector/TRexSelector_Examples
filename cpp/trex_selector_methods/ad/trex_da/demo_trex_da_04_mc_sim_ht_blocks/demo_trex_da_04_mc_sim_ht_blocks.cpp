@@ -7,8 +7,6 @@
  * @brief DA-TRex+BT MC simulations for the heavy-tailed block DGP (BT aggregation).
  *
  * @details
- *  Corresponds to R reference: demo_trex_da_07_bt_heavy_tailed_sweeps.R.
- *
  *  DGP: dgp_block_toeplitz_hvt() -- block-diagonal Toeplitz covariance, predictors
  *  and optionally noise are t(nu=3)-distributed. G = M blocks of size g = Q each.
  *  Support is determined internally (OnePerBlock); no support/amplitude args.
@@ -18,7 +16,7 @@
  *
  *  Outer loops: h_noise in {false ("s1_Gauss"), true ("s2_Heavy")}
  *               linkage in {Single, Complete, Average}
- *  All 3 solvers (TLARS, TAFS, TOMP) run inside each linkage iteration.
+ *  All 4 solvers (TLARS, TAFS, TOMP, TLARS_STAG) run inside each linkage iteration.
  *
  *  Functions:
  *   demo_ht_block_mc_snr_sweep()     -- Section 1: SNR in {0.1,...,5.0}
@@ -57,9 +55,9 @@ inline ScenarioList all_scenarios() {
 
 inline LinkageList all_linkages() {
     return {
-        {"Single",   hac::LinkageMethod::Single},
-        {"Complete", hac::LinkageMethod::Complete},
-        {"Average",  hac::LinkageMethod::Average}
+        {"Single",   hac::LinkageMethod::SINGLE},
+        {"Complete", hac::LinkageMethod::COMPLETE},
+        {"Average",  hac::LinkageMethod::AVERAGE}
     };
 }
 

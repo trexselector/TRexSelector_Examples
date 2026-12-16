@@ -7,8 +7,8 @@
 # DGP: dgp_ar1_block_snr — block-diagonal AR(1) covariance. One active variable
 # per block (OnePerBlock support). All M blocks are active (s = M).
 #
-# Every part loops over linkage in {Single, Complete, Average}. All 3 solvers
-# (TLARS, TAFS, TOMP) run inside each linkage iteration.
+# Every part loops over linkage in {Single, Complete, Average}. All 4 solvers
+# (TLARS, TAFS, TOMP, TLARS_STAG) run inside each linkage iteration.
 #
 #   Part 1: SNR sweep    SNR in {0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0}.
 #   Part 2: rho sweep    rho in {0.0, 0.1, ..., 0.9}.
@@ -91,7 +91,7 @@ part_1_snr_sweep <- function() {
                            rho = RHO, snr = snr),
              support = support_base, s = M)
       },
-      list(method = "BT", hc_linkage = lnk), K,
+      list(da_method = "BT", hc_linkage = lnk), K,
       sprintf(paste0("AR(1)-block SNR sweep  n=%d  M=%d  Q=%d  p=%d  s=%d",
                      "  rho=%s  linkage=%s"),
               N, M, Q, BASE_P, M, fmt_num(RHO), lnk),
@@ -120,7 +120,7 @@ part_2_rho_sweep <- function() {
                            rho = rho, snr = SNR),
              support = support_base, s = M)
       },
-      list(method = "BT", hc_linkage = lnk), K,
+      list(da_method = "BT", hc_linkage = lnk), K,
       sprintf(paste0("AR(1)-block rho sweep  n=%d  M=%d  Q=%d  p=%d  s=%d",
                      "  SNR=%s  linkage=%s"),
               N, M, Q, BASE_P, M, fmt_num(SNR), lnk),
@@ -153,7 +153,7 @@ part_3_q_sweep <- function() {
     run_param_sweep(
       OUT_DIR, sprintf("da_ar1_blocks_Q_%s", lnk), "Q", q_grid, NUM_MC, TFDR,
       BASE_SEED, default_solvers("+BT"), make_dgp,
-      list(method = "BT", hc_linkage = lnk), K,
+      list(da_method = "BT", hc_linkage = lnk), K,
       sprintf(paste0("AR(1)-block Q sweep  n=%d  M=%d  s=%d  rho=%s",
                      "  SNR=%s  p=M*Q varies  linkage=%s"),
               N, M, M, fmt_num(RHO), fmt_num(SNR), lnk),
@@ -186,7 +186,7 @@ part_4_m_sweep <- function() {
     run_param_sweep(
       OUT_DIR, sprintf("da_ar1_blocks_M_%s", lnk), "M", m_grid, NUM_MC, TFDR,
       BASE_SEED, default_solvers("+BT"), make_dgp,
-      list(method = "BT", hc_linkage = lnk), K,
+      list(da_method = "BT", hc_linkage = lnk), K,
       sprintf(paste0("AR(1)-block M sweep  n=%d  Q=%d  rho=%s",
                      "  SNR=%s  p=M*Q and s=M vary  linkage=%s"),
               N, Q, fmt_num(RHO), fmt_num(SNR), lnk),

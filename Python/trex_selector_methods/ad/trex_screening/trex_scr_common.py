@@ -36,7 +36,8 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 
-import trexselector as trex
+import trexselector as tsn
+from trexselector import metrics
 
 _THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 if _THIS_DIR not in sys.path:
@@ -46,7 +47,7 @@ _FAMILY_DIR = os.path.dirname(os.path.dirname(_THIS_DIR))
 if _FAMILY_DIR not in sys.path:
     sys.path.insert(0, _FAMILY_DIR)
 
-import cell_cache
+import cell_cache  # noqa: E402
 
 # ------------------------------------------------------------------------------
 # Worker budget  (identical helper in every suite's *_common / *_utils module)
@@ -59,8 +60,6 @@ import cell_cache
 # Override per run, no code edit needed:
 #   TREX_NUM_WORKERS=12   exactly 12 workers (clamped to the usable CPU count)
 #   TREX_NUM_WORKERS=0    use every usable CPU
-# This suite's older SCR_NUM_WORKERS still works and takes precedence, since the
-# demos read it explicitly and pass the value in.
 #
 # "Usable" honours CPU affinity and cgroup quotas wherever the platform reports
 # them, so a 128-core host that granted this process only 4 CPUs yields 4, not
@@ -126,7 +125,7 @@ N_CORES = resolve_workers()
 #
 # mp_context is pinned to "spawn" for two reasons: forking a parent that has already initialised the
 # extension's OpenMP runtime risks deadlocking the child; and spawn is what
-# macOS and Windows use anyway, so all three platforms now behave identically.
+# macOS and Windows use anyway, so all three platforms behave identically.
 # (That is also why this module puts its own directory on sys.path above —
 # spawned children re-import it instead of inheriting the parent's memory.)
 # ------------------------------------------------------------------------------
@@ -281,8 +280,9 @@ def dgp_block_equi(n, p, p1, rho, n_blocks, snr, beta_val, seed):
 #
 
 
-def _build_trex_ctrl(d):
-    """Build a trex.TRexControlParameter from a flat, picklable dict.
+def _build_trex_ctrl(d, ctrl=None):
+    """Set the T-Rex fields of a flat, picklable dict on ctrl, a TRexControl or
+    a control derived from it, a new TRexControl when None.
 
     Mirrors make_trex_control() / make_trex_control_mmap() / make_trex_ctrl_for()
     in the cpp simulation utils. Rebuilt inside worker processes.
@@ -293,11 +293,12 @@ def _build_trex_ctrl(d):
     (C++ std::nullopt, resolved per solver family in the selector) — a bool()
     coercion cannot represent AUTO and would force it to False.
     """
-    ctrl = trex.TRexControlParameter()
+    if ctrl is None:
+        ctrl = tsn.TRexControl()
     ctrl.K = int(d.get("K", 20))
-    ctrl.lloop_strategy = trex.LLoopStrategy.STANDARD
-    ctrl.dummy_distribution = trex.DummyDistribution.normal()
-    ctrl.solver_type = getattr(trex.SolverTypeForTRex, d.get("solver", "TLARS"))
+    ctrl.lloop_strategy = tsn.LLoopStrategy.STANDARD
+    ctrl.dummy_distribution = tsn.DummyDistribution.normal()
+    ctrl.solver_type = getattr(tsn.TSolverType, d.get("solver", "TLARS"))
     ctrl.use_memory_mapping = bool(d.get("use_memory_mapping", False))
     if d.get("tloop_stagnation_stop") is not None:
         ctrl.tloop_stagnation_stop = bool(d["tloop_stagnation_stop"])
@@ -309,17 +310,18 @@ def _build_trex_ctrl(d):
 
 
 def _build_screen_ctrl(d):
-    """Build a trex.ScreenTRexControlParameter from a flat dict.
+    """Build a tsn.TRexScreeningControl with the screening fields of a flat dict.
 
-    Mirrors make_screen_control(): trex_method / use_bootstrap_CI / R_boot /
-    ci_grid_step / rho_thr_DA / n_blocks. Rebuilt inside worker processes.
+    Mirrors make_screen_control(): screening_method / use_bootstrap_ci / R_boot /
+    ci_grid_step / rho_thresh_da / n_blocks. _build_trex_ctrl() adds the T-Rex
+    fields to the same control. Rebuilt inside worker processes.
     """
-    sc = trex.ScreenTRexControlParameter()
-    sc.trex_method = getattr(trex.ScreenTRexMethod, d.get("trex_method", "TREX"))
-    sc.use_bootstrap_CI = bool(d.get("bootstrap", False))
+    sc = tsn.TRexScreeningControl()
+    sc.screening_method = getattr(tsn.ScreeningMethod, d.get("screening_method", "TREX"))
+    sc.use_bootstrap_ci = bool(d.get("bootstrap", False))
     sc.R_boot = int(d.get("R_boot", 1000))
     sc.ci_grid_step = float(d.get("ci_grid_step", 0.001))
-    sc.rho_thr_DA = float(d.get("rho_thr_DA", 0.02))
+    sc.rho_thresh_da = float(d.get("rho_thresh_da", 0.02))
     sc.n_blocks = int(d.get("screen_n_blocks", 5))
     return sc
 
@@ -330,8 +332,8 @@ def default_scr_methods():
     Names match the cpp display strings.
     """
     return [
-        {"name": "Screen-TRex Ordinary: TLARS",     "trex_method": "TREX", "bootstrap": False},
-        {"name": "Screen-TRex Bootstrap-CI: TLARS", "trex_method": "TREX", "bootstrap": True},
+        {"name": "Screen-TRex Ordinary: TLARS",     "screening_method": "TREX", "bootstrap": False},
+        {"name": "Screen-TRex Bootstrap-CI: TLARS", "screening_method": "TREX", "bootstrap": True},
     ]
 
 
@@ -385,22 +387,20 @@ def _screen_trial_worker(args):
     runs the selector with seed = -1 (hardware entropy per trial, as in the cpp
     MC loop), and returns picklable per-trial metrics.
     """
-    import trexselector as _tsn
-    from trexselector.utils import compute_fdp as _fdp, compute_tpp as _tpp
-
     dat = _build_screen_data(args)
-    trex_ctrl = _build_trex_ctrl(args)
-    screen_ctrl = _build_screen_ctrl(args)
+    # One control: the screening fields and the T-Rex fields on one level
+    ctrl = _build_trex_ctrl(args, _build_screen_ctrl(args))
+    ctrl.seed = -1
+    ctrl.verbose = False
 
-    sel = _tsn.TRexScreeningSelector(
-        dat["X"], dat["y"], screen_control=screen_ctrl,
-        trex_control=trex_ctrl, seed=-1, verbose=False)
+    # The selector reads X without a copy, so X comes in Fortran order
+    sel = tsn.TRexScreeningSelector(np.asfortranarray(dat["X"]), dat["y"], ctrl)
     res = sel.select()
 
     selected = list(sel.selected_indices)
     tsup = list(dat["true_support"])
-    return {"fdp": _fdp(selected, tsup),
-            "tpp": _tpp(selected, tsup),
+    return {"fdp": metrics.fdp(selected, tsup),
+            "tpp": metrics.tpp(selected, tsup),
             "est": float(res.estimated_FDR)}
 
 

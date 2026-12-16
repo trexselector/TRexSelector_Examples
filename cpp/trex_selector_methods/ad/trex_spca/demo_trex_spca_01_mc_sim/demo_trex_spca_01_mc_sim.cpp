@@ -17,10 +17,10 @@
  *    Methods compared:
  *      1. OrdPCA             — ordinary PCA (baseline; no sparsity constraint)
  *      2. OraclePCA          — thresholded PCA with known support cardinality p1
- *      3. TRexSPCA-EN-Act    — T-Rex+GVS(EN/TENET, Gram-based) + ActiveSet
- *      4. TRexSPCA-ENaug-Act — T-Rex+GVS(EN/TENETAug, augmented) + ActiveSet
- *      5. TRexSPCA-EN-Thr    — T-Rex+GVS(EN/TENET, Gram-based) + Thresholded
- *      6. TRexSPCA-ENaug-Thr — T-Rex+GVS(EN/TENETAug, augmented) + Thresholded
+ *      3. TRexSPCA-EN-Act    — T-Rex+GVS(EN/TENET, Gram-based) + ACTIVE_SET
+ *      4. TRexSPCA-ENaug-Act — T-Rex+GVS(EN/TENET_AUG, augmented) + ACTIVE_SET
+ *      5. TRexSPCA-EN-Thr    — T-Rex+GVS(EN/TENET, Gram-based) + THRESHOLDED
+ *      6. TRexSPCA-ENaug-Thr — T-Rex+GVS(EN/TENET_AUG, augmented) + THRESHOLDED
  *
  *    All methods see the same center-only X (covariance-PCA footing, as in the
  *    legacy R reference); the per-PC T-Rex selector uses the default L2 scaling.
@@ -41,8 +41,7 @@
  *             own Sig+Mix part over that same denominator (the paper's
  *             "Ordinary PCA (Sig + Mix)" reference when read for OrdPCA).
  *             The Definition-1 denominator follows the active-column
- *             convention of the legacy R reference
- *             (demo_trex_spca_03_fig3.R, mode "active").
+ *             convention.
  *
  *  Section 2: union-support FDR per PC over the same SNR grid — each PC's
  *             selected support scored against the UNION of the factor
@@ -162,14 +161,14 @@ void demo_trex_spca_mc_snr_sweep(const SimConfig&           cfg,
         pev_sigmix_map["OraclePCA"](ei) = r2.avg_pev_sigmix;
 
 
-        // 3. T-Rex SPCA — EN (Gram-based TENET) + ActiveSet
+        // 3. T-Rex SPCA — EN (Gram-based TENET) + ACTIVE_SET
         auto r3 = run_mc_trials_trex_spca(
             cfg.num_MC, snr_lbl + " [TRexSPCA-EN-Act]",
             make_data, cfg.tFDR,
-            SPCAMode::ActiveSet,
+            SPCAMode::ACTIVE_SET,
             offset,
-            cfg.lambda_2,
-            ENSolverType::TENET);
+            cfg.lambda2,
+            TSolverType::TENET);
         fdr_map["TRexSPCA-EN-Act"](ei) = r3.avg_fdr;
         tpr_map["TRexSPCA-EN-Act"](ei) = r3.avg_tpr;
         pev_map["TRexSPCA-EN-Act"](ei) = r3.avg_pev;
@@ -177,14 +176,14 @@ void demo_trex_spca_mc_snr_sweep(const SimConfig&           cfg,
         pev_sigmix_map["TRexSPCA-EN-Act"](ei) = r3.avg_pev_sigmix;
 
 
-        // 4. T-Rex SPCA — ENaug (augmented TENET) + ActiveSet
+        // 4. T-Rex SPCA — ENaug (augmented TENET) + ACTIVE_SET
         auto r4 = run_mc_trials_trex_spca(
             cfg.num_MC, snr_lbl + " [TRexSPCA-ENaug-Act]",
             make_data, cfg.tFDR,
-            SPCAMode::ActiveSet,
+            SPCAMode::ACTIVE_SET,
             offset,
-            cfg.lambda_2,
-            ENSolverType::TENET_AUG);
+            cfg.lambda2,
+            TSolverType::TENET_AUG);
         fdr_map["TRexSPCA-ENaug-Act"](ei) = r4.avg_fdr;
         tpr_map["TRexSPCA-ENaug-Act"](ei) = r4.avg_tpr;
         pev_map["TRexSPCA-ENaug-Act"](ei) = r4.avg_pev;
@@ -192,14 +191,14 @@ void demo_trex_spca_mc_snr_sweep(const SimConfig&           cfg,
         pev_sigmix_map["TRexSPCA-ENaug-Act"](ei) = r4.avg_pev_sigmix;
 
 
-        // 5. T-Rex SPCA — EN (Gram-based TENET) + Thresholded
+        // 5. T-Rex SPCA — EN (Gram-based TENET) + THRESHOLDED
         auto r5 = run_mc_trials_trex_spca(
             cfg.num_MC, snr_lbl + " [TRexSPCA-EN-Thr]",
             make_data, cfg.tFDR,
-            SPCAMode::Thresholded,
+            SPCAMode::THRESHOLDED,
             offset,
-            cfg.lambda_2,
-            ENSolverType::TENET);
+            cfg.lambda2,
+            TSolverType::TENET);
         fdr_map["TRexSPCA-EN-Thr"](ei) = r5.avg_fdr;
         tpr_map["TRexSPCA-EN-Thr"](ei) = r5.avg_tpr;
         pev_map["TRexSPCA-EN-Thr"](ei) = r5.avg_pev;
@@ -207,14 +206,14 @@ void demo_trex_spca_mc_snr_sweep(const SimConfig&           cfg,
         pev_sigmix_map["TRexSPCA-EN-Thr"](ei) = r5.avg_pev_sigmix;
 
 
-        // 6. T-Rex SPCA — ENaug (augmented TENET) + Thresholded
+        // 6. T-Rex SPCA — ENaug (augmented TENET) + THRESHOLDED
         auto r6 = run_mc_trials_trex_spca(
             cfg.num_MC, snr_lbl + " [TRexSPCA-ENaug-Thr]",
             make_data, cfg.tFDR,
-            SPCAMode::Thresholded,
+            SPCAMode::THRESHOLDED,
             offset,
-            cfg.lambda_2,
-            ENSolverType::TENET_AUG);
+            cfg.lambda2,
+            TSolverType::TENET_AUG);
         fdr_map["TRexSPCA-ENaug-Thr"](ei) = r6.avg_fdr;
         tpr_map["TRexSPCA-ENaug-Thr"](ei) = r6.avg_tpr;
         pev_map["TRexSPCA-ENaug-Thr"](ei) = r6.avg_pev;
@@ -248,8 +247,8 @@ void demo_trex_spca_mc_snr_sweep(const SimConfig&           cfg,
  *  asked cleanly: does the selector start harvesting pure-noise variables on
  *  components beyond the first?
  *
- *  One variant is run: ActiveSet + TENET — the selector's own support (the
- *  Thresholded mode rebuilds loadings at the same cardinality). Reported per
+ *  One variant is run: ACTIVE_SET + TENET — the selector's own support (the
+ *  THRESHOLDED mode rebuilds loadings at the same cardinality). Reported per
  *  PC m: mean union-FDR and mean support size |A_m|.
  *
  *  Output: tidy CSV "pc,metric,snr_db,value" (metrics FDRunion / k).
@@ -259,7 +258,7 @@ void demo_trex_spca_union_fdr_sweep(const SimConfig&           cfg,
                                     const std::string&         stem)
 {
     std::cout << "================================================================\n";
-    std::cout << "  T-Rex SPCA — union-support FDR per PC (ActiveSet/TENET)\n";
+    std::cout << "  T-Rex SPCA — union-support FDR per PC (ACTIVE_SET/TENET)\n";
     std::cout << "================================================================\n";
     std::cout << "  n=" << cfg.n << "  p=" << cfg.p << "  M=" << cfg.M
               << "  p1=" << cfg.p1 << "  tFDR=" << cfg.tFDR
@@ -304,16 +303,19 @@ void demo_trex_spca_union_fdr_sweep(const SimConfig&           cfg,
                             break;
                         }
 
-                TRexSPCAControlParameter ctrl;
-                ctrl.mode                    = SPCAMode::ActiveSet;
-                ctrl.en_solver               = ENSolverType::TENET;
-                ctrl.gvs_ctrl.trex_ctrl.scaling_mode = ScalingMode::L2;
-                ctrl.gvs_ctrl.lambda2_method = LambdaSelectionMethod::CV_1SE_CCD;
-                ctrl.gvs_ctrl.lambda_2       = cfg.lambda_2;
+                TRexSPCAControl ctrl;
+                ctrl.spca_mode      = SPCAMode::ACTIVE_SET;
+                ctrl.solver_type    = TSolverType::TENET;
+                ctrl.scaling_mode   = ScalingMode::L2;
+                ctrl.lambda2_method = GVSLambda2Method::CV_1SE_CCD;
+                ctrl.lambda2        = cfg.lambda2;
+                ctrl.M              = M;
+                ctrl.tFDR           = cfg.tFDR;
+                ctrl.seed           = -1;
 
                 Eigen::Map<Eigen::MatrixXd> X_map(dat.X.data(),
                                                   dat.X.rows(), dat.X.cols());
-                TRexSPCA       spca(X_map, M, cfg.tFDR, ctrl, -1);
+                TRexSPCASelector       spca(X_map, ctrl);
                 TRexSPCAResult res = spca.select();
 
                 for (Eigen::Index m = 0; m < M; ++m) {
@@ -414,7 +416,7 @@ int main() {
     if (const char* env_mc = std::getenv("TREX_SPCA_NUM_MC"))
         cfg.num_MC = static_cast<std::size_t>(std::stoul(env_mc));
     cfg.base_seed         = 42;
-    cfg.lambda_2          = -1; // -1 triggers k-fold CV for lambda_2 selection
+    cfg.lambda2           = -1; // -1 triggers k-fold CV for lambda2 selection
 
     const std::vector<double> snr_values =
         {-10.0, -7.0, -5, -3.0, 0, 3, 5, 7, 10}; // legacy CRAN reference grid

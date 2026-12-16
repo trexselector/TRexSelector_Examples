@@ -303,10 +303,5 @@ $\mathrm{tFDR} = 0.05$).
 
 ## References
 
-- R legacy simulation (Gaussian block baseline this demo extends with heavy tails):
-  `TRex Legacy CRAN Simulations/trex_da/simulation_results/Results_trex_da_05_bt_ar1_block_sweeps.md`.
-- R legacy simulation for the white-padded block variant (extended with heavy tails in
-  [Demo 05](../demo_trex_da_05_mc_sim_ht_blocks_plus_white/README.md)):
-  `.../Results_trex_da_06_bt_ar1_pwhiteblock_sweeps.md`.
 - Machkour, J., Muma, M., & Palomar, D. P., "The Terminating-Random Experiments Selector: Fast
   High-Dimensional Variable Selection with False Discovery Rate Control," 2024.

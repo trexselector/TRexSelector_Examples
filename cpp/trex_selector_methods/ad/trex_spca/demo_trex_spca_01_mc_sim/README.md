@@ -7,7 +7,7 @@ The demo compares the Terminating Random Experiments (T-Rex) selector for sparse
  [[1]](#references), against two principal component analysis (PCA) baselines on a synthetic sparse
  three-factor model, over a sweep of the signal-to-noise ratio (SNR) in decibels.
  Four solver/mode combinations are run — the elastic-net solver `TENET` vs. `TENET_AUG`, each with the
- `ActiveSet` and `Thresholded` loading-assembly modes — against **ordinary PCA** (no sparsity) and
+ `ACTIVE_SET` and `THRESHOLDED` loading-assembly modes — against **ordinary PCA** (no sparsity) and
  **oracle-thresholded PCA** (told the true support size).
  The question is whether the grouped variable selection (GVS) machinery of T-Rex+GVS controls the false
  discovery rate (FDR) of the estimated loading support, and what that control costs in explained variance. This
@@ -63,7 +63,7 @@ All methods see the same **center-only** $\boldsymbol{X}$ — mean subtraction, 
 
 ```text
 tFDR = 0.10           # Target FDR for the per-component selector
-lambda_2 = -1         # < 0 selects the ridge penalty by k-fold CV (0 = none, > 0 = fixed)
+lambda2 = -1          # < 0 selects the ridge penalty by k-fold CV (0 = none, > 0 = fixed)
 scaling = L2          # Per-component selector scaling mode
 MC = 200              # Monte Carlo repetitions per grid point
 base_seed = 42        # Trial mc draws its data from base_seed_offset + mc * 1000,
@@ -78,17 +78,17 @@ Note that only the **data** is seeded deterministically. Each trial's dummies ar
 
 ## Methods Compared
 
-| Method | Sparsity mechanism | `SPCAMode` | `ENSolverType` |
+| Method | Sparsity mechanism | `SPCAMode` | `TSolverType` |
 | --- | --- | --- | --- |
 | **OrdPCA** | none — all $p$ loadings retained | — | — |
 | **OraclePCA** | $\text{top-}p_1$ by magnitude, true support size known | — | — |
-| **TRexSPCA-EN-Act** | T-Rex+GVS selection [[2]](#references) | `ActiveSet` | `TENET` |
-| **TRexSPCA-ENaug-Act** | T-Rex+GVS selection [[2]](#references) | `ActiveSet` | `TENET_AUG` |
-| **TRexSPCA-EN-Thr** | T-Rex+GVS selection [[2]](#references) | `Thresholded` | `TENET` |
-| **TRexSPCA-ENaug-Thr** | T-Rex+GVS selection [[2]](#references) | `Thresholded` | `TENET_AUG` |
+| **TRexSPCA-EN-Act** | T-Rex+GVS selection [[2]](#references) | `ACTIVE_SET` | `TENET` |
+| **TRexSPCA-ENaug-Act** | T-Rex+GVS selection [[2]](#references) | `ACTIVE_SET` | `TENET_AUG` |
+| **TRexSPCA-EN-Thr** | T-Rex+GVS selection [[2]](#references) | `THRESHOLDED` | `TENET` |
+| **TRexSPCA-ENaug-Thr** | T-Rex+GVS selection [[2]](#references) | `THRESHOLDED` | `TENET_AUG` |
 
-The two modes differ in how the loadings are rebuilt once the support is chosen. `ActiveSet` refits the plug-in
- PC on the selected columns by ridge regression (`lambda2_ridge_loadings`, default $10^{-6}$), while `Thresholded`
+The two modes differ in how the loadings are rebuilt once the support is chosen. `ACTIVE_SET` refits the plug-in
+ PC on the selected columns by ridge regression (`lambda2_ridge_loadings`, default $10^{-6}$), while `THRESHOLDED`
  keeps the $|\widehat{\mathcal A_m}|$ largest-magnitude entries of the ordinary PCA loading vector, so it takes only
  the support size from the selector.
 
@@ -148,9 +148,9 @@ where the denominator is the **Signal + Mixed EV of the data** — the variance
  carried by the true active variables ($\mathcal{A}$ = union of the factor supports), fixed per dataset
  and shared by all methods. Methods that additionally capture null-variable variance push past $100\%$,
  so this ratio is **not** capped at 1 — exceeding $100\%$ is the failure the metric is designed to
- expose. (The denominator follows the legacy R reference `demo_trex_spca_03_fig3.R`, mode `"active"`, which
- reproduces the rise of the published Fig. 3(b) from about $40\%$. No constructible denominator reproduces all
- published anchors, see [demo 02](../demo_trex_spca_02_mc_sim_pev/README.md#relation-to-the-papers-fig-3).)
+ expose. (This active-column denominator reproduces the rise of the published Fig. 3(b) from about $40\%$. No
+ constructible denominator reproduces all published anchors, see
+ [demo 02](../demo_trex_spca_02_mc_sim_pev/README.md#relation-to-the-papers-fig-3).)
 
 The third, tagged `PEVsigmix` in the output, is the method's *own* Signal + Mixed part over the same shared
  denominator. Read for OrdPCA it is the paper's "Ordinary PCA (Sig + Mix)" reference curve.
@@ -167,7 +167,7 @@ A single **SNR sweep in decibels** over
 $\mathrm{SNR} \in \lbrace-10, -7, -5, -3, 0, 3, 5, 7, 10\rbrace$ dB, 200 Monte Carlo (MC) trials per point. The axis
 is plotted and tabulated in dB throughout, and it is never converted back to a linear ratio.
 
-Section 2 reruns the same grid for the **union-support FDR per PC** (`ActiveSet`/`TENET` only) — see the
+Section 2 reruns the same grid for the **union-support FDR per PC** (`ACTIVE_SET`/`TENET` only) — see the
 [dedicated results subsection](#union-support-fdr-beyond-pc1) for what it measures and why the union of the
 factor supports is the only well-posed per-PC truth beyond PC1.
 
@@ -218,10 +218,10 @@ and `TREX_SPCA_PARTS` selects the sections (default `12`, with `1` = method comp
 - **OraclePCA is the near-ideal reference**, with FDR $\leq 0.006$ and TPR $\geq 0.994$, because it is handed the
    true support size. Its FDR gap to the T-Rex variants is the price of *estimating* the support rather than
    being told its size, and on this design that price is small. It is no strict ceiling, because the T-Rex variants pass
-   its TPR at $-10$ dB ($0.995\text{–}0.996$ vs. $0.994$), and `Thresholded` passes its Definition 1 reading at
+   its TPR at $-10$ dB ($0.995\text{–}0.996$ vs. $0.994$), and `THRESHOLDED` passes its Definition 1 reading at
    $-10$ and $-7$ dB.
 - **`TENET` and `TENET_AUG` behave alike on this problem.** Their rows differ by at most $0.008$ in FDR in the
-   `ActiveSet` mode and $0.007$ in the `Thresholded` mode, by at most $0.003$ in the Definition 1 reading, and the
+   `ACTIVE_SET` mode and $0.007$ in the `THRESHOLDED` mode, by at most $0.003$ in the Definition 1 reading, and the
    sign of the differences flips between SNR points. The dummies come from hardware entropy in every trial, so these
    differences include dummy noise, and the data cannot show whether the two solvers would select identically on
    identical dummies.
@@ -245,7 +245,7 @@ The **union of the factor supports** is well-posed for every component, because 
  the union is null for *every* factor, so selecting it is a false discovery no matter how the components
  mix.
 Section 2 of the demo (`TREX_SPCA_PARTS=2`) therefore scores each PC's selected support
- (`ActiveSet`/`TENET`, the selector's own active sets) against that union. This answers the one question the
+ (`ACTIVE_SET`/`TENET`, the selector's own active sets) against that union. This answers the one question the
  overlap leaves answerable. *Does the selector start harvesting pure-noise variables on the later components?*
 
 Formally, with $\mathcal S_{\cup} = \bigcup_{k=1}^{M} \mathcal S_k$ the union of the true factor supports
@@ -303,13 +303,13 @@ with the dashed reference in the right panel showing OrdPCA's own Signal + Mixed
 
 - **Under the total-variance normalization (left panel), ordinary PCA wins at every SNR**
    ($20.2\% \to 91.7$\% across the grid), because it keeps all $p$ loadings. The T-Rex variants trail it, and
-   `Thresholded` is the better of the two modes at every SNR point ($88.1\%$ vs. $74.2\text{–}74.4\%$ at $+10$ dB).
-   This fits the `Thresholded` mode taking its loadings from ordinary PCA instead of from a ridge refit on the
+   `THRESHOLDED` is the better of the two modes at every SNR point ($88.1\%$ vs. $74.2\text{–}74.4\%$ at $+10$ dB).
+   This fits the `THRESHOLDED` mode taking its loadings from ordinary PCA instead of from a ridge refit on the
    selected columns. Read alone, this panel says sparsity is a pure cost.
 - **Under Definition 1 (right panel) the picture changes, and at low SNR ordinary PCA's lead is mostly Null EV.**
-   The oracle and `Thresholded` curves now *rise* with SNR, as in the reference paper's Fig. 3(b), because the
+   The oracle and `THRESHOLDED` curves now *rise* with SNR, as in the reference paper's Fig. 3(b), because the
    denominator is the variance the true active variables carry, and at low SNR most of that is noise no
-   3-component method can capture. The `ActiveSet` pair peaks at $85.4\text{–}85.6\%$ at $+3$ dB and eases to
+   3-component method can capture. The `ACTIVE_SET` pair peaks at $85.4\text{–}85.6\%$ at $+3$ dB and eases to
    $80.6\text{–}80.8\%$ at $+10$ dB. Ordinary PCA hugs the $100\%$ line ($96.5\text{–}99.6\%$) — but the dashed
    reference curve shows how.
    At $-10$ dB only $66.4\%$ of its $98.3\%$ points are Signal + Mixed EV, and the rest is variance harvested from
@@ -318,12 +318,12 @@ with the dashed reference in the right panel showing OrdPCA's own Signal + Mixed
    Sig + Mix readings lie within $0.021$ of each other for the T-Rex variants and $0.043$ for OraclePCA, while at
    $-10$ dB the Definition 1 reading exceeds the Sig + Mix part by $0.08\text{–}0.10$ and $0.07$, against $0.32$
    for ordinary PCA. (The Sig + Mix part comes from the raw, unadjusted EV, so for correlated sparse components
-   the difference is no clean Null EV measure.) `Thresholded` reaches $95.7\%$ and OraclePCA $96.9\%$ at
+   the difference is no clean Null EV measure.) `THRESHOLDED` reaches $95.7\%$ and OraclePCA $96.9\%$ at
    $+10$ dB. (With only $M = 3$ extracted components the ordinary-PCA overshoot past $100\%$ stays latent, and
    demo 02's PC-count sweep is where it erupts to $165\%$.)
 - **The two panels together are the actual result.** At low SNR ordinary PCA's lead in the left panel is bought
    largely with the variance the dashed decomposition in the right panel exposes as null, and at high SNR the lead
-   shrinks to a few points ($91.7\%$ vs. $88.1\%$ for `Thresholded` and $89.3\%$ for OraclePCA at $+10$ dB). The
+   shrinks to a few points ($91.7\%$ vs. $88.1\%$ for `THRESHOLDED` and $89.3\%$ for OraclePCA at $+10$ dB). The
    FDR-controlled variants pay a modest, quantified price in captured variance, and in exchange claim much less
    variance that is not theirs.
 

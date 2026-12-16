@@ -39,9 +39,9 @@
  *
  * Thread safety:
  *   - Each trial owns its data (returned by-value from factory).
- *   - TRexControlParameter is passed by const-ref; TRexSelector copies it by value.
+ *   - TRexControl is passed by const-ref; TRexSelector copies it by value.
  *   - mmap variant uses per-thread file names derived from omp_get_thread_num().
- *   - WarmStartManager / TRexMemMapManager use TempDirManager::create() which
+ *   - WarmStartManager / MemmapManager use TempDirManager::create() which
  *     generates unique directories via std::random_device — safe under OpenMP.
  *
  * @note Demo-internal header — not part of the TRexSelector library interface.
@@ -75,7 +75,7 @@
 
 // T-Rex Selector includes
 #include <trex_selector_methods/ad/trex_core/trex.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
+#include <metrics/metrics.hpp>
 
 // Resumable grid cells
 #include "../../cell_cache.hpp"
@@ -89,10 +89,10 @@
 
 namespace trex_sim {
 
-namespace rates = trex::utils::eval::rates;
-using trex::trex_selector_methods::ad::trex_core::TRexControlParameter;
+namespace metrics = trex::metrics;
+using trex::trex_selector_methods::ad::trex_core::TRexControl;
 using trex::trex_selector_methods::ad::trex_core::TRexSelector;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
 
 
 // ==============================================================================
@@ -143,7 +143,7 @@ using TrexMmapDGPFactory =
  */
 struct DemoSolverInfo {
 
-    SolverTypeForTRex solver_type;
+    TSolverType       solver_type;
     std::string       solver_name;
     double            lambda2       = 0.0;
     double            rho_afs       = 0.0;
@@ -185,25 +185,25 @@ using PrintFn = std::function<void(const std::string&)>;
  */
 inline std::vector<DemoSolverInfo> make_default_solvers_to_test() {
     return {
-        {SolverTypeForTRex::TLARS,      "TLARS"},
-        {SolverTypeForTRex::TLASSO,     "TLASSO"},
-        {SolverTypeForTRex::TENET,      "TENET",
+        {TSolverType::TLARS,      "TLARS"},
+        {TSolverType::TLASSO,     "TLASSO"},
+        {TSolverType::TENET,      "TENET",
             0.1},
-        {SolverTypeForTRex::TSTAGEWISE, "TSTAGEWISE"},
-        {SolverTypeForTRex::TSTEPWISE,  "TSTEPWISE"},
-        {SolverTypeForTRex::TOMP,       "TOMP"},
-        {SolverTypeForTRex::TGP,        "TGP"},
-        {SolverTypeForTRex::TACGP,      "TACGP"},
-        {SolverTypeForTRex::TMP,        "TMP"},
-        {SolverTypeForTRex::TAFS,       "TAFS_rho_0.3",
+        {TSolverType::TSTAGEWISE, "TSTAGEWISE"},
+        {TSolverType::TSTEPWISE,  "TSTEPWISE"},
+        {TSolverType::TOMP,       "TOMP"},
+        {TSolverType::TGP,        "TGP"},
+        {TSolverType::TACGP,      "TACGP"},
+        {TSolverType::TMP,        "TMP"},
+        {TSolverType::TAFS,       "TAFS_rho_0.3",
             0.0, 0.3},
-        {SolverTypeForTRex::TAFS,       "TAFS_rho_1.0",
+        {TSolverType::TAFS,       "TAFS_rho_1.0",
             0.0, 1.0},
-        {SolverTypeForTRex::TNCGMP,     "TNCGMP_v1",
+        {TSolverType::TNCGMP,     "TNCGMP_v1",
             0.0, 0.0, 1},
-        {SolverTypeForTRex::TNCGMP,     "TNCGMP_v0",
+        {TSolverType::TNCGMP,     "TNCGMP_v0",
             0.0, 0.0, 0},
-        {SolverTypeForTRex::TOOLS,      "TOOLS"}
+        {TSolverType::TOOLS,      "TOOLS"}
     };
 }
 
@@ -396,8 +396,8 @@ inline void print_results(
         out(ss.str());
     }
 
-    const double fdp = rates::compute_fdp(selected_indices, true_support);
-    const double tpp = rates::compute_tpp(selected_indices, true_support);
+    const double fdp = metrics::fdp(selected_indices, true_support);
+    const double tpp = metrics::tpp(selected_indices, true_support);
     {
         std::ostringstream ss;
         ss << std::fixed << std::setprecision(4);
@@ -407,25 +407,25 @@ inline void print_results(
     }
 
     print_sparse_vector("Adjusted Relative Occurrences (Phi_prime)",
-                        selector.getPhiPrime(), out);
+                        selector.get_Phi_prime(), out);
 
-    print_sparse_matrix("Phi Matrix (Phi)", selector.getPhiMat(), out);
+    print_sparse_matrix("Phi Matrix (Phi)", selector.get_Phi_mat(), out);
 
     {
         std::ostringstream ss;
-        ss << "\nEstimated FDP Matrix (FDP_hat):\n" << selector.getFDPHatMat() << "\n";
+        ss << "\nEstimated FDP Matrix (FDP_hat):\n" << selector.get_FDP_hat_mat() << "\n";
         out(ss.str());
     }
 
     {
         std::ostringstream ss;
-        ss << "\nR Matrix (R):\n" << selector.getRMat() << "\n";
+        ss << "\nR Matrix (R):\n" << selector.get_R_mat() << "\n";
         out(ss.str());
     }
 
     {
         std::ostringstream ss;
-        ss << "\nVoting Grid:\n" << selector.getVotingGrid().transpose() << "\n";
+        ss << "\nVoting Grid:\n" << selector.get_voting_grid().transpose() << "\n";
         out(ss.str());
     }
 }
@@ -719,7 +719,7 @@ namespace detail {
 
 /** @brief Cell key: label plus the parameters that tell cells apart. */
 inline std::string cell_key(const std::string& kind, const std::string& label, std::size_t num_MC,
-                            unsigned base_seed_offset, double tFDR, const TRexControlParameter& ctrl) {
+                            unsigned base_seed_offset, double tFDR, const TRexControl& ctrl) {
     std::ostringstream os;
     os << kind << '|' << label << "|solver=" << static_cast<int>(ctrl.solver_type)
        << "|stag=" << (ctrl.tloop_stagnation_stop.has_value() ? (*ctrl.tloop_stagnation_stop ? "1" : "0") : "auto")
@@ -753,7 +753,7 @@ inline TrexGridPointResult run_mc_trials_trex_impl(
     const std::string&           progress_label,
     const TrexDGPFactory&        make_data,
     double                       tFDR,
-    const TRexControlParameter&  trex_ctrl,
+    const TRexControl&           trex_ctrl,
     unsigned                     base_seed_offset,
     bool                         seeded_selector = false)
 {
@@ -776,15 +776,18 @@ inline TrexGridPointResult run_mc_trials_trex_impl(
         Eigen::Map<Eigen::VectorXd> y_map(dat.y.data(), dat.y.rows());
 
         // Selector seed: the trial seed when seeded, else hardware entropy (-1)
-        TRexSelector selector(X_map, y_map, tFDR, trex_ctrl,
-                              seeded_selector ? static_cast<int>(trial_seed) : -1, false);
+        TRexControl ctrl = trex_ctrl;
+        ctrl.tFDR    = tFDR;
+        ctrl.seed    = seeded_selector ? static_cast<int>(trial_seed) : -1;
+        ctrl.verbose = false;
+        TRexSelector selector(X_map, y_map, ctrl);
         selector.select();
 
-        const auto sel  = selector.getSelectedIndices();
-        fdp_vec[mc] = rates::compute_fdp(sel, dat.true_support);
-        tpp_vec[mc] = rates::compute_tpp(sel, dat.true_support);
-        L_vec[mc]   = static_cast<double>(selector.getDummyMultiplierL());
-        T_vec[mc]   = static_cast<double>(selector.getTStop());
+        const auto sel  = selector.get_selected_indices();
+        fdp_vec[mc] = metrics::fdp(sel, dat.true_support);
+        tpp_vec[mc] = metrics::tpp(sel, dat.true_support);
+        L_vec[mc]   = static_cast<double>(selector.get_dummy_multiplier_L());
+        T_vec[mc]   = static_cast<double>(selector.get_T_stop());
     }
 
     // Compute means
@@ -837,7 +840,7 @@ inline TrexGridPointResult run_mc_trials_trex(
     const std::string&           progress_label,
     const TrexDGPFactory&        make_data,
     double                       tFDR,
-    const TRexControlParameter&  trex_ctrl,
+    const TRexControl&           trex_ctrl,
     unsigned                     base_seed_offset,
     bool                         seeded_selector = false)
 {
@@ -861,7 +864,7 @@ inline TrexGridPointResult run_mc_trials_trex_mmap_impl(
     const std::string&           progress_label,
     const TrexMmapDGPFactory&    make_data,
     double                       tFDR,
-    const TRexControlParameter&  trex_ctrl,
+    const TRexControl&           trex_ctrl,
     unsigned                     base_seed_offset,
     const std::string&           mmap_filestem)
 {
@@ -887,14 +890,18 @@ inline TrexGridPointResult run_mc_trials_trex_mmap_impl(
         Eigen::Map<Eigen::MatrixXd> X_map(dat.X.data(), dat.X.rows(), dat.X.cols());
         Eigen::Map<Eigen::VectorXd> y_map(dat.y.data(), dat.y.rows());
 
-        TRexSelector selector(X_map, y_map, tFDR, trex_ctrl, -1, false);
+        TRexControl ctrl = trex_ctrl;
+        ctrl.tFDR    = tFDR;
+        ctrl.seed    = -1;
+        ctrl.verbose = false;
+        TRexSelector selector(X_map, y_map, ctrl);
         selector.select();
 
-        const auto sel  = selector.getSelectedIndices();
-        fdp_vec[mc] = rates::compute_fdp(sel, dat.true_support);
-        tpp_vec[mc] = rates::compute_tpp(sel, dat.true_support);
-        L_vec[mc]   = static_cast<double>(selector.getDummyMultiplierL());
-        T_vec[mc]   = static_cast<double>(selector.getTStop());
+        const auto sel  = selector.get_selected_indices();
+        fdp_vec[mc] = metrics::fdp(sel, dat.true_support);
+        tpp_vec[mc] = metrics::tpp(sel, dat.true_support);
+        L_vec[mc]   = static_cast<double>(selector.get_dummy_multiplier_L());
+        T_vec[mc]   = static_cast<double>(selector.get_T_stop());
     }
 
     // Compute means
@@ -955,7 +962,7 @@ inline TrexGridPointResult run_mc_trials_trex_mmap(
     const std::string&           progress_label,
     const TrexMmapDGPFactory&    make_data,
     double                       tFDR,
-    const TRexControlParameter&  trex_ctrl,
+    const TRexControl&           trex_ctrl,
     unsigned                     base_seed_offset,
     const std::string&           mmap_filestem)
 {

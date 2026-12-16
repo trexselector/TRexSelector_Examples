@@ -2,11 +2,11 @@
 
 ## Purpose
 
-This demo shows `enet_gaussian`, which fits elastic-net regularization paths by cyclic coordinate descent (CCD), and
-`enet_cv_ccd`, which selects the penalty $\lambda$ by K-fold cross-validation (CV). Both follow the semantics of the R
+This demo shows `ElasticNet`, which fits elastic-net regularization paths by cyclic coordinate descent (CCD), and
+`ElasticNetCV`, which selects the penalty $\lambda$ by K-fold cross-validation (CV). Both follow the semantics of the R
 package glmnet. The demo shows how the path changes with the mixing parameter $\alpha$ and how CV picks $\lambda$ for
 ridge, elastic net and lasso, including the ridge conversion used by Grouped Variable Selection (GVS) in TRexSelector
-(`TRexGVS`). It has four scenarios:
+(`TRexGVSSelector`). It has four scenarios:
 
 1. **Low-dimensional path fitting**: paths for $\alpha \in \lbrace 0, 0.5, 1 \rbrace$ with $n = 300$, $p = 100$.
 2. **High-dimensional path fitting**: paths for $\alpha \in \lbrace 0, 1 \rbrace$ with $n = 200$, $p = 500$.
@@ -16,8 +16,8 @@ ridge, elastic net and lasso, including the ridge conversion used by Grouped Var
    of the CV pick to the `lambda_2_lars` scale used downstream.
 
 The same workflow is implemented in
-[Python](../../../../Python/ml_methods/model_selection/demo_mlm_ms_02_enet_cv_ccd/) and
-[R](../../../../R/ml_methods/model_selection/demo_mlm_ms_02_enet_cv_ccd/).
+[Python](../../../../Python/ml_methods/model_selection/demo_mlm_ms_02_elastic_net_cv/) and
+[R](../../../../R/ml_methods/model_selection/demo_mlm_ms_02_elastic_net_cv/).
 
 ---
 
@@ -74,7 +74,7 @@ $\alpha = 1$ the lasso, and $0 < \alpha < 1$ the elastic net.
 
 ## Path fitting
 
-For a fixed $\alpha$, `enet_gaussian` fits a decreasing sequence $\lambda_1 > \lambda_2 > \cdots > \lambda_K$ and
+For a fixed $\alpha$, `ElasticNet` fits a decreasing sequence $\lambda_1 > \lambda_2 > \cdots > \lambda_K$ and
 returns the coefficient vectors $\widehat{\boldsymbol\beta}(\lambda_k,\alpha)$. As in glmnet:
 
 - the grid holds up to 100 values from $\lambda_{\max}$, the smallest penalty that keeps all coefficients at zero, down
@@ -91,7 +91,7 @@ fit explains.
 
 ## Cross-validation criterion
 
-For a fixed $\alpha$, `enet_cv_ccd` builds the $\lambda$ grid once on the full data and reuses it in every fold, as
+For a fixed $\alpha$, `ElasticNetCV` builds the $\lambda$ grid once on the full data and reuses it in every fold, as
 glmnet does. Averaging the held-out errors gives the curve of the cross-validated mean squared error (MSE),
 $\mathrm{CV\text{-}MSE}(\lambda)$, with a standard error (SE) per grid point. The demo reports
 
@@ -104,7 +104,7 @@ Like glmnet, the routine divides $\boldsymbol{y}$ by its standard deviation $\ma
 reports $\lambda$ in the original units. The lasso term is unaffected, but the ridge penalty actually applied is
 $\lambda/\mathrm{sd}(y)$.
 With the ridge reference from the
-[ridge CV demo](../demo_mlm_ms_01_ridge_cv_svd/README.md#cross-validation-criterion), the expected ridge pick on the
+[ridge CV demo](../demo_mlm_ms_01_ridge_cv/README.md#cross-validation-criterion), the expected ridge pick on the
 reported scale is therefore about
 
 ```math
@@ -123,7 +123,7 @@ with $n_{\mathrm{train}} = 270$ training rows per fold in Scenarios 3 and 4.
 From the repository root, after `cmake --preset release && cmake --build --preset release-build` in `cpp/`:
 
 ```bash
-cpp/build/release/bin/ml_methods/model_selection/demo_mlm_ms_02_enet_cv_ccd/demo_mlm_ms_02_enet_cv_ccd
+cpp/build/release/bin/ml_methods/model_selection/demo_mlm_ms_02_elastic_net_cv/demo_mlm_ms_02_elastic_net_cv
 ```
 
 The demo prints to the console only and finishes in under a second. The output below is a run against library
@@ -369,10 +369,10 @@ Data: n=300, p=200, folds=10, active coefs=10
 
 ## Technical notes
 
-- `enet_gaussian` uses pathwise cyclic coordinate descent with glmnet's path construction and stopping rules (the
+- `ElasticNet` uses pathwise cyclic coordinate descent with glmnet's path construction and stopping rules (the
   optional sequential strong rule is off by default), while `n_lambda` and `lambda_min_ratio` override the grid
   defaults.
-- `enet_cv_ccd` builds the $\lambda$ grid once on the full dataset and reuses it across folds, rather than rebuilding a
+- `ElasticNetCV` builds the $\lambda$ grid once on the full dataset and reuses it across folds, rather than rebuilding a
   grid for every fold.
 - The demo explains path behavior and penalty selection but does not benchmark prediction accuracy over replicated
   simulations.

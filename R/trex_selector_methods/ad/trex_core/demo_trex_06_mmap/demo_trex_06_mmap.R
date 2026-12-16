@@ -6,7 +6,7 @@
 # Part 5 demonstrates memory-mapped usage patterns in the R package TRexSelector.
 #
 # The file mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_06_mmap.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_06_mmap/demo_trex_06_mmap.cpp
 #
 # Demo content:
 # ----------------------------------------------------------------
@@ -88,11 +88,11 @@ DEMO_CFG <- list(
 
   .print_selection_results(selected, true_support, selector, out)
   out(sprintf("\nT_stop = %d,  L = %d  (target tFDR <= %.2f)\n\n",
-              selector$T_stop, selector$L, tFDR))
+              selector$T_stop, selector$dummy_multiplier_L, tFDR))
 
   # Save per-variable CSV (mirrors save_selection_csv() in C++)
   p          <- ncol(dat$X)
-  phi_prime  <- selector$phi_prime
+  phi_prime  <- selector$Phi_prime
   is_sel     <- seq_len(p) %in% selected
   is_true    <- seq_len(p) %in% true_support
   csv_df     <- data.frame(
@@ -131,21 +131,19 @@ trex_05_part_a <- function() {
     out("  Activates D-mmap and solver serialization inside TRexSelector.\n")
     out(sprintf("  %s  (n = %d, p = %d)\n\n", dim_label, cfg$n, cfg$p))
 
-    ctrl <- make_mmap_trex_ctrl(solver = "TLARS")
+    ctrl <- make_mmap_trex_ctrl(
+      solver_type = "TLARS",
+      tFDR        = cfg$tFDR,
+      seed        = 42L, # selector seed as in C++ (data seed 58)
+      verbose     = TRUE
+    )
 
     out("Generating synthetic data (in-memory) ...\n")
     dat <- dgp_gauss_snr(cfg$n, cfg$p, cfg$true_support, coefs = cfg$true_coefs,
                          snr = cfg$snr, seed = 58L)
 
     out("Running T-Rex Selector ...\n\n")
-    selector <- TRexSelector$new(
-      X       = dat$X,
-      y       = dat$y,
-      tFDR    = cfg$tFDR,
-      seed    = 58L, # deterministic seed for reproducibility
-      verbose = TRUE,
-      control = ctrl
-    )
+    selector <- trex_selector(dat$X, dat$y, ctrl)
     selector$select()
 
     .print_and_save_d02(stem, dat, selector, cfg$tFDR, out = out)
@@ -184,7 +182,12 @@ trex_05_part_b <- function() {
     out("  Full mmap pipeline: X mmap + D mmap + solver serialization.\n")
     out(sprintf("  %s  (n = %d, p = %d)\n\n", dim_label, cfg$n, cfg$p))
 
-    ctrl <- make_mmap_trex_ctrl(solver = "TLARS")
+    ctrl <- make_mmap_trex_ctrl(
+      solver_type = "TLARS",
+      tFDR        = cfg$tFDR,
+      seed        = 42L, # selector seed as in C++ (data seed 58)
+      verbose     = TRUE
+    )
 
     # Generate data in-memory, then convert X to a memory-mapped file.
     out("Generating synthetic data ...\n")
@@ -197,14 +200,7 @@ trex_05_part_b <- function() {
     # callback — the temp backing file is unlinked on return (see
     # execute_with_temp_mmap()).
     execute_with_temp_mmap(dat$X, function(X_mmap) {
-      selector <- TRexSelector$new(
-        X       = X_mmap,
-        y       = dat$y,
-        tFDR    = cfg$tFDR,
-        seed    = 58L, # deterministic seed for reproducibility
-        verbose = TRUE,
-        control = ctrl
-      )
+      selector <- trex_selector(X_mmap, dat$y, ctrl)
       selector$select()
       .print_and_save_d02(stem, dat, selector, cfg$tFDR, out = out)
       invisible(NULL)

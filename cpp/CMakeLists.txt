@@ -244,7 +244,6 @@ macro(add_demo_target target_name demo_file library_set)
     # builds and tests; -ffast-math also implies -ffinite-math-only, which
     # breaks std::isnan / std::isfinite.
     target_compile_options(${target_name} PRIVATE
-        -Wno-deprecated-declarations
         $<$<CONFIG:Debug>:-g -O0 -Wall -Wextra>
         $<$<CONFIG:Release>:-O3 -DNDEBUG -march=native -funroll-loops>
     )

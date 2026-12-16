@@ -61,7 +61,7 @@
 #include <trex_selector_methods/ad/trex_core/trex.hpp>
 #include <utils/datageneration/utils_datagen.hpp>
 #include <utils/eval_metrics/utils_eval_cdiagnostics.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
+#include <metrics/metrics.hpp>
 
 // Demo utilities
 #include "trex_sim_utils.hpp"
@@ -77,9 +77,9 @@ namespace datagen = trex::utils::datageneration::datagen;
 namespace dummygen = trex::utils::datageneration::dummygen;
 
 // T-Rex types
-using trex::trex_selector_methods::ad::trex_core::TRexControlParameter;
+using trex::trex_selector_methods::ad::trex_core::TRexControl;
 using trex::trex_selector_methods::ad::trex_core::LLoopStrategy;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
 
 
 // ==============================================================================
@@ -92,7 +92,7 @@ using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex
 struct LLoopStrategyInfo {
     /** @brief Row label used in output table and CSV. */
     std::string name;
-    /** @brief Enum value passed to TRexControlParameter. */
+    /** @brief Enum value passed to TRexControl. */
     LLoopStrategy strategy;
     /**
      * @brief Upper bound for the adaptive L-loop (non-SKIPL) or the fixed L
@@ -123,7 +123,7 @@ static std::vector<LLoopStrategyInfo> make_lloop_strategies() {
 
 
 // ==============================================================================
-// Monte Carlo Simulation — L-loop strategy comparison (TLARS fixed)
+// Monte Carlo Simulation — L-loop strategy comparison
 // ==============================================================================
 
 void demo_TRexSelector_lloop_strategies(std::size_t num_MC, bool rnd_coef,
@@ -166,10 +166,10 @@ void demo_TRexSelector_lloop_strategies(std::size_t num_MC, bool rnd_coef,
     // TLARS), the test of whether the SKIPL overshoot comes from the LARS path
     // or from the missing stop. TREX_SOLVERS selects a subset (solver_filter.hpp).
     const std::vector<DemoSolverInfo> solvers = {
-        {SolverTypeForTRex::TLARS, "TLARS"},
-        {SolverTypeForTRex::TOMP,  "TOMP"},
-        {SolverTypeForTRex::TAFS,  "TAFS", 0.0, 0.3},
-        {SolverTypeForTRex::TLARS, "TLARS_STAG", 0.0, 0.0, 0, true}
+        {TSolverType::TLARS, "TLARS"},
+        {TSolverType::TOMP,  "TOMP"},
+        {TSolverType::TAFS,  "TAFS", 0.0, 0.3},
+        {TSolverType::TLARS, "TLARS_STAG", 0.0, 0.0, 0, true}
     };
 
     // Row labels (shared across solvers).
@@ -206,13 +206,13 @@ void demo_TRexSelector_lloop_strategies(std::size_t num_MC, bool rnd_coef,
         cdianostics::print_section_header(
             "Solver: " + solver.solver_name + "  |  L-strategy: " + strat.name);
 
-        TRexControlParameter ctrl;
+        TRexControl ctrl;
         ctrl.solver_type           = solver.solver_type;
         ctrl.solver_params.rho_afs = solver.rho_afs;
         ctrl.K                     = 20;
         ctrl.max_dummy_multiplier  = strat.max_dummy_multiplier;
         ctrl.use_max_T_stop        = true;
-        ctrl.dummy_distribution    = dummygen::Distribution::Normal();
+        ctrl.dummy_distribution    = dummygen::DummyDistribution::normal();
         ctrl.lloop_strategy        = strat.strategy;
         ctrl.tloop_stagnation_stop = solver.stagnation_stop;
 
@@ -257,7 +257,7 @@ void demo_TRexSelector_lloop_strategies(std::size_t num_MC, bool rnd_coef,
                     datagen::predictor_policy::Normal(),
                     datagen::noisegen::noise_policy::Normal());
 
-                return {data.getX(), data.getY(), pool};
+                return {data.get_X(), data.get_y(), pool};
             };
 
             std::ostringstream lbl;

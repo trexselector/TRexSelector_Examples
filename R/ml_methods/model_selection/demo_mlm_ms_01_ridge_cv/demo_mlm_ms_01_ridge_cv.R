@@ -1,12 +1,12 @@
 # ==============================================================================
-# demo_mlm_ms_01_ridge_cv_svd.R
+# demo_mlm_ms_01_ridge_cv.R
 # ==============================================================================
 #
 # Demo of Ridge Regression K-Fold Cross-Validation via the SVD-based RidgeCV
 # (per-fold centering and column L2-normalization).
 #
-# Mirrors cpp/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv_svd/
-#         demo_mlm_ms_01_ridge_cv_svd.cpp.
+# Mirrors cpp/ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/
+#         demo_mlm_ms_01_ridge_cv.cpp.
 #
 # Scenarios:
 #
@@ -29,7 +29,7 @@
 #     qualitatively, not bitwise.
 #   - In Demo 4 the mmap_matrix handle is passed straight to $fit(), which
 #     binds the disk-backed buffer zero-copy through a const Eigen map —
-#     "readonly" mode suffices, exactly as in the C++ demo. Internally each
+#     "READ_ONLY" mode suffices, exactly as in the C++ demo. Internally each
 #     fold materializes dense X_train / X_test sub-matrices in RAM, so there
 #     is no out-of-core streaming path in either port.
 #
@@ -75,18 +75,18 @@ generate_regression_data <- function(n, p, sigma, seed, n_active = 10L) {
 # `step_size` grid points with the min/1se positions marked.
 print_cv_summary <- function(cv, step_size = 10L) {
   lambdas <- cv$get_lambdas()
-  mse     <- cv$get_cv_errors()
-  sem     <- cv$get_cv_std()
+  mse     <- cv$get_cv_mse()
+  sem     <- cv$get_cv_sem()
   K       <- length(lambdas)
-  i_min   <- cv$index_min()
-  i_1se   <- cv$index_1se()
+  i_min   <- cv$get_index_min()
+  i_1se   <- cv$get_index_1se()
 
   cat(sprintf("  lambda.min : %.4f  (CV-MSE=%.4f +/- %.4f)\n",
-              cv$cv_min(), mse[i_min], sem[i_min]))
+              cv$get_cv_min(), mse[i_min], sem[i_min]))
   cat(sprintf("  lambda.1se : %.4f  (CV-MSE=%.4f +/- %.4f)\n\n",
-              cv$cv_1se(), mse[i_1se], sem[i_1se]))
+              cv$get_cv_1se(), mse[i_1se], sem[i_1se]))
 
-  cat(sprintf("  CV-MSE curve (every %d steps, lambda ascending):\n", step_size))
+  cat(sprintf("  CV-MSE curve (every %d steps):\n", step_size))
   cat(sprintf("    %-14s%-12s%-12s%s\n", "lambda", "CV-MSE", "SEM", "marker"))
 
   print_row <- function(k, marker) {
@@ -110,20 +110,18 @@ fit_and_report <- function(X, y, n_folds, seed, lambda_ratio = 1000) {
   # Grid parameters mirror the C++ fit(): a 100-lambda grid anchored at the
   # largest useful penalty, spanning [lambda_max / lambda_ratio, lambda_max];
   # `seed` fixes the fold assignment.
-  cv <- MLRidgeCV$new()
+  cv <- ml_ridge_cv()
   cv$fit(X, y, n_folds = n_folds, n_lambda = 100L,
          lambda_ratio = lambda_ratio, seed = seed)
 
   print_cv_summary(cv, step_size = 10L)
 
-  order_ok <- cv$cv_min() <= cv$cv_1se()
+  order_ok <- cv$get_cv_min() <= cv$get_cv_1se()
   cat(sprintf("  Ordering check (lambda.min <= lambda.1se): %s\n",
               if (order_ok) "PASS" else "FAIL"))
   # A pick on the first or last grid point is the grid boundary, not a minimum
-  K <- length(cv$get_lambdas())
-  at_edge <- any(c(cv$index_min(), cv$index_1se()) %in% c(1L, K))
   cat(sprintf("  Grid-edge check (both picks inside the grid): %s\n\n",
-              if (at_edge) "FAIL" else "PASS"))
+              if (cv$is_selection_at_grid_edge()) "FAIL" else "PASS"))
   stopifnot(order_ok)
   invisible(cv)
 }
@@ -135,7 +133,7 @@ fit_and_report <- function(X, y, n_folds, seed, lambda_ratio = 1000) {
 
 demo_kfold_low_dim <- function() {
   print_section_header(
-    "Demo MS-01 | ridge_cv_svd | Low-Dimensional (n=1000, p=500, 10-fold)"
+    "Demo MS-01 | RidgeCV | Low-Dimensional (n=1000, p=500, 10-fold)"
   )
 
   n <- 1000L
@@ -158,7 +156,7 @@ demo_kfold_low_dim <- function() {
 
 demo_kfold_high_dim <- function() {
   print_section_header(
-    "Demo MS-01 | ridge_cv_svd | High-Dimensional (n=300, p=500, 10-fold)"
+    "Demo MS-01 | RidgeCV | High-Dimensional (n=300, p=500, 10-fold)"
   )
 
   n <- 300L
@@ -181,7 +179,7 @@ demo_kfold_high_dim <- function() {
 
 demo_kfold_very_high_dim <- function() {
   print_section_header(
-    "Demo MS-01 | ridge_cv_svd | Very High-Dimensional (n=300, p=1000, 5-fold)"
+    "Demo MS-01 | RidgeCV | Very High-Dimensional (n=300, p=1000, 5-fold)"
   )
 
   n <- 300L
@@ -206,7 +204,7 @@ demo_kfold_very_high_dim <- function() {
 
 demo_kfold_mmap <- function() {
   print_section_header(
-    "Demo MS-01 | ridge_cv_svd | Memory-Mapped Dataset (n=5000, p=500, 10-fold)"
+    "Demo MS-01 | RidgeCV | Memory-Mapped Dataset (n=5000, p=500, 10-fold)"
   )
 
   n <- 5000L
@@ -240,7 +238,7 @@ demo_kfold_mmap <- function() {
   # mirroring the cpp demo's ConstMapType / Eigen::Ref path.
   cat(sprintf("Re-opening mmap read-only and fitting RidgeCV (%d-fold)...\n\n",
               n_folds))
-  X_ro <- mem_matrix(mmap_path, rows = n, cols = p, mode = "readonly")
+  X_ro <- mem_matrix(mmap_path, rows = n, cols = p, mode = "READ_ONLY")
 
   fit_and_report(X_ro, dat$y, n_folds, seed = 444L, lambda_ratio = lambda_ratio)
   invisible(NULL)
@@ -251,11 +249,11 @@ demo_kfold_mmap <- function() {
 # Main
 # ==============================================================================
 
-print_section_header("ridge_cv_svd Demo Suite  (demo_mlm_ms_01_ridge_cv_svd)")
+print_section_header("RidgeCV Demo Suite  (demo_mlm_ms_01_ridge_cv)")
 
 demo_kfold_low_dim()
 demo_kfold_high_dim()
 demo_kfold_very_high_dim()
 demo_kfold_mmap()
 
-cat("\nAll ridge_cv_svd demos complete.\n\n")
+cat("\nAll RidgeCV demos complete.\n\n")

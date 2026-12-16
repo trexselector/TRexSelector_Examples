@@ -7,9 +7,8 @@
 # support, reader-ready data, the selection read from the coefficients,
 # positive integer arguments and the worker processes.
 #
-# The memory demo reads the solvers' own memory report ($get_memory_bytes())
-# instead of a peak resident set, so no helper here builds a getrusage() reader
-# with R CMD SHLIB: portable to Windows, and deterministic for given data.
+# The memory demo reads the solvers' own memory report ($get_memory_bytes()),
+# which is portable to Windows and deterministic for given data.
 #
 # Indices are 1-based. The seeds keep the values of the C++ demos, while R's
 # generator draws other numbers from them.
@@ -24,7 +23,8 @@ draw_support <- function(p, s, seed) {
 
 #' X and D centered and scaled in place to unit L2 norm, for precentered readers.
 .center_scale <- function(M) {
-  MLLpNormScaler$new(norm_type = 2, center = TRUE)$fit_transform_inplace(M)
+  ml_lp_norm_scaler(norm_type = "L2", center = TRUE)$fit_transform_inplace(M)
+  M
 }
 
 #' X, D and y drawn once and prepared for precentered readers: X and D
@@ -39,7 +39,9 @@ reader_data <- function(n, p, num_dummies, support, coefs, snr, seed) {
 #' Selected original variables: nonzero coefficients among the first p, as the
 #' T-Rex selector reads them (T-Stagewise keeps the coefficient of a variable
 #' it removes from the active set, so the active set can be smaller).
-selected_predictors <- function(solver) which(solver$get_beta() != 0)
+selected_predictors <- function(solver) {
+  which(head(solver$get_beta(), solver$get_dummy_start_index() - 1L) != 0)
+}
 
 #' Included dummies: nonzero coefficients beyond the first p, the count that stops a T-solver at T (the dummies
 #' of the support, as the T-Rex selector counts them). The active set can hold fewer: T-Stagewise keeps the
@@ -77,8 +79,8 @@ single_thread <- function() trex_set_num_threads(1L)
 
 #' fun over tasks (and ...) on `workers` spawned R processes (a PSOCK cluster, no
 #' fork) with single-threaded solvers, results in task order. Every worker loads
-#' the package, receives the globals of the demo script and sets one thread, as
-#' the initializer of the Python pool does. `chunk` tasks travel together.
+#' the package, receives the globals of the demo script and sets one thread. The
+#' Python workers keep the library's default of one thread. `chunk` tasks travel together.
 run_parallel <- function(fun, tasks, workers, ..., chunk = 1L) {
   single_thread()
   if (workers == 1L) return(lapply(tasks, fun, ...))

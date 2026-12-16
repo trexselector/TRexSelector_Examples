@@ -2,10 +2,11 @@
 
 ## Purpose
 
-This demo shows `MLSVD`, the R6 class around the C++ `SVDSolver`, which computes a truncated singular value
+This demo shows `MLSVD`, the R6 class around the C++ `SVD`, which computes a truncated singular value
 decomposition (SVD) and chooses the algorithm by the shape of the matrix. It covers three subproblems:
 
-1. the direct path for $n \ge p$, with a full-rank reconstruction check that the R and Python versions add,
+1. the direct path for $n \ge p$, with a full-rank reconstruction check that the R and Python versions add (not in
+   the C++ demo),
 2. the Gram path for a wide matrix with $p > 2n$,
 3. an orthogonality check of the returned singular vectors.
 
@@ -40,7 +41,7 @@ is fixed by the discarded singular values:
 
 The demo checks this identity against the singular values of `base::svd`, which calls the Linear Algebra PACKage
 (LAPACK), so the reference is independent of the Eigen code in the library. At full rank $M = p$ the discarded sum is
-empty, and the R addition checks that $\mathbf X_p$ reproduces $\mathbf X$ up to rounding. `SVDSolver` takes the Gram
+empty, and the R addition checks that $\mathbf X_p$ reproduces $\mathbf X$ up to rounding. `SVD` takes the Gram
 path for $p > 2n$ and a randomized SVD when both $n$ and $p$ exceed 10,000 and $M$ stays below a tenth of
 $\min(n, p)$. All other shapes go through a thin Jacobi SVD.
 
@@ -48,7 +49,7 @@ $\min(n, p)$. All other shapes go through a thin Jacobi SVD.
 
 ## Running the demo
 
-From the repository root, with the TRexSelector R package 2.0.0 installed:
+From the repository root, with the TRexSelector R package 2.1.0 installed:
 
 ```bash
 Rscript R/ml_methods/svd/demo_mlm_svd_01/demo_mlm_svd_01.R
@@ -161,11 +162,11 @@ M           : 20
 
 - The Jacobi SVD is preferred over a divide-and-conquer SVD because it stays accurate under aggressive
   floating-point optimization flags.
-- The randomized path is not reached at these sizes. `MLSVD$new(min_dim_thresh = 10000, block_size = 1024)` sets its
+- The randomized path is not reached at these sizes. `ml_svd(min_dim_thresh = 10000, block_size = 1024)` sets its
   dimension threshold (default 10,000) and the block width of the matrix products (default 1,024).
 - `$compute(X, M)` stops with an error unless $1 \le M \le \min(n, p)$. It returns a named list with `U`, `S` and
   `V` of sizes $n \times M$, $M$ and $p \times M$.
 - `$compute()` reads `X` through a read-only map. A double-storage R matrix binds without a copy, a matrix of another
-  storage mode is converted to double first, and an `mmap_matrix` handle binds zero-copy in `"readonly"` mode.
+  storage mode is converted to double first, and an `mmap_matrix` handle binds zero-copy in `"READ_ONLY"` mode.
 - The reconstruction errors, the Eckart-Young reference and the two added checks are computed on the R side with base
   R (`norm()`, `svd()` and `crossprod()`).

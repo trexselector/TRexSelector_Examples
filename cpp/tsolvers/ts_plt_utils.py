@@ -60,7 +60,7 @@ sibling of the data folder; override with --outdir.
 import argparse
 import math
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 import matplotlib
 
@@ -725,7 +725,8 @@ def nhg_pmf(p0: int, L: int, T: int) -> list[float]:
 
 def _counts_setup(df: pd.DataFrame) -> tuple[int, int, int, int]:
     """p0, L, T and K of the demo, constant over the CSV."""
-    return tuple(int(df[c].iloc[0]) for c in ("p0", "L", "T", "K"))
+    p0, L, T, K = (int(df[c].iloc[0]) for c in ("p0", "L", "T", "K"))
+    return p0, L, T, K
 
 
 def _frequencies(df: pd.DataFrame, solver: str, statistic: str, size: int) -> list[float]:
@@ -751,7 +752,7 @@ def _quantile(cdf: list[float], prob: float) -> int:
     return next((v for v, c in enumerate(cdf) if c >= prob - 1e-12), len(cdf) - 1)
 
 
-def _solver_grid(df: pd.DataFrame) -> tuple[plt.Figure, list[list[str]], object]:
+def _solver_grid(df: pd.DataFrame) -> tuple[plt.Figure, list[list[str]], Any]:
     """One panel per solver, one row per family; unused panels hidden."""
     per_family = [list(dict.fromkeys(df.loc[df["family"] == f, "solver"])) for f in FAMILIES]
     cols = max(len(names) for names in per_family)

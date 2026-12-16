@@ -34,7 +34,7 @@ Demo 02.
 K = 20                           # Random experiments per T-loop iteration
 max_dummy_multiplier = 10        # Max dummies L = 10p
 use_max_T_stop = true            # Cap T ≤ ceil(n/2)
-dummy_distribution = Normal      # Dummy predictors drawn from N(0,1)
+dummy_distribution = normal()    # Dummy predictors drawn from N(0,1)
 lloop_strategy = HCONCAT         # Horizontally concatenated dummy columns
 tloop_stagnation_stop = true     # Early exit when R_mat stagnates
 tloop_max_stagnant_steps = 5     # Stagnation window (5 consecutive unchanged iterations)
@@ -148,24 +148,6 @@ the data and is used by every demo in this suite with the tidy
 ```bash
 ./build/debug/bin/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support/demo_trex_03_mc_sim_variable_support
 ```
-
-### Note on `TNCGMP_v0` memory messages (benign)
-
-With older library builds, the `TNCGMP_v0` (LineSearch / Matching Pursuit) block prints lines such as:
-
-```text
-[TNCGMP_LineSearch] [WARNING] LineSearch worst-case beta path is ~1.34 GiB (3000 x 60000 doubles); rely on T_stop early stopping.
-```
-
-This is **not** an error and does **not** indicate a failed run — the reported results are correct. It is a
-*worst-case* memory estimate, because the LineSearch variant allows atom re-selection and therefore uses a uniquely
-large step ceiling (`20 · p_tot`, vs `8 · min(...)` for the orthogonal matching pursuit (OMP) family of solvers). The
-beta-path buffer is allocated **incrementally** and bounded by `T_stop` / stagnation stopping, so the full worst case is
-virtually never reached. Only `v0` reports it, while `TNCGMP_v1` (FullyCorrective) does not. The message also fires
-once per solver construction (i.e. per MC trial), which is why it can repeat.
-
-Upstream this has been reclassified from an unconditional `logWarning` to a verbose-only `logInfo`, so recent library
-builds are silent here unless verbosity is enabled.
 
 ---
 

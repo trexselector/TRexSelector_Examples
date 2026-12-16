@@ -52,7 +52,7 @@ positive rate (TPR), with figures drawn by `ts_plt_utils.py`:
 
 ### Terminating principle
 
-A terminating solver runs its path with `executeStep(T_stop, /*early_stop=*/true)` and stops as soon as `T_stop`
+A terminating solver runs its path with `execute_step(T_stop, /*early_stop=*/true)` and stops as soon as `T_stop`
 dummies are in the active set, usually long before the whole path. The coefficients along the path serve the
 selection only.
 

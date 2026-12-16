@@ -46,11 +46,11 @@ identity:
 K                     = 20         # Random experiments per T-loop iteration
 max_dummy_multiplier  = 10         # Max dummies L = 10p
 use_max_T_stop        = True       # Cap T <= ceil(n/2)
-dummy_distribution    = Normal     # Dummy predictors drawn from N(0,1)
+dummy_distribution    = normal()   # Dummy predictors drawn from N(0,1)
 lloop_strategy        = STANDARD   # Fresh i.i.d. dummy matrix per L-loop iteration
 tloop_stagnation_stop = True       # Early exit when R_mat stagnates
 tloop_max_stagnant_steps = 7       # Stagnation window (-> "stagnation_window_7")
-opt_threshold         = 0.75       # Optimization grid point
+opt_thresh            = 0.75       # Optimization grid point
 use_memory_mapping    = False      # In-memory data
 tFDR                  = 0.1        # Target FDR control level
 ```

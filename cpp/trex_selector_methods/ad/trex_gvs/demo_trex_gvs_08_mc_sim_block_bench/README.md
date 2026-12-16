@@ -43,7 +43,7 @@ X_{ij} = \sqrt{\rho}\, Z_{i,g(j)} + \sqrt{1-\rho}\, \xi_{ij},
 - `n_active_blocks` $= 10$ blocks are chosen at random per trial, and each receives a random-sign coefficient
    $\beta = \pm 3$.
 - The DGP exports `prior_groups[j] = j / 5` — the exact generating block of every column — which the oracle
-   variants pass to `TRexGVSControlParameter::prior_groups`.
+   variants pass to `TRexGVSControl::prior_groups`.
 
 ### Truth scenarios
 
@@ -94,7 +94,7 @@ The two tracks also choose $\lambda_2$ differently. The EN variants cross-valida
 K = 20                # Random experiments per T-loop iteration
 tFDR = 0.1            # Target FDR
 corr_max = 0.5        # HAC discoverability boundary (cut height 1 - corr_max)
-hc_linkage = Single   # Single-linkage HAC
+hc_linkage = SINGLE   # Single-linkage HAC
 lambda2_method        # CV_1SE_CCD (EN rows M1/M2), CV_1SE_IEN_CCD (IEN rows M3/M4)
 b = 3.0               # Nonzero coefficient magnitude (random sign per block)
 MC = 200              # Monte Carlo repetitions per grid cell

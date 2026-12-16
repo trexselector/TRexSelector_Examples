@@ -45,25 +45,22 @@ for the full penalty formula). The **linkage method** sets the between-cluster d
 the unweighted pair group method with arithmetic mean (UPGMA). Every sweep below runs once per linkage to probe its
 influence.
 
-Each Monte Carlo trial builds the selector through the TRexSelector class interface, here for TOMP at Average
-linkage:
+Each Monte Carlo trial builds the selector with `trex_da_selector()`, here for TOMP at Average linkage:
 
 ```r
 library(TRexSelector)
 
-ctrl <- trex_control(
-  solver = "TOMP", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
+ctrl <- trex_da_control(
+  tFDR = 0.2, da_method = "BT", hc_linkage = "Average",
+  solver_type = "TOMP", K = 20L, max_dummy_multiplier = 10, use_max_T_stop = TRUE,
   lloop_strategy = "STANDARD", tloop_stagnation_stop = TRUE,
-  tloop_max_stagnant_steps = 7, rho_afs = 0, exch_tie_alpha = 0.25
+  tloop_max_stagnant_steps = 7, rho_afs = 0, exch_tie_alpha = 0.25,
+  seed = -1L, verbose = FALSE
 )
-sel <- TRexDASelector$new(
-  X, y, tFDR = 0.2, seed = -1L, verbose = FALSE,
-  da_control = trex_da_control(da_method = "BT", hc_linkage = "Average"),
-  control = ctrl
-)
+sel <- trex_da_selector(X, y, ctrl)
 sel$select()
-fdp <- trex_fdp(sel$selected_indices, true_support)
-tpp <- trex_tpp(sel$selected_indices, true_support)
+fdp <- metric_fdp(sel$selected_indices, true_support)
+tpp <- metric_tpp(sel$selected_indices, true_support)
 ```
 
 `default_solvers("+BT")` in [`../da_sim_common.R`](../da_sim_common.R) sets the per-solver fields. TLARS runs

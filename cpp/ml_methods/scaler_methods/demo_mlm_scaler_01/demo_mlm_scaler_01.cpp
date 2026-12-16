@@ -291,8 +291,8 @@ void demo_scaler_on_mmap_matrix() {
     const std::string mmap_filename = "mmap_matrix.bin";
 #endif
     memmap::MemoryMappedMatrix<double> mmap_matrix(
-        mmap_filename, n, p, memmap::AccessMode::ReadWrite);
-    auto X_map = mmap_matrix.getMap();
+        mmap_filename, n, p, memmap::AccessMode::READ_WRITE);
+    auto X_map = mmap_matrix.get_map();
 
     // Step 2. Populate matrix
     #pragma omp parallel

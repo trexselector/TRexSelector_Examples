@@ -21,10 +21,10 @@ This demo is the Python counterpart of
 The Definition-1 denominator is the **Signal + Mixed explained variance (EV) of the data** — the variance carried
  by the true active variables, fixed per dataset and shared by all methods. This convention reproduces the
  published panels' qualitative behaviour (curves *rising* with the signal-to-noise ratio (SNR) from ≈40 %, ordinary
- PCA overshooting far past 100 %, the FDR-controlled methods staying below 100 %). An earlier revision of the cpp demo
- instead normalized each method by its **own** Signal + Mixed EV ("Definition 1 as printed"), which is
- structurally ≥ 100 % for null-capturing methods and inverts the SNR trend — the published curves are
- unreachable under it. Digit-level coincidence with the paper's Fig. 3 remains impossible either way, because the
+ PCA overshooting far past 100 %, the FDR-controlled methods staying below 100 %). Normalizing each method by its
+ **own** Signal + Mixed EV ("Definition 1 as printed") instead is structurally ≥ 100 % for null-capturing methods
+ and inverts the SNR trend, so the published curves are unreachable under it. Digit-level coincidence with the
+ paper's Fig. 3 remains impossible either way, because the
  paper's exact normalization cannot be reconstructed from its text (see
  [the dedicated section below](#relation-to-the-papers-fig-3)).
 
@@ -52,7 +52,7 @@ The sparse $M$-factor model of
 
 ```text
 tFDR = 0.10           # Target FDR (swept in Part 4)
-lambda_2 = -1         # < 0 selects the ridge penalty by k-fold CV (0 = none, > 0 = fixed)
+lambda2 = -1          # < 0 selects the ridge penalty by k-fold CV (0 = none, > 0 = fixed)
 scaling = L2          # Per-component selector scaling mode
 MC = 200              # Monte Carlo repetitions per grid point
 base_seed = 42        # Per-grid-point seed band, derived from the swept value
@@ -71,7 +71,7 @@ As in demo 01, only the **data** is seeded deterministically, while each trial's
 
 Identical to [demo 01](../demo_trex_spca_01_mc_sim/README.md#methods-compared): **OrdPCA**, **OraclePCA**,
  and the four Terminating Random Experiments (T-Rex) sparse principal component analysis (SPCA) variants crossing
- `TENET`/`TENET_AUG` with `ActiveSet`/`Thresholded`.
+ `TENET`/`TENET_AUG` with `ACTIVE_SET`/`THRESHOLDED`.
 
 The metrics are those of [demo 01](../demo_trex_spca_01_mc_sim/README.md#metrics) — classical EV, corrected
  to the adjusted EV of [[3]](#references), reported as `PEV` (total-variance share), `PEVsig`
@@ -114,7 +114,7 @@ Notes on the grids:
    remain in the comma-separated values (CSV) files as the data record but are not displayed.
 - **Part 5 is the support-recovery counterpart of Part 4**, run over the full 2D grid instead of the 0 dB
    slice, and only for PC1. Each trial runs the per-PC selector for grouped variable selection (GVS) with the
-   elastic net (EN), T-Rex+GVS(EN) (`trex.TRexGVSSelector`, the same configuration `trex.TRexSPCASelector`
+   elastic net (EN), T-Rex+GVS(EN) (`tsn.TRexGVSSelector`, the same configuration `tsn.TRexSPCASelector`
    uses internally), twice on the same data: once on the **plug-in response** $y = \boldsymbol{X} v_1$ (what
    T-Rex SPCA actually regresses on) and once on the **oracle response** $y = z_1$, the true factor scores. The
    pairing isolates the mechanism behind the FDR overshoot at loose targets — see the caveat section below.
@@ -188,7 +188,7 @@ All five parts, 200 MC trials per grid point (8 workers, $\approx 66$ min).
    components beyond the third, which carry no factor, its $\text{top-}p_1$ thresholding keeps mostly null variables
    (on average about 21 of the 100 variables are active) and the renormalization hands them full weight, so knowing
    the cardinality does not protect against thresholding noise. The four T-Rex variants flatten out by
-   three-to-five PCs and stay there ($79.8\text{–}79.9\%$ `ActiveSet`, $85.6\text{–}85.7\%$ `Thresholded` at 49),
+   three-to-five PCs and stay there ($79.8\text{–}79.9\%$ `ACTIVE_SET`, $85.6\text{–}85.7\%$ `THRESHOLDED` at 49),
    declining to claim variance that is not theirs even when handed 46 components they do not need. The data do not
    record the supports on the extra components, so whether the selector returns (near-)empty supports there is not
    measured.
@@ -196,19 +196,19 @@ All five parts, 200 MC trials per grid point (8 workers, $\approx 66$ min).
    dominated by noise that no 3-component method can capture, so everything sits low: $40.2\text{–}45.3\%$ for
    the T-Rex variants, $48.1\%$ for OraclePCA, $72.0\%$ for ordinary PCA. Ordinary PCA's dashed Sig + Mix curve
    sits at $52.0\%$ there, so $20.1$ points of its $24.0$-point lead over OraclePCA are Null EV. With rising SNR
-   the `Thresholded` variants and OraclePCA converge toward the line ($93.0\%$ and $94.3\%$ at $+10$ dB), the
-   `ActiveSet` variants level off at $81.4\text{–}83.7\%$ from $+5$ dB up (the ridge-refit loadings' known variance
+   the `THRESHOLDED` variants and OraclePCA converge toward the line ($93.0\%$ and $94.3\%$ at $+10$ dB), the
+   `ACTIVE_SET` variants level off at $81.4\text{–}83.7\%$ from $+5$ dB up (the ridge-refit loadings' known variance
    gap), and ordinary PCA's solid and dashed curves merge at $98.8\%$ — at high SNR there is hardly any null
    variance left to harvest.
 - **Panel (c) is non-monotone.** All methods start near
    $100\%$ at $p_1 = 1$ (ordinary PCA at $106.8\%$, again split by its dashed curve at $103.6\%$), sag to a
-   minimum around $p_1 = 15\text{–}25$ ($74.3\%$ `ActiveSet`, $78.4\%$ `Thresholded`, $80.0\%$ OraclePCA,
+   minimum around $p_1 = 15\text{–}25$ ($74.3\%$ `ACTIVE_SET`, $78.4\%$ `THRESHOLDED`, $80.0\%$ OraclePCA,
    $85.7\%$ ordinary), and recover toward $p_1 = 30$. At $p_1 = 1$ the union of the factor supports holds at most
    three variables, and at $p_1 = 30$ every factor's support is the whole overlap pool, so the three supports
    coincide. The middle of the range is where support selection actually matters.
 - **Panel (d) shows the price of a strict target.** The two ordinary-PCA references are `tFDR`-blind and sit flat
    ($90.8\%$ solid, $88.7\%$ dashed). The T-Rex variants pay most at the strictest target ($59.3\text{–}59.4\%$
-   `ActiveSet` / $63.8\%$ `Thresholded` at $\mathrm{tFDR} = 0.01$). The step to $\mathrm{tFDR} = 0.05$ adds
+   `ACTIVE_SET` / $63.8\%$ `THRESHOLDED` at $\mathrm{tFDR} = 0.01$). The step to $\mathrm{tFDR} = 0.05$ adds
    $14.4\text{–}15.8$ points, and the range from $0.05$ to $0.50$ adds $7.3\text{–}9.2$ more ($75.0 \to 81.4\%$ and
    $80.9 \to 88.7\%$ from $\mathrm{tFDR} = 0.10$ to $0.50$). Loosening the target buys captured variance slowly —
    and pays for it in realized FDR (see the caveat below).
@@ -238,8 +238,8 @@ Panel for panel and grid point for grid point, the Python numbers reproduce the 
  and $\leq 0.009$ per TPR cell, except in the low-TPR corner ($\mathrm{tFDR} = 0.01$ at $-10$ dB, $0.58$ vs.
  $0.62$ plug-in and $0.42$ vs. $0.48$ oracle), where the Monte Carlo spread is largest. The 49-PC
  Definition-1 endpoints land within half a percentage point for every method ($165.1$ vs. $165.2\%$ ordinary
- PCA, $117.8$ vs. $117.3\%$ oracle, $79.8\text{–}79.9$ vs. $79.7\text{–}79.9\%$ `ActiveSet`, $85.6\text{–}85.7$ vs.
- $85.5\text{–}85.6\%$ `Thresholded`), and the total-variance panel closes on $100.0\%$ in both. Exact
+ PCA, $117.8$ vs. $117.3\%$ oracle, $79.8\text{–}79.9$ vs. $79.7\text{–}79.9\%$ `ACTIVE_SET`, $85.6\text{–}85.7$
+ vs. $85.5\text{–}85.6\%$ `THRESHOLDED`), and the total-variance panel closes on $100.0\%$ in both. Exact
  per-trial agreement is impossible by construction, because numpy's permuted congruential generator (PCG64) and
  C++ `std::mt19937` draw different numbers. See the
  [cpp demo-02 README](../../../../../cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/README.md)
@@ -302,7 +302,7 @@ What the grid shows:
    SNR points, by up to about $0.06$ ($0.154$ in the heatmap and $0.158$ in the FDR rows of the SNR sweep, both at
    the high-SNR end).
    Loosening the target is a poor trade under factor-model scoring, because from $0.10$ to $0.50$ it
-   buys about six PEV points (panel (d), `ActiveSet`) while the realized factor-model FDR climbs roughly
+   buys about six PEV points (panel (d), `ACTIVE_SET`) while the realized factor-model FDR climbs roughly
    linearly to $\approx 0.61\text{–}0.69$.
 The general lesson is the conditional nature of the guarantee.
  **T-Rex SPCA controls the FDR of the regression it is handed, and that transfers to the factor model

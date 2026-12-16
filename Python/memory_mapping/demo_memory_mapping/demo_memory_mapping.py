@@ -24,7 +24,7 @@
 #
 #   Demo 4 | Element-wise : Exercises the mmap[row, col] interface: scalar
 #                           read, scalar write, compound assignment, bounds
-#                           guard, ReadOnly mode guard, and the Python
+#                           guard, read-only mode guard, and the Python
 #                           extensions (slice __setitem__, write_block()).
 #
 # ==============================================================================
@@ -34,7 +34,7 @@ import tempfile
 
 import numpy as np
 
-from trexselector.utils import AccessMode, MemoryMappedMatrix, numpy_to_memmap
+from trexselector.utils import AccessMode, MemoryMappedMatrix
 
 
 def print_section_header(title):
@@ -77,9 +77,9 @@ def demo_mmap_basics():
 
     try:
         # 3. Write the matrix to a MemoryMappedMatrix
-        #    numpy_to_memmap copies the array into the file-backed buffer
+        #    from_array() copies the array into the file-backed buffer
         #    (ColMajor, matching Eigen storage on the C++ side).
-        mmap_mat = numpy_to_memmap(path, original)
+        mmap_mat = MemoryMappedMatrix.from_array(original, path)
         print("3. Matrix written to MemoryMappedMatrix.\n")
 
         # 4. Inspect metadata
@@ -105,8 +105,8 @@ def demo_mmap_basics():
 
         # 7. Re-open as read-only. Writes through the object raise at runtime
         #    (Python has no compile-time const guard — see Demo 4).
-        mmap_ro = MemoryMappedMatrix(path, n_rows, n_cols, AccessMode.ReadOnly)
-        print(f"7. Re-opened in ReadOnly mode: {mmap_ro.rows()} x {mmap_ro.cols()}"
+        mmap_ro = MemoryMappedMatrix(path, n_rows, n_cols, AccessMode.READ_ONLY)
+        print(f"7. Re-opened in READ_ONLY mode: {mmap_ro.rows()} x {mmap_ro.cols()}"
               "  (writes raise RuntimeError)\n")
         del mmap_ro, mmap_mat  # unmap before the file is removed
     finally:
@@ -141,7 +141,7 @@ def demo_out_of_core_streaming():
         print("✓ All columns written.\n")
 
         # Verify column 0: re-generate with seed 1000 and compare.
-        mmap_mat = MemoryMappedMatrix(path, n_rows, n_cols, AccessMode.ReadOnly)
+        mmap_mat = MemoryMappedMatrix(path, n_rows, n_cols, AccessMode.READ_ONLY)
         col0_ref = np.random.default_rng(1000).standard_normal(n_rows)
         col0_mmap = np.array([mmap_mat[r, 0] for r in range(n_rows)])
         max_diff = np.abs(col0_mmap - col0_ref).max()
@@ -171,7 +171,7 @@ def demo_per_column_seeded_fill():
         # loop runs under "#pragma omp parallel for": because every column
         # has its own seed and its own non-overlapping memory region, the
         # result is bitwise-identical regardless of thread scheduling order.
-        mmap_mat = MemoryMappedMatrix(path, n_rows, n_cols, AccessMode.ReadWrite)
+        mmap_mat = MemoryMappedMatrix(path, n_rows, n_cols, AccessMode.READ_WRITE)
         view = mmap_mat.to_numpy()  # zero-copy, writes go straight to the file
 
         print(f"Filling {n_cols} columns with per-column seeds (3000 + c)...")
@@ -209,7 +209,7 @@ def demo_element_wise_access():
         # 1. Create and populate with seeded data (same pattern as Demo 1)
         rng = np.random.default_rng(42)
         original = rng.standard_normal((n_rows, n_cols))
-        mmap_mat = numpy_to_memmap(path, original)
+        mmap_mat = MemoryMappedMatrix.from_array(original, path)
         print(f"1. Created {n_rows} x {n_cols} matrix with seeded data (seed 42).\n")
 
         # 2. Scalar read — returns a plain float
@@ -238,9 +238,9 @@ def demo_element_wise_access():
         except IndexError as e:
             print(f"   Caught IndexError: {e}\n")
 
-        # 6. Mode guard — RuntimeError when writing in ReadOnly mode
-        mmap_ro = MemoryMappedMatrix(path, n_rows, n_cols, AccessMode.ReadOnly)
-        print("6. Write attempt on ReadOnly matrix:")
+        # 6. Mode guard — RuntimeError when writing in read-only mode
+        mmap_ro = MemoryMappedMatrix(path, n_rows, n_cols, AccessMode.READ_ONLY)
+        print("6. Write attempt on READ_ONLY matrix:")
         try:
             mmap_ro[0, 0] = 1.0
         except RuntimeError as e:

@@ -6,7 +6,7 @@
 # with variable true support and sweep over all 14 tsolvers is performed.
 #
 # The file mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support/demo_trex_03_mc_sim_variable_support.cpp
 #
 # Demo content:
 # ----------------------------------------------------------------
@@ -78,7 +78,7 @@ trx_03_mc_sim_variable_support <- function(num_MC = NUM_MC, high_dim = TRUE, rnd
     K                        = 20L,
     max_dummy_multiplier     = 10L,
     use_max_T_stop           = TRUE,
-    opt_threshold            = 0.75,
+    opt_thresh               = 0.75,
     lloop_strategy           = "HCONCAT",
     tloop_stagnation_stop    = TRUE,
     tloop_max_stagnant_steps = stagnant_sw,

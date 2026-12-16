@@ -23,7 +23,7 @@
  *   Demo 4 | Element-wise : Exercises the Eigen-like operator()(row, col)
  *                           interface: scalar read (const overload), scalar
  *                           write (mutable reference), compound assignment,
- *                           bounds-check exception, and ReadOnly mode guard.
+ *                           bounds-check exception, and READ_ONLY mode guard.
  */
 // ============================================================================
 
@@ -124,7 +124,7 @@ static std::string mmap_temp_path(std::string_view tag) {
  *   - Extracting a sub-block via zero-copy Eigen::Map::block().
  *   - Full roundtrip verification (max absolute difference should be 0.0 —
  *     bit-exact, since no type conversion occurs).
- *   - Re-opening an existing file in AccessMode::ReadOnly.
+ *   - Re-opening an existing file in AccessMode::READ_ONLY.
  *     The returned ConstMapType prevents accidental writes at compile time.
  */
 void demo_mmap_basics() {
@@ -163,8 +163,8 @@ void demo_mmap_basics() {
     // -----------------------------------------------------------------------
     {
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadWrite);
-        mmap.getMap() = original;   // zero-extra-copy Eigen ColMajor assignment
+                        memmap::AccessMode::READ_WRITE);
+        mmap.get_map() = original;   // zero-extra-copy Eigen ColMajor assignment
         std::cout << "3. Matrix written to MemoryMappedMatrix.\n\n";
     }
 
@@ -173,7 +173,7 @@ void demo_mmap_basics() {
     // -----------------------------------------------------------------------
     {
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadWrite);
+                        memmap::AccessMode::READ_WRITE);
 
         std::cout << "4. Metadata:\n"
                   << "   rows   = " << mmap.rows()  << "\n"
@@ -187,9 +187,9 @@ void demo_mmap_basics() {
     // -----------------------------------------------------------------------
     {
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadWrite);
+                        memmap::AccessMode::READ_WRITE);
 
-        auto block_mmap  = mmap.getMap().block(0, 0, 3, 3);
+        auto block_mmap  = mmap.get_map().block(0, 0, 3, 3);
         auto block_orig  = original.block(0, 0, 3, 3);
         double max_diff  = (block_mmap - block_orig).cwiseAbs().maxCoeff();
 
@@ -206,9 +206,9 @@ void demo_mmap_basics() {
     // -----------------------------------------------------------------------
     {
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadWrite);
+                        memmap::AccessMode::READ_WRITE);
 
-        Eigen::MatrixXd restored = mmap.getMap();  // copy into RAM
+        Eigen::MatrixXd restored = mmap.get_map();  // copy into RAM
         double max_diff = (restored - original).cwiseAbs().maxCoeff();
 
         std::cout << "6. Full roundtrip max|diff| = " << max_diff
@@ -217,15 +217,15 @@ void demo_mmap_basics() {
 
     // -----------------------------------------------------------------------
     // 7. Re-open as read-only
-    //    getMap() returns ConstMapType — any assignment to it is a compile-time
+    //    the const get_map() returns ConstMapType — any assignment to it is a compile-time
     //    error, so accidental writes are caught before the binary is even built.
     // -----------------------------------------------------------------------
     {
         MmapMatrix mmap_ro(guard.path.string(), n_rows, n_cols,
-                           memmap::AccessMode::ReadOnly);
-        ConstEigenMap map_ro = std::as_const(mmap_ro).getMap();
+                           memmap::AccessMode::READ_ONLY);
+        ConstEigenMap map_ro = std::as_const(mmap_ro).get_map();
 
-        std::cout << "7. Re-opened in ReadOnly mode: "
+        std::cout << "7. Re-opened in READ_ONLY mode: "
                   << map_ro.rows() << " x " << map_ro.cols() << "  "
                   << "(ConstMapType — writes blocked at compile time)\n\n";
     }
@@ -262,7 +262,7 @@ void demo_out_of_core_streaming() {
     // -----------------------------------------------------------------------
     {
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadWrite);
+                        memmap::AccessMode::READ_WRITE);
         // File allocated; no data written yet.
     }
 
@@ -273,7 +273,7 @@ void demo_out_of_core_streaming() {
     // -----------------------------------------------------------------------
     {
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadWrite);
+                        memmap::AccessMode::READ_WRITE);
 
         double* p = mmap.data();
 
@@ -297,7 +297,7 @@ void demo_out_of_core_streaming() {
     // -----------------------------------------------------------------------
     {
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadOnly);
+                        memmap::AccessMode::READ_ONLY);
 
         // Reconstruct column 0 from seed 1000
         Eigen::VectorXd col0_ref(static_cast<Eigen::Index>(n_rows));
@@ -308,7 +308,7 @@ void demo_out_of_core_streaming() {
                 col0_ref(r) = ref_dist(ref_rng);
         }
 
-        Eigen::VectorXd col0_mmap = std::as_const(mmap).getMap().col(0);
+        Eigen::VectorXd col0_mmap = std::as_const(mmap).get_map().col(0);
         double max_diff = (col0_mmap - col0_ref).cwiseAbs().maxCoeff();
 
         std::cout << "Spot-check column 0 (seed 1000): max|diff| = " << max_diff
@@ -349,7 +349,7 @@ void demo_parallel_out_of_core() {
     // Create backing file
     {
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadWrite);
+                        memmap::AccessMode::READ_WRITE);
     }
 
     // -----------------------------------------------------------------------
@@ -364,7 +364,7 @@ void demo_parallel_out_of_core() {
     // -----------------------------------------------------------------------
     {
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadWrite);
+                        memmap::AccessMode::READ_WRITE);
 
         double* p = mmap.data();
 
@@ -397,9 +397,9 @@ void demo_parallel_out_of_core() {
     // -----------------------------------------------------------------------
     {
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadOnly);
+                        memmap::AccessMode::READ_ONLY);
 
-        ConstEigenMap map = std::as_const(mmap).getMap();
+        ConstEigenMap map = std::as_const(mmap).get_map();
 
         auto verify_col = [&](std::size_t c) {
             Eigen::VectorXd col_ref(static_cast<Eigen::Index>(n_rows));
@@ -440,7 +440,7 @@ void demo_parallel_out_of_core() {
  *                    enabling direct assignment and compound expressions.
  *   - Compound     : operator()() used with += without an intermediate copy.
  *   - Bounds guard : std::out_of_range thrown for out-of-bounds indices.
- *   - Mode guard   : std::runtime_error thrown when writing via ReadOnly map.
+ *   - Mode guard   : std::logic_error thrown when writing into a READ_ONLY matrix.
  */
 void demo_element_wise_access() {
 
@@ -466,8 +466,8 @@ void demo_element_wise_access() {
     }
     {
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadWrite);
-        mmap.getMap() = original;
+                        memmap::AccessMode::READ_WRITE);
+        mmap.get_map() = original;
     }
     std::cout << "1. Created " << n_rows << " x " << n_cols
               << " matrix with seeded data (seed 42).\n\n";
@@ -478,7 +478,7 @@ void demo_element_wise_access() {
     {
         const std::size_t r = 2, c = 3;
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadWrite);
+                        memmap::AccessMode::READ_WRITE);
 
         const double val = std::as_const(mmap)(r, c);   // const overload
         const double ref = original(static_cast<Eigen::Index>(r),
@@ -494,7 +494,7 @@ void demo_element_wise_access() {
     {
         const std::size_t r = 2, c = 3;
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadWrite);
+                        memmap::AccessMode::READ_WRITE);
 
         mmap(r, c) = 99.0;                               // write via mutable ref
         const double rb = std::as_const(mmap)(r, c);    // read back via const ref
@@ -510,7 +510,7 @@ void demo_element_wise_access() {
     {
         const std::size_t r = 0, c = 0;
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadWrite);
+                        memmap::AccessMode::READ_WRITE);
 
         const double before = std::as_const(mmap)(r, c);
         mmap(r, c) += 10.0;                              // compound assignment via ref
@@ -527,7 +527,7 @@ void demo_element_wise_access() {
     // -----------------------------------------------------------------------
     {
         MmapMatrix mmap(guard.path.string(), n_rows, n_cols,
-                        memmap::AccessMode::ReadWrite);
+                        memmap::AccessMode::READ_WRITE);
 
         std::cout << "5. Bounds check (row index " << n_rows << " on a "
                   << n_rows << "-row matrix):\n";
@@ -539,17 +539,17 @@ void demo_element_wise_access() {
     }
 
     // -----------------------------------------------------------------------
-    // 6. Mode guard — runtime_error when writing in ReadOnly mode
+    // 6. Mode guard — logic_error when writing in READ_ONLY mode
     // -----------------------------------------------------------------------
     {
         MmapMatrix mmap_ro(guard.path.string(), n_rows, n_cols,
-                           memmap::AccessMode::ReadOnly);
+                           memmap::AccessMode::READ_ONLY);
 
-        std::cout << "6. Write attempt on ReadOnly matrix:\n";
+        std::cout << "6. Write attempt on READ_ONLY matrix:\n";
         try {
             mmap_ro(0, 0) = 1.0;                         // should throw
-        } catch (const std::runtime_error& e) {
-            std::cout << "   Caught std::runtime_error: " << e.what() << "\n\n";
+        } catch (const std::logic_error& e) {
+            std::cout << "   Caught std::logic_error: " << e.what() << "\n\n";
         }
     }
 

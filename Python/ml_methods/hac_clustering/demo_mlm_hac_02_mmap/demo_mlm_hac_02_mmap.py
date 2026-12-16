@@ -41,9 +41,8 @@
 # Notes on the port:
 #   - agglomerative_cluster() clusters the ROWS of its input, so the matrix is
 #     stored TRANSPOSED on disk relative to cpp: P x N, one variable per row.
-#     The zero-copy to_numpy() view of the mmap file is passed directly to the
-#     clustering call; use_mmap=True additionally keeps the backend's
-#     intermediate distance data on disk.
+#     For Phase 3 the file is re-opened READ_WRITE, and the zero-copy
+#     to_numpy() view is passed directly to the clustering call.
 #   - The cpp demo generates and standardizes with OpenMP parallel loops
 #     (C++-exclusive) and skips Phases 1-2 when a file of the expected size
 #     already exists; this mirror uses a fresh temporary file every run.
@@ -203,15 +202,15 @@ def demo_lsh_linkage_comparison_mmap():
 
     try:
         # ---------------------------------------------------------------------
-        # Phase 1 — Data generation (ReadWrite)
-        # Phase 2 — Standardization (in-place, same ReadWrite mapping)
+        # Phase 1 — Data generation (READ_WRITE)
+        # Phase 2 — Standardization (in-place, same READ_WRITE mapping)
         # ---------------------------------------------------------------------
         print("=== Phase 1: Generating correlated variables into mmap ===")
         print(f"    N={n_samples}, P={p_features}, K={k_clusters}")
 
         # Stored transposed relative to cpp: P x N, one variable per row.
         mmap_matrix = MemoryMappedMatrix(mmap_path, p_features, n_samples,
-                                         AccessMode.ReadWrite)
+                                         AccessMode.READ_WRITE)
         X_map = mmap_matrix.to_numpy()  # zero-copy view into the file
 
         t0 = time.perf_counter()
@@ -225,10 +224,17 @@ def demo_lsh_linkage_comparison_mmap():
         standardize_rows_for_correlation(X_map)
         print(f"    Done. ({time.perf_counter() - t0:.1f} s)\n")
 
+        # close() refuses while a view lives; it writes the pages back and unmaps the writer
+        del X_map
+        mmap_matrix.close()
+
         # ---------------------------------------------------------------------
-        # Phase 3 — Clustering (HAC does not mutate the data)
+        # Phase 3 — Clustering (reopen READ_WRITE, as the C++ demo does)
         # ---------------------------------------------------------------------
-        print("=== Phase 3: Clustering the memory-mapped variables ===")
+        print("=== Phase 3: Reopening mmap for clustering ===")
+        mmap_cluster = MemoryMappedMatrix(mmap_path, p_features, n_samples,
+                                          AccessMode.READ_WRITE)
+        X_view = mmap_cluster.to_numpy()  # zero-copy view into the file
         print("    Distance policy: Correlation LSH Approximation "
               "(O(1) SimHash)\n")
 
@@ -237,8 +243,8 @@ def demo_lsh_linkage_comparison_mmap():
             t0 = time.perf_counter()
             merges = agglomerative_cluster(
                 X, method=method,
-                metric=DistanceMetric.Correlation_LSH_Approx,
-                use_mmap=True)  # backend intermediates also stay on disk
+                metric=DistanceMetric.CORRELATION_LSH_APPROX,
+                verbose=True)  # the backend prints its allocation line
             elapsed = time.perf_counter() - t0
             labels = cut_tree(merges, p_features, k_clusters)
             ari = compute_ari(true_labels, labels)
@@ -246,7 +252,7 @@ def demo_lsh_linkage_comparison_mmap():
             print(f"    ARI  : {ari:.4f} / 1.0000\n")
 
         # Test A — Single Linkage (routes to SLINK)
-        run_test("[Test A] Single Linkage (SLINK + LSH)", LinkageMethod.Single, X_map)
+        run_test("[Test A] Single Linkage (SLINK + LSH)", LinkageMethod.SINGLE, X_view)
 
         # Test B — Complete Linkage & WPGMA (skipped, mirroring cpp)
         print("[Test B] Complete Linkage & WPGMA:")
@@ -266,11 +272,11 @@ def demo_lsh_linkage_comparison_mmap():
 
         # Test D — Ward's Minimum Variance (projected RAM engine)
         run_test("[Test D] Ward's Minimum Variance "
-                 "(Projected 64D RAM Engine + LSH)", LinkageMethod.Ward, X_map)
+                 "(Projected 64D RAM Engine + LSH)", LinkageMethod.WARD, X_view)
 
         print("[Demo 03 Complete]\n")
 
-        del X_map, mmap_matrix  # unmap before the file is removed
+        del X_view, mmap_cluster  # unmap before the file is removed
     finally:
         # ---------------------------------------------------------------------
         # Cleanup: remove the mmap file

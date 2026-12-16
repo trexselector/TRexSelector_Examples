@@ -61,7 +61,7 @@ Note that Screen-TRex has **no target-FDR parameter**, because unlike the classi
 
 ## Methods Compared
 
-Two Screen-TRex thresholding rules [[1]](#references), both using `ScreenTRexMethod::TREX`:
+Two Screen-TRex thresholding rules [[1]](#references), both using `ScreeningMethod::TREX`:
 
 - **Screen-TRex Ordinary** — selects $\lbrace j : \Phi_j > 0.5 \rbrace$, a simple majority vote of the random
    experiments.

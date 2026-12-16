@@ -5,7 +5,7 @@
 # Screen-TRex Selector, demo 02: memory-mapped Monte Carlo variant.
 #
 # Statistically identical to demo 01, but the dummy (D) matrices are backed by
-# on-disk files rather than held in RAM: TRexControlParameter.use_memory_mapping
+# on-disk files rather than held in RAM: TRexControl.use_memory_mapping
 # = True activates the internal D-mmap + solver-serialization pipeline. This is
 # the regime Screen-TRex is built for: p so large that a plain in-core T-Rex run
 # is impractical. As in the cpp source, the design matrix X still lives in RAM;
@@ -40,7 +40,7 @@ _OUT_DIR = os.path.join(_THIS_DIR, "simulation_results", "data")
 
 # Monte Carlo count mirrors the cpp reference (num_MC = 200).
 _NUM_MC = 200
-_NUM_WORKERS = resolve_workers(os.environ.get("SCR_NUM_WORKERS"))
+_NUM_WORKERS = resolve_workers()
 
 N, P, SUPPORT_SIZE = 300, 1000, 10
 SNR_GRID = [0.01, 0.1, 0.2, 0.5, 0.6, 1.0, 2.0, 5.0]
@@ -72,7 +72,7 @@ def demo_screen_trex_mmap_monte_carlo(num_MC=_NUM_MC, num_workers=_NUM_WORKERS):
         print("=" * 70)
         print(f"Method: {m['name']}")
         print("=" * 70)
-        screen_args = {"trex_method": m["trex_method"], "bootstrap": m["bootstrap"]}
+        screen_args = {"screening_method": m["screening_method"], "bootstrap": m["bootstrap"]}
         for si, snr in enumerate(SNR_GRID):
             dgp_args = {"dgp_kind": "iid", "n": N, "p": P,
                         "support_size": SUPPORT_SIZE, "snr": snr, "rnd_coef": False}

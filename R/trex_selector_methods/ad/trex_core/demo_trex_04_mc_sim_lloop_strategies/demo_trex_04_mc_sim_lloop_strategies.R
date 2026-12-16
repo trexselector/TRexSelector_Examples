@@ -1,5 +1,5 @@
 # ==============================================================================
-# demo_trex_04_lloop_strategies.R
+# demo_trex_04_mc_sim_lloop_strategies.R
 # ==============================================================================
 #
 # Classical T-Rex selector demo, where in part 4 a Monte Carlo simulation
@@ -8,9 +8,9 @@
 # stagnation stop on).
 #
 # Mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_04_lloop_strategies.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies/demo_trex_04_mc_sim_lloop_strategies.cpp
 # and
-# Python/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies.py
+# Python/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies/demo_trex_04_mc_sim_lloop_strategies.py
 #
 # Demo content (8 strategy rows):
 # ----------------------------------------------------------------
@@ -168,14 +168,14 @@ trx_04_lloop_strategies <- function(num_MC = NUM_MC, rnd_coef = FALSE,
       # TLARS_STAG sets it to TRUE. tloop_max_stagnant_steps = 5 is the C++
       # struct default (only active when the stop is on).
       ctrl <- TRexSelector::trex_control(
-        solver                   = solver_entry$solver,
+        solver_type              = solver_entry$solver,
         lambda2                  = solver_entry$lambda2,
         rho_afs                  = solver_entry$rho_afs,
         ncgmp_variant            = solver_entry$ncgmp_variant,
         K                        = 20L,
         max_dummy_multiplier     = strat$max_dummy_mult,
         use_max_T_stop           = TRUE,
-        opt_threshold            = 0.75,
+        opt_thresh               = 0.75,
         lloop_strategy           = strat$strategy,
         tloop_stagnation_stop    = solver_entry$stagnation_stop,
         tloop_max_stagnant_steps = 5L,
@@ -234,7 +234,7 @@ if (run_trex_04) {
   trx_04_lloop_strategies(NUM_MC, rnd_coef = FALSE, block_support = FALSE)
   # trx_04_lloop_strategies(NUM_MC, rnd_coef = FALSE, block_support = TRUE)
 }
-cat("\ndemo_trex_04_lloop_strategies.R complete.\n")
+cat("\ndemo_trex_04_mc_sim_lloop_strategies.R complete.\n")
 
 # All results are written: the cell cache of a stopped run is no longer needed.
 cell_cache_done()

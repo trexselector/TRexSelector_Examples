@@ -1,9 +1,9 @@
-# Demo: `SVDSolver` Usage
+# Demo: `SVD` Usage
 
 ## Purpose
 
-This demo shows `SVDSolver`, which computes a truncated singular value decomposition (SVD) and chooses the algorithm
-by the shape of the matrix. It covers three subproblems:
+This demo shows the class `SVD`, which computes a truncated singular value decomposition (SVD) and chooses the
+algorithm by the shape of the matrix. It covers three subproblems:
 
 1. the direct path for $n \ge p$, with a full-rank reconstruction check that the Python version adds,
 2. the Gram path for a wide matrix with $p > 2n$,
@@ -40,7 +40,7 @@ is fixed by the discarded singular values:
 
 The demo checks this identity against the singular values of `np.linalg.svd`, which calls the Linear Algebra PACKage
 (LAPACK), so the reference is independent of the Eigen code in the library. At full rank $M = p$ the discarded sum is
-empty, and the Python addition checks that $\mathbf X_p$ reproduces $\mathbf X$ up to rounding. `SVDSolver` takes the
+empty, and the Python addition checks that $\mathbf X_p$ reproduces $\mathbf X$ up to rounding. `SVD` takes the
 Gram path for $p > 2n$ and a randomized SVD when both $n$ and $p$ exceed 10,000 and $M$ stays below a tenth of
 $\min(n, p)$. All other shapes go through a thin Jacobi SVD.
 
@@ -160,11 +160,11 @@ M           : 20
 
 - The Jacobi SVD is preferred over a divide-and-conquer SVD because it stays accurate under aggressive
   floating-point optimization flags.
-- The randomized path is not reached at these sizes. `SVDSolver(min_dim_thresh=10000, block_size=1024)` sets its
+- The randomized path is not reached at these sizes. `SVD(min_dim_thresh=10000, block_size=1024)` sets its
   dimension threshold (default 10,000) and the block width of the matrix products (default 1,024).
 - `compute(X, M)` raises a `ValueError` unless $1 \le M \le \min(n, p)$. It returns `U`, `S` and `V` as NumPy
   arrays of sizes $n \times M$, $M$ and $p \times M$.
 - `compute()` reads `X` through a read-only `Eigen::Ref`. The demo passes Fortran-ordered `float64` arrays, which bind
-  without a copy, while a C-ordered array is copied once on the way in.
+  without a copy, while a C-ordered array is refused with a `TypeError`.
 - The reconstruction errors, the Eckart-Young reference and the full-rank check are computed on the Python side with
   NumPy.

@@ -6,7 +6,7 @@
 # target FDR, for three base solvers (TLARS, TOMP, TAFS) and four SNRs.
 #
 # Mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_09_mc_sim_target_fdr.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_09_mc_sim_target_fdr/demo_trex_09_mc_sim_target_fdr.cpp
 #
 # The T-Rex selector controls the FDR at the target level tFDR. The demo sweeps
 # tFDR and records the achieved FDR (the mean false discovery proportion) and
@@ -186,16 +186,16 @@ trx_09_target_fdr <- function(num_MC = NUM_MC) {
     # Demo 05 configuration with Normal dummies, every option explicit (C++
     # reference). tloop_stagnation_stop is left unset (NULL = AUTO, C++ nullopt).
     ctrl <- TRexSelector::trex_control(
-      solver                   = solver_entry$solver,
+      solver_type              = solver_entry$solver,
       lambda2                  = solver_entry$lambda2,
       rho_afs                  = solver_entry$rho_afs,
       ncgmp_variant            = solver_entry$ncgmp_variant,
       K                        = 20L,
       max_dummy_multiplier     = 10L,
       use_max_T_stop           = TRUE,
-      opt_threshold            = 0.75,
+      opt_thresh               = 0.75,
       lloop_strategy           = "STANDARD",
-      dummy_distribution       = trex_dummy_distribution("Normal"),
+      dummy_distribution       = trex_dummy_distribution("NORMAL"),
       tloop_max_stagnant_steps = 5L,
       parallel_rnd_experiments = FALSE,
       use_memory_mapping       = FALSE

@@ -14,7 +14,7 @@
  *   - SolverInfo                    — solver descriptor
  *   - Support policies              — Random, CappedSpread, Clustered, OnePerBlock
  *   - make_support()                — support generator factory
- *   - make_trex_control()           — default TRexControlParameter
+ *   - make_trex_control()           — default TRexControl
  *   - make_da_bt_control()          — default DA binary tree (BT) control
  *   - run_mc_trials()               — inner MC loop
  *   - run_snr_sweep()               — full solver × SNR MC sweep
@@ -49,7 +49,7 @@
 
 //utils includes
 #include <utils/eval_metrics/utils_eval_cdiagnostics.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
+#include <metrics/metrics.hpp>
 
 // DGP generators
 #include "dgp_generators.hpp"
@@ -65,18 +65,18 @@
 namespace da_sim {
 
 namespace cdianostics = trex::utils::eval::cdiagnostics;
-namespace rates       = trex::utils::eval::rates;
+namespace metrics     = trex::metrics;
 namespace dummygen    = trex::utils::datageneration::dummygen;
 namespace hac         = trex::ml_methods::clustering::hierarchical::agglomerative;
 
 using trex::trex_selector_methods::ad::trex_da::TRexDASelector;
-using trex::trex_selector_methods::ad::trex_da::TRexDAControlParameter;
+using trex::trex_selector_methods::ad::trex_da::TRexDAControl;
 using trex::trex_selector_methods::ad::trex_da::DAMethod;
 using trex::trex_selector_methods::ad::trex_core::TRexSelector;
-using trex::trex_selector_methods::ad::trex_core::TRexControlParameter;
+using trex::trex_selector_methods::ad::trex_core::TRexControl;
 using trex::trex_selector_methods::ad::trex_core::LLoopStrategy;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverHyperparameters;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverParams;
 
 
 // ==============================================================================
@@ -119,7 +119,7 @@ struct SimConfig {
 
 // Solver descriptor
 struct SolverInfo {
-    SolverTypeForTRex type;
+    TSolverType       type;
     std::string       name;
     double            rho_afs        = 0.0;
     bool              use_stagnation = true;
@@ -380,12 +380,12 @@ inline std::vector<std::size_t> make_support(SupportPolicy policy,
 // ==============================================================================
 
 /** @brief T-Rex control parameters. */
-inline TRexControlParameter make_trex_control(std::size_t K = 20) {
-    TRexControlParameter ctrl;
+inline TRexControl make_trex_control(std::size_t K = 20) {
+    TRexControl ctrl;
     ctrl.K                        = K;
     ctrl.max_dummy_multiplier     = 10;
     ctrl.use_max_T_stop           = true;
-    ctrl.dummy_distribution       = dummygen::Distribution::Normal();
+    ctrl.dummy_distribution       = dummygen::DummyDistribution::normal();
     ctrl.lloop_strategy           = LLoopStrategy::STANDARD;
     ctrl.tloop_stagnation_stop    = true;
     ctrl.tloop_max_stagnant_steps = 7;
@@ -394,10 +394,10 @@ inline TRexControlParameter make_trex_control(std::size_t K = 20) {
 }
 
 /** @brief DA binary tree (BT) control parameters. */
-inline TRexDAControlParameter make_da_bt_control() {
-    TRexDAControlParameter da;
-    da.method     = DAMethod::BT;
-    da.hc_linkage = hac::LinkageMethod::Average;
+inline TRexDAControl make_da_bt_control() {
+    TRexDAControl da;
+    da.da_method  = DAMethod::BT;
+    da.hc_linkage = hac::LinkageMethod::AVERAGE;
     return da;
 }
 
@@ -424,8 +424,8 @@ inline GridPointResult run_mc_trials_impl(
     const std::string& progress_label,
     const DGPFactory& make_data,
     double tFDR,
-    const TRexControlParameter& trex_ctrl,
-    const TRexDAControlParameter& da_ctrl,
+    const TRexControl& trex_ctrl,
+    const TRexDAControl& da_ctrl,
     unsigned base_seed_offset,
     bool verbose = false)
 {
@@ -453,23 +453,21 @@ inline GridPointResult run_mc_trials_impl(
                                              dat.X.cols());
         Eigen::Map<Eigen::VectorXd> y_map(dat.y.data(), dat.y.rows());
 
-        // TRexDAControlParameter nests its own trex_ctrl member.
-        TRexDAControlParameter trex_da_ctrl = da_ctrl;
-        trex_da_ctrl.trex_ctrl = trex_ctrl;
+        // TRexDAControl derives from TRexControl: the base part takes trex_ctrl
+        TRexDAControl trex_da_ctrl = da_ctrl;
+        static_cast<TRexControl&>(trex_da_ctrl) = trex_ctrl;
+        trex_da_ctrl.tFDR    = tFDR;
+        trex_da_ctrl.seed    = -1;
+        trex_da_ctrl.verbose = verbose;
 
-        TRexDASelector selector(X_map,
-                                y_map,
-                                tFDR,
-                                trex_da_ctrl,
-                                -1,
-                                verbose);
+        TRexDASelector selector(X_map, y_map, trex_da_ctrl);
         selector.select();
 
-        auto sel_idx = selector.getSelectedIndices();
-        fdp_vec[mc] = rates::compute_fdp(sel_idx, dat.true_support);
-        tpp_vec[mc] = rates::compute_tpp(sel_idx, dat.true_support);
-        L_vec[mc]   = static_cast<double>(selector.getDummyMultiplierL());
-        T_vec[mc]   = static_cast<double>(selector.getTStop());
+        auto sel_idx = selector.get_selected_indices();
+        fdp_vec[mc] = metrics::fdp(sel_idx, dat.true_support);
+        tpp_vec[mc] = metrics::tpp(sel_idx, dat.true_support);
+        L_vec[mc]   = static_cast<double>(selector.get_dummy_multiplier_L());
+        T_vec[mc]   = static_cast<double>(selector.get_T_stop());
     }
 
     // Compute mean
@@ -515,7 +513,7 @@ inline GridPointResult run_mc_trials_base_impl(
     const std::string& progress_label,
     const DGPFactory& make_data,
     double tFDR,
-    const TRexControlParameter& trex_ctrl,
+    const TRexControl& trex_ctrl,
     unsigned base_seed_offset,
     bool verbose = false)
 {
@@ -539,19 +537,19 @@ inline GridPointResult run_mc_trials_base_impl(
                                              dat.X.cols());
         Eigen::Map<Eigen::VectorXd> y_map(dat.y.data(), dat.y.rows());
 
-        TRexSelector selector(X_map,
-                                y_map,
-                                tFDR,
-                                trex_ctrl,
-                                -1,
-                                verbose);
+        TRexControl ctrl = trex_ctrl;
+        ctrl.tFDR    = tFDR;
+        ctrl.seed    = -1;
+        ctrl.verbose = verbose;
+
+        TRexSelector selector(X_map, y_map, ctrl);
         selector.select();
 
-        auto sel_idx = selector.getSelectedIndices();
-        fdp_vec[mc] = rates::compute_fdp(sel_idx, dat.true_support);
-        tpp_vec[mc] = rates::compute_tpp(sel_idx, dat.true_support);
-        L_vec[mc]   = static_cast<double>(selector.getDummyMultiplierL());
-        T_vec[mc]   = static_cast<double>(selector.getTStop());
+        auto sel_idx = selector.get_selected_indices();
+        fdp_vec[mc] = metrics::fdp(sel_idx, dat.true_support);
+        tpp_vec[mc] = metrics::tpp(sel_idx, dat.true_support);
+        L_vec[mc]   = static_cast<double>(selector.get_dummy_multiplier_L());
+        T_vec[mc]   = static_cast<double>(selector.get_T_stop());
     }
 
     // Compute mean
@@ -595,14 +593,14 @@ namespace cell_detail {
 
 /** @brief Cell key: label plus the parameters that tell cells apart. */
 inline std::string key(const std::string& kind, const std::string& label, std::size_t num_MC,
-                       unsigned base_seed_offset, double tFDR, const TRexControlParameter& ctrl,
-                       const TRexDAControlParameter* da) {
+                       unsigned base_seed_offset, double tFDR, const TRexControl& ctrl,
+                       const TRexDAControl* da) {
     std::ostringstream os;
     os << kind << '|' << label << "|solver=" << static_cast<int>(ctrl.solver_type)
        << "|stag=" << (ctrl.tloop_stagnation_stop.has_value() ? (*ctrl.tloop_stagnation_stop ? "1" : "0") : "auto")
        << "|afs=" << ctrl.solver_params.rho_afs << "|tie=" << ctrl.solver_params.exch_tie_alpha;
     if (da != nullptr) {
-        os << "|da=" << static_cast<int>(da->method) << "|link=" << static_cast<int>(da->hc_linkage);
+        os << "|da=" << static_cast<int>(da->da_method) << "|link=" << static_cast<int>(da->hc_linkage);
     }
     os << "|seed=" << base_seed_offset << "|mc=" << num_MC << "|tfdr=" << tFDR;
     return os.str();
@@ -629,8 +627,8 @@ inline GridPointResult from_cell(const trex_cell_cache::Cell& c) {
  * @param progress_label    Label printed in the progress line.
  * @param make_data         Lambda (seed) -> DGPData for generating data.
  * @param tFDR              Target FDR for the selector.
- * @param trex_ctrl         TRexControlParameter for the selector.
- * @param da_ctrl           TRexDAControlParameter for the selector.
+ * @param trex_ctrl         TRexControl for the selector.
+ * @param da_ctrl           TRexDAControl for the selector.
  * @param base_seed_offset  Base offset for RNG seeds (each trial uses base_seed_offset + mc).
  * @param verbose           If true, enable selector verbose output (default: false).
  *
@@ -641,8 +639,8 @@ inline GridPointResult run_mc_trials(
     const std::string& progress_label,
     const DGPFactory& make_data,
     double tFDR,
-    const TRexControlParameter& trex_ctrl,
-    const TRexDAControlParameter& da_ctrl,
+    const TRexControl& trex_ctrl,
+    const TRexDAControl& da_ctrl,
     unsigned base_seed_offset,
     bool verbose = false)
 {
@@ -661,7 +659,7 @@ inline GridPointResult run_mc_trials(
  * @param progress_label    Label printed in the progress line.
  * @param make_data         Lambda (seed) -> DGPData for generating data.
  * @param tFDR              Target FDR for the selector.
- * @param trex_ctrl         TRexControlParameter for the selector.
+ * @param trex_ctrl         TRexControl for the selector.
  * @param base_seed_offset  Base offset for RNG seeds.
  * @param verbose           If true, enable selector verbose output (default: false).
  *
@@ -672,7 +670,7 @@ inline GridPointResult run_mc_trials_base(
     const std::string& progress_label,
     const DGPFactory& make_data,
     double tFDR,
-    const TRexControlParameter& trex_ctrl,
+    const TRexControl& trex_ctrl,
     unsigned base_seed_offset,
     bool verbose = false)
 {
@@ -948,8 +946,8 @@ void run_param_sweep(
     int base_seed,
     const std::vector<SolverInfo>& solvers,
     MakeDGP make_dgp,
-    const TRexDAControlParameter& da_ctrl,
-    const TRexControlParameter& trex_ctrl_base,
+    const TRexDAControl& da_ctrl,
+    const TRexControl& trex_ctrl_base,
     const std::string& header_extra = "",
     bool include_base_trex = false,
     bool verbose = false)
@@ -1108,8 +1106,8 @@ void run_snr_sweep(
     int base_seed,
     const std::vector<SolverInfo>& solvers,
     MakeDGP make_dgp,
-    const TRexDAControlParameter& da_ctrl,
-    const TRexControlParameter& trex_ctrl_base,
+    const TRexDAControl& da_ctrl,
+    const TRexControl& trex_ctrl_base,
     const std::string& header_extra = "",
     bool include_base_trex = false,
     bool verbose = false)
@@ -1127,7 +1125,7 @@ void run_snr_sweep(
 /** @brief Default solver configurations for T-Rex DA.
  *
  *  The trailing bool is the per-solver stagnation-stop toggle, mapped onto
- *  TRexControlParameter::tloop_stagnation_stop by run_param_sweep(). LARS-based
+ *  TRexControl::tloop_stagnation_stop by run_param_sweep(). LARS-based
  *  solvers (TLARS/TLASSO/TENET/TENET_Aug) have monotone solution paths and can
  *  safely run with stagnation control OFF; greedy solvers (TAFS/TOMP) default
  *  it ON. TLARS_STAG is TLARS with the stagnation stop ON, the comparison row
@@ -1137,18 +1135,18 @@ void run_snr_sweep(
 inline std::vector<SolverInfo> default_solvers(const std::string& da_variant = "") {
     //          type                       name              rho_afs  use_stagnation  exch_tie_alpha
     // exch_tie_alpha = 0.25 for the greedy solvers: exchangeability-calibrated
-    // stochastic tie-breaking, required for DA FDR control at high correlation
-    // (see HISTORY 2026-07-15 in TRexSelector). Path solver TLARS stays 0.
+    // stochastic tie-breaking, required for DA FDR control at high correlation.
+    // Path solver TLARS stays 0.
     //
     // da_variant lets a demo tag the DA method with its dependency model, e.g.
     // "+AR1" → "TREX-DA+AR1: TLARS". Empty (default) keeps the generic
     // "TREX-DA: <solver>" labels used by the rest of the suite.
     const std::string p = "TREX-DA" + da_variant + ": ";
     std::vector<SolverInfo> pool = {
-        {SolverTypeForTRex::TLARS, p + "TLARS", 0.0,  /*stagnation=*/false, /*exch_tie=*/0.0},
-        {SolverTypeForTRex::TAFS,  p + "TAFS",  0.3,  /*stagnation=*/true,  /*exch_tie=*/0.25},
-        {SolverTypeForTRex::TOMP,  p + "TOMP",  0.0,  /*stagnation=*/true,  /*exch_tie=*/0.25},
-        {SolverTypeForTRex::TLARS, p + "TLARS_STAG", 0.0, /*stagnation=*/true,  /*exch_tie=*/0.0},
+        {TSolverType::TLARS, p + "TLARS", 0.0,  /*stagnation=*/false, /*exch_tie=*/0.0},
+        {TSolverType::TAFS,  p + "TAFS",  0.3,  /*stagnation=*/true,  /*exch_tie=*/0.25},
+        {TSolverType::TOMP,  p + "TOMP",  0.0,  /*stagnation=*/true,  /*exch_tie=*/0.25},
+        {TSolverType::TLARS, p + "TLARS_STAG", 0.0, /*stagnation=*/true,  /*exch_tie=*/0.0},
     };
     // TREX_SOLVERS keeps only the selected solvers (see solver_filter.hpp).
     std::vector<SolverInfo> selected;

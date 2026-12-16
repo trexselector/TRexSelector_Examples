@@ -8,8 +8,8 @@
 #
 # One part:
 #   1. 2-D SNR x ar_coef sweep
-#      (subsumes the former 1-D SNR and ar_coef sweeps as its ar_coef = 0.8
-#       column and SNR = 2 row)
+#      (its ar_coef = 0.8 column and SNR = 2 row are the 1-D SNR and ar_coef
+#       slices)
 #
 # DGP: dgp_arma_blocks_snr — 4 blocks of sizes {20, 50, 80, 65} with
 #      heterogeneous within-block ARMA structure (AR(1) / MA(3) / ARMA(2,1) /
@@ -76,7 +76,7 @@ def run_arma_part1_2d_sweep(cfg, preset):
           f"  MC={cfg['num_MC']}  tFDR={fmt_num(cfg['tFDR'])}  K={cfg['K']}"
           f"  corr_max={fmt_num(cfg['corr_max'])}\n"
           "  methods: TENET / TENET_AUG / TIENET_AUG"
-          "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=Single\n"
+          "  |  lambda2=CV_1SE_CCD (EN), CV_1SE_IEN_CCD (IEN)  linkage=SINGLE\n"
           "  snr_grid: {"
           + ", ".join(fmt_num(s) for s in preset["snr_grid_2d"]) + "}\n"
           "  ar_coef_grid: {"

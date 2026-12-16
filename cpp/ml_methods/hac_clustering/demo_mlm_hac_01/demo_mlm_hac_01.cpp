@@ -6,7 +6,7 @@
  *
  * @brief Demonstration of dendrogram visualization for hierarchical clustering.
  *
- * @details We analyze the following scenarios:
+ * @details The demo covers the following scenarios:
  * |- Demo 1: Clustering samples using SLINK with Euclidean distance.
  * |- Demo 2: Clustering variables using SLINK with Pearson Correlation.
  * |- Demo 3: Clustering variables using SLINK with Correlation + Local Sensitivity Hashing (LSH).
@@ -418,7 +418,7 @@ void demo_slink_sample_clustering() {
 
     // Choose distance policy
     std::cout << "Set distance policy for sample clustering...\n";
-    using DistancePol = hac::DistancePolicy<TransposedViewType, hac::DistanceMetric::Euclidean>;
+    using DistancePol = hac::DistancePolicy<TransposedViewType, hac::DistanceMetric::EUCLIDEAN>;
 
     // Apply SLINK algorithm
     std::cout << "Building Single Linkage tree (SLINK)...\n";
@@ -440,7 +440,7 @@ void demo_slink_sample_clustering() {
         merge_matrix, X_T_view.cols(), config.k_clusters
     );
 
-    // Compute Adjusted Rand Index using our native ground truth
+    // Compute Adjusted Rand Index against the known ground-truth labels
     double ari_score = compute_ari(true_labels, pred_labels);
 
     std::cout << "Resulting Variable Clustering:\n";
@@ -490,7 +490,7 @@ void demo_slink_variable_clustering() {
 
     std::cout << "Set distance policy for variable clustering (Correlation)...\n";
     using DistancePol = hac::DistancePolicy<
-        Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::Correlation
+        Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::CORRELATION
     >;
 
     std::cout << "Building Single Linkage tree for Variables...\n";
@@ -513,7 +513,7 @@ void demo_slink_variable_clustering() {
             merge_matrix, X_map.cols(), config.k_clusters
         );
 
-    // Compute Adjusted Rand Index using our native ground truth
+    // Compute Adjusted Rand Index against the known ground-truth labels
     double ari_score = compute_ari(true_labels, pred_labels);
 
     std::cout << "Resulting Variable Cluster Sizes:\n";
@@ -564,7 +564,7 @@ void demo_slink_variable_clustering_lsh() {
         std::cout << "\n------------------------------------------------------------\n";
         std::cout << "[Test A] Exact Pearson Correlation (The Baseline)\n";
         using ExactDistPol = hac::DistancePolicy<
-            Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::Correlation>;
+            Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::CORRELATION>;
 
         hac::SLINK<Eigen::Map<Eigen::MatrixXd>, ExactDistPol> slink_model(X_map);
 
@@ -591,7 +591,7 @@ void demo_slink_variable_clustering_lsh() {
         std::cout << "\n------------------------------------------------------------\n";
         std::cout << "[Test B] LSH Filter (Gatekeeper to Exact Dot Product)\n";
         using FilterDistPol = hac::DistancePolicy<
-            Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::Correlation_LSH_Filter>;
+            Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::CORRELATION_LSH_FILTER>;
 
         hac::SLINK<Eigen::Map<Eigen::MatrixXd>, FilterDistPol> slink_model(X_map);
 
@@ -618,7 +618,7 @@ void demo_slink_variable_clustering_lsh() {
         std::cout << "\n------------------------------------------------------------\n";
         std::cout << "[Test C] LSH Approx (Pure O(1) SimHash Angular Estimation)\n";
         using ApproxDistPol = hac::DistancePolicy<
-            Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::Correlation_LSH_Approx>;
+            Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::CORRELATION_LSH_APPROX>;
 
         hac::SLINK<Eigen::Map<Eigen::MatrixXd>, ApproxDistPol> slink_model(X_map);
 
@@ -678,7 +678,7 @@ void demo_compare_linkage() {
 
     std::cout << "3. Setting distance policy (Correlation)...\n";
     using DistancePol = hac::DistancePolicy<
-        Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::Correlation
+        Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::CORRELATION
     >;
 
     // ------------------------------------------------
@@ -716,7 +716,8 @@ void demo_compare_linkage() {
         double start = omp_get_wtime();
 
         auto merges = hac::AgglomerativeClustering::cluster<
-            Eigen::Map<Eigen::MatrixXd>, DistancePol, hac::LinkageMethod::Single>(X_map);
+            Eigen::Map<Eigen::MatrixXd>, DistancePol, hac::LinkageMethod::SINGLE>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
 
         double end = omp_get_wtime();
         auto labels = hac::DendrogramUtils::cut_tree(merges,
@@ -736,7 +737,8 @@ void demo_compare_linkage() {
         double start = omp_get_wtime();
 
         auto merges = hac::AgglomerativeClustering::cluster<
-            Eigen::Map<Eigen::MatrixXd>, DistancePol, hac::LinkageMethod::Complete>(X_map);
+            Eigen::Map<Eigen::MatrixXd>, DistancePol, hac::LinkageMethod::COMPLETE>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
 
         double end = omp_get_wtime();
         auto labels = hac::DendrogramUtils::cut_tree(merges,
@@ -756,7 +758,8 @@ void demo_compare_linkage() {
         double start = omp_get_wtime();
 
         auto merges = hac::AgglomerativeClustering::cluster<
-            Eigen::Map<Eigen::MatrixXd>, DistancePol, hac::LinkageMethod::Average>(X_map);
+            Eigen::Map<Eigen::MatrixXd>, DistancePol, hac::LinkageMethod::AVERAGE>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
 
         double end = omp_get_wtime();
         auto labels = hac::DendrogramUtils::cut_tree(merges,
@@ -776,7 +779,8 @@ void demo_compare_linkage() {
         double start = omp_get_wtime();
 
         auto merges = hac::AgglomerativeClustering::cluster<
-            Eigen::Map<Eigen::MatrixXd>, DistancePol, hac::LinkageMethod::WPGMA>(X_map);
+            Eigen::Map<Eigen::MatrixXd>, DistancePol, hac::LinkageMethod::WPGMA>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
 
         double end = omp_get_wtime();
         auto labels = hac::DendrogramUtils::cut_tree(merges,
@@ -795,12 +799,13 @@ void demo_compare_linkage() {
         std::cout << "\n[Test F] WARD (via Dispatcher -> RAM/Geometric Bound):\n";
         std::cout << " -> Note: Switching to Squared Euclidean Distance!\n";
         using EuclidDistancePol = hac::DistancePolicy<Eigen::Map<Eigen::MatrixXd>,
-                                    hac::DistanceMetric::Euclidean>;
+                                    hac::DistanceMetric::EUCLIDEAN>;
 
         double start = omp_get_wtime();
 
         auto merges = hac::AgglomerativeClustering::cluster<
-            Eigen::Map<Eigen::MatrixXd>, EuclidDistancePol, hac::LinkageMethod::Ward>(X_map);
+            Eigen::Map<Eigen::MatrixXd>, EuclidDistancePol, hac::LinkageMethod::WARD>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
 
         double end = omp_get_wtime();
         auto labels = hac::DendrogramUtils::cut_tree(merges,
@@ -818,13 +823,13 @@ void demo_compare_linkage() {
     {
         std::cout << "\n[Test G] Centroid Linkage (via Dispatcher -> Generic Linkage):\n";
         using EuclidDistancePol = hac::DistancePolicy<Eigen::Map<Eigen::MatrixXd>,
-                                    hac::DistanceMetric::Euclidean>;
+                                    hac::DistanceMetric::EUCLIDEAN>;
 
         double start = omp_get_wtime();
 
         auto merges = hac::AgglomerativeClustering::cluster<
-            Eigen::Map<Eigen::MatrixXd>, EuclidDistancePol, hac::LinkageMethod::Centroid>(
-                X_map);
+            Eigen::Map<Eigen::MatrixXd>, EuclidDistancePol, hac::LinkageMethod::CENTROID>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
 
         double end = omp_get_wtime();
         auto labels = hac::DendrogramUtils::cut_tree(merges,
@@ -841,13 +846,13 @@ void demo_compare_linkage() {
     {
         std::cout << "\n[Test H] Median Linkage (via Dispatcher -> Generic Linkage):\n";
         using EuclidDistancePol = hac::DistancePolicy<Eigen::Map<Eigen::MatrixXd>,
-                                    hac::DistanceMetric::Euclidean>;
+                                    hac::DistanceMetric::EUCLIDEAN>;
 
         double start = omp_get_wtime();
 
         auto merges = hac::AgglomerativeClustering::cluster<
-            Eigen::Map<Eigen::MatrixXd>, EuclidDistancePol, hac::LinkageMethod::Median>(
-                X_map);
+            Eigen::Map<Eigen::MatrixXd>, EuclidDistancePol, hac::LinkageMethod::MEDIAN>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
 
         double end = omp_get_wtime();
         auto labels = hac::DendrogramUtils::cut_tree(merges,
@@ -903,7 +908,7 @@ void demo_lsh_linkage_comparison() {
     // Set the global policy to the pure O(1) LSH Approximation
     std::cout << "3. Setting distance policy (Pure O(1) Correlation LSH Approx)...\n";
     using LshDistPol = hac::DistancePolicy<
-        Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::Correlation_LSH_Approx
+        Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::CORRELATION_LSH_APPROX
     >;
 
     // ------------------------------------------------
@@ -937,7 +942,8 @@ void demo_lsh_linkage_comparison() {
         auto merges = hac::AgglomerativeClustering::cluster<
             Eigen::Map<Eigen::MatrixXd>,
             LshDistPol /* or ExactDistPol */,
-            hac::LinkageMethod::Complete /* or Average, etc */>(X_map);
+            hac::LinkageMethod::COMPLETE>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
 
         double end = omp_get_wtime();
         auto labels = hac::DendrogramUtils::cut_tree(merges,
@@ -958,7 +964,8 @@ void demo_lsh_linkage_comparison() {
         auto merges = hac::AgglomerativeClustering::cluster<
             Eigen::Map<Eigen::MatrixXd>,
             LshDistPol /* or ExactDistPol */,
-            hac::LinkageMethod::Average /* or Average, etc */>(X_map);
+            hac::LinkageMethod::AVERAGE>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
 
         double end = omp_get_wtime();
         auto labels = hac::DendrogramUtils::cut_tree(merges,
@@ -979,7 +986,8 @@ void demo_lsh_linkage_comparison() {
         auto merges = hac::AgglomerativeClustering::cluster<
             Eigen::Map<Eigen::MatrixXd>,
             LshDistPol /* or ExactDistPol */,
-            hac::LinkageMethod::WPGMA /* or Average, etc */>(X_map);
+            hac::LinkageMethod::WPGMA>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
 
         double end = omp_get_wtime();
         auto labels = hac::DendrogramUtils::cut_tree(merges,
@@ -1038,7 +1046,7 @@ void demo_ar1_linkage_comparison() {
     // Using Exact Correlation to observe pure algorithmic behavior
     std::cout << "3. Setting distance policy (Exact Pearson Correlation)...\n";
     using ExactDistPol = hac::DistancePolicy<
-        Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::Correlation
+        Eigen::Map<Eigen::MatrixXd>, hac::DistanceMetric::CORRELATION
     >;
 
     // ------------------------------------------------
@@ -1072,7 +1080,8 @@ void demo_ar1_linkage_comparison() {
         auto merges = hac::AgglomerativeClustering::cluster<
             Eigen::Map<Eigen::MatrixXd>,
             ExactDistPol,
-            hac::LinkageMethod::Complete /* or Average, etc */>(X_map);
+            hac::LinkageMethod::COMPLETE>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
 
         double end = omp_get_wtime();
         auto labels = hac::DendrogramUtils::cut_tree(merges,
@@ -1093,7 +1102,8 @@ void demo_ar1_linkage_comparison() {
         auto merges = hac::AgglomerativeClustering::cluster<
             Eigen::Map<Eigen::MatrixXd>,
             ExactDistPol,
-            hac::LinkageMethod::Average /* or Average, etc */>(X_map);
+            hac::LinkageMethod::AVERAGE>(
+                X_map, /*use_memory_mapping=*/false, /*verbose=*/true);
 
         double end = omp_get_wtime();
         auto labels = hac::DendrogramUtils::cut_tree(merges,

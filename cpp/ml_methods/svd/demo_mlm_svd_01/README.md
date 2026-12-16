@@ -1,8 +1,8 @@
-# Demo: `SVDSolver` Usage
+# Demo: `SVD` Usage
 
 ## Purpose
 
-This demo shows `SVDSolver`, which computes a truncated singular value decomposition (SVD) and chooses the algorithm
+This demo shows the class `SVD`, which computes a truncated singular value decomposition (SVD) and chooses the algorithm
 by the shape of the matrix. It covers three subproblems:
 
 1. the direct path for $n \ge p$,
@@ -37,7 +37,7 @@ is fixed by the discarded singular values:
 \frac{\sqrt{\sum_{k > M} s_k^2}}{\lVert \mathbf{X} \rVert_F}.
 ```
 
-The demo checks this identity against the singular values of a full `Eigen::JacobiSVD`. `SVDSolver` takes the Gram
+The demo checks this identity against the singular values of a full `Eigen::JacobiSVD`. `SVD` takes the Gram
 path for $p > 2n$ and a randomized SVD when both $n$ and $p$ exceed 10,000 and $M$ stays below a tenth of
 $\min(n, p)$. All other shapes go through a thin Jacobi SVD.
 
@@ -145,6 +145,6 @@ M           : 20
 
 - The Jacobi SVD is preferred over a divide-and-conquer SVD because it stays accurate under aggressive
   floating-point optimization flags.
-- The randomized path is not reached at these sizes. `SVDSolver(min_dim_thresh, block_size)` sets its dimension
+- The randomized path is not reached at these sizes. `SVD(min_dim_thresh, block_size)` sets its dimension
   threshold (default 10,000) and the block width of the matrix products (default 1,024).
 - `compute()` throws unless $1 \le M \le \min(n, p)$.

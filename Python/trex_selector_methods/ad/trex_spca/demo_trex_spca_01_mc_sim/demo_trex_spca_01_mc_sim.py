@@ -15,10 +15,10 @@
 #   Methods compared:
 #     1. OrdPCA             — ordinary PCA (baseline; no sparsity constraint)
 #     2. OraclePCA          — thresholded PCA with known support cardinality p1
-#     3. TRexSPCA-EN-Act    — T-Rex+GVS(EN/TENET, Gram-based) + ActiveSet
-#     4. TRexSPCA-ENaug-Act — T-Rex+GVS(EN/TENETAug, augmented) + ActiveSet
-#     5. TRexSPCA-EN-Thr    — T-Rex+GVS(EN/TENET, Gram-based) + Thresholded
-#     6. TRexSPCA-ENaug-Thr — T-Rex+GVS(EN/TENETAug, augmented) + Thresholded
+#     3. TRexSPCA-EN-Act    — T-Rex+GVS(EN/TENET, Gram-based) + ACTIVE_SET
+#     4. TRexSPCA-ENaug-Act — T-Rex+GVS(EN/TENET_AUG, augmented) + ACTIVE_SET
+#     5. TRexSPCA-EN-Thr    — T-Rex+GVS(EN/TENET, Gram-based) + THRESHOLDED
+#     6. TRexSPCA-ENaug-Thr — T-Rex+GVS(EN/TENET_AUG, augmented) + THRESHOLDED
 #
 #   All methods see the same center-only X (covariance-PCA footing, as in the
 #   legacy R reference); the per-PC selector uses the default L2 scaling.
@@ -60,7 +60,7 @@ for _p in (_THIS_DIR, _PARENT_DIR):
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-import trexselector as trex  # noqa: E402
+import trexselector as tsn  # noqa: E402
 
 from trex_spca_sim_utils import (N_CORES, center_columns,  # noqa: E402
                                  resolve_workers,
@@ -68,7 +68,7 @@ from trex_spca_sim_utils import (N_CORES, center_columns,  # noqa: E402
                                  run_mc_trials_oracle_pca, run_mc_trials_pca,
                                  run_mc_trials_trex_spca,
                                  save_and_print_spca_mc_results)
-import cell_cache  # family folder, put on sys.path by trex_spca_sim_utils
+import cell_cache  # noqa: E402  (family folder, put on sys.path by trex_spca_sim_utils)
 
 # Optional CLI worker count, resolved like TREX_NUM_WORKERS (0 = all usable cores).
 N_WORKERS = resolve_workers(sys.argv[1]) if len(sys.argv) > 1 else N_CORES
@@ -82,7 +82,7 @@ def demo_trex_spca_mc_snr_sweep(cfg, snr_values, stem):
     """Run the SNR-sweep MC simulation and save results.
 
     cfg holds the simulation parameters (n, p, p1, M, overlap_pool_size,
-    tFDR, lambda_2, num_MC, base_seed); snr_values is the SNR grid in dB;
+    tFDR, lambda2, num_MC, base_seed); snr_values is the SNR grid in dB;
     stem is the output file base name (no folder, no extension).
     """
     print("================================================================")
@@ -130,28 +130,28 @@ def demo_trex_spca_mc_snr_sweep(cfg, snr_values, stem):
             cfg["num_MC"], f"{snr_lbl} [OraclePCA]", dgp_kwargs, cfg["p1"],
             offset, n_cores=N_WORKERS))
 
-        # 3. T-Rex SPCA — EN (Gram-based TENET) + ActiveSet
+        # 3. T-Rex SPCA — EN (Gram-based TENET) + ACTIVE_SET
         store("TRexSPCA-EN-Act", run_mc_trials_trex_spca(
             cfg["num_MC"], f"{snr_lbl} [TRexSPCA-EN-Act]", dgp_kwargs,
-            cfg["tFDR"], "ActiveSet", offset, cfg["lambda_2"], "TENET",
+            cfg["tFDR"], "ACTIVE_SET", offset, cfg["lambda2"], "TENET",
             n_cores=N_WORKERS))
 
-        # 4. T-Rex SPCA — ENaug (augmented TENET) + ActiveSet
+        # 4. T-Rex SPCA — ENaug (augmented TENET) + ACTIVE_SET
         store("TRexSPCA-ENaug-Act", run_mc_trials_trex_spca(
             cfg["num_MC"], f"{snr_lbl} [TRexSPCA-ENaug-Act]", dgp_kwargs,
-            cfg["tFDR"], "ActiveSet", offset, cfg["lambda_2"], "TENET_AUG",
+            cfg["tFDR"], "ACTIVE_SET", offset, cfg["lambda2"], "TENET_AUG",
             n_cores=N_WORKERS))
 
-        # 5. T-Rex SPCA — EN (Gram-based TENET) + Thresholded
+        # 5. T-Rex SPCA — EN (Gram-based TENET) + THRESHOLDED
         store("TRexSPCA-EN-Thr", run_mc_trials_trex_spca(
             cfg["num_MC"], f"{snr_lbl} [TRexSPCA-EN-Thr]", dgp_kwargs,
-            cfg["tFDR"], "Thresholded", offset, cfg["lambda_2"], "TENET",
+            cfg["tFDR"], "THRESHOLDED", offset, cfg["lambda2"], "TENET",
             n_cores=N_WORKERS))
 
-        # 6. T-Rex SPCA — ENaug (augmented TENET) + Thresholded
+        # 6. T-Rex SPCA — ENaug (augmented TENET) + THRESHOLDED
         store("TRexSPCA-ENaug-Thr", run_mc_trials_trex_spca(
             cfg["num_MC"], f"{snr_lbl} [TRexSPCA-ENaug-Thr]", dgp_kwargs,
-            cfg["tFDR"], "Thresholded", offset, cfg["lambda_2"], "TENET_AUG",
+            cfg["tFDR"], "THRESHOLDED", offset, cfg["lambda2"], "TENET_AUG",
             n_cores=N_WORKERS))
 
     save_and_print_spca_mc_results(
@@ -172,7 +172,7 @@ def _trial_union_fdr(task):
     Module-level so ProcessPoolExecutor spawn workers can resolve it (the
     child re-imports this file as __mp_main__).
     """
-    seed, dgp_kwargs, tFDR, lambda_2 = task
+    seed, dgp_kwargs, tFDR, lambda2 = task
     dat = generate_sparse_factor_model(seed=seed, **dgp_kwargs)
     X = center_columns(dat["X"])
     M = dat["V"].shape[1]
@@ -180,17 +180,21 @@ def _trial_union_fdr(task):
     # Union of the true factor supports.
     in_union = (dat["V"] != 0.0).any(axis=1)
 
-    ctrl = trex.TRexSPCAControlParameter()
-    ctrl.mode = trex.SPCAMode.ActiveSet
-    ctrl.en_solver = trex.ENSolverType.TENET
-    ctrl.gvs_ctrl.trex_ctrl.scaling_mode = trex.ScalingMode.L2
-    ctrl.gvs_ctrl.lambda2_method = trex.LambdaSelectionMethod.CV_1SE_CCD
-    ctrl.gvs_ctrl.lambda_2 = lambda_2
-
+    ctrl = tsn.TRexSPCAControl()
+    ctrl.spca_mode = tsn.SPCAMode.ACTIVE_SET
+    ctrl.solver_type = tsn.TSolverType.TENET
+    ctrl.scaling_mode = tsn.ScalingMode.L2
+    ctrl.lambda2_method = tsn.GVSLambda2Method.CV_1SE_CCD
+    ctrl.lambda2 = lambda2
+    ctrl.M = M
+    ctrl.tFDR = tFDR
     # Selector seed -1: hardware-entropy dummies per trial (required for valid
     # MC FDR estimates).
-    sel = trex.TRexSPCASelector(np.asfortranarray(X), spca_ctrl=ctrl, seed=-1)
-    sel.select(M, tFDR)
+    ctrl.seed = -1
+    ctrl.verbose = False
+
+    sel = tsn.TRexSPCASelector(np.asfortranarray(X), ctrl)
+    sel.select()
 
     fdr, k = [], []
     for m in range(M):
@@ -216,14 +220,14 @@ def demo_trex_spca_union_fdr_sweep(cfg, snr_values, stem):
     that CAN be asked cleanly: does the selector start harvesting pure-noise
     variables on components beyond the first?
 
-    One variant is run: ActiveSet + TENET — the selector's own support (the
-    Thresholded mode rebuilds loadings at the same cardinality). Reported per
+    One variant is run: ACTIVE_SET + TENET — the selector's own support (the
+    THRESHOLDED mode rebuilds loadings at the same cardinality). Reported per
     PC m: mean union-FDR and mean support size |A_m|.
 
     Output: tidy CSV "pc,metric,snr_db,value" (metrics FDRunion / k).
     """
     print("================================================================")
-    print("  T-Rex SPCA — union-support FDR per PC (ActiveSet/TENET)")
+    print("  T-Rex SPCA — union-support FDR per PC (ACTIVE_SET/TENET)")
     print("================================================================")
     print(f"  n={cfg['n']}  p={cfg['p']}  M={cfg['M']}  p1={cfg['p1']}"
           f"  tFDR={cfg['tFDR']}  num_MC={cfg['num_MC']}"
@@ -240,7 +244,7 @@ def demo_trex_spca_union_fdr_sweep(cfg, snr_values, stem):
     for si, snr in enumerate(snr_values):
         offset = cfg["base_seed"] + int(round(snr))
         dgp_kwargs = dict(dgp_base, target_snr=snr)
-        tasks = [(offset + mc * 1000, dgp_kwargs, cfg["tFDR"], cfg["lambda_2"])
+        tasks = [(offset + mc * 1000, dgp_kwargs, cfg["tFDR"], cfg["lambda2"])
                  for mc in range(cfg["num_MC"])]
 
         # One SNR cell (per-PC union-FDR and support size), restored from the
@@ -304,7 +308,7 @@ def main():
         tFDR=0.10,
         num_MC=200,
         base_seed=42,
-        lambda_2=-1.0,  # -1 triggers k-fold CV for lambda_2 selection
+        lambda2=-1.0,  # -1 triggers k-fold CV for lambda2 selection
     )
     # Optional pilot-run override, e.g. TREX_SPCA_NUM_MC=10 python demo_...
     if os.environ.get("TREX_SPCA_NUM_MC"):

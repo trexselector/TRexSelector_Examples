@@ -30,7 +30,7 @@
 #include <trex_selector_methods/ad/trex_core/trex.hpp>
 #include <utils/datageneration/utils_datagen.hpp>
 #include <utils/eval_metrics/utils_eval_cdiagnostics.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
+#include <metrics/metrics.hpp>
 
 // Demo utilities
 #include "trex_sim_utils.hpp"
@@ -46,25 +46,25 @@ namespace datagen = trex::utils::datageneration::datagen;
 namespace dummygen= trex::utils::datageneration::dummygen;
 
 // T-Rex types
-using trex::trex_selector_methods::ad::trex_core::TRexControlParameter;
+using trex::trex_selector_methods::ad::trex_core::TRexControl;
 using trex::trex_selector_methods::ad::trex_core::LLoopStrategy;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
 
 // ==============================================================================
 // Configuration helpers
 // ==============================================================================
 
-static TRexControlParameter make_base_trex_control() {
-    TRexControlParameter ctrl;
+static TRexControl make_base_trex_control() {
+    TRexControl ctrl;
     ctrl.K = 20;
     ctrl.max_dummy_multiplier = 10;
     ctrl.use_max_T_stop = true;
-    ctrl.dummy_distribution = dummygen::Distribution::Normal();
+    ctrl.dummy_distribution = dummygen::DummyDistribution::normal();
     ctrl.lloop_strategy = LLoopStrategy::STANDARD;
     ctrl.tloop_stagnation_stop = true;
     ctrl.tloop_max_stagnant_steps = 7;
     ctrl.parallel_rnd_experiments = false;
-    ctrl.opt_threshold = 0.75;
+    ctrl.opt_thresh = 0.75;
     ctrl.use_memory_mapping = false;
     return ctrl;
 }
@@ -105,7 +105,7 @@ void demo_TRexSelector_MonteCarlo(std::size_t num_MC, bool high_dim, bool rnd_co
     }
 
     // Setup TRex Parameters
-    TRexControlParameter trex_ctrl = make_base_trex_control();
+    TRexControl trex_ctrl = make_base_trex_control();
 
     // ===================================================================
     // Generate true support once and shared across all Monte Carlo runs
@@ -172,7 +172,7 @@ void demo_TRexSelector_MonteCarlo(std::size_t num_MC, bool high_dim, bool rnd_co
                     true_support,
                     true_coefs, snr,
                     static_cast<int>(seed));
-                return {data.getX(), data.getY(), true_support};
+                return {data.get_X(), data.get_y(), true_support};
             };
 
             std::ostringstream lbl;

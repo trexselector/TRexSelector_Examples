@@ -64,7 +64,7 @@ x_j = \sqrt{\rho}\, z + \sqrt{1 - \rho}\, w_j
 
 ```text
 K = 20                       # Random experiments per T-loop iteration
-rho_thr_DA = 0.02            # DA skip threshold (EQUI, BLOCK-EQUI), sets the DA-AR1 window
+rho_thresh_da = 0.02         # DA skip threshold (EQUI, BLOCK-EQUI), sets the DA-AR1 window
 n_blocks = 5                 # Blocks assumed by the DA-BLOCK-EQUI variant (Part 5)
 R_boot = 1000                # Bootstrap replicates (Bootstrap-CI rule only)
 ci_grid_step = 0.001         # Bootstrap-CI threshold grid granularity
@@ -84,7 +84,7 @@ Every part compares four methods — the two thresholding rules of Demo 01, plai
  [[1]](#references):
 
 - **Screen-TRex Ordinary** — majority vote $\lbrace j : \Phi_j > 0.5 \rbrace$, no correlation handling
-   (`ScreenTRexMethod::TREX`).
+   (`ScreeningMethod::TREX`).
 - **Screen-TRex Bootstrap-CI** — bootstrap confidence band around the estimated FDR curve
    (`R_boot = 1000` replicates), no correlation handling.
 - **Screen-TRex + DA** — the same two rules on top of a **dependency-aware** adjustment
@@ -99,7 +99,7 @@ The DA adjustment deflates each vote share before the threshold is applied,
 where the neighbourhood $\mathcal{N}(j)$ holds the variables within the AR(1) window, all variables (EQUI), or
  the variables of the same block (BLOCK-EQUI). A variable whose vote share matches a correlated neighbour's is
  divided by up to 2, so a cluster of near-duplicate predictors cannot inflate the selection on its own. The
- EQUI and BLOCK-EQUI adjustments are skipped when the estimated correlation does not exceed `rho_thr_DA = 0.02`,
+ EQUI and BLOCK-EQUI adjustments are skipped when the estimated correlation does not exceed `rho_thresh_da = 0.02`,
  while for AR1 the threshold sets the window half-width $\kappa = \lceil \log 0.02 / \log \hat\rho \rceil$.
 
 The DA variant is always matched to the design that generated the data — this demo therefore reports the
@@ -188,9 +188,8 @@ the realized FDR and the dashed line the procedure's own estimated FDR.
    runs a single step ($T = 1$), so the vote shares are coarse and dozens of variables reach exactly
    $\Phi_j = 1$, the ten active ones together with the nulls that share their factor. Every one of them has a
    twin with the same share, the adjustment divides it by $2 - 0 = 2$, and $\Phi'_j = 0.5$ fails the strict
-   majority rule $\Phi'_j > 0.5$. The reference R package TRexSelector (`screen_trex()`) uses the same
-   adjustment and the same strict rule, and on identical data it selects nothing as well. Under
-   equicorrelation the DA-EQUI variants of Screen-TRex therefore carry no information.
+   majority rule $\Phi'_j > 0.5$. Under equicorrelation the DA-EQUI variants of Screen-TRex therefore carry no
+   information.
 - **A non-monotone artifact at the bottom of the sweep.** The realized Ordinary FDR is *lower* at
    $\mathrm{SNR} = 0.01$ ($0.519$) than at $\mathrm{SNR} = 0.1$ ($0.961$). This is not a sweet spot, because at
    $\mathrm{SNR} = 0.01$ the rule finds almost nothing true (TPR $= 0.002$). Low-SNR FDR numbers must be read

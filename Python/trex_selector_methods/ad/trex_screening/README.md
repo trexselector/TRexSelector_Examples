@@ -22,28 +22,30 @@ per-method sweep tables (`.txt` + tidy `.csv`) into each demo's own
 `simulation_results/data/` folder, with figures in `simulation_results/plots/`.
 
 ```python
-import trexselector as trex
+import trexselector as tsn
+from trexselector import metrics
 
-# Ordinary / DA screening
-sc = trex.ScreenTRexControlParameter()
-sc.trex_method = trex.ScreenTRexMethod.TREX          # or a TREX_DA_* variant
-tc = trex.TRexControlParameter(); tc.K = 20
-sel = trex.TRexScreeningSelector(X, y, screen_control=sc, trex_control=tc,
-                                seed=-1, verbose=False)
+# Ordinary / DA screening: one control holds the screening and the T-Rex settings
+sc = tsn.TRexScreeningControl()
+sc.screening_method = tsn.ScreeningMethod.TREX       # or a TREX_DA_* variant
+sc.K = 20
+sc.seed = -1
+sc.verbose = False
+sel = tsn.TRexScreeningSelector(X, y, sc)             # X: float64 in Fortran order
 res = sel.select()
 sel.selected_indices          # 0-based screened support (numpy array)
 res.estimated_FDR             # procedure's self-reported FDR
-res.estimated_correlation     # estimated rho (DA variants)
+res.corr_coef_used            # correlation used by the DA variants
 
-from trexselector.utils import compute_fdp, compute_tpp
-compute_fdp(list(sel.selected_indices), true_support)
-compute_tpp(list(sel.selected_indices), true_support)
+metrics.fdp(list(sel.selected_indices), true_support)
+metrics.tpp(list(sel.selected_indices), true_support)
 
 # Biobank / Algorithm 1 (many phenotypes, one shared X)
-bc = trex.BiobankScreenTRexControl()
-bc.lower_bound_FDR = 0.05; bc.upper_bound_FDR = 0.15; bc.target_FDR_trex = 0.10
-bio = trex.TRexBiobankScreeningSelector(X, Y, bio_ctrl=bc, seed=-1, verbose=False)
-results = bio.select()        # BiobankScreenTRexResult, or a list for m-D Y
+bc = tsn.TRexBiobankScreeningControl()
+bc.lower_bound_FDR = 0.05; bc.upper_bound_FDR = 0.15; bc.tFDR = 0.10
+bc.seed = -1
+bio = tsn.TRexBiobankScreeningSelector(X, Y, bc)
+results = bio.select()        # TRexBiobankScreeningResult, or a list for m-D Y
 results[0].method_used        # routing decision per phenotype
 results[0].selected_indices   # per-phenotype 0-based selected indices
 ```
@@ -55,8 +57,8 @@ counts, same output file names and comma-separated values (CSV) schemas, and the
 same plotting module. Support sets and selected indices are **0-based** in Python
 (matching the C++ sources, while the R suite is 1-based).
 
-The `ScreenTRexMethod` values accepted by `ScreenTRexControlParameter.trex_method`
-are `trex.ScreenTRexMethod.TREX` (ordinary voting-based screening), `.TREX_DA_AR1`,
+The `ScreeningMethod` values that the demos pass to `TRexScreeningControl.screening_method`
+are `tsn.ScreeningMethod.TREX` (ordinary voting-based screening), `.TREX_DA_AR1`,
 `.TREX_DA_EQUI`, and `.TREX_DA_BLOCK_EQUI` (dependency-aware variants).
 
 ---
@@ -148,25 +150,24 @@ As elsewhere in this project,
 
 ## Screen-TRex specific concepts
 
-- **`ScreenTRexMethod`** — the screening variant: `TREX` (ordinary voting-based screening, with or without
+- **`ScreeningMethod`** — the screening variant: `TREX` (ordinary voting-based screening, with or without
    the bootstrap rule) and the dependency-aware variants `TREX_DA_AR1`, `TREX_DA_EQUI`,
    `TREX_DA_BLOCK_EQUI` (Demo 03).
-- **Ordinary vs. Bootstrap-CI** (`ScreenTRexControlParameter.use_bootstrap_CI`) — the **Ordinary** rule
+- **Ordinary vs. Bootstrap-CI** (`TRexScreeningControl.use_bootstrap_ci`) — the **Ordinary** rule
    thresholds at $\Phi_j > 0.5$, while the **Bootstrap-CI** rule builds a bootstrap confidence band
    (`R_boot = 1000` replicates, grid granularity `ci_grid_step = 0.001`) around the estimated FDR curve and
    picks its threshold from that band.
-- **Dependency-aware (DA) screening** (`rho_thr_DA`, `n_blocks`) — deflates each voting proportion by its
+- **Dependency-aware (DA) screening** (`rho_thresh_da`, `n_blocks`) — deflates each voting proportion by its
    distance to the nearest one among its correlated neighbours (the AR(1) window, all variables, or the
    variables of the same block), so redundant correlated variables cannot pass the vote together. Screen-TRex
    runs a single step, so the proportions are coarse, and under (block-)equicorrelation many of them tie. A
    tied proportion is halved onto the threshold and rejected, which makes `TREX_DA_EQUI` select nothing and
-   `TREX_DA_BLOCK_EQUI` select very little in Demo 03. For `TREX_DA_EQUI` the reference R package selects
-   nothing on identical data as well.
-- **Biobank / "Algorithm 1"** (`BiobankScreenTRexControl`, Demos 04–05) — screens **multiple phenotypes
+   `TREX_DA_BLOCK_EQUI` select very little in Demo 03.
+- **Biobank / "Algorithm 1"** (`TRexBiobankScreeningControl`, Demos 04–05) — screens **multiple phenotypes
    against one shared design matrix**. Per phenotype, one Screen-TRex run yields an Ordinary and a
    Bootstrap-CI estimated FDR. A rule whose estimate lies in `[lower_bound_FDR, upper_bound_FDR]` is used, and
    if both do, the larger estimate wins (a tie goes to Bootstrap-CI). If neither does, the classical T-Rex
-   selector runs as the fallback at `target_FDR_trex`. The share routed to each method is reported as
+   selector runs as the fallback at `tFDR`. The share routed to each method is reported as
    **Usage %**.
 
 ---
@@ -214,12 +215,12 @@ results and figures.
 
 | # | Folder | Description | cpp counterpart | Key classes and fields |
 | --- | --- | --- | --- | --- |
-| 01 | [demo_trex_scr_01_mc_sim_screen_trex/](demo_trex_scr_01_mc_sim_screen_trex/) | In-memory Ordinary vs. Bootstrap-CI screening: an 8-point SNR-sweep Monte Carlo reporting FDR / TPR / Estimated FDR | [demo_trex_scr_01_mc_sim_screen_trex/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_01_mc_sim_screen_trex/) | `TRexScreeningSelector`, `ScreenTRexControlParameter.use_bootstrap_CI` |
-| 02 | [demo_trex_scr_02_mc_sim_screen_trex_mmap/](demo_trex_scr_02_mc_sim_screen_trex_mmap/) | The same SNR sweep with `use_memory_mapping=True` (dummy matrices on disk), equivalent to Demo 01 at a lower memory footprint | [demo_trex_scr_02_mc_sim_screen_trex_mmap/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_02_mc_sim_screen_trex_mmap/) | `TRexControlParameter.use_memory_mapping` |
-| 03 | [demo_trex_scr_03_mc_sim_correlated/](demo_trex_scr_03_mc_sim_correlated/) | Ordinary/Bootstrap vs. DA screening on correlated designs: 5 MC sweeps (AR(1)/equi SNR sweeps and AR(1)/equi/block-equi rho sweeps) | [demo_trex_scr_03_mc_sim_correlated/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_03_mc_sim_correlated/) | `ScreenTRexMethod.TREX_DA_*`, `estimated_correlation` |
-| 04 | [demo_trex_scr_04_mc_sim_biobank/](demo_trex_scr_04_mc_sim_biobank/) | Biobank "Algorithm 1" (in-memory): MC SNR sweeps (single and multi-phenotype) reporting per-method Usage % / FDR / TPR / Est. FDR | [demo_trex_scr_04_mc_sim_biobank/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_04_mc_sim_biobank/) | `TRexBiobankScreeningSelector`, `BiobankScreenTRexControl` |
+| 01 | [demo_trex_scr_01_mc_sim_screen_trex/](demo_trex_scr_01_mc_sim_screen_trex/) | In-memory Ordinary vs. Bootstrap-CI screening: an 8-point SNR-sweep Monte Carlo reporting FDR / TPR / Estimated FDR | [demo_trex_scr_01_mc_sim_screen_trex/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_01_mc_sim_screen_trex/) | `TRexScreeningSelector`, `TRexScreeningControl.use_bootstrap_ci` |
+| 02 | [demo_trex_scr_02_mc_sim_screen_trex_mmap/](demo_trex_scr_02_mc_sim_screen_trex_mmap/) | The same SNR sweep with `use_memory_mapping=True` (dummy matrices on disk), equivalent to Demo 01 at a lower memory footprint | [demo_trex_scr_02_mc_sim_screen_trex_mmap/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_02_mc_sim_screen_trex_mmap/) | `TRexScreeningControl.use_memory_mapping` |
+| 03 | [demo_trex_scr_03_mc_sim_correlated/](demo_trex_scr_03_mc_sim_correlated/) | Ordinary/Bootstrap vs. DA screening on correlated designs: 5 MC sweeps (AR(1)/equi SNR sweeps and AR(1)/equi/block-equi rho sweeps) | [demo_trex_scr_03_mc_sim_correlated/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_03_mc_sim_correlated/) | `ScreeningMethod.TREX_DA_*`, `corr_coef_used` |
+| 04 | [demo_trex_scr_04_mc_sim_biobank/](demo_trex_scr_04_mc_sim_biobank/) | Biobank "Algorithm 1" (in-memory): MC SNR sweeps (single and multi-phenotype) reporting per-method Usage % / FDR / TPR / Est. FDR | [demo_trex_scr_04_mc_sim_biobank/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_04_mc_sim_biobank/) | `TRexBiobankScreeningSelector`, `TRexBiobankScreeningControl` |
 | 05 | [demo_trex_scr_05_mc_sim_biobank_mmap/](demo_trex_scr_05_mc_sim_biobank_mmap/) | The same biobank MC sweeps with `use_memory_mapping=True` | [demo_trex_scr_05_mc_sim_biobank_mmap/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_05_mc_sim_biobank_mmap/) | `TRexBiobankScreeningSelector` + D-mmap |
-| 06 | [demo_trex_scr_06_mc_sim_solvers/](demo_trex_scr_06_mc_sim_solvers/) | Solver-backend comparison under screening: SNR sweep for TLARS / TAFS(rho_afs=0.3) / TOMP, Part 1 Ordinary only (3 series), Part 2 x {Ordinary, Bootstrap-CI} (6 series) | [demo_trex_scr_06_mc_sim_solvers/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_06_mc_sim_solvers/) | `TRexControlParameter.solver_type`, `solver_params.rho_afs` |
+| 06 | [demo_trex_scr_06_mc_sim_solvers/](demo_trex_scr_06_mc_sim_solvers/) | Solver-backend comparison under screening: SNR sweep for TLARS / TAFS(rho_afs=0.3) / TOMP, Part 1 Ordinary only (3 series), Part 2 x {Ordinary, Bootstrap-CI} (6 series) | [demo_trex_scr_06_mc_sim_solvers/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_06_mc_sim_solvers/) | `TRexScreeningControl.solver_type`, `solver_params.rho_afs` |
 
 ---
 
@@ -260,31 +261,29 @@ which the library requires for valid Monte Carlo FDR estimates.
 
 ## Control parameters
 
-- `ScreenTRexControlParameter` — `trex_method`, `use_bootstrap_CI`, `R_boot`
-  (Bootstrap-CI replicates, default 1,000), `ci_grid_step`, and the DA knobs
-  `rho_thr_DA`, `n_blocks`, `cor_coef`. It nests its own `trex_ctrl`
-  (a `TRexControlParameter`). The Python `TRexScreeningSelector` also accepts a
-  separate `trex_control` argument for convenience.
-- `TRexControlParameter` — `solver_type`, `K`, `use_memory_mapping`,
-  `solver_params.rho_afs`, `tloop_stagnation_stop`, `tloop_max_stagnant_steps`,
-  … (the same object as the classical `trex_core/` demos).
-- `BiobankScreenTRexControl` — `lower_bound_FDR`, `upper_bound_FDR` (the
+- `TRexScreeningControl` — the one control of `TRexScreeningSelector`. It holds
+  `screening_method`, `use_bootstrap_ci`, `R_boot` (Bootstrap-CI replicates,
+  default 1,000), `ci_grid_step`, the DA knobs `rho_thresh_da`, `n_blocks`,
+  `corr_coef`, and the settings of `TRexControl` on the same level, such as
+  `solver_type`, `K`, `use_memory_mapping`, `solver_params.rho_afs`,
+  `tloop_stagnation_stop`, `tloop_max_stagnant_steps`, `seed` and `verbose`
+  (the fields of the classical `trex_core/` demos).
+- `TRexBiobankScreeningControl` — `lower_bound_FDR`, `upper_bound_FDR` (the
   acceptable-FDR window that decides between the Ordinary result, the
   Bootstrap-CI result and the T-Rex fallback in Algorithm 1), and
-  `target_FDR_trex` (the fallback target). It nests
-  `trex_screen_ctrl` (a `ScreenTRexControlParameter`, which in turn nests
-  `trex_ctrl`).
+  `tFDR` (the fallback target), with the screening and T-Rex settings on the
+  same level.
 
 `TRexBiobankScreeningSelector.select()` returns a single
-`BiobankScreenTRexResult` for a 1-D response `y`, or a
-`list[BiobankScreenTRexResult]` for a 2-D response matrix `Y`. Each result
+`TRexBiobankScreeningResult` for a 1-D response `y`, or a
+`list[TRexBiobankScreeningResult]` for a 2-D response matrix `Y`. Each result
 exposes `phenotype_index`, `method_used` (`"Screen-TRex (ordinary)"`,
 `"Screen-TRex (bootstrap-CI)"`, `"T-Rex (fallback)"`), `estimated_FDR`,
-`estimated_FDR_screen_ordinary`, `estimated_FDR_screen_bootstrap`,
-`selected_indices` (and `selected_indices_screen_ordinary` /
-`selected_indices_screen_bootstrap`), and `used_fallback_trex`. The binding
+`estimated_FDR_ordinary`, `estimated_FDR_bootstrap`,
+`selected_indices` (and `selected_indices_ordinary` /
+`selected_indices_bootstrap`), and `fallback_used`. The binding
 returns the per-phenotype result objects directly (mirroring the C++
-`BiobankScreenTRexResult` vector), and the R binding returns one record per
+`TRexBiobankScreeningResult` vector), and the R binding returns one record per
 phenotype in the same shape.
 
 ---
@@ -313,7 +312,6 @@ worker pins its own Open Multi-Processing (OpenMP) pool to a single thread, so a
 demo never exceeds the worker count in total cores. Override per run, without editing sources:
 
 ```bash
-SCR_NUM_WORKERS=12 python <demo>.py   # this suite's variable (takes precedence)
 TREX_NUM_WORKERS=12 python <demo>.py  # the project-wide variable
 TREX_NUM_WORKERS=0 python <demo>.py   # use every usable CPU
 ```

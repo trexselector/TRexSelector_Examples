@@ -1,8 +1,8 @@
-# Demo: Ridge Regression via `RidgeSolver`
+# Demo: Ridge Regression via `Ridge`
 
 ## Purpose
 
-This demo shows `RidgeSolver`, the ridge regression solver for a single penalty, in three settings:
+This demo shows `Ridge`, the ridge regression solver for a single penalty, in three settings:
 
 1. the **primal path** for $n \ge p$,
 2. the **dual path** for $n < p$,
@@ -45,7 +45,7 @@ For a fixed penalty $\lambda$, ridge regression solves
 \lambda \lVert \boldsymbol{\beta} \rVert_2^2 .
 ```
 
-`RidgeSolver` works on $\boldsymbol{X}$ as given, without centering or scaling, and solves the smaller of two
+`Ridge` works on $\boldsymbol{X}$ as given, without centering or scaling, and solves the smaller of two
 equivalent linear systems:
 
 ```math
@@ -152,10 +152,10 @@ Matrix size : 200 x 40
 
 ## Technical notes
 
-- `RidgeSolver::solve(X, y, lambda)` is static and takes `Eigen::Ref` arguments, so mapped matrices bind without a
+- `Ridge::solve(X, y, lambda)` is static and takes `Eigen::Ref` arguments, so mapped matrices bind without a
   copy.
 - The solver fits no intercept and does not standardize. Center and scale the data first if the penalty should
   treat all columns alike.
-- For a penalty grid with cross-validation, `model_selection/` offers `ridge_cv_svd`, which reuses one singular
-  value decomposition (SVD) per fold for the whole grid, and `enet_cv_ccd`, which runs warm-started
+- For a penalty grid with cross-validation, `model_selection/` offers `RidgeCV`, which reuses one singular
+  value decomposition (SVD) per fold for the whole grid, and `ElasticNetCV`, which runs warm-started
   coordinate-descent paths.

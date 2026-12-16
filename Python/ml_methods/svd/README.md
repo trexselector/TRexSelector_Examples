@@ -14,7 +14,7 @@ which form the best approximation of rank $M$ in the Frobenius norm. In TRexSele
 component analysis (PCA) and the numerically stable ridge cross-validation.
 
 The folder has one demo, `demo_mlm_svd_01/`, with the script and a README that walks through the console output. It
-runs `SVDSolver` on the direct path for $n \ge p$ and on the Gram path for $p > 2n$, checks each truncation error
+runs `SVD` on the direct path for $n \ge p$ and on the Gram path for $p > 2n$, checks each truncation error
 against the Eckart-Young optimum and tests the singular vectors for orthogonality. As a Python addition, it also checks
 the full-rank reconstruction. The demo prints to the console only and finishes in well under a second. The C++ and R
 packages have the same demo in [cpp/ml_methods/svd/](../../../cpp/ml_methods/svd/README.md) and

@@ -4,7 +4,7 @@
 
 This demo measures the memory that the terminating solvers (T-solvers) of the demos hold on the heap once their paths
 have reached $T = 10$ dummies. It runs them for a fixed number $p$ of variables and a growing number $n$ of
-observations, so the ratio $n/p$ runs from 0.05 to 2. The library reports this memory itself with `getMemoryBytes()`.
+observations, so the ratio $n/p$ runs from 0.05 to 2. The library reports this memory itself with `get_memory_bytes()`.
 The demo compares it with the size of the data and reports the number of steps to $T$, which sets the length of the
 stored path. It mirrors the [C++ demo](../../../../cpp/tsolvers/ad/demo_ts_perf_03_memory_vs_np/README.md) with the same
 settings, seeds and console format, while NumPy draws the data, so the numbers differ slightly from the C++ run. The
@@ -26,7 +26,7 @@ congruential generator (PCG64). The noise variance is the variance of the drawn 
 coefficients equal to 3 give a noise standard deviation of about 1. `reader_data()` centers and scales $\mathbf{X}$
 and $\mathbf{D}$ in place with `LpNormScaler` and centers $\mathbf{y}$ once. All 15 solver configurations of
 [demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md) run on these arrays as precentered readers to $T = 10$,
-with the seed of the run for their tie-breaking. After the run of a solver the demo reads `getMemoryBytes()` and the
+with the seed of the run for their tie-breaking. After the run of a solver the demo reads `get_memory_bytes()` and the
 number of steps. The data take
 
 ```math
@@ -37,19 +37,15 @@ which is 0.76 mebibytes (MiB, $2^{20}$ bytes) at $n = 50$ and 30.5 MiB at $n = 2
 
 ### The solver memory
 
-The solver memory is the number of heap bytes that a solver holds after $T = 10$. `getMemoryBytes()` returns the
-count of the C++ `memoryBytes()`, which covers the copy of $\mathbf{y}$, the residual, the correlations, the Cholesky
-factor of the active set, the sparse coefficient path with the running coefficients, the diagnostics of every step,
-the index sets and every reservation made up front. Vectors count with their capacity and Eigen objects with their
+The solver memory is the number of heap bytes that a solver holds after $T = 10$. `get_memory_bytes()` returns the
+count of the C++ `get_memory_bytes()`, which covers the copy of $\mathbf{y}$, the residual, the correlations, the
+Cholesky factor of the active set, the sparse coefficient path with the running coefficients, the diagnostics of every
+step, the index sets and every reservation made up front. Vectors count with their capacity and Eigen objects with their
 size. The data do not count, because the solver borrows the NumPy arrays of $\mathbf{X}$ and $\mathbf{D}$ without a
-copy. The temporaries inside a step do not count either, and neither does the solver object itself, about 3,300 bytes
-in C++. The Python solver object, the binding and the interpreter stay outside the count.
+copy. The temporaries inside a step do not count either, and neither does the solver object itself, about 3,300 bytes in
+C++. The Python solver object, the binding and the interpreter stay outside the count.
 
 This is the state that a solver keeps between two calls, and for given data it comes out the same in every run.
-Earlier versions of this demo measured another quantity, the rise of the peak resident set size of a forked child
-process while it ran one solver. That peak also held the temporaries of a step, the page granularity of the allocator
-and what the binding and the interpreter allocated, so its numbers are not comparable with the ones below. The
-technical notes give the reasons for the change.
 
 ---
 
@@ -247,12 +243,9 @@ From $n = 200$ on most solvers need 29 to 30 steps, and T-MP and T-NCGMP need 36
 [demo_ts_perf_02](../demo_ts_perf_02_runtime_vs_dummies/README.md). By the exchangeability count of that demo, a path
 to the tenth dummy holds the ten dummies and about ten null variables. The 21 to 25 steps at $n = 50$ therefore leave
 room for only one to five of the ten true variables. T-Stagewise takes 25 and 31 steps at $n = 50$ and $n = 100$,
-within one step of T-LASSO. Its paths were longer, with 33 and 41 steps, until library 09debc6 made a variable removed
-within a step no candidate for the move of that step and let the dummies of the support count toward $T$. The steps
-set only the part of the memory that grows along the path, the entry of the sparse path with the active coefficients
-and the diagnostics of each step, several hundred bytes to about 1,000 bytes per step. The reservations depend on $n$
-alone, so the path length moves the median little. With eight steps fewer at $n = 50$ the median of T-Stagewise fell
-by 6,688 bytes, about 800 bytes per step. No solver run fails.
+within one step of T-LASSO. The steps set only the part of the memory that grows along the path, the entry of the
+sparse path with the active coefficients and the diagnostics of each step, several hundred bytes to about 1,000 bytes
+per step. The reservations depend on $n$ alone, so the path length moves the median little. No solver run fails.
 
 ### Comparison with the C++ run
 
@@ -283,15 +276,11 @@ T-NCGMP stays nearly flat.
 
 ## Technical notes
 
-- `getMemoryBytes()` exists on every solver of the package and returns the C++ `memoryBytes()` of the wrapped
+- `get_memory_bytes()` exists on every solver of the package and returns the C++ `get_memory_bytes()` of the wrapped
   solver. The [C++ demo](../../../../cpp/tsolvers/ad/demo_ts_perf_03_memory_vs_np/README.md) gives the library's check
   of the report against the allocator and the peak inside a step, which the report leaves out.
-- Earlier versions ran every solver in a child forked with `os.fork()` and reported the rise of its peak resident set
-  size from `resource.getrusage()`. This was dropped for three reasons. On macOS the Open Multi-Processing (OpenMP)
-  runtime resets the thread count in a forked child, so the children meant to run single-threaded ran the solvers on
-  12 threads. `os.fork()` does not exist on Windows. A spawned child is portable, but a fresh Python or R interpreter
-  serves the small allocations of a solver from memory it already holds, so R read about 0 MiB per solver. The memory
-  report needs neither a fork nor the Unix-only `resource` module, so the demo runs on macOS, Linux and Windows alike.
+- The memory report needs no child process and no Unix-only module, so the demo runs on macOS, Linux and Windows
+  alike.
 - `run_parallel()` of [`ts_perf_utils.py`](../../ts_perf_utils.py) starts a `multiprocessing.Pool` with Python's
   default start method, which spawns fresh interpreters on macOS and Windows. The solvers run serially by
   default, so a worker never spawns threads of its own. A worker runs whole runs, and no solver runs in a process

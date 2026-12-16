@@ -3,7 +3,7 @@
 ## Overview
 
 This folder holds the R example for the singular value decomposition (SVD) in the TRexSelector package, where the
-R6 class `MLSVD` wraps the C++ `SVDSolver`. For $\mathbf{X} \in \mathbb{R}^{n \times p}$, the truncated SVD keeps the
+R6 class `MLSVD` wraps the C++ `SVD`. For $\mathbf{X} \in \mathbb{R}^{n \times p}$, the truncated SVD keeps the
 leading $M$ singular components,
 
 ```math

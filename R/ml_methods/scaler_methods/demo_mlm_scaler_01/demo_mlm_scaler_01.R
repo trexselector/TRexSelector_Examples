@@ -25,17 +25,17 @@
 #                                 (zero-copy through the same Eigen map
 #                                 interface as the C++ demo).
 #                                 (cpp: n = 20,000, p = 100,000, filled with an
-#                                 OpenMP parallel loop; scaled to n = 1,000,
-#                                 p = 5,000 here and filled column-wise.)
+#                                 OpenMP parallel loop; scaled to n = 2,000,
+#                                 p = 10,000 here and filled column-wise.)
 #
 # Notes on the port:
 #   - The `*_inplace()` methods mutate a double-storage R matrix directly
-#     (zero-copy) and also return it. A plain alias (`X2 <- X`) therefore
+#     (zero-copy) and return nothing of it. A plain alias (`X2 <- X`) therefore
 #     shares the same buffer; take an explicit deep copy with `X + 0` where a
 #     pristine matrix is needed afterwards.
 #   - Passing an mmap_matrix handle to the scaler binds the disk-backed buffer
-#     zero-copy; the scaler methods (including $fit()) require the handle to
-#     be open in "readwrite" mode.
+#     zero-copy; the in-place methods require the handle to be open in
+#     "READ_WRITE" mode, while $fit() also takes a "READ_ONLY" handle.
 #   - Same n / p values and seeds as the C++ demo where the sizes are shared;
 #     R's Mersenne-Twister stream differs from std::mt19937, so results match
 #     qualitatively, not bitwise.
@@ -96,9 +96,9 @@ demo_scaler_comparison <- function() {
   )
   for (case in z_cases) {
     Xt <- X + 0                      # forced deep copy: the transform is in-place
-    zscaler <- MLZScoreScaler$new(center = case$center, scale = case$scale)
+    zscaler <- ml_zscore_scaler(center = case$center, scale = case$scale)
     zscaler$fit(Xt)
-    Xt <- zscaler$transform_inplace(Xt)
+    zscaler$transform_inplace(Xt)
     print_column_stats(case$label, Xt)
   }
   cat("\n")
@@ -108,16 +108,16 @@ demo_scaler_comparison <- function() {
   #         applied center, so the average column L2 norm collapses toward 1
   #         for the L2 variant.
   l_cases <- list(
-    list(norm = 2L, center = TRUE,  label = "LpNorm(L2, center=TRUE )"),
-    list(norm = 2L, center = FALSE, label = "LpNorm(L2, center=FALSE)"),
-    list(norm = 1L, center = TRUE,  label = "LpNorm(L1, center=TRUE )")
+    list(norm = "L2", center = TRUE,  label = "LpNorm(L2, center=TRUE )"),
+    list(norm = "L2", center = FALSE, label = "LpNorm(L2, center=FALSE)"),
+    list(norm = "L1", center = TRUE,  label = "LpNorm(L1, center=TRUE )")
   )
   for (case in l_cases) {
     Xt <- X + 0
-    lscaler <- MLLpNormScaler$new(norm_type = case$norm, center = case$center,
-                                  scale = TRUE)
+    lscaler <- ml_lp_norm_scaler(norm_type = case$norm, center = case$center,
+                                 scale = TRUE)
     lscaler$fit(Xt)
-    Xt <- lscaler$transform_inplace(Xt)
+    lscaler$transform_inplace(Xt)
     print_column_stats(case$label, Xt)
   }
 
@@ -143,10 +143,10 @@ demo_scaler_inverse_transform <- function() {
 
   # Step 2. Test ZScoreScaler
   X <- X_orig + 0
-  zscaler <- MLZScoreScaler$new()
+  zscaler <- ml_zscore_scaler()
   zscaler$fit(X)
-  X <- zscaler$transform_inplace(X)
-  X <- zscaler$inverse_transform_inplace(X)
+  zscaler$transform_inplace(X)
+  zscaler$inverse_transform_inplace(X)
 
   err <- abs(X - X_orig)
   cat("ZScoreScaler:\n")
@@ -155,10 +155,10 @@ demo_scaler_inverse_transform <- function() {
 
   # Step 3. Test LpNormScaler L2
   X <- X_orig + 0
-  l2scaler <- MLLpNormScaler$new(norm_type = 2L, center = TRUE)
+  l2scaler <- ml_lp_norm_scaler(norm_type = "L2", center = TRUE)
   l2scaler$fit(X)
-  X <- l2scaler$transform_inplace(X)
-  X <- l2scaler$inverse_transform_inplace(X)
+  l2scaler$transform_inplace(X)
+  l2scaler$inverse_transform_inplace(X)
 
   err <- abs(X - X_orig)
   cat("LpNormScaler L2:\n")
@@ -188,13 +188,13 @@ demo_scaler_serialization <- function() {
   filename <- tempfile(pattern = "trex_scaler_demo_", fileext = ".bin")
   on.exit(unlink(filename), add = TRUE)
 
-  scaler <- MLZScoreScaler$new()
+  scaler <- ml_zscore_scaler()
   scaler$fit(X)
   scaler$save(filename)
   cat(sprintf("✓ Saved ZScoreScaler to '<tmp>/%s'\n", basename(filename)))
 
   # Step 3. Load and verify
-  loaded_scaler <- MLZScoreScaler$new()
+  loaded_scaler <- ml_zscore_scaler()
   loaded_scaler$load(filename)
   cat(sprintf("✓ Loaded ZScoreScaler from '<tmp>/%s'\n\n", basename(filename)))
 
@@ -223,10 +223,10 @@ demo_scaler_on_mmap_matrix <- function() {
   print_section_header("Scaler on Memory-Mapped Matrix")
 
   # Step 1. Create memory-mapped matrix
-  #         (cpp: n = 20,000, p = 100,000; scaled to 1,000 x 5,000 here)
+  #         (cpp: n = 20,000, p = 100,000; scaled to 2,000 x 10,000 here)
   cat("Creating memory-mapped matrix...\n")
-  n <- 1000L
-  p <- 5000L
+  n <- 2000L
+  p <- 10000L
   cat(sprintf("Matrix size: %d x %d\n", n, p))
 
   mmap_filename <- tempfile(pattern = "trex_scaler_mmap_", fileext = ".bin")
@@ -248,7 +248,7 @@ demo_scaler_on_mmap_matrix <- function() {
   # Step 3. Fit and run LpNormScaler directly on the mmap handle. The scaler
   #         binds the disk-backed buffer zero-copy through the same Eigen map
   #         interface as the C++ demo — no block is materialized in R memory.
-  l2scaler <- MLLpNormScaler$new(norm_type = 2L, center = TRUE)
+  l2scaler <- ml_lp_norm_scaler(norm_type = "L2", center = TRUE)
   cat("Fitting L2 LpNormScaler on memory-mapped matrix...\n")
   l2scaler$fit(X_mmap)
   cat("✓ LpNormScaler fitted\n")

@@ -25,21 +25,21 @@ import time
 
 import numpy as np
 
-from trexselector.utils import compute_fdp, compute_tpp
+from trexselector import metrics
 
 _THIS_DIR = os.path.dirname(os.path.abspath(__file__))
 _PARENT_DIR = os.path.dirname(os.path.dirname(_THIS_DIR))  # tsolvers/, the shared helpers
 if _PARENT_DIR not in sys.path:
     sys.path.insert(0, _PARENT_DIR)
 
-from ts_demo_utils import (
+from ts_demo_utils import (  # noqa: E402
     display_path,
     gen_synthetic_data,
     output_dir,
     print_section_header,
 )
-from ts_perf_solvers import demo_solvers, file_suffix
-from ts_perf_utils import (
+from ts_perf_solvers import demo_solvers, file_suffix  # noqa: E402
+from ts_perf_utils import (  # noqa: E402
     draw_support,
     parse_positive,
     run_parallel,
@@ -105,15 +105,15 @@ def run_one(mc):
             t0 = time.perf_counter()
             untimed = 0.0  # reached count, kept out of the times
             solver = spec.make(X, D, y)
-            solver.setTieSeed(data_seed_offset + mc)
+            solver.set_tie_seed(data_seed_offset + mc)
             selections = []
             for T in T_grid:
-                solver.executeStep(T, True)  # warm start from the previous T
+                solver.execute_step(T, True)  # warm start from the previous T
                 selected = selected_predictors(solver, p)
-                r["fdp"].append(compute_fdp(selected, SUPPORT))
-                r["tpp"].append(compute_tpp(selected, SUPPORT))
+                r["fdp"].append(metrics.fdp(selected, SUPPORT))
+                r["tpp"].append(metrics.tpp(selected, SUPPORT))
                 r["selected"].append(float(len(selected)))
-                r["steps"].append(float(solver.getNumSteps()))
+                r["steps"].append(float(solver.get_num_steps()))
                 c0 = time.perf_counter()
                 r["reached"].append(1.0 if included_dummies(solver, p) >= T else 0.0)
                 untimed += time.perf_counter() - c0

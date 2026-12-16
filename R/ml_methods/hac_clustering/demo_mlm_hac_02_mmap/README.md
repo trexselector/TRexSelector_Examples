@@ -100,7 +100,7 @@ is held in memory, together with the one variable being drawn.
 This changes the storage pattern from a RAM-bound dense allocation to an out-of-core workflow. Because
 `ml_agglomerative_cluster()` clusters the **rows** of its input, the file stores the matrix **transposed** relative to
 the C++ demo, as a $p \times n$ matrix with one variable per row. The demo opens it with
-`mem_matrix(path, rows = p, cols = n)` in the default `"readwrite"` mode and writes each variable through the `[<-`
+`mem_matrix(path, rows = p, cols = n)` in the default `"READ_WRITE"` mode and writes each variable through the `[<-`
 method of the handle. The same `mmap_matrix` handle later goes straight into the clustering calls. The file holds
 $n \times p$ doubles, 64,000,000 bytes, which the demo prints as 61.04 MB (in units of $2^{20}$ bytes), whereas the
 latent $n \times K$ matrix takes 0.15 MB.
@@ -165,8 +165,8 @@ The source describes this as a pure $O(1)$ correlation approximation by random-h
 (SimHash), used to avoid repeatedly evaluating full high-dimensional exact correlations at scale. Every variable is
 reduced to a 64-bit signature from 64 random hyperplanes, so a distance is a Hamming distance between two words.
 Passing the `mmap_matrix` handle routes each call through the memory-mapped path of the binding, which reads the
-variables from the file without a copy and always sets `use_mmap`, so a distance matrix, where a linkage rule needs
-one, would also go into a memory-mapped temporary file.
+variables from the file without a copy and always sets `use_memory_mapping`, so a distance matrix, where a linkage rule
+needs one, would also go into a memory-mapped temporary file.
 
 ### Subproblem 1: Single linkage
 
@@ -264,7 +264,7 @@ The Python twin is in
 
 ## Running the demo
 
-From the repository root, with the TRexSelector R package 2.0.0 built from library commit b95b984:
+From the repository root, with the TRexSelector R package 2.1.0 installed:
 
 ```bash
 Rscript R/ml_methods/hac_clustering/demo_mlm_hac_02_mmap/demo_mlm_hac_02_mmap.R
@@ -283,8 +283,8 @@ temporary directory for the data file.
   path at compile time via `TREX_DEMO_MMAP_PATH` and reuses an existing file of the expected size, skipping Phases 1
   and 2. When the package loads, it points the temporary directory of the C++ backend to the same session directory,
   so any memory-mapped buffer of the backend would land there too.
-- The demo keeps its one `"readwrite"` mapping for all three phases instead of reopening the file for clustering as
-  the C++ demo does. The clustering binding only reads, so a `"readonly"` handle would work as well.
+- The demo keeps its one `"READ_WRITE"` mapping for all three phases instead of reopening the file for clustering as
+  the C++ demo does. The clustering binding only reads, so a `"READ_ONLY"` handle would work as well.
 - In the $p \times n$ column-major file one variable, a row of the handle, is spread over the whole file with a stride
   of $p$ doubles, so Phases 1 and 2 touch pages across the whole file for each variable. The clustering binding reads
   the variables the same way, through a lazy transpose of the mapped matrix. At 64 MB this costs 0.4 s per phase,
@@ -294,9 +294,9 @@ temporary directory for the data file.
 - Cleanup runs through `on.exit()`, which removes the file when the demo function returns, also after an error. The
   handle's mapping is released later, when R garbage-collects the handle or the process ends, which macOS and Linux
   allow because a removed file stays valid while it is mapped. A run that is killed hard skips the handler and leaves
-  the file in the session temporary directory, so move it to the Trash.
-- Neither clustering call allocates a distance matrix, although the memory-mapped path always sets `use_mmap`. SLINK
-  needs none, and Ward's projection lives in RAM.
+  the file in the session temporary directory, so delete it at once.
+- Neither clustering call allocates a distance matrix, although the memory-mapped path always sets `use_memory_mapping`.
+  SLINK needs none, and Ward's projection lives in RAM.
 - `set.seed(42)` seeds R's default Mersenne-Twister generator with inversion normals, which draws the latent matrix
   first and then the noise variable by variable. The C++ demo uses `std::mt19937` seeded with 42 for the latent matrix
   and per-thread `std::mt19937` streams for the noise, so the two runs share the structure of the data but not its

@@ -8,9 +8,8 @@ blocks $M$, target false discovery rate (FDR)) plus a dedicated linkage sweep ar
 and the three hierarchical agglomerative clustering (HAC) linkage methods (Single / Complete / Average). Common setup:
 $n=150$, amplitude $1.0$, $\rho=0.8$, $\nu=3$, $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per
 grid point, and solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop, see the
-[suite README](../README.md)). This is the heavy-tailed analogue of the Gaussian block design in the R
-legacy reference [`Results_trex_da_05_bt_ar1_block_sweeps`](#references). The R and Python versions live in the folders
-of the same name ([R](../../../../../R/trex_selector_methods/ad/trex_da/demo_trex_da_04_mc_sim_ht_blocks/),
+[suite README](../README.md)). The R and Python versions live in the folders of the same name
+([R](../../../../../R/trex_selector_methods/ad/trex_da/demo_trex_da_04_mc_sim_ht_blocks/),
 [Python](../../../../../Python/trex_selector_methods/ad/trex_da/demo_trex_da_04_mc_sim_ht_blocks/)).
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
@@ -268,10 +267,5 @@ $11$ for TLARS.
 
 ## References
 
-- R legacy simulation (Gaussian block baseline this demo extends with heavy tails):
-  `TRex Legacy CRAN Simulations/trex_da/simulation_results/Results_trex_da_05_bt_ar1_block_sweeps.md`.
-- R legacy simulation for the white-padded block variant (extended with heavy tails in
-  [Demo 05](../demo_trex_da_05_mc_sim_ht_blocks_plus_white/README.md)):
-  `.../Results_trex_da_06_bt_ar1_pwhiteblock_sweeps.md`.
 - Machkour, J., Muma, M., & Palomar, D. P., "The Terminating-Random Experiments Selector: Fast
   High-Dimensional Variable Selection with False Discovery Rate Control," 2024.

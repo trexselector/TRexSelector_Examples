@@ -2,7 +2,7 @@
 # demo_mlm_svd_01.py
 # ==============================================================================
 #
-# Demonstration of SVDSolver usage.
+# Demonstration of SVD usage.
 #
 # Mirrors cpp/ml_methods/svd/demo_mlm_svd_01/demo_mlm_svd_01.cpp.
 #
@@ -20,7 +20,7 @@
 #                            orthonormal columns.
 #
 # Notes:
-#   - SVDSolver.compute(X, M) returns the rank-M truncated SVD: it keeps only
+#   - SVD.compute(X, M) returns the rank-M truncated SVD: it keeps only
 #     the M largest singular values (S), the corresponding left singular
 #     vectors (U, n x M) and right singular vectors (V, p x M), so
 #     U @ diag(S) @ V.T is the best rank-M approximation of X in the
@@ -33,7 +33,7 @@
 
 import numpy as np
 
-from trexselector.ml_methods import SVDSolver
+from trexselector.ml_methods import SVD
 
 
 def print_section_header(title):
@@ -61,7 +61,7 @@ def print_eckart_young_check(X, M, rel_error):
 # ==============================================================================
 
 def demo_svd_direct():
-    print_section_header("SVDSolver - Direct Path (n >= p)")
+    print_section_header("SVD - Direct Path (n >= p)")
 
     # Step 1. Generate random data
     n, p, M = 300, 80, 10
@@ -74,7 +74,7 @@ def demo_svd_direct():
     X = np.asfortranarray(rng.standard_normal((n, p)))
 
     # Step 2. Compute SVD
-    solver = SVDSolver()
+    solver = SVD()
     res = solver.compute(X, M)
 
     # Step 3. Print dimensions
@@ -112,7 +112,7 @@ def demo_svd_direct():
 # ==============================================================================
 
 def demo_svd_gram():
-    print_section_header("SVDSolver - Gram Path (p > 2*n)")
+    print_section_header("SVD - Gram Path (p > 2*n)")
 
     # Step 1. Generate wide matrix
     n, p, M = 100, 500, 8
@@ -125,7 +125,7 @@ def demo_svd_gram():
     # Step 2. Compute SVD — for very wide matrices the solver works with the
     #         n x n Gram matrix X X^T instead of X itself: the same truncated
     #         factorization at far lower cost.
-    solver = SVDSolver()
+    solver = SVD()
     res = solver.compute(X, M)
 
     # Step 3. Print dimensions
@@ -146,7 +146,7 @@ def demo_svd_gram():
 # ==============================================================================
 
 def demo_svd_orthogonality():
-    print_section_header("SVDSolver - Orthogonality Check")
+    print_section_header("SVD - Orthogonality Check")
 
     n, p, M = 200, 150, 20
     print(f"Matrix size : {n} x {p}")
@@ -155,7 +155,7 @@ def demo_svd_orthogonality():
     rng = np.random.default_rng(99)
     X = np.asfortranarray(rng.standard_normal((n, p)))
 
-    solver = SVDSolver()
+    solver = SVD()
     res = solver.compute(X, M)
 
     # Singular vectors are orthonormal: U^T U = I and V^T V = I (M x M).

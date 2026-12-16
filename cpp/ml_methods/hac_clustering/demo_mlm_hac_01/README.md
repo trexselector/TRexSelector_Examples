@@ -372,8 +372,8 @@ correct structure at a substantially reduced per-distance cost.
 The largest case: 50,000 samples, 100,000 variables. With the $O(1)$ distance, single linkage over all pairs takes 53 s,
 while the three matrix-based rules fill a 100,000 x 100,000 buffer of 76,440 MB before the NN-chain runs. The buffer is
 allocated lazily, so the operating system backs only the pages that are touched. That still exceeds the 64 GB of the
-machine, and the earlier run on library 8ad3376 measured about 37 GB of swap for the duration of tests B to D, which is
-the price of the exact $O(p^2)$ matrix machinery at this size. All four rules recover the blocks.
+machine, so tests B to D run with swap, which is the price of the exact $O(p^2)$ matrix machinery at this size. All
+four rules recover the blocks.
 
 ```text
 ============================================================
@@ -523,10 +523,9 @@ alone runs 54 minutes, and Subproblem 5 needs more than 64 GB for its distance m
 - Subproblems 4 and 6 use the exact Pearson-correlation distance, while Subproblems 3 and 5 exercise the LSH filter
   and/or pure $O(1)$ LSH approximation.
 - The matrix-based linkage rules (complete, UPGMA, WPGMA, Ward, centroid, median) fill the full $p \times p$ distance
-  matrix as a `double` buffer: 19,208 MB at $p = 50{,}000$, 76,440 MB at $p = 100{,}000$. The dispatcher's `use_mmap`
-  flag would place that buffer in a memory-mapped file instead, but the demo leaves it at its default, random-access
-  memory (RAM), in every test, including those whose labels read "Disk/Matrix Bound".
+  matrix as a `double` buffer: 19,208 MB at $p = 50{,}000$, 76,440 MB at $p = 100{,}000$. The dispatcher's
+  `use_memory_mapping` flag would place that buffer in a memory-mapped file instead, but the demo leaves it at its
+  default, random-access memory (RAM), in every test, including those whose labels read "Disk/Matrix Bound".
 - The parallel work is the data generation, the standardization, the per-column pre-computation and the distance
-  rows, while the merge loop of every linkage rule is sequential. More threads shorten the former, not the latter. On 6
-  threads the tree builds of Subproblems 2 and 3 took 932 s, 3,595 s and 1,392 s (library 8ad3376), and on 8 threads
-  817 s, 3,217 s and 1,208 s.
+  rows, while the merge loop of every linkage rule is sequential. More threads shorten the former, not the latter. On 8
+  threads the tree builds of Subproblems 2 and 3 took 817 s, 3,217 s and 1,208 s.

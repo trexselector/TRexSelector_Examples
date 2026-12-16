@@ -7,7 +7,7 @@
 # use_memory_mapping = TRUE to verify the D-mmap + solver-serialization.
 #
 # The file mirrors:
-# cpp/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap.cpp
+# cpp/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap/demo_trex_07_mc_sim_mmap.cpp
 #
 # Demo content:
 # ----------------------------------------------------------------
@@ -29,7 +29,7 @@
 #   - only the TLARS solver is demonstrated here
 #   - Fixed true support (drawn once with seed 24)
 #   - SNR sweep: {0.1, 0.5, 1.0, 2.0, 5.0}
-#   - tloop_max_stagnant_steps = 7,  opt_threshold = 0.75
+#   - tloop_max_stagnant_steps = 7,  opt_thresh = 0.75
 #   - num_MC = 200
 #
 # ==============================================================================
@@ -93,10 +93,10 @@ trex_06_part_a <- function(num_MC = NUM_MC, high_dim = TRUE) {
   )
 
   ctrl <- make_mmap_trex_ctrl(
-    solver                   = "TLARS",
+    solver_type              = "TLARS",
     tloop_max_stagnant_steps = 7L,
     parallel_rnd_experiments = FALSE,
-    opt_threshold            = 0.75
+    opt_thresh               = 0.75
   )
 
   # Fixed true support shared across all MC runs (mirrors C++ rng(24))
@@ -175,10 +175,10 @@ trex_06_part_b <- function(num_MC = NUM_MC, high_dim = TRUE) {
   )
 
   ctrl <- make_mmap_trex_ctrl(
-    solver                   = "TLARS",
+    solver_type              = "TLARS",
     tloop_max_stagnant_steps = 7L,
     parallel_rnd_experiments = FALSE,
-    opt_threshold            = 0.75
+    opt_thresh               = 0.75
   )
 
   # Fixed true support shared across all MC runs
@@ -199,9 +199,8 @@ trex_06_part_b <- function(num_MC = NUM_MC, high_dim = TRUE) {
 
     # Factory: generates the trial data in memory. .run_mc_trex_full_mmap()
     # then writes X to a per-trial temp mmap file and runs the selector inside
-    # the execute_with_temp_mmap() callback (the previous pattern of returning
-    # the mmap view from the callback left it backed by an already-unlinked
-    # file).
+    # the execute_with_temp_mmap() callback (a mmap view returned from the
+    # callback would be backed by an already-unlinked file).
     make_data <- function(mc, trial_seed) {
       dgp_gauss_snr(n, p, true_support, coefs = true_coefs, snr = snr,
                     seed = trial_seed)

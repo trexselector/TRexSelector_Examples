@@ -75,9 +75,9 @@ namespace datagen      = trex::utils::datageneration::datagen;
 namespace dummygen     = trex::utils::datageneration::dummygen;
 
 // T-Rex types
-using trex::trex_selector_methods::ad::trex_core::TRexControlParameter;
+using trex::trex_selector_methods::ad::trex_core::TRexControl;
 using trex::trex_selector_methods::ad::trex_core::LLoopStrategy;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
 
 
 // ==============================================================================
@@ -100,14 +100,14 @@ static const std::vector<double> TFDR_VALUES = {0.01, 0.025, 0.05, 0.075, 0.1, 0
 // ==============================================================================
 
 /** @brief T-Rex control of one base solver (demo 05 configuration). */
-static TRexControlParameter make_trex_control(const DemoSolverInfo& solver) {
-    TRexControlParameter ctrl;
+static TRexControl make_trex_control(const DemoSolverInfo& solver) {
+    TRexControl ctrl;
     ctrl.solver_type           = solver.solver_type;
     ctrl.solver_params.rho_afs = solver.rho_afs;
     ctrl.K                     = 20;
     ctrl.max_dummy_multiplier  = 10;
     ctrl.use_max_T_stop        = true;
-    ctrl.dummy_distribution    = dummygen::Distribution::Normal();
+    ctrl.dummy_distribution    = dummygen::DummyDistribution::normal();
     ctrl.lloop_strategy        = LLoopStrategy::STANDARD;
     return ctrl;
 }
@@ -127,7 +127,7 @@ static TrexDGPFactory make_data_factory(double snr) {
                                     static_cast<int>(seed),
                                     datagen::predictor_policy::Normal(),
                                     datagen::noisegen::noise_policy::Normal());
-        return {data.getX(), data.getY(), support};
+        return {data.get_X(), data.get_y(), support};
     };
 }
 
@@ -230,15 +230,15 @@ static void demo_TRexSelector_target_fdr(std::size_t num_MC)
 
     // Stagnation stop at the library default (AUTO), as in demo 05
     const std::vector<DemoSolverInfo> solvers = {
-        {SolverTypeForTRex::TLARS, "TLARS"},
-        {SolverTypeForTRex::TOMP,  "TOMP"},
-        {SolverTypeForTRex::TAFS,  "TAFS", 0.0, 0.3}
+        {TSolverType::TLARS, "TLARS"},
+        {TSolverType::TOMP,  "TOMP"},
+        {TSolverType::TAFS,  "TAFS", 0.0, 0.3}
     };
 
     std::map<std::string, SweepResults> results;
     for (const auto& solver : solvers) {
         cdiagnostics::print_section_header("Solver: " + solver.solver_name);
-        const TRexControlParameter ctrl = make_trex_control(solver);
+        const TRexControl ctrl = make_trex_control(solver);
         auto& res = results[solver.solver_name];
         res.assign(SNR_VALUES.size(), std::vector<TrexGridPointResult>(TFDR_VALUES.size()));
 

@@ -383,10 +383,10 @@ $T = 100$ mark their selections past $n$.
 
 - `run_parallel()` starts the workers with `parallel::makePSOCKcluster()`. Each worker is a fresh R process that loads
   TRexSelector, receives the globals of the demo script through `parallel::clusterExport()` and calls
-  `trex_set_num_threads(1L)`, as the initializer of the Python pool does. `parallel::parLapplyLB()` then hands the
-  runs to the free workers one at a time. A forked worker of `parallel::mclapply()` would run only on macOS and Linux,
-  and it would not keep a thread setting made before the fork, because the OpenMP runtime resets the thread count in a
-  forked child.
+  `trex_set_num_threads(1L)`, while the Python workers keep the library's default of one thread.
+  `parallel::parLapplyLB()` then hands the runs to the free workers one at a time. A forked worker of
+  `parallel::mclapply()` would run only on macOS and Linux, and it would not keep a thread setting made before the
+  fork, because the OpenMP runtime resets the thread count in a forked child.
 - The loop of the vignette passes the loop index `t` instead of `T_vec[t]` to `tlars()`. The published curves are
   therefore the results for $T = 1, \dots, 7$, drawn at the positions 1, 2, 5, 10, 20, 50 and 100. This demo runs the
   intended grid.

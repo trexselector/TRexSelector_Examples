@@ -4,7 +4,7 @@
 /**
  * @file demo_mlm_svd_01.cpp
  *
- * @brief Demonstration of SVDSolver usage.
+ * @brief Demonstration of SVD usage.
  * Organisation:
  * -------------
  * |-- ml_methods/
@@ -65,7 +65,7 @@ void print_eckart_young_check(const Eigen::MatrixXd& X, Eigen::Index M, double r
 // ============================================================================
 
 void demo_svd_direct() {
-    cdiagnostics::print_section_header("SVDSolver - Direct Path (n >= p)");
+    cdiagnostics::print_section_header("SVD - Direct Path (n >= p)");
 
     // Step 1. Generate random data
     const Eigen::Index n = 300, p = 80, M = 10;
@@ -83,7 +83,7 @@ void demo_svd_direct() {
     }
 
     // Step 2. Compute SVD
-    svd_ns::SVDSolver solver;
+    svd_ns::SVD solver;
     svd_ns::SVDResult res = solver.compute(X, M);
 
     // Step 3. Print dimensions
@@ -113,11 +113,11 @@ void demo_svd_direct() {
 // ============================================================================
 
 void demo_svd_gram() {
-    cdiagnostics::print_section_header("SVDSolver - Gram Path (p > 2*n)");
+    cdiagnostics::print_section_header("SVD - Gram Path (p > 2*n)");
 
     // Step 1. Generate wide matrix
     const Eigen::Index n = 100, p = 500, M = 8;
-    std::cout << "Matrix size : " << n << " x " << p << "  (p > 2*n → Gram path)\n";
+    std::cout << "Matrix size : " << n << " x " << p << "  (p > 2*n -> Gram path)\n";
     std::cout << "M           : " << M << "\n\n";
 
     std::mt19937 rng(7);
@@ -131,7 +131,7 @@ void demo_svd_gram() {
     }
 
     // Step 2. Compute SVD
-    svd_ns::SVDSolver solver;
+    svd_ns::SVD solver;
     svd_ns::SVDResult res = solver.compute(X, M);
 
     // Step 3. Print dimensions
@@ -154,7 +154,7 @@ void demo_svd_gram() {
 // ============================================================================
 
 void demo_svd_orthogonality() {
-    cdiagnostics::print_section_header("SVDSolver - Orthogonality Check");
+    cdiagnostics::print_section_header("SVD - Orthogonality Check");
 
     const Eigen::Index n = 200, p = 150, M = 20;
     std::cout << "Matrix size : " << n << " x " << p << "\n";
@@ -170,7 +170,7 @@ void demo_svd_orthogonality() {
         }
     }
 
-    svd_ns::SVDSolver solver;
+    svd_ns::SVD solver;
     svd_ns::SVDResult res = solver.compute(X, M);
 
     // ||U^T U - I||_F

@@ -17,9 +17,9 @@ The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for 
 TLARS_STAG). Look up `Exchangeable_Tie_Breaking_DA_TRex.md` in the TRex_Research documentation.
 TAFS additionally runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3`
 (`0` for TLARS, TLARS_STAG and TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
-With this fix, **all four DA solvers are FDR-controlled across the entire $\rho$ grid and both support placements** —
-including the greedy-solver cells at $\rho = 0.9$ with power (for gap=100: TAFS $0.16$, TOMP $0.15$, and for Random
-support: TAFS $0.16$, TOMP $0.12$), where TAFS/TOMP also retain more power than DA-TLARS.
+With this tie-breaking, **all four DA solvers are FDR-controlled across the entire $\rho$ grid and both support
+placements** — including the greedy-solver cells at $\rho = 0.9$ with power (for gap=100: TAFS $0.16$, TOMP $0.15$,
+and for Random support: TAFS $0.16$, TOMP $0.12$), where TAFS/TOMP also retain more power than DA-TLARS.
 
 ---
 
@@ -178,17 +178,17 @@ by construction.
 
 - **Heatmaps (top row)** show the **mean over the four DA solvers** per (gap, $\rho$) cell, and the dashed
   $\kappa$-boundary is the DA correction-window threshold gap $= \lceil \log 0.02 / \log \rho \rceil$
-  ($\varepsilon = 0.02$ = `rho_thr_DA`) — a property of the correction itself, identical for all four solvers.
+  ($\varepsilon = 0.02$ = `rho_thresh_da`) — a property of the correction itself, identical for all four solvers.
 - **Random-support baseline (bottom row)** shows one line per method. There the TAFS FDR ends at $0.20$ at
   $\rho = 0.9$, within one Monte Carlo standard error ($\approx 0.02$) of the target, while Part 2 measures $0.16$ for
   the same setting.
 - **TPR heatmap** — the sharp $\kappa$-boundary cliff (gap $< \kappa \Rightarrow$ TPR $\approx 0$) is a structural
   property of the AR1 correction window, not a solver artifact. At $\rho = 0.9$ the mean true positive proportion
   (TPP) drops from $\approx 0.55$ (gap $= 50/100$, above the boundary) to below $0.001$ at gap $= 20$.
-- **FDR heatmap** — with the exchangeable-tie fix, the wide-gap / $\text{high-}\rho$ corner
-  (gap $= 100/50$, $\rho = 0.9$) stays controlled for TAFS ($0.16/0.18$) and TOMP ($0.15/0.16$). The C++ README
-  documents that these cells sat at $0.21\text{–}0.27$ there before the fix, driven by collinear shadows (distance-1
-  neighbors of true actives) that greedy winner-take-all selection let through the DA deflation.
+- **FDR heatmap** — with the exchangeable-tie band, the wide-gap / $\text{high-}\rho$ corner
+  (gap $= 100/50$, $\rho = 0.9$) stays controlled for TAFS ($0.16/0.18$) and TOMP ($0.15/0.16$). Without the band,
+  collinear shadows (distance-1 neighbors of true actives) pass the DA deflation under greedy winner-take-all
+  selection.
 - **TLARS_STAG below the boundary** — where the support gap is smaller than $\kappa$ and no true variable survives
   (gap $\le 20$ at $\rho = 0.9$), DA-TLARS still raises false alarms in $6\text{–}10.5\,\%$ of the runs, while
   TLARS_STAG stays at or below $1.5\,\%$. The long T-loop of DA-TLARS most likely gives null variables more chances

@@ -2,11 +2,11 @@
 # demo_mlm_ridge_01.R
 # ==============================================================================
 #
-# Demonstration of RidgeSolver usage.
+# Demonstration of ml_ridge() usage.
 #
 # Mirrors cpp/ml_methods/ridge_regression/demo_mlm_ridge_01/demo_mlm_ridge_01.cpp.
 #
-# Three demos which illustrate the RidgeSolver interface:
+# Three demos which illustrate the ml_ridge() interface:
 #
 #   Demo 1 | Primal path   : n = 500, p = 50, lambda = 1 (n >= p) — dense
 #                            ground truth, low noise.
@@ -47,7 +47,7 @@ l2_norm <- function(v) sqrt(sum(v^2))
 # ==============================================================================
 
 demo_ridge_primal <- function() {
-  print_section_header("RidgeSolver - Primal Path (n >= p)")
+  print_section_header("Ridge - Primal Path (n >= p)")
 
   # Step 1. Generate data from a known linear model: y = X * beta_true + noise.
   #         Dense ground truth (all coefficients = 1), low noise: with mild
@@ -64,7 +64,7 @@ demo_ridge_primal <- function() {
   y         <- as.numeric(X %*% beta_true) + 0.1 * rnorm(n)
 
   # Step 2. Solve
-  solver   <- MLRidge$new()
+  solver   <- ml_ridge()
   beta_hat <- solver$solve(X, y, lambda)
 
   # Step 3. Report
@@ -73,7 +73,8 @@ demo_ridge_primal <- function() {
   cat(sprintf("||beta_hat - beta_true||_2 : %.4e\n", coef_error))
   cat(sprintf("Residual ||y - X*beta||_2  : %.4e\n", residual))
 
-  # Didactic check: with sd(noise) = 0.1 the estimate must be close to truth.
+  # Check of the port (not in the C++ demo): with sd(noise) = 0.1 the
+  # estimate must be close to the truth.
   stopifnot(coef_error < 0.5)
   cat("✓ Ridge estimate close to the true coefficients\n")
 
@@ -87,7 +88,7 @@ demo_ridge_primal <- function() {
 # ==============================================================================
 
 demo_ridge_dual <- function() {
-  print_section_header("RidgeSolver - Dual Path (n < p)")
+  print_section_header("Ridge - Dual Path (n < p)")
 
   # Step 1. Generate high-dimensional data. Only the first 10 of 300
   #         coefficients are nonzero. Ridge does not select variables — it
@@ -106,7 +107,7 @@ demo_ridge_dual <- function() {
   y         <- as.numeric(X %*% beta_true) + 0.1 * rnorm(n)
 
   # Step 2. Solve
-  solver   <- MLRidge$new()
+  solver   <- ml_ridge()
   beta_hat <- solver$solve(X, y, lambda)
 
   # Step 3. Report
@@ -125,7 +126,7 @@ demo_ridge_dual <- function() {
 # ==============================================================================
 
 demo_ridge_lambda_sweep <- function() {
-  print_section_header("RidgeSolver - Lambda Sweep")
+  print_section_header("Ridge - Lambda Sweep")
 
   # As lambda grows, ||beta_hat||_2 shrinks monotonically toward 0 while the
   # training residual grows — the classic bias-variance trade-off knob.
@@ -140,12 +141,10 @@ demo_ridge_lambda_sweep <- function() {
 
   lambdas <- c(1e-4, 1e-2, 0.1, 1.0, 10.0, 100.0, 1000.0)
 
-  solver <- MLRidge$new()
+  solver <- ml_ridge()
 
-  cat(sprintf("%-12s%-22s%-18s%-18s\n",
-              "lambda", "||beta_hat - true||_2", "||beta_hat||_2",
-              "||residual||_2"))
-  cat(strrep("-", 70), "\n", sep = "")
+  cat(sprintf("%12s%22s%22s\n", "lambda", "||beta_hat - true||_2", "||residual||_2"))
+  cat(strrep("-", 56), "\n", sep = "")
 
   beta_norms <- numeric(length(lambdas))
   residuals  <- numeric(length(lambdas))
@@ -153,16 +152,15 @@ demo_ridge_lambda_sweep <- function() {
     beta_hat      <- solver$solve(X, y, lambdas[i])
     beta_norms[i] <- l2_norm(beta_hat)
     residuals[i]  <- l2_norm(y - X %*% beta_hat)
-    cat(sprintf("%-12.1e%-22.4e%-18.4e%-18.4e\n",
-                lambdas[i], l2_norm(beta_hat - beta_true),
-                beta_norms[i], residuals[i]))
+    cat(sprintf("%12.1e%22.4e%22.4e\n", lambdas[i], l2_norm(beta_hat - beta_true), residuals[i]))
   }
 
-  # Didactic checks: for ridge, ||beta_hat(lambda)||_2 is non-increasing and
-  # the training residual is non-decreasing in lambda.
+  # Check of the port (not in the C++ demo): ||beta_hat(lambda)||_2 is
+  # non-increasing and the training residual non-decreasing in lambda.
   stopifnot(all(diff(beta_norms) <= 1e-10))
   stopifnot(all(diff(residuals) >= -1e-10))
-  cat("\n✓ Coefficients shrink and the residual grows with lambda\n")
+  cat("\nShrinkage check passed: ||beta_hat||_2 decreases and the residual\n")
+  cat("increases monotonically in lambda.\n")
 
   cat("\n\n")
   invisible(NULL)

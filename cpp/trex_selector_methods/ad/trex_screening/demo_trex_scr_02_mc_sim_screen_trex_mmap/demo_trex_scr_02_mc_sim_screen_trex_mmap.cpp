@@ -8,7 +8,7 @@
  *
  * @details
  *  Repeats the Monte Carlo study of demo_trex_scr_01_mc_sim_screen_trex.cpp with
- *  TRexControlParameter::use_memory_mapping = true, so the dummy (D) matrices are
+ *  TRexControl::use_memory_mapping = true, so the dummy (D) matrices are
  *  backed by on-disk files instead of RAM.
  *
  *  Monte Carlo comparison: Ordinary vs. Bootstrap-CI Screen-TRex over an SNR
@@ -93,7 +93,7 @@ void demo_ScreenTRex_MMap_MonteCarlo(std::size_t num_MC,
         std::cout << "Method: " << method.name << "\n";
         std::cout << std::string(70, '=') << "\n";
 
-        auto screen_ctrl = make_screen_control(method.method, method.bootstrap);
+        auto screen_ctrl = make_screen_control(method.screening_method, method.bootstrap);
 
         // SNR loop -----------------------------------------------------------
         for (std::size_t snr_idx = 0; snr_idx < snr_values.size(); ++snr_idx) {

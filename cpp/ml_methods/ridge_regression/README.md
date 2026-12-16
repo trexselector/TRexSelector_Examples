@@ -14,7 +14,7 @@ $\ell_2$-penalty to least squares, which stabilizes the estimate and shrinks the
 ```
 
 The folder has one demo, `demo_mlm_ridge_01/`, with the source file and a README that walks through the console
-output. It runs `RidgeSolver` on the primal path for $n \ge p$, on the dual path for $n < p$ and over a sweep of
+output. It runs `Ridge` on the primal path for $n \ge p$, on the dual path for $n < p$ and over a sweep of
 $\lambda$. The demo prints to the console only and finishes in under a second. Choosing $\lambda$ by
 cross-validation is covered in [model_selection/](../model_selection/README.md). The Python and R packages have the
 same demo in [Python/ml_methods/ridge_regression/](../../../Python/ml_methods/ridge_regression/README.md) and

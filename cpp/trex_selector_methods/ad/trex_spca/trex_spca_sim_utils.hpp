@@ -41,7 +41,7 @@
  *   - Each trial owns its data (returned by-value from the DGP factory).
  *   - DataGenerator::generate_sparse_factor_model() seeds its own RNG from the
  *     trial seed — no shared mutable state.
- *   - PCA and TRexSPCA objects are created per thread (stack-local).
+ *   - PCA and TRexSPCASelector objects are created per thread (stack-local).
  *   - DGP factory lambdas must capture all parameters by value.
  *
  * @note Demo-internal header — not part of the TRexSelector library interface.
@@ -94,11 +94,11 @@ namespace spca_sim {
 
 // Namespace aliases
 namespace pca_ns = trex::ml_methods::pca;
-using trex::trex_selector_methods::ad::trex_gvs::LambdaSelectionMethod;
-using trex::trex_selector_methods::ad::trex_gvs::ENSolverType;
+using trex::trex_selector_methods::ad::trex_gvs::GVSLambda2Method;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
 using trex::trex_selector_methods::ad::utils::data_normalizer::ScalingMode;
-using trex::trex_selector_methods::ad::trex_spca::TRexSPCA;
-using trex::trex_selector_methods::ad::trex_spca::TRexSPCAControlParameter;
+using trex::trex_selector_methods::ad::trex_spca::TRexSPCASelector;
+using trex::trex_selector_methods::ad::trex_spca::TRexSPCAControl;
 using trex::trex_selector_methods::ad::trex_spca::TRexSPCAResult;
 using trex::trex_selector_methods::ad::trex_spca::SPCAMode;
 
@@ -254,7 +254,7 @@ struct SimConfig {
     Eigen::Index M                 = 3;     ///< Number of latent factors
     Eigen::Index overlap_pool_size = 30;    ///< Shared candidate-index pool size
     double       tFDR              = 0.10;  ///< Target FDR for T-Rex SPCA
-    double       lambda_2          = -1.0;  ///< Ridge penalty (LARS units); < 0 = auto-compute via CV, 0 = no ridge, > 0 = fixed
+    double       lambda2           = -1.0;  ///< Ridge penalty (LARS units); < 0 = auto-compute via CV, 0 = no ridge, > 0 = fixed
     std::size_t  num_MC            = 100;   ///< Monte Carlo trials
     int          base_seed         = 42;    ///< Base RNG seed
 };
@@ -397,10 +397,7 @@ inline SPCASingleResult evaluate_spca(
     // ----------------------------------------------------------------------
     // 2b. PEV, normalized by the data's SIGNAL + MIXED EV (Definition 1)
     // ----------------------------------------------------------------------
-    // Definition 1 of the reference paper, in the active-column convention of
-    // the legacy R reference
-    // (TRex_Simulations/TRex Legacy CRAN Simulations/trex_spca/
-    //  demo_trex_spca_03_fig3.R, denominator mode "active"):
+    // Definition 1 of the reference paper, in the active-column convention:
     //
     //   denominator = the Signal + Mixed EV OF THE DATA — the total variance
     //   carried by the true active variables (union of the factor supports):
@@ -416,16 +413,13 @@ inline SPCASingleResult evaluate_spca(
     // PCA above all) pushes its numerator past the denominator, so this ratio
     // is deliberately uncapped — exceeding 100 % is the paper's marker of a
     // method claiming variance it should not. FDR-controlled T-Rex variants
-    // plateau below 100 % (about 80-83 % ActiveSet, 86-96 % Thresholded). The
+    // plateau below 100 % (about 80-83 % ACTIVE_SET, 86-96 % THRESHOLDED). The
     // gap is not just noise: OrdPCA's Sig + Mix part reaches about 108 %.
     //
     // NOTE the denominator is NOT the method's own Signal + Mixed EV. The
     // self-normalized reading of Definition 1 (each method divided by its own
     // EV minus Null EV) is structurally >= 100 % for null-capturing methods
-    // and CANNOT reproduce the rising curves of the published Fig. 3 — that
-    // reading was this suite's original implementation and the reason the
-    // first Fig.-3 attempt failed. See the R reference script for a full
-    // comparison of the candidate denominator conventions.
+    // and CANNOT reproduce the rising curves of the published Fig. 3.
     //
     // Membership of A is per VARIABLE (row of V_true): a variable is active
     // when it belongs to the true support of at least one factor.
@@ -483,7 +477,7 @@ inline SPCASingleResult evaluate_spca(
  * @brief Center columns of X in place (mean subtraction only, NO scaling).
  *
  * @details Covariance-PCA footing, shared by every method (matching the legacy
- *          R reference pipeline and TRexSPCA's own internal convention). The
+ *          R reference pipeline and TRexSPCASelector's own internal convention). The
  *          column scales must NOT be normalized: in the sparse factor model
  *          the factor amplitude signal lives in the column variances, and
  *          z-scoring the columns (correlation PCA) destroys it — measured
@@ -577,10 +571,10 @@ inline SPCAGridPointResult run_mc_trials_trex_spca_impl(
     const std::string&    progress_label,
     const SPCADGPFactory& make_data,
     double                tFDR,
-    SPCAMode              mode,
+    SPCAMode              spca_mode,
     unsigned              base_seed_offset,
-    double                lambda_2    = -1.0,
-    ENSolverType          en_solver   = ENSolverType::TENET,
+    double                lambda2     = -1.0,
+    TSolverType           solver_type = TSolverType::TENET,
     ScalingMode           scaling_mode = ScalingMode::L2,
     Eigen::Index          num_components = 0
 ) {
@@ -607,15 +601,13 @@ inline SPCAGridPointResult run_mc_trials_trex_spca_impl(
         // convention). All methods and metrics share this same centered X.
         center_columns(dat.X);
 
-        TRexSPCAControlParameter ctrl;
-        ctrl.mode                    = mode;
-        ctrl.en_solver               = en_solver;
-        // TRexSPCAControlParameter has no top-level trex_ctrl of its own --
-        // the base control parameters live under gvs_ctrl.trex_ctrl (GVS
-        // sub-selector), avoiding a duplicate/out-of-sync copy.
-        ctrl.gvs_ctrl.trex_ctrl.scaling_mode = scaling_mode;
-        ctrl.gvs_ctrl.lambda2_method = LambdaSelectionMethod::CV_1SE_CCD;
-        ctrl.gvs_ctrl.lambda_2       = lambda_2;   // < 0: auto-compute via CV; 0: no ridge; > 0: fixed
+        // TRexSPCAControl derives from TRexGVSControl: the GVS and T-Rex settings are fields of ctrl
+        TRexSPCAControl ctrl;
+        ctrl.spca_mode      = spca_mode;
+        ctrl.solver_type    = solver_type;
+        ctrl.scaling_mode   = scaling_mode;
+        ctrl.lambda2_method = GVSLambda2Method::CV_1SE_CCD;
+        ctrl.lambda2        = lambda2;   // < 0: auto-compute via CV; 0: no ridge; > 0: fixed
 
         // 0 means "extract as many components as there are true factors"; a
         // positive value decouples the two (Fig. 3(a) sweeps the PC count).
@@ -626,7 +618,10 @@ inline SPCAGridPointResult run_mc_trials_trex_spca_impl(
         // Selector seed -1: hardware entropy per trial, so the computer-generated
         // dummies are independent across trials (required for valid MC FDR
         // estimates). The data DGP above is what the deterministic seed controls.
-        TRexSPCA       spca(X_map, n_comp, tFDR, ctrl, -1);
+        ctrl.M    = n_comp;
+        ctrl.tFDR = tFDR;
+        ctrl.seed = -1;
+        TRexSPCASelector       spca(X_map, ctrl);
         TRexSPCAResult res = spca.select();
 
         const auto m   = evaluate_spca(dat.X, res.V, res.Z, dat.V);
@@ -648,7 +643,7 @@ inline SPCAGridPointResult run_mc_trials_trex_spca_impl(
  *          - make_data() returns raw FactorModelData (X = Z V^T + E, uncentered).
  *          - The pipeline centers X once (covariance-PCA convention); this same
  *            centered X is shared by the selector and by evaluate_spca().
- *          - TRexSPCA re-centers internally (a no-op on already-centered X) and
+ *          - TRexSPCASelector re-centers internally (a no-op on already-centered X) and
  *            restores X before returning, so dat.X stays centered for evaluation.
  *
  * @param num_MC            Number of Monte Carlo trials.
@@ -656,11 +651,11 @@ inline SPCAGridPointResult run_mc_trials_trex_spca_impl(
  * @param make_data         Factory: seed → FactorModelData (called per trial).
  *                          Must capture all parameters by value for OMP safety.
  * @param tFDR              Target FDR for T-Rex SPCA.
- * @param mode              Loading assembly mode (ActiveSet or Thresholded).
+ * @param spca_mode         Loading assembly mode (ACTIVE_SET or THRESHOLDED).
  * @param base_seed_offset  Base seed; trial mc uses base_seed_offset + mc * 1000.
- * @param lambda_2          Ridge penalty (LARS units); < 0 = auto-compute via CV
+ * @param lambda2           Ridge penalty (LARS units); < 0 = auto-compute via CV
  *                          (default), 0 = no ridge (pure T-LASSO), > 0 = fixed.
- * @param en_solver         EN solver variant (TENET or TENET_AUG; default TENET_AUG).
+ * @param solver_type       EN solver variant (TENET or TENET_AUG; default TENET).
  * @param scaling_mode      Column scaling for X/dummies inside the per-PC
  *                          T-Rex selector (L2 or ZSCORE; default L2).
  *
@@ -671,21 +666,21 @@ inline SPCAGridPointResult run_mc_trials_trex_spca(
     const std::string&    progress_label,
     const SPCADGPFactory& make_data,
     double                tFDR,
-    SPCAMode              mode,
+    SPCAMode              spca_mode,
     unsigned              base_seed_offset,
-    double                lambda_2    = -1.0,
-    ENSolverType          en_solver   = ENSolverType::TENET,
+    double                lambda2     = -1.0,
+    TSolverType           solver_type = TSolverType::TENET,
     ScalingMode           scaling_mode = ScalingMode::L2,
     Eigen::Index          num_components = 0
 ) {
     std::ostringstream key;
-    key << "trex_spca|" << progress_label << "|mode=" << static_cast<int>(mode)
-        << "|en=" << static_cast<int>(en_solver) << "|scale=" << static_cast<int>(scaling_mode)
-        << "|l2=" << lambda_2 << "|comp=" << num_components << "|seed=" << base_seed_offset
+    key << "trex_spca|" << progress_label << "|spca_mode=" << static_cast<int>(spca_mode)
+        << "|en=" << static_cast<int>(solver_type) << "|scale=" << static_cast<int>(scaling_mode)
+        << "|l2=" << lambda2 << "|comp=" << num_components << "|seed=" << base_seed_offset
         << "|mc=" << num_MC << "|tfdr=" << tFDR;
     return detail::from_cell(TREX_CELL_CACHED(key.str(), [&] {
-        return detail::to_cell(run_mc_trials_trex_spca_impl(num_MC, progress_label, make_data, tFDR, mode,
-                                                            base_seed_offset, lambda_2, en_solver,
+        return detail::to_cell(run_mc_trials_trex_spca_impl(num_MC, progress_label, make_data, tFDR, spca_mode,
+                                                            base_seed_offset, lambda2, solver_type,
                                                             scaling_mode, num_components));
     }));
 }
@@ -721,8 +716,8 @@ inline SPCAGridPointResult run_mc_trials_pca_impl(
                                                          : dat.V.cols();
 
         // X is already centered → center=false, normalize=false; covariance PCA.
-        pca_ns::PCA       pca(dat.X, n_comp, /*center=*/false, /*normalize=*/false);
-        pca_ns::PCAResult res = pca.fit();
+        pca_ns::PCA       pca(/*center=*/false, /*normalize=*/false);
+        pca_ns::PCAResult res = pca.fit(dat.X, n_comp);
 
         const auto m = evaluate_spca(dat.X, res.V, res.Z, dat.V);
         tpr_vec[mc] = m.tpr;
@@ -803,8 +798,8 @@ inline SPCAGridPointResult run_mc_trials_oracle_pca_impl(
                                                     : dat.V.cols();
 
         // X is already centered → center=false, normalize=false; covariance PCA.
-        pca_ns::PCA       pca(dat.X, M, /*center=*/false, /*normalize=*/false);
-        pca_ns::PCAResult ord = pca.fit();
+        pca_ns::PCA       pca(/*center=*/false, /*normalize=*/false);
+        pca_ns::PCAResult ord = pca.fit(dat.X, M);
 
         // Threshold: keep top p1 entries per loading vector, then normalize
         Eigen::MatrixXd V_oracle = Eigen::MatrixXd::Zero(p, M);

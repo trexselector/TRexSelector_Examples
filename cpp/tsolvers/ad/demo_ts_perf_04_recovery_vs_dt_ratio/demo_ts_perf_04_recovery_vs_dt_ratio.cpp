@@ -52,7 +52,7 @@
 // utils includes
 #include <utils/datageneration/utils_datagen.hpp>
 #include <utils/eval_metrics/utils_eval_cdiagnostics.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
+#include <metrics/metrics.hpp>
 #include <utils/logging/logger.hpp>
 #include <utils/openmp/utils_openmp.hpp>
 
@@ -68,7 +68,7 @@ namespace datagen = trex::utils::datageneration::datagen;
 namespace scaler = trex::ml_methods::scaler_methods;
 namespace omp_utils = trex::utils::openmp;
 namespace cdiagnost = trex::utils::eval::cdiagnostics;
-namespace rates = trex::utils::eval::rates;
+namespace metrics = trex::metrics;
 
 
 // ============================================================================
@@ -108,12 +108,12 @@ std::vector<std::size_t> draw_support(std::size_t p, std::size_t s, unsigned see
 
 /**
  * @brief True when the first distinct variables entering the path are the support.
- * @param solver  Solver after executeStep().
+ * @param solver  Solver after execute_step().
  * @param support Sorted 0-based true support.
  */
-bool first_entries_exact(const trex::tsolvers::ad::TSolver_Base& solver, const std::vector<std::size_t>& support) {
+bool first_entries_exact(const trex::tsolvers::ad::TSolverBase& solver, const std::vector<std::size_t>& support) {
     std::set<std::size_t> seen;
-    for (const auto& step : solver.getActions()) {
+    for (const auto& step : solver.get_actions()) {
         for (const int a : step) {
             if (a <= 0) continue;  // a drop
             const auto index = static_cast<std::size_t>(a) - 1;
@@ -145,10 +145,10 @@ std::vector<Outcome> run_problem(std::size_t n, std::size_t p, const std::vector
     datagen::SyntheticData data(
         static_cast<Eigen::Index>(n), static_cast<Eigen::Index>(p), static_cast<Eigen::Index>(p), support, coefs,
         snr, seed, /*X_seed=*/-1, /*dummy_seed=*/-1, datagen::predictor_policy::Normal(),
-        datagen::dummygen::Distribution::Normal(), datagen::noisegen::noise_policy::Normal());
-    Eigen::Map<Eigen::MatrixXd> X_map(data.getX().data(), data.rows(), data.cols());
-    Eigen::Map<Eigen::MatrixXd> D_map(data.getD().data(), data.rows(), data.num_dummies());
-    Eigen::Map<Eigen::VectorXd> y_map(data.getY().data(), data.rows());
+        datagen::dummygen::DummyDistribution::normal(), datagen::noisegen::noise_policy::Normal());
+    Eigen::Map<Eigen::MatrixXd> X_map(data.get_X().data(), data.rows(), data.cols());
+    Eigen::Map<Eigen::MatrixXd> D_map(data.get_D().data(), data.rows(), data.num_dummies());
+    Eigen::Map<Eigen::VectorXd> y_map(data.get_y().data(), data.rows());
 
     // Center and scale once in front; the solvers are precentered readers
     scaler::LpNormScaler scaler_X(scaler::LpNormScaler::NormType::L2, true);
@@ -161,11 +161,11 @@ std::vector<Outcome> run_problem(std::size_t n, std::size_t p, const std::vector
     for (std::size_t k = 0; k < specs.size(); ++k) {
         try {
             auto solver = specs[k]->make(X_map, D_map, y_map);
-            solver->setTieSeed(static_cast<std::uint32_t>(seed));
-            solver->executeStep(1, /*early_stop=*/true);
+            solver->set_tie_seed(static_cast<std::uint32_t>(seed));
+            solver->execute_step(1, /*early_stop=*/true);
             const auto selected = ts_perf::selected_predictors(*solver);
-            outcomes[k] = {first_entries_exact(*solver, support) ? 1.0 : 0.0, rates::compute_tpp(selected, support),
-                           rates::compute_fdp(selected, support),
+            outcomes[k] = {first_entries_exact(*solver, support) ? 1.0 : 0.0, metrics::tpp(selected, support),
+                           metrics::fdp(selected, support),
                            ts_perf::included_dummies(*solver) == 0 ? 0.0 : 1.0, true};
         } catch (const std::exception&) {
             outcomes[k] = Outcome{};
@@ -405,7 +405,7 @@ int main(int argc, char** argv) {
         omp_set_num_threads(threads);
         omp_utils::set_num_threads(threads);
         omp_set_max_active_levels(1);
-        trex::utils::logging::setWarningsEnabled(false);
+        trex::utils::logging::set_warnings_enabled(false);
         std::cout << num_MC << " runs on " << threads << " threads\n\n";
 
         if (run(1)) run_part1(num_MC);

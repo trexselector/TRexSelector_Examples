@@ -23,10 +23,9 @@ metrics are reported per method:
 * **PEVsig** — the same adjusted EV normalized by the **Signal + Mixed EV of
   the data**: the variance carried by the true active variables, a denominator
   fixed per dataset and shared by all methods (Definition 1 of the reference
-  paper, in the active-column convention of the legacy R reference
-  demo_trex_spca_03_fig3.R). Uncapped: overshooting 100 %
-  marks a method that is explaining null variance. Not present in older CSVs;
-  when it is present a second figure is rendered that puts the two
+  paper, in the active-column convention). Uncapped: overshooting 100 %
+  marks a method that is explaining null variance. When a CSV carries it, a
+  second figure is rendered that puts the two
   normalizations side by side.
 * **PEVsigmix** — the method's own Signal + Mixed part over the same
   denominator. Read for OrdPCA it is the paper's "Ordinary PCA (Sig + Mix)"
@@ -96,7 +95,7 @@ def legend_tfdr_lead(handles: list, labels: list, group_label: str = "Method"):
         header = plt.Line2D([], [], linestyle="None", alpha=0.0)
         ordered.append((header, f"{group_label}:"))
         ordered.extend(methods)
-    return [h for h, _ in ordered], [l for _, l in ordered]
+    return [h for h, _ in ordered], [label for _, label in ordered]
 
 
 def place_figure_legend(fig, handles, labels, group_label: str = "Method",

@@ -72,7 +72,7 @@
 #include <trex_selector_methods/ad/trex_core/trex.hpp>
 #include <utils/datageneration/utils_datagen.hpp>
 #include <utils/eval_metrics/utils_eval_cdiagnostics.hpp>
-#include <utils/eval_metrics/utils_eval_rates.hpp>
+#include <metrics/metrics.hpp>
 
 // Demo utilities
 #include "trex_sim_utils.hpp"
@@ -88,9 +88,9 @@ namespace datagen = trex::utils::datageneration::datagen;
 namespace dummygen = trex::utils::datageneration::dummygen;
 
 // T-Rex types
-using trex::trex_selector_methods::ad::trex_core::TRexControlParameter;
+using trex::trex_selector_methods::ad::trex_core::TRexControl;
 using trex::trex_selector_methods::ad::trex_core::LLoopStrategy;
-using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex;
+using trex::trex_selector_methods::ad::utils::solver_dispatch::TSolverType;
 
 
 // ==============================================================================
@@ -103,8 +103,8 @@ using trex::trex_selector_methods::ad::utils::solver_dispatch::SolverTypeForTRex
 struct DummyDistributionInfo {
     /** @brief Row label used in output table and CSV. */
     std::string name;
-    /** @brief Distribution configuration passed to TRexControlParameter. */
-    dummygen::Distribution distribution;
+    /** @brief Distribution configuration passed to TRexControl. */
+    dummygen::DummyDistribution distribution;
 };
 
 
@@ -119,18 +119,18 @@ struct DummyDistributionInfo {
  */
 static std::vector<DummyDistributionInfo> make_dummy_distributions() {
     return {
-        {"Normal",              dummygen::Distribution::Normal()},
-        {"Uniform",             dummygen::Distribution::Uniform()},
-        {"Rademacher",          dummygen::Distribution::Rademacher()},
-        {"StudentT_df3",        dummygen::Distribution::StudentT(3.0)},
-        {"StudentT_df5",        dummygen::Distribution::StudentT(5.0)},
-        {"Laplace",             dummygen::Distribution::Laplace()},
-        {"Gumbel",              dummygen::Distribution::Gumbel()},
-        {"Triangle",            dummygen::Distribution::Triangle()},
-        {"Logistic",            dummygen::Distribution::Logistic()},
-        {"Mammen",              dummygen::Distribution::Mammen()},
-        {"SparseRad_s0.1",     dummygen::Distribution::ConstrainedSparseRademacher(0.1)},
-        {"UnifSphere_d5",      dummygen::Distribution::UniformSphere(5)}
+        {"Normal",              dummygen::DummyDistribution::normal()},
+        {"Uniform",             dummygen::DummyDistribution::uniform()},
+        {"Rademacher",          dummygen::DummyDistribution::rademacher()},
+        {"StudentT_df3",        dummygen::DummyDistribution::student_t(3.0)},
+        {"StudentT_df5",        dummygen::DummyDistribution::student_t(5.0)},
+        {"Laplace",             dummygen::DummyDistribution::laplace()},
+        {"Gumbel",              dummygen::DummyDistribution::gumbel()},
+        {"Triangle",            dummygen::DummyDistribution::triangle()},
+        {"Logistic",            dummygen::DummyDistribution::logistic()},
+        {"Mammen",              dummygen::DummyDistribution::mammen()},
+        {"SparseRad_s0.1",     dummygen::DummyDistribution::constrained_sparse_rademacher(0.1)},
+        {"UnifSphere_d5",      dummygen::DummyDistribution::uniform_sphere(5)}
     };
 }
 
@@ -169,9 +169,9 @@ void demo_TRexSelector_dummy_distributions(std::size_t num_MC, bool rnd_coef,
     // TOMP, TAFS with rho_afs = 0.3 with T-loop stagnation stop
     // TLARS (stagnation stop AUTO disabled)
     const std::vector<DemoSolverInfo> solvers = {
-        {SolverTypeForTRex::TLARS, "TLARS"},
-        {SolverTypeForTRex::TOMP,  "TOMP"},
-        {SolverTypeForTRex::TAFS,  "TAFS", 0.0, 0.3}
+        {TSolverType::TLARS, "TLARS"},
+        {TSolverType::TOMP,  "TOMP"},
+        {TSolverType::TAFS,  "TAFS", 0.0, 0.3}
     };
 
     const std::vector<DummyDistributionInfo> distributions = make_dummy_distributions();
@@ -206,7 +206,7 @@ void demo_TRexSelector_dummy_distributions(std::size_t num_MC, bool rnd_coef,
             cdianostics::print_section_header(
                 "Solver: " + solver.solver_name + "  |  Dummy distribution: " + dist.name);
 
-            TRexControlParameter ctrl;
+            TRexControl ctrl;
             ctrl.solver_type          = solver.solver_type;
             ctrl.solver_params.rho_afs = solver.rho_afs;
             ctrl.K                    = 20;
@@ -256,7 +256,7 @@ void demo_TRexSelector_dummy_distributions(std::size_t num_MC, bool rnd_coef,
                         datagen::predictor_policy::Normal(),
                         datagen::noisegen::noise_policy::Normal());
 
-                    return {data.getX(), data.getY(), pool};
+                    return {data.get_X(), data.get_y(), pool};
                 };
 
                 std::ostringstream lbl;

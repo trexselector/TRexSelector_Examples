@@ -15,13 +15,13 @@ Instead of selecting sparse *variables* in a regression model, T-Rex SPCA select
 The demos are the Python counterparts of the C++ suite in
  [`cpp/trex_selector_methods/ad/trex_spca/`](../../../../cpp/trex_selector_methods/ad/trex_spca/README.md)
  (and the R suite in `R/trex_selector_methods/ad/trex_spca/`), using the `trexselector` root-level
- `trex.TRexSPCASelector`. They are designed to help users understand:
+ `tsn.TRexSPCASelector`. They are designed to help users understand:
 
 1. whether the FDR of the estimated loading support is actually held at the target,
 2. what that control costs in explained variance, measured against ordinary PCA and an oracle that is told
     the true support size,
-3. how the elastic-net solver (`TENET` vs. `TENET_AUG`) and the loading-assembly mode (`ActiveSet` vs.
-    `Thresholded`) affect the outcome,
+3. how the elastic-net solver (`TENET` vs. `TENET_AUG`) and the loading-assembly mode (`ACTIVE_SET` vs.
+    `THRESHOLDED`) affect the outcome,
 4. and why the *choice of denominator* for the explained variance decides how the same numbers read.
 
 ---
@@ -120,12 +120,11 @@ It answers "how much of what is in front of us did the $M$ components reproduce"
 
 The denominator is **fixed per dataset and shared by all methods** — that is what lets the metric compare
  methods on a common scale, and what the paper's Fig. 3 requires, because its curves *rise* with SNR from far below
- $100\%$, which no method-specific (self-normalized) denominator can produce. This convention follows the legacy
- R reference (`TRex_Simulations/.../trex_spca/demo_trex_spca_03_fig3.R`, denominator mode `"active"`), which
+ $100\%$, which no method-specific (self-normalized) denominator can produce. This active-column convention
  reproduces the rise of the published Fig. 3(b) from about $40\%$. No constructible denominator reproduces all
- published anchors of Fig. 3. An earlier revision of the cpp suite normalized each method by its *own*
- Signal + Mixed EV instead ("Definition 1 as printed"), which is structurally $\geq 100\%$ for null-capturing
- methods and inverts the SNR trend — see the
+ published anchors of Fig. 3. Normalizing each method by its *own* Signal + Mixed EV ("Definition 1 as printed")
+ instead is structurally $\geq 100\%$ for null-capturing methods and inverts the SNR trend, so the published curves
+ are unreachable under it — see the
  [cpp demo-02 README](../../../../cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/README.md)
  for the full account.
 
@@ -134,7 +133,7 @@ The consequence is the whole point of the metric. It is **not capped**. A method
  [[1]](#references) puts it, exceeding $100\%$ "indicates an inferior performance of the respective method".
  Ordinary PCA, using all $p$ loadings, overshoots hardest. The T-Rex variants stay below $100\%$ in every sweep
  of both demos. The gap to $100\%$ is variance on the active columns that the $M$ sparse components do not
- capture, and at high SNR it is larger for `ActiveSet` than for `Thresholded` (demo 01, $81.4\text{–}81.6\%$ vs.
+ capture, and at high SNR it is larger for `ACTIVE_SET` than for `THRESHOLDED` (demo 01, $81.4\text{–}81.6\%$ vs.
  $95.9\%$ at $+10$ dB).
 
 A third reading, the metric `PEVsigmix`, reports a method's *own* Signal + Mixed part — its raw EV
@@ -157,19 +156,19 @@ Keeping all readings is what makes the trade-off legible. The first prices the s
    refers to the regression it is handed, and that transfers to the factor model only where the proxy is
    good. Demo 01 (union-FDR section) and demo 02 (FDR-heatmap section) measure where the condition holds
    and where it fails.
-- **`trex.SPCAMode`** — how the sparse loading vector is assembled once a support has been selected:
-  - `ActiveSet`: refit the plug-in PC on the T-Rex+GVS selected variables by ridge regression
+- **`tsn.SPCAMode`** (`spca_mode`) — how the sparse loading vector is assembled once a support has been selected:
+  - `ACTIVE_SET`: refit the plug-in PC on the T-Rex+GVS selected variables by ridge regression
      (`lambda2_ridge_loadings`, default $10^{-6}$) and use those coefficients as loadings,
-  - `Thresholded`: keep the largest-magnitude entries of the ordinary-PCA loading vector, as many as T-Rex+GVS
+  - `THRESHOLDED`: keep the largest-magnitude entries of the ordinary-PCA loading vector, as many as T-Rex+GVS
      selected, so only the support size comes from the selector.
-- **`trex.ENSolverType`** — the elastic-net solver driving each per-component selection: `TENET`
+- **`tsn.TSolverType`** (`solver_type`) — the elastic-net solver driving each per-component selection: `TENET`
    (Gram-based) or `TENET_AUG` (augmented least absolute shrinkage and selection operator (LASSO) formulation).
    See [../trex_gvs/](../trex_gvs/README.md) for the shared elastic-net background.
-- **`lambda_2`** — the ridge penalty (`spca_ctrl.gvs_ctrl.lambda_2`): a negative value selects it by
+- **`lambda2`** — the ridge penalty (`spca_control.lambda2`): a negative value selects it by
    $k$-fold cross-validation, $0$ is the degenerate no-ridge case (pure terminating LASSO (T-LASSO), and the
    wrapper warns), and a positive value fixes it.
-- **`tFDR`** — the target FDR handed to the per-component T-Rex selector (an argument of
-   `sel.select(M, tFDR)`).
+- **`tFDR`** — the target FDR handed to the per-component T-Rex selector, a field of the control like the
+   number of components `M`.
 
 ---
 
@@ -286,11 +285,10 @@ the four sweep CSVs are combined into one Fig.-3-style panel figure per normaliz
 - Start with `demo_trex_spca_01_mc_sim/`, then move to demo 02 for the explained-variance story.
 - Read the PC1-only FDR/TPR rationale above before interpreting results — this is a deliberate
    evaluation-scope choice, not a bug.
-- All languages run the per-PC selector with the library default scaling (unit-L2, matching the legacy
-   `lm_dummy.R` centering + L2 normalization). Do **not** z-score $\boldsymbol{X}$, because the factor amplitude
-   signal lives in the column variances and z-scoring destroys it. An earlier z-scoring pipeline pushed the
-   T-Rex SPCA FDR at $-10$ dB to about $0.5$ (noted in the header of the C++
-   `validation_trex_spca_06_handrolled_comparison`, which stores no output of that run).
+- All languages run the per-PC selector with the library default scaling (unit-L2 after centering). Do **not**
+   z-score $\boldsymbol{X}$, because the factor amplitude signal lives in the column variances and z-scoring
+   destroys it. Z-scoring raises the T-Rex SPCA FDR at $-10$ dB from about $0.13$ to about $0.5$ (see the header
+   of the C++ `validation_trex_spca_06_handrolled_comparison`).
 - Cross-check numbers against the language counterparts:
    [`cpp/trex_selector_methods/ad/trex_spca/`](../../../../cpp/trex_selector_methods/ad/trex_spca/README.md) and
    `R/trex_selector_methods/ad/trex_spca/`.

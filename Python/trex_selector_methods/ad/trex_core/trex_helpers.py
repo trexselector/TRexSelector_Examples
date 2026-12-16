@@ -16,6 +16,8 @@
 
 import numpy as np
 
+from trexselector import metrics
+
 
 def _console_out(text):
     print(text, end="")
@@ -119,8 +121,6 @@ def print_selection_results(selected, true_support, sel, out=None):
     sel          : trexselector.TRexSelector after .select().
     out          : callable or None  PrintFn sink (console-only when None).
     """
-    from trex_sim_common import compute_fdp, compute_tpp  # local import avoids circular dep
-
     if out is None:
         out = _console_out
 
@@ -129,21 +129,21 @@ def print_selection_results(selected, true_support, sel, out=None):
 
     out("Selected indices: " + " ".join(str(x) for x in selected) + " \n")
 
-    fdp_val = compute_fdp(selected, true_support)
-    tpp_val = compute_tpp(selected, true_support)
+    fdp_val = metrics.fdp(selected, true_support)
+    tpp_val = metrics.tpp(selected, true_support)
     out(f"False Discovery Proportion (FDP): {fdp_val:.4f}\n")
     out(f"True Positive Proportion (TPP):   {tpp_val:.4f}\n")
 
     print_sparse_vector("Adjusted Relative Occurrences (Phi_prime)",
-                        sel.phi_prime, out)
+                        sel.Phi_prime, out)
 
-    print_sparse_matrix("Phi Matrix (Phi)", sel.phi_mat, out)
+    print_sparse_matrix("Phi Matrix (Phi)", sel.Phi_mat, out)
 
     out("\nEstimated FDP Matrix (FDP_hat):\n")
-    out(str(np.round(np.asarray(sel.fdp_hat_mat), 4)) + "\n")
+    out(str(np.round(np.asarray(sel.FDP_hat_mat), 4)) + "\n")
 
     out("\nR Matrix (R):\n")
-    out(str(np.round(np.asarray(sel.r_mat), 4)) + "\n")
+    out(str(np.round(np.asarray(sel.R_mat), 4)) + "\n")
 
     out("\nVoting Grid:\n")
     out("  " + "  ".join(f"{x:.4f}" for x in np.asarray(sel.voting_grid)) + "\n")
@@ -196,7 +196,7 @@ def print_single_run_result(scenario_name, dat, sel, tFDR, out=None):
     out(f"         Active coefficients:       "
         f"{{{', '.join(f'{x:.3f}' for x in dat['beta'][true_support])}}}\n")
     out(dash + "\n")
-    out(f"  Calibration:  T_stop = {sel.T_stop},  L = {sel.L}\n")
+    out(f"  Calibration:  T_stop = {sel.T_stop},  L = {sel.dummy_multiplier_L}\n")
     out(f"  Selection:    {n_sel} selected  |  TP = {n_tp}  FP = {n_fp}\n")
     out(dash + "\n")
 

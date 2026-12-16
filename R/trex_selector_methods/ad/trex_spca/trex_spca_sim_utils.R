@@ -33,8 +33,8 @@
 #     the computer-generated dummies are independent across trials — required
 #     for a valid Monte Carlo FDR estimate.
 #
-# Preprocessing note: X is CENTERED ONLY (covariance PCA, matching the legacy
-# R reference and TRexSPCA's own internal convention). The column scales must
+# Preprocessing note: X is CENTERED ONLY (covariance PCA, matching
+# TRexSPCA's own internal convention). The column scales must
 # NOT be normalized: the factor amplitude signal lives in the column variances,
 # and z-scoring destroys it (measured at -10 dB: T-Rex SPCA FDR degrades from
 # ~0.14 to ~0.5 — see cpp validation_trex_spca_06_handrolled_comparison).
@@ -114,8 +114,8 @@ generate_sparse_factor_model <- function(n = 50L, p = 100L, p1 = 5L, M = 3L,
 
 #' Center columns (mean subtraction only, NO scaling).
 #'
-#' Covariance-PCA footing shared by every method, matching the legacy R
-#' reference pipeline and TRexSPCA's internal convention. Column scales carry
+#' Covariance-PCA footing shared by every method, matching TRexSPCA's
+#' internal convention. Column scales carry
 #' the factor amplitude signal and must not be normalized.
 center_columns <- function(X) {
   sweep(X, 2L, colMeans(X), "-")
@@ -131,8 +131,7 @@ center_columns <- function(X) {
 #' TPR / FDR are evaluated strictly on the FIRST principal component (PC1):
 #' PCA's orthogonality constraint mixes the loading supports of PCs 2+ across
 #' the true factors, making per-component support recovery metrics ambiguous
-#' beyond the first PC. An empty true support yields TPR = 0.0 (legacy R
-#' reference convention).
+#' beyond the first PC. An empty true support yields TPR = 0.0.
 #'
 #' The cumulative adjusted EV follows Zou/Hastie/Tibshirani: a QR
 #' decomposition of Z_est removes the variance correlated components would
@@ -243,11 +242,11 @@ evaluate_spca <- function(X, V_est, Z_est, V_true) {
 #' @param progress_label    Label printed in start/done lines.
 #' @param make_data         Factory: seed -> data list (called per trial).
 #' @param tFDR              Target FDR for T-Rex SPCA.
-#' @param mode              "ActiveSet" or "Thresholded".
+#' @param spca_mode         "ACTIVE_SET" or "THRESHOLDED".
 #' @param base_seed_offset  Base seed; trial mc uses base_seed_offset + mc*1000.
-#' @param lambda_2          Ridge penalty (LARS units); < 0 = auto via CV,
+#' @param lambda2           Ridge penalty (LARS units); < 0 = auto via CV,
 #'                          0 = no ridge, > 0 = fixed.
-#' @param en_solver         "TENET" or "TENET_AUG".
+#' @param solver_type       "TENET" or "TENET_AUG".
 #' @param num_components    > 0 extracts that many PCs instead of the number
 #'                          of true factors (Fig. 3(a) decoupling).
 #' @param num_cores         Worker processes for mc_map().
@@ -255,8 +254,8 @@ evaluate_spca <- function(X, V_est, Z_est, V_true) {
 #' @return list(avg_tpr, avg_fdr, avg_pev, avg_pev_sig, avg_pev_sigmix,
 #'   sd_tpr, sd_fdr)
 run_mc_trials_trex_spca <- function(num_MC, progress_label, make_data,
-                                    tFDR, mode, base_seed_offset,
-                                    lambda_2 = -1.0, en_solver = "TENET",
+                                    tFDR, spca_mode, base_seed_offset,
+                                    lambda2 = -1.0, solver_type = "TENET",
                                     num_components = 0L, num_cores = 1L) {
   cat(sprintf("  %s — Running %d MC trials ...\n", progress_label, num_MC))
 
@@ -267,14 +266,12 @@ run_mc_trials_trex_spca <- function(num_MC, progress_label, make_data,
 
     # X + 0 forces a fresh copy: the selector maps X zero-copy via Eigen and
     # centers it internally; the local X must stay intact for evaluation.
-    sel <- TRexSPCASelector$new(
-      X + 0, M = n_comp, tFDR = tFDR,
-      control = trex_spca_control(mode = mode, gvs_type = "EN",
-                                  en_solver = en_solver,
-                                  lambda_2 = lambda_2,
-                                  lambda2_method = "CV_1SE_CCD"),
-      seed = -1L, verbose = FALSE
-    )
+    ctrl <- trex_spca_control(tFDR = tFDR, M = n_comp, spca_mode = spca_mode,
+                              gvs_type = "EN", lambda2 = lambda2,
+                              lambda2_method = "CV_1SE_CCD",
+                              solver_type = solver_type,
+                              seed = -1L, verbose = FALSE)
+    sel <- trex_spca_selector(X + 0, ctrl)
     sel$select()
 
     unlist(evaluate_spca(X, sel$V, sel$Z, dat$V))
@@ -300,7 +297,8 @@ run_mc_trials_pca <- function(num_MC, progress_label, make_data,
     X <- center_columns(dat$X)
     n_comp <- if (num_components > 0L) num_components else ncol(dat$V)
 
-    V_ord <- svd(X, nu = 0, nv = n_comp)$v
+    # Ordinary PCA of the library on the centered X, as in C++ and Python
+    V_ord <- ml_pca(center = FALSE, normalize = FALSE)$fit(X + 0, n_comp)$V
     Z_ord <- X %*% V_ord
 
     unlist(evaluate_spca(X, V_ord, Z_ord, dat$V))
@@ -327,7 +325,7 @@ run_mc_trials_oracle_pca <- function(num_MC, progress_label, make_data,
     p <- ncol(X)
     n_comp <- if (num_components > 0L) num_components else ncol(dat$V)
 
-    V_ord <- svd(X, nu = 0, nv = n_comp)$v
+    V_ord <- ml_pca(center = FALSE, normalize = FALSE)$fit(X + 0, n_comp)$V
 
     # Keep top p1 entries per loading vector, then normalize
     V_oracle <- matrix(0, nrow = p, ncol = n_comp)

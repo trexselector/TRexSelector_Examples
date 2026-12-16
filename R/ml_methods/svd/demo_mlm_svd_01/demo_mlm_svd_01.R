@@ -2,11 +2,11 @@
 # demo_mlm_svd_01.R
 # ==============================================================================
 #
-# Demonstration of SVDSolver usage (truncated rank-M SVD).
+# Demonstration of ml_svd() usage (truncated rank-M SVD).
 #
 # Mirrors cpp/ml_methods/svd/demo_mlm_svd_01/demo_mlm_svd_01.cpp.
 #
-# Three demos which illustrate the SVDSolver interface:
+# Three demos which illustrate the ml_svd() interface:
 #
 #   Demo 1 | Direct path   : n = 300, p = 80, M = 10 (n >= p) — truncated and
 #                            full-rank reconstruction.
@@ -56,7 +56,7 @@ print_eckart_young_check <- function(X, M, rel_error) {
 # ==============================================================================
 
 demo_svd_direct <- function() {
-  print_section_header("SVDSolver - Direct Path (n >= p)")
+  print_section_header("SVD - Direct Path (n >= p)")
 
   # Step 1. Generate random data
   n <- 300L
@@ -69,7 +69,7 @@ demo_svd_direct <- function() {
   X <- matrix(rnorm(n * p), nrow = n, ncol = p)
 
   # Step 2. Compute SVD (for tall matrices the solver decomposes X directly)
-  solver <- MLSVD$new()
+  solver <- ml_svd()
   res <- solver$compute(X, M)
 
   # Step 3. Print dimensions
@@ -92,17 +92,17 @@ demo_svd_direct <- function() {
     cat(sprintf("  s%d = %.4f\n", k, res$S[k]))
   }
 
-  # Didactic checks: singular values are sorted decreasingly, and at full rank
-  # (M = p) the truncated SVD reproduces X exactly up to floating-point error.
+  # Check of the port (not in the C++ demo): singular values are sorted
+  # decreasingly, and at full rank (M = p) the truncated SVD reproduces X
+  # exactly up to floating-point error.
   stopifnot(all(diff(res$S) <= 1e-12))
 
   res_full       <- solver$compute(X, p)
   X_full         <- res_full$U %*% diag(res_full$S) %*% t(res_full$V)
   rel_error_full <- norm(X_full - X, "F") / norm(X, "F")
-  cat(sprintf("\nFull-rank (M = p) relative reconstruction error : %.4e\n",
-              rel_error_full))
+  cat(sprintf("\nFull-rank (M = %d) reconstruction error: %.4e\n", p, rel_error_full))
   stopifnot(rel_error_full < 1e-10)
-  cat("✓ Full-rank reconstruction is exact\n")
+  cat("Full-rank reconstruction check passed\n")
 
   cat("\n\n")
   invisible(NULL)
@@ -114,7 +114,7 @@ demo_svd_direct <- function() {
 # ==============================================================================
 
 demo_svd_gram <- function() {
-  print_section_header("SVDSolver - Gram Path (p > 2*n)")
+  print_section_header("SVD - Gram Path (p > 2*n)")
 
   # Step 1. Generate wide matrix
   n <- 100L
@@ -128,7 +128,7 @@ demo_svd_gram <- function() {
 
   # Step 2. Compute SVD. For wide matrices the solver works on the n x n Gram
   #         matrix X X^T instead of X itself, which is much cheaper when p >> n.
-  solver <- MLSVD$new()
+  solver <- ml_svd()
   res <- solver$compute(X, M)
 
   # Step 3. Print dimensions
@@ -153,7 +153,7 @@ demo_svd_gram <- function() {
 # ==============================================================================
 
 demo_svd_orthogonality <- function() {
-  print_section_header("SVDSolver - Orthogonality Check")
+  print_section_header("SVD - Orthogonality Check")
 
   n <- 200L
   p <- 150L
@@ -164,7 +164,7 @@ demo_svd_orthogonality <- function() {
   set.seed(99)
   X <- matrix(rnorm(n * p), nrow = n, ncol = p)
 
-  solver <- MLSVD$new()
+  solver <- ml_svd()
   res <- solver$compute(X, M)
 
   # The singular vector blocks must be orthonormal: U^T U = I and V^T V = I.

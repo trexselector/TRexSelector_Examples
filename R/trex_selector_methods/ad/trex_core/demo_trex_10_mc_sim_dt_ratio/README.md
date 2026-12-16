@@ -42,7 +42,7 @@ FDR of $0.1$.
 tFDR                 = 0.1
 K                    = 20         # random experiments
 max_dummy_multiplier = 10         # cap on L
-dummy_distribution   = Normal
+dummy_distribution   = "NORMAL"
 lloop_strategy       = STANDARD   # fresh dummies in every L-loop iteration
 use_max_T_stop       = TRUE
 stagnation stop      = AUTO       # off for TLARS, on for TOMP and TAFS
