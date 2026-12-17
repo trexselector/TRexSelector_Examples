@@ -27,7 +27,7 @@ in short, and the one for sparse PCA (SPCA) is T-Rex SPCA. Every suite ends with
 
 | Category | Folder | Purpose |
 | --- | --- | --- |
-| **Classical T-Rex** | [ad/trex_core/](ad/trex_core/README.md) | Baseline FDR-controlled variable selection in low- and high-dimensional Gaussian linear models (demos 01–15) |
+| **Classical T-Rex** | [ad/trex_core/](ad/trex_core/README.md) | Baseline variable selection that aims to control the FDR in low- and high-dimensional Gaussian linear models (demos 01–15) |
 | **Dependency-Aware T-Rex (DA-TRex)** | [ad/trex_da/](ad/trex_da/README.md) | Variable selection under correlated designs, namely first-order autoregressive (AR(1)) Toeplitz, equicorrelated, banded nearest-neighbor and hierarchical block-covariance designs (demos 01–09) |
 | **Grouped Variable Selection (T-Rex+GVS)** | [ad/trex_gvs/](ad/trex_gvs/README.md) | Group-structured selection with the terminating elastic net (TENET), its augmented-lasso form TENET_AUG and the informed elastic net solver TIENET_AUG, with groups from hierarchical agglomerative clustering (HAC), across equicorrelated, scattered and block-covariance patterns (demos 01–09) |
 | **Screening (Screen-TRex)** | [ad/trex_screening/](ad/trex_screening/README.md) | Ultra-high-dimensional pre-screening ahead of T-Rex selection, with in-memory, memory-mapped and biobank-scale variants (demos 01–08) |

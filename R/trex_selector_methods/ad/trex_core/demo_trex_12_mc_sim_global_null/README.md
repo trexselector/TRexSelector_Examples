@@ -2,17 +2,18 @@
 
 ## Purpose
 
-The Terminating-Random Experiments (T-Rex) selector controls the false discovery rate (FDR) at a target FDR (tFDR)
-that the user chooses. This demo runs it on data without any signal. The response is pure noise, drawn independently
-of the predictors, so no variable is active and every selected variable is a false discovery. The false discovery
-proportion (FDP) of a trial is then 1 when the selector selects anything and 0 when it selects nothing. The FDR, the
-mean FDP over the trials, therefore equals the share of trials with a non-empty selection, which is the family-wise
-error rate (FWER). Under the global null, FDR control at $\mathrm{tFDR}$ means an FWER of at most $\mathrm{tFDR}$.
+The Terminating-Random Experiments (T-Rex) selector aims to control the false discovery rate (FDR) at a target FDR
+(tFDR) that the user chooses. This demo runs it on data without any signal. The response is pure noise, drawn
+independently of the predictors, so no variable is active and every selected variable is a false discovery. The false
+discovery proportion (FDP) of a trial is then 1 when the selector selects anything and 0 when it selects nothing. The
+FDR, the mean FDP over the trials, therefore equals the share of trials with a non-empty selection, which is the
+family-wise error rate (FWER). Under the global null, FDR control at $\mathrm{tFDR}$ means an FWER of at most
+$\mathrm{tFDR}$.
 
 The demo sweeps $\mathrm{tFDR}$ over the grid of [demo 09](../demo_trex_09_mc_sim_target_fdr/README.md) for the base
 solvers terminating least-angle regression (TLARS), terminating orthogonal matching pursuit (TOMP) and terminating
 adaptive forward stepwise (TAFS). It records two numbers per cell, the FDR (equal to the FWER) and the mean number
-of selected variables (NSEL). A selector that controls the FDR keeps the FDR curve on or below the diagonal
+of selected variables (NSEL). If the selector holds the target, the FDR curve stays on or below the diagonal
 $\mathrm{FDR} = \mathrm{tFDR}$, and NSEL shows how many variables a false alarm brings along.
 
 The demo mirrors the

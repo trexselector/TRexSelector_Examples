@@ -10,8 +10,9 @@ groups from the data-generating process (DGP). The headline sweep moves the with
 the HAC discoverability boundary set by `corr_max = 0.5`. Below it the clustered methods see near-singletons and the
 oracle prior is the only source of group structure, while above it HAC rediscovers the blocks and the prior becomes
 redundant. Selection and evaluation are per variable (see
-[What is actually measured](../../../../../cpp/trex_selector_methods/ad/trex_gvs/README.md#what-is-actually-measured-in-these-demos)
-in the C++ suite README).
+[What is actually
+measured](../../../../../cpp/trex_selector_methods/ad/trex_gvs/README.md#what-is-actually-measured-in-these-demos) in
+the C++ suite README).
 
 R port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/README.md)
@@ -199,11 +200,12 @@ and targets. The saved tables additionally report block-level and grouping diagn
   oracle runs).
 - **`T_stop`**, **`M_found`** — selector diagnostics.
 
-> The block-level numbers are **descriptive diagnostics only**. T-Rex+GVS as implemented controls the FDR of the
-> selected variables and is not designed to control a block-level FDR, so no target and no guarantee attach to
+> The block-level numbers are **descriptive diagnostics only**. T-Rex+GVS as implemented aims to control the FDR of the
+> selected variables and is not designed to control a block-level FDR, so no target attaches to
 > `block_FDR`, and a value above $\mathrm{tFDR}$ does not indicate a loss of FDR control. A block-level error rate
 > is a different quantity with its own definition of a false discovery (cf.
-> [the group-FDR discussion](../../../../../cpp/trex_selector_methods/ad/trex_gvs/README.md#what-is-actually-measured-in-these-demos)).
+> [the group-FDR
+> discussion](../../../../../cpp/trex_selector_methods/ad/trex_gvs/README.md#what-is-actually-measured-in-these-demos)).
 
 The grouping diagnostics come straight from the fitted selector. Its `num_groups` field gives `M_found`, and its
 `assigned_groups` field holds the per-variable cluster labels, from which `purity` is computed for HAC and oracle runs
@@ -260,8 +262,8 @@ suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_util
 ## Simulation Results
 
 The numbers and figures below are this R run's own results (200 MC trials per cell). They agree with the
-[C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/README.md#simulation-results)
-up to MC noise (see [Purpose](#purpose)).
+[C++
+reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/README.md#simulation-results) up to MC noise (see [Purpose](#purpose)).
 
 ### WHOLE truth — value of the prior vs. $\rho$ (headline)
 
@@ -300,7 +302,7 @@ up to MC noise (see [Purpose](#purpose)).
   for IEN ($\rho = 0.35$, $\mathrm{SNR} = 5$), while the coordinate FDR stays at most $0.070$. A plausible reading is
   that a false selection usually lands alone in a null block, while the true selections share the 10 active blocks, so
   null blocks weigh more in the block count. T-Rex+GVS is not designed to control the block-level FDR, so no
-  guarantee attaches to this number.
+  target attaches to this number.
 
 TPR (top) and FDR (bottom) vs. $\rho$, one panel per SNR $\in \lbrace0.5, 2, 5\rbrace$, one line per method.
 The dotted black line marks the $\mathrm{tFDR} = 0.1$ target.
@@ -334,7 +336,7 @@ The dotted black line marks the $\mathrm{tFDR} = 0.1$ target.
   in every cell.
 - The block-level diagnostics in the saved tables stay small (`block_FDR` at most $0.14$ at $\rho = 0.9$ for EN
   and at most $0.056$ for IEN), so the method still finds the right *blocks* while the coordinate-level FDR fails.
-  T-Rex+GVS is not designed to control a block-level FDR, so this value is descriptive and carries no guarantee.
+  T-Rex+GVS is not designed to control a block-level FDR, so this value is descriptive only.
 
 TPR (top) and FDR (bottom) vs. SNR, one panel per $\rho \in \lbrace0.35, 0.9\rbrace$. Note the different FDR
 axis scales.

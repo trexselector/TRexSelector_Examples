@@ -212,9 +212,9 @@ Demos 01–08 ship with committed results, and a consistent pattern emerges.
   data. In Demo 01 at $\mathrm{SNR}=2.0$, for example, DA-TRex achieves $\mathrm{FDR}\approx0.04$ against
   $\mathrm{FDR}\approx0.29$ for base T-Rex in the same TPR range.
 - The correction costs some TPR, most around $\mathrm{SNR} = 1$ and under `Random` support.
-- With exchangeable tie-breaking (see *DA-TRex specific concepts* above), Demo 01's DA rows are FDR-controlled for
-  **all four solvers across the full $\rho$ grid and both support placements**. This includes the greedy-solver cells
-  at $\rho=0.9$ with power, where the greedy DA solvers also retain *more* power than DA-TLARS.
+- With exchangeable tie-breaking (see *DA-TRex specific concepts* above), Demo 01's DA rows keep the FDR at or below the
+  target for **all four solvers across the full $\rho$ grid and both support placements**. This includes the
+  greedy-solver cells at $\rho=0.9$ with power, where the greedy DA solvers also retain *more* power than DA-TLARS.
 - Heavy-tailed predictors cost power more than FDR control (Demo 04 against the Gaussian Demo 03 at the same $\rho$).
 - Heavy-tailed noise raises the FDR in Demo 05 (mean over the DA cells $0.118$ against $0.074$ with Gaussian noise)
   without costing power, while in Demo 04 the two noise models give the same averages ($0.094$ / $0.096$).

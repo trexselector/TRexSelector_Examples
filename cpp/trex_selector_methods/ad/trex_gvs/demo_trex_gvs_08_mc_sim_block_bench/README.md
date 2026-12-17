@@ -134,8 +134,8 @@ controls and targets. The saved tables additionally report block-level and group
   oracle runs).
 - **`T_stop`**, **`M_found`** — selector diagnostics.
 
-> The block-level numbers are **descriptive diagnostics only**. T-Rex+GVS as implemented controls the FDR of the
-> selected variables and is not designed to control a block-level FDR, so no target and no guarantee attach to
+> The block-level numbers are **descriptive diagnostics only**. T-Rex+GVS as implemented aims to control the FDR of the
+> selected variables and is not designed to control a block-level FDR, so no target attaches to
 > `block_FDR`, and a value above $\mathrm{tFDR}$ does not indicate a loss of FDR control. A block-level error rate
 > is a different quantity with its own definition of a false discovery (cf.
 > [the group-FDR discussion](../README.md#what-is-actually-measured-in-these-demos)).
@@ -225,7 +225,7 @@ The dashed red line marks the $\mathrm{tFDR} = 0.1$ target.
    combined MC standard errors ($|z| = 1.3\text{–}1.6$).
 - The block-level diagnostics in the saved tables stay small ($\mathrm{block\_FDR} \approx 0.12$ at
    $\rho = 0.9$ for EN), so the method still finds the right *blocks* while the coordinate-level FDR fails.
-   T-Rex+GVS is not designed to control a block-level FDR, so this value is descriptive and carries no guarantee.
+   T-Rex+GVS is not designed to control a block-level FDR, so this value is descriptive only.
 
 TPR (top) and FDR (bottom) vs. SNR, one panel per $\rho \in \lbrace0.35, 0.9\rbrace$. Note the different FDR
 axis scales.

@@ -2,8 +2,8 @@
 
 ## Purpose
 
-The Terminating-Random Experiments (T-Rex) selector controls the false discovery rate (FDR), the expected share of
-false selections among all selections. [Demo 02](../demo_trex_02_mc_sim_fixed_support/README.md) draws a new design
+The Terminating-Random Experiments (T-Rex) selector aims to control the false discovery rate (FDR), the expected share
+of false selections among all selections. [Demo 02](../demo_trex_02_mc_sim_fixed_support/README.md) draws a new design
 matrix $\boldsymbol{X}$ in every Monte Carlo (MC) trial, so its FDR and true positive rate (TPR) average over designs
 and noise. This demo draws $\boldsymbol{X}$ once and keeps it, and only the noise and the dummies of the selector
 change from trial to trial. The FDR and TPR are then those of one design, and the comparison with demo 02 at the same

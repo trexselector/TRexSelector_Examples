@@ -154,7 +154,7 @@ the tables. At $T = 20$, for example, the paths of all solvers hold 28.8 to 29.5
 are null against the expected 19.3. This is the idea behind the T-Rex selector. The included dummies count the null
 variables that entered, so they estimate the false discoveries of a path. The TPR reaches at least 99.6% by $T = 5$ for
 every solver except T-ENET, which needs $T = 20$ for 99.6%. A single terminated path therefore trades FDR against TPR
-through $T$, and the T-Rex selector controls the FDR by averaging many such paths with a calibrated $T$ and $L$.
+through $T$, and the T-Rex selector aims to control the FDR by averaging many such paths with a calibrated $T$ and $L$.
 
 ### Paths that end early
 

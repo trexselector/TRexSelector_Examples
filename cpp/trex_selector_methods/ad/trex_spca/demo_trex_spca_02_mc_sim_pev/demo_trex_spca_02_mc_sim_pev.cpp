@@ -20,7 +20,7 @@
  *  ratio is deliberately uncapped: a method that spends loadings on null
  *  variables (ordinary PCA above all) accumulates variance the denominator
  *  does not contain and climbs past 100 %, which the paper reads as inferior
- *  performance. The FDR-controlled T-Rex variants stay below 100 %, with
+ *  performance. The T-Rex variants that aim to control the FDR stay below 100 %, with
  *  plateaus of about 80-83 % (ACTIVE_SET) and 86-96 % (THRESHOLDED).
  *
  *  NOTE the denominator is not each method's OWN Signal + Mixed EV. That

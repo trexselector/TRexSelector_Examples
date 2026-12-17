@@ -6,8 +6,8 @@ This folder holds the R example programs for the sparse principal component anal
 Terminating-Random Experiments (T-Rex) selector, **T-Rex SPCA** in short. It is built on the T-Rex selector for
 grouped variable selection (GVS), **T-Rex+GVS** (see [../trex_gvs/](../trex_gvs/README.md)). Instead of selecting
 sparse *variables* in a regression model, T-Rex SPCA selects sparse *loadings* for each principal component (PC). It
-applies the T-Rex+GVS elastic-net machinery per component to control the false discovery rate (FDR) of the estimated
-loading support.
+applies the T-Rex+GVS elastic-net machinery per component and aims to control the false discovery rate (FDR) of the
+estimated loading support.
 
 Demos 01 and 02 compare T-Rex SPCA against two principal component analysis (PCA) baselines on a synthetic
 sparse-factor-model dataset, and demo 03 measures the thread speed-up. They are the R counterparts of the

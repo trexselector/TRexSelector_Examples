@@ -16,9 +16,9 @@ from the very same explained variance.
 The Definition-1 denominator is the **Signal + Mixed explained variance (EV) of the data** — the variance carried by
 the true active variables, fixed per dataset and shared by all methods. This convention reproduces the published
 panels' qualitative behaviour (curves *rising* with the signal-to-noise ratio (SNR) from ≈40 %, ordinary PCA
-overshooting far past 100 %, the FDR-controlled methods staying below 100 %). Normalizing each method by its **own**
-Signal + Mixed EV ("Definition 1 as printed") instead is structurally ≥ 100 % for null-capturing methods and inverts
-the SNR trend, so the published curves are unreachable under it.
+overshooting far past 100 %, the methods that aim to control the FDR staying below 100 %). Normalizing each method by
+its **own** Signal + Mixed EV ("Definition 1 as printed") instead is structurally ≥ 100 % for null-capturing methods and
+inverts the SNR trend, so the published curves are unreachable under it.
 Digit-level coincidence with the paper's Fig. 3 remains impossible either way, because the paper's exact
 normalization cannot be reconstructed from its text (see [the dedicated section below](#relation-to-the-papers-fig-3)).
 
@@ -259,8 +259,8 @@ What the grid shows:
    Loosening the target is a poor trade under factor-model scoring, because from $0.10$ to $0.50$ it
    buys about six PEV points (panel (d), `ACTIVE_SET`) while the realized factor-model FDR climbs roughly
    linearly to $\approx 0.62\text{–}0.68$.
-The general lesson is the conditional nature of the guarantee.
-**T-Rex SPCA controls the FDR of the regression it is handed, and that transfers to the factor model
+The general lesson is that the FDR control the selector aims at is conditional.
+**T-Rex SPCA aims to control the FDR of the regression it is handed, and that transfers to the factor model
 only insofar as the plug-in PC is a faithful proxy for the factor** (see also demo 01's union-FDR
 section for the same condition read across components).
 

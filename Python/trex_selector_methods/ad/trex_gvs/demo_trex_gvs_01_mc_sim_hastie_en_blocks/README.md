@@ -8,7 +8,8 @@ equicorrelation on the classical three-group design of Zou & Hastie (2005) [[3]]
 
 All variables within an active group are themselves active. The task is to recover all of them, on an
 individual-variable basis rather than with a group-level selection method (see
-[What is actually measured](../README.md#what-is-actually-measured-in-these-demos)). For details on GVS and false discovery rate (FDR) control see [[4]](#references).
+[What is actually measured](../README.md#what-is-actually-measured-in-these-demos)). For details on GVS and false
+discovery rate (FDR) control see [[4]](#references).
 
 This is the Python port of the C++ demo
 [demo_trex_gvs_01_mc_sim_hastie_en_blocks](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_blocks/),
@@ -116,7 +117,7 @@ column as its own singleton group:
 - **group FDR** — share of the groups touched by the selection that hold no active variable,
 - **groups** — number of clusters with at least two members that the selector formed.
 
-> **T-Rex+GVS controls the FDR of the selected variables, not a group FDR.** As implemented, the selector is
+> **T-Rex+GVS aims to control the FDR of the selected variables, not a group FDR.** As implemented, the selector is
 > designed to keep the variable-level FDR at or below $\mathrm{tFDR} = 0.1$, and every FDR of Parts 1–4 is this
 > variable-level rate. It is not designed to control a group-level FDR, so the group rates of Part 4 are
 > descriptive and carry no target. Each of the 350 background columns is a group of its own, so a few falsely
@@ -162,8 +163,8 @@ selects the methods. The environment variable `TREX_GVS_PARTS` selects the parts
 ## Simulation Results
 
 The numbers and figures below are this Python run's own results (200 MC trials per grid point). They agree with the
-[C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md#simulation-results)
-up to MC noise — the two ports draw from independent random number generator (RNG) streams (NumPy here, the
+[C++
+reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md#simulation-results) up to MC noise — the two ports draw from independent random number generator (RNG) streams (NumPy here, the
 C++ engine there).
 
 ### Part 1 — 2-D SNR $\times$ $\rho$ sweep

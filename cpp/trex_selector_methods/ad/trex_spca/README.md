@@ -8,9 +8,9 @@ selector for grouped variable selection (GVS), **T-Rex+GVS** in short (see [../t
 [[2]](#references)).
 
 Instead of selecting sparse *variables* in a regression model, T-Rex SPCA selects sparse *loadings* for each
-principal component. The T-Rex+GVS selector is applied per component to control the false discovery rate (FDR) of
-the estimated loading support. The result is a principal component analysis (PCA) whose components are supported on
-a small, FDR-controlled set of variables rather than on all $p$ of them.
+principal component. The T-Rex+GVS selector is applied per component and aims to control the false discovery rate (FDR)
+of the estimated loading support. The result is a principal component analysis (PCA) whose components are supported on
+a small set of variables, chosen by a selector that aims to control the FDR, rather than on all $p$ of them.
 
 The demos in this folder are designed to help users understand:
 
@@ -151,10 +151,10 @@ where a non-sparse method's apparent advantage actually comes from.
 
 ## T-Rex SPCA specific concepts
 
-- **Plug-in supervision (and the scope of the FDR guarantee)** — each component's selector regresses on
+- **Plug-in supervision (and the scope of the FDR control)** — each component's selector regresses on
    the *plug-in* ordinary PC $\boldsymbol z_m = \boldsymbol X \boldsymbol v_m$, a one-shot construction
-   rather than the iterative refinement most sparse-PCA methods use. The FDR guarantee is therefore
-   **conditional on the plug-in PC being a faithful proxy for its factor**, because the selector's guarantee
+   rather than the iterative refinement most sparse-PCA methods use. The FDR control the selector aims at is therefore
+   **conditional on the plug-in PC being a faithful proxy for its factor**, because the selector's aim
    refers to the regression it is handed, and that transfers to the factor model only where the proxy is
    good. Demo 01 (union-FDR section) and demo 02 (FDR-heatmap section) measure where the condition holds
    and where it fails.

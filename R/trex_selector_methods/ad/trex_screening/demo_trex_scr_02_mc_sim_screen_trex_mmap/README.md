@@ -12,7 +12,8 @@ The point of this demo is therefore *equivalence at a lower memory footprint*, n
 because memory mapping is what makes very large $p$ feasible on machines that cannot hold the dummy matrices in RAM.
 Screening returns a *candidate set*, and the false discovery rate (FDR) and the true positive rate (TPR) are evaluated
 on the individual selected variables (see
-[What is actually measured](../../../../../cpp/trex_selector_methods/ad/trex_screening/README.md#what-is-actually-measured-in-these-demos)
+[What is actually
+measured](../../../../../cpp/trex_selector_methods/ad/trex_screening/README.md#what-is-actually-measured-in-these-demos)
 in the C++ suite README).
 
 This is the R port of the C++ demo
@@ -169,8 +170,8 @@ to use another R installation).
 
 The numbers and figure below are this R run's own results (200 MC trials per grid point). R draws its own random
 numbers, so they agree with the
-[C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_02_mc_sim_screen_trex_mmap/README.md#simulation-results)
-up to MC noise, not exactly. The screening tables store only the 200-trial means, without standard
+[C++
+reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_02_mc_sim_screen_trex_mmap/README.md#simulation-results) up to MC noise, not exactly. The screening tables store only the 200-trial means, without standard
 deviations, so agreement is judged by size. The mean absolute difference from the C++ run is $0.022$ in the FDR,
 $0.010$ in the TPR and $0.014$ in the estimated FDR, against $0.017$, $0.017$ and $0.024$ between the Python and C++
 runs. Both rules screen the same 200 datasets per SNR point, so a deviation at one point repeats in both series and
@@ -187,7 +188,7 @@ stems from one dataset realization.
   the Bootstrap-CI rule shows the widest of them (TPR $0.880$ here against $0.850$ in Demo 01 at $\mathrm{SNR} = 5$,
   and $0.772$ against $0.798$ at $\mathrm{SNR} = 2$). A plausible reading is that its threshold is itself a bootstrap
   estimate and adds a second layer of sampling variability.
-- **The baseline conclusions carry over unchanged.** Screening is not FDR-controlling at low SNR. At
+- **The baseline conclusions carry over unchanged.** Screening does not keep the FDR at the target at low SNR. At
   $\mathrm{SNR} \le 0.2$ the realized FDR runs between $0.25$ and $0.46$ with a TPR below $0.12$. Both rules become
   reliable from $\mathrm{SNR} = 0.5$, where the Ordinary rule's FDR falls to $0.110$ and settles at
   $0.061\text{–}0.068$ for $\mathrm{SNR} \ge 1$, while its TPR climbs from $0.451$ to $1.000$.

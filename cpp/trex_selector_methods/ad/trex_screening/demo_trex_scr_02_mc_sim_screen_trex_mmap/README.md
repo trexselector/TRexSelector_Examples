@@ -115,7 +115,7 @@ produced by `./generate_plots.sh`.
    nondeterministic selector seeds (the library resolves `seed = -1` via `std::random_device`), so the two runs
    draw different random experiments. The tables carry no standard deviations, so the gaps cannot be tested
    against MC noise, but at their size they give no sign of a discrepancy in the memory-mapped path.
-- **The baseline conclusions carry over unchanged.** Screening is not FDR-controlling at low SNR — at
+- **The baseline conclusions carry over unchanged.** Screening does not keep the FDR at the target at low SNR — at
    $\mathrm{SNR} \le 0.2$ the realized FDR runs between $0.16$ and $0.44$ with TPR $\le 0.124$ — and both
    rules become reliable from $\mathrm{SNR} \ge 0.5$, where the Ordinary rule's FDR falls to $0.118$ and
    settles around $0.05\text{–}0.07$ while its TPR climbs $0.448 \to 1.000$.

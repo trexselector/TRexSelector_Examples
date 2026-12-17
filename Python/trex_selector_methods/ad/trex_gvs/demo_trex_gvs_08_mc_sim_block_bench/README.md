@@ -150,8 +150,8 @@ controls and targets. The saved tables additionally report block-level and group
   oracle runs).
 - **`T_stop`**, **`M_found`** — selector diagnostics.
 
-> The block-level numbers are **descriptive diagnostics only**. T-Rex+GVS as implemented controls the FDR of the
-> selected variables and is not designed to control a block-level FDR, so no target and no guarantee attach to
+> The block-level numbers are **descriptive diagnostics only**. T-Rex+GVS as implemented aims to control the FDR of the
+> selected variables and is not designed to control a block-level FDR, so no target attaches to
 > `block_FDR`, and a value above $\mathrm{tFDR}$ does not indicate a loss of FDR control. A block-level error rate
 > is a different quantity with its own definition of a false discovery (cf.
 > [the group-FDR discussion](../README.md#what-is-actually-measured-in-these-demos)).
@@ -198,8 +198,8 @@ reduce `num_MC` and the grids at the top of the script.
 ## Simulation Results
 
 The numbers and figures below are this Python run's own results (200 MC trials per cell). They agree with the
-[C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/README.md#simulation-results)
-up to MC noise — the two ports draw from independent random number generator (RNG) streams.
+[C++
+reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/README.md#simulation-results) up to MC noise — the two ports draw from independent random number generator (RNG) streams.
 
 ### WHOLE truth — value of the prior vs. $\rho$ (headline)
 
@@ -257,7 +257,7 @@ The dashed red line marks the $\mathrm{tFDR} = 0.1$ target.
 - The block-level diagnostics in the saved tables stay small ($\mathrm{block\_FDR} \le 0.13$ at
    $\rho = 0.9$ for EN, $\le 0.05$ for IEN), so the method still finds the right *blocks* while the
    coordinate-level FDR fails. T-Rex+GVS is not designed to control a block-level FDR, so this value is
-   descriptive and carries no guarantee.
+   descriptive only.
 
 TPR (top) and FDR (bottom) vs. SNR, one panel per $\rho \in \lbrace0.35, 0.9\rbrace$. Note the different FDR
 axis scales.

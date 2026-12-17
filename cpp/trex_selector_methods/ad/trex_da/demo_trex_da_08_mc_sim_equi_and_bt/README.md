@@ -159,7 +159,7 @@ The single figure goes to `simulation_results/plots/`:
   $\rho = 0.025$, climbing monotonically to $0.92\text{–}0.97$ at $\rho = 0.9$ in every column — at
   SNR $5$, $\rho = 0.4$ it finds essentially all actives (TPR $0.99$) buried in garbage
   (FDR $0.82$).
-- **High-SNR nuance on the greedy base side**: at SNR $= 5$, base TOMP is FDR-controlled at
+- **High-SNR nuance on the greedy base side**: at SNR $= 5$, base TOMP keeps the FDR at or below the target at
   *every* $\rho$ (FDR $\le 0.09$) with full power through $\rho = 0.2$ (TPR $\ge 0.996$, and $0.65$ at
   $\rho = 0.4$), and base TAFS is at/near the limit from $\rho = 0.1$ to $0.4$ (FDR $0.17\text{–}0.22$). At lower
   SNR both violate early. At SNR $0.5$ base TAFS exceeds the target from $\rho = 0.05$ on and base TOMP from

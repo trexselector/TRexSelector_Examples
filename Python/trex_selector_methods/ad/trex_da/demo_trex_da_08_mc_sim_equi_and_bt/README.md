@@ -186,7 +186,7 @@ The single figure goes to `simulation_results/plots/`:
   $\rho = 0.025$, climbing monotonically to $0.92\text{–}0.98$ at $\rho = 0.9$ in every column — at
   SNR $5$, $\rho = 0.4$ it finds essentially all actives (TPR $0.99$) buried in garbage
   (FDR $0.81$).
-- **High-SNR nuance on the greedy base side**: at SNR $= 5$, base TOMP is FDR-controlled at
+- **High-SNR nuance on the greedy base side**: at SNR $= 5$, base TOMP keeps the FDR at or below the target at
   *every* $\rho$ (FDR $\leq 0.09$) with full power through $\rho = 0.2$ (TPR $\geq 0.994$, and $0.62$ at
   $\rho = 0.4$), and base TAFS is at/near the limit up to $\rho \approx 0.4$
   (FDR $0.14\text{–}0.21$). At lower SNR both violate early. At SNR $0.5$ base TAFS exceeds the target from
@@ -203,10 +203,10 @@ The single figure goes to `simulation_results/plots/`:
   the rate falls with the SNR to $0.18$, $0.145$ and $0.05$ at SNR $1$, $2$ and $5$. In all these cells the
   per-run false discovery proportion (FDP) is either $0$ or $1$, so `sd_FDR` matches
   $\sqrt{\mathrm{FDR}\,(1 - \mathrm{FDR})}$. The C++ README explains this
-  [false-alarm plateau of DA-TOMP](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md#the-false-alarm-plateau-of-da-tomp)
-  (a lone winner passes the EQUI correction, and exchangeable tie-breaking holds its rate near the target), and its
-  [check with 1,000 runs per cell](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md#check-with-1000-runs-per-cell)
-  puts the plateau at about $0.21$. The $0.27$ here lies about two standard errors ($0.03$ at 200 runs) above that
+  [false-alarm plateau of
+  DA-TOMP](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md#the-false-alarm-plateau-of-da-tomp) (a lone winner passes the EQUI correction, and exchangeable tie-breaking holds its rate near the target), and its
+  [check with 1,000 runs per
+  cell](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md#check-with-1000-runs-per-cell) puts the plateau at about $0.21$. The $0.27$ here lies about two standard errors ($0.03$ at 200 runs) above that
   level, so it is most likely a high MC draw.
 
 Against the previous run on library commit `44cf1ab`, TAFS and TOMP lose FDR where they still select, while no TPR

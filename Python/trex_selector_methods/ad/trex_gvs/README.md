@@ -81,9 +81,9 @@ grid point). Demo 01 adds `lambda2_method` and `hc_linkage` robustness checks an
 Demo 01 Part 4 (group hit, group full, group FDR, groups formed under three clustering cuts) and Demo 08 (block hit
 rate, block FDR, full-block rate, block purity) additionally report group-level rates.
 
-> **T-Rex+GVS as implemented is not designed to control a group-level FDR.** It controls the FDR of the selected
-> variables, and $\mathrm{tFDR}$ bounds that rate only. The group- and block-level rates are descriptive, carry no
-> target and no guarantee, and a value above $\mathrm{tFDR}$ does not indicate a loss of FDR control. With many
+> **T-Rex+GVS as implemented is not designed to control a group-level FDR.** It aims to control the FDR of the selected
+> variables, and $\mathrm{tFDR}$ is the target for that rate only. The group- and block-level rates are descriptive,
+> carry no target, and a value above $\mathrm{tFDR}$ does not indicate a loss of FDR control. With many
 > singleton background groups next to a few active groups, the group FDR can be large (Demo 01 Part 4) while the
 > variable-level FDR stays below the target.
 

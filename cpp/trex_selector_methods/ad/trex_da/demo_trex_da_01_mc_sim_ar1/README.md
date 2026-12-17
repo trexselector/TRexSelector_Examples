@@ -13,9 +13,9 @@ The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for 
 the [suite README](../README.md#da-trex-specific-concepts) explains.
 TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
-With this tie-breaking, **all four DA solvers are FDR-controlled across the entire $\rho$ grid and both support
-placements**. This includes the greedy-solver cells at $\rho = 0.9$ with power (gap=100: TAFS $0.15$, TOMP $0.12$),
-where TAFS/TOMP also retain more power than DA-TLARS.
+With this tie-breaking, **all four DA solvers keep the FDR at or below the target across the entire $\rho$ grid and both
+support placements**. This includes the greedy-solver cells at $\rho = 0.9$ with power (gap=100: TAFS $0.15$, TOMP
+$0.12$), where TAFS/TOMP also retain more power than DA-TLARS.
 
 ---
 

@@ -134,12 +134,12 @@ temporarily reduce `_NUM_MC` and `SNR_GRID` at the top of the script.
 
 The numbers and figure below are this Python run's own results (200 MC trials per grid point).
 They are compared with the
-[C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_01_mc_sim_screen_trex/README.md#simulation-results)
-by size, not digit for digit, because the two ports draw from independent RNG streams (NumPy here, the C++
+[C++
+reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_01_mc_sim_screen_trex/README.md#simulation-results) by size, not digit for digit, because the two ports draw from independent RNG streams (NumPy here, the C++
 engine there). The tables store only the 200-trial means without standard deviations. The mean absolute
 difference from the C++ run is $0.022$ in the FDR, $0.015$ in the TPR and $0.012$ in the estimated FDR.
 
-- **Screening is not FDR-controlling at low SNR.** At $\mathrm{SNR} \le 0.2$ the realized FDR runs between
+- **Screening does not keep the FDR at the target at low SNR.** At $\mathrm{SNR} \le 0.2$ the realized FDR runs between
    $0.17$ and $0.45$ for both rules, while the TPR stays at or below $0.12$. Screening has no target level that
    would hold the FDR down when almost no signal can be recovered.
 - **Both rules become reliable once signal is present.** From $\mathrm{SNR} \ge 0.5$ the Ordinary rule's

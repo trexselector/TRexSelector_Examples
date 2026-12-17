@@ -221,9 +221,9 @@ $\rho \in \lbrace0.1, \ldots, 0.9\rbrace$:
   plausible reading the data do not test directly).
   TOMP recovers fastest as SNR grows (at most $0.20$ from $\mathrm{SNR}=2$ on and $0.11$ at $\mathrm{SNR}=5$,
   $\rho=0.9$) while TLARS stays at $0.38\text{–}0.46$ there. TLARS_STAG violates in the same $14$ cells as TLARS.
-- Read this against **Demo 01** (same AR(1) data, correctly-specified `AR1` correction, FDR-controlled over the
-  full $\rho$ grid). The gap between the two quantifies the price of the wrong dependency model — negligible at
-  moderate correlation, large in the strong-correlation regime.
+- Read this against **Demo 01** (same AR(1) data, correctly-specified `AR1` correction, with the FDR at or below the
+  target over the full $\rho$ grid). The gap between the two quantifies the price of the wrong dependency model —
+  negligible at moderate correlation, large in the strong-correlation regime.
 
 ![SNR x rho on AR(1) data, CappedSpread support](simulation_results/plots/da_trex_mc_da_nn_ar_snr_rho_capped.png)
 

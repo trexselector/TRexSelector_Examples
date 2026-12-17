@@ -131,8 +131,8 @@ With $s = 10$ true variables that are nearly always found, a path holds about $1
 the tables. At $T = 20$, for example, the OMP paths hold 29.3 variables, 19.3 of them null against the expected 19.3.
 This is the idea behind the T-Rex selector. The included dummies count the null variables that entered, so they
 estimate the false discoveries of a path. The TPR reaches 100% by $T = 5$ for most solvers. A single terminated path
-therefore trades FDR against TPR through $T$, and the T-Rex selector controls the FDR by averaging many such paths
-with a calibrated $T$ and $L$.
+therefore trades FDR against TPR through $T$, and the T-Rex selector aims to control the FDR by averaging many such
+paths with a calibrated $T$ and $L$.
 
 ### Paths that end early
 

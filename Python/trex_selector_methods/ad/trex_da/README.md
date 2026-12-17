@@ -228,8 +228,8 @@ alone produces.
   data. In Demo 01 at $\mathrm{SNR}=2$, DA-TRex realizes $\mathrm{FDR}\approx 0.03\text{–}0.04$ against
   $\approx 0.27\text{–}0.28$ for base T-Rex TLARS. The cost in TPR is largest around $\mathrm{SNR} = 1$ and under
   `Random` support.
-- The greedy DA solvers (TAFS/TOMP) are FDR-controlled across the full $\rho$ grid and both support placements,
-  through the exchangeable tie-breaking, and they generally outperform DA-TLARS on block designs.
+- The greedy DA solvers (TAFS/TOMP) keep the FDR at or below the target across the full $\rho$ grid and both support
+  placements, through the exchangeable tie-breaking, and they generally outperform DA-TLARS on block designs.
 - TLARS_STAG tracks DA-TLARS in FDR and TPR in every demo while cutting its long T-loops short.
 
 The demo READMEs document the known rough edges.

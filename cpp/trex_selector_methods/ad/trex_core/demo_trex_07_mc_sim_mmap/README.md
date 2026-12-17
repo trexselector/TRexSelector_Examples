@@ -201,4 +201,4 @@ temporary file, so `simulation_results/data/` keeps only what the demo binary wr
 **Comparison with Demo 06 (single-run mmap):**
 
 - Demo 06 validates basic mmap correctness (one run per scenario).
-- Demo 07 validates robustness and FDR guarantees over many MC trials.
+- Demo 07 checks robustness and the FDR over many MC trials.

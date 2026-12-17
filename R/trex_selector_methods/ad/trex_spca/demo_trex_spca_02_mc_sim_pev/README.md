@@ -353,8 +353,8 @@ What the grid shows:
 target over the whole SNR range, with the excess concentrated at $0$ dB and above. Loosening the target is a poor
 trade under factor-model scoring, because from $0.10$ to $0.50$ it buys about six PEV points (panel (d),
 `ACTIVE_SET`) while the realized factor-model FDR climbs to $0.62\text{–}0.68$.
-The general lesson is the conditional nature of the guarantee.
-**T-Rex SPCA controls the FDR of the regression it is handed, and that transfers to the factor model
+The general lesson is that the FDR control the selector aims at is conditional.
+**T-Rex SPCA aims to control the FDR of the regression it is handed, and that transfers to the factor model
 only insofar as the plug-in PC is a faithful proxy for the factor** (see also demo 01's union-FDR
 section for the same condition read across components).
 

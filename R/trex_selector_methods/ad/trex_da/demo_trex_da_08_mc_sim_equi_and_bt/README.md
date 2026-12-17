@@ -206,7 +206,7 @@ Portable Document Format (PDF) files (this port renders no interactive `.html` p
   $\rho = 0.025$ and climbs monotonically to $0.92\text{–}0.97$ at $\rho = 0.9$ in every column. At
   SNR $5$, $\rho = 0.4$ it finds essentially all actives (TPR $0.99$) buried in garbage
   (FDR $0.81$).
-- **High-SNR nuance on the greedy base side.** At SNR $= 5$, base TOMP is FDR-controlled at
+- **High-SNR nuance on the greedy base side.** At SNR $= 5$, base TOMP keeps the FDR at or below the target at
   *every* $\rho$ (FDR $\leq 0.09$) with full power through $\rho = 0.2$ (TPR $\geq 0.996$, and $0.67$ at
   $\rho = 0.4$), and base TAFS sits just under the limit from $\rho = 0.05$ to $0.4$ (FDR $0.17\text{–}0.19$)
   before it breaks at $\rho = 0.7$ ($0.43$). At lower SNR both violate early. At SNR $0.5$ both exceed the target
@@ -221,10 +221,10 @@ Portable Document Format (PDF) files (this port renders no interactive `.html` p
   the rate falls with the SNR to $0.195$, $0.10$ and $0.04$ at SNR $1$, $2$ and $5$. In all these cells the
   per-run false discovery proportion (FDP) is either $0$ or $1$, so `sd_FDR` matches
   $\sqrt{\mathrm{FDR}\,(1 - \mathrm{FDR})}$. The C++ README explains this
-  [false-alarm plateau of DA-TOMP](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md#the-false-alarm-plateau-of-da-tomp)
-  (a lone winner passes the EQUI correction, and exchangeable tie-breaking holds its rate near the target), and its
-  [check with 1,000 runs per cell](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md#check-with-1000-runs-per-cell)
-  finds $0.163$ at $\rho = 0.7$ and $0.206$ at $\rho = 0.9$. The R values lie close to both, within one standard
+  [false-alarm plateau of
+  DA-TOMP](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md#the-false-alarm-plateau-of-da-tomp) (a lone winner passes the EQUI correction, and exchangeable tie-breaking holds its rate near the target), and its
+  [check with 1,000 runs per
+  cell](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md#check-with-1000-runs-per-cell) finds $0.163$ at $\rho = 0.7$ and $0.206$ at $\rho = 0.9$. The R values lie close to both, within one standard
   error ($0.03$ at 200 runs). The C++ run itself drew $0.230$ at $\rho = 0.7$, $0.075$ above R, which is about two
   combined standard errors in a cell whose per-run FDP is only $0$ or $1$.
 

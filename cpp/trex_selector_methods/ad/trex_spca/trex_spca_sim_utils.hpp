@@ -412,7 +412,7 @@ inline SPCASingleResult evaluate_spca(
     // A method that additionally captures null-variable variance (ordinary
     // PCA above all) pushes its numerator past the denominator, so this ratio
     // is deliberately uncapped — exceeding 100 % is the paper's marker of a
-    // method claiming variance it should not. FDR-controlled T-Rex variants
+    // method claiming variance it should not. T-Rex variants that aim to control the FDR
     // plateau below 100 % (about 80-83 % ACTIVE_SET, 86-96 % THRESHOLDED). The
     // gap is not just noise: OrdPCA's Sig + Mix part reaches about 108 %.
     //

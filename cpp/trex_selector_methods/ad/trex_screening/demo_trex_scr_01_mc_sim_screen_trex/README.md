@@ -101,7 +101,7 @@ produced by `./generate_plots.sh`.
 
 ## Simulation Results
 
-- **Screening is not FDR-controlling at low SNR.** At $\mathrm{SNR} \le 0.2$ the realized FDR runs between
+- **Screening does not keep the FDR at the target at low SNR.** At $\mathrm{SNR} \le 0.2$ the realized FDR runs between
    $0.22$ and $0.45$ for both rules, while the TPR stays at or below $0.12$. Screening has no target level that
    would hold the FDR down when almost no signal can be recovered.
 - **Both rules become reliable once signal is present.** From $\mathrm{SNR} \ge 0.5$ the Ordinary rule's

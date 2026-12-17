@@ -11,7 +11,8 @@ n = \operatorname{round}\!\left(c \cdot s \ln p\right)
 
 for a grid of ratios $c$ and two numbers of predictors, and records the false discovery rate (FDR) and the true
 positive rate (TPR) of the Terminating-Random Experiments (T-Rex) selector at a target FDR of $0.1$. Curves of the two
-$p$ that fall onto each other on the $c$ axis confirm that $c$ governs the power of the FDR-controlled selection.
+$p$ that fall onto each other on the $c$ axis confirm that $c$ governs the power of the selection that aims to control
+the FDR.
 
 The demo mirrors the
 [C++ demo 10](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_10_mc_sim_dt_ratio/README.md).

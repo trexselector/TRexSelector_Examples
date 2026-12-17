@@ -10,7 +10,8 @@ Everything the later demos add (correlation, dependency-aware corrections, bioba
 measured against the numbers established here.
 Screening returns a *candidate set*, and the false discovery rate (FDR) and the true positive rate (TPR) are evaluated
 on the individual selected variables (see
-[What is actually measured](../../../../../cpp/trex_selector_methods/ad/trex_screening/README.md#what-is-actually-measured-in-these-demos)
+[What is actually
+measured](../../../../../cpp/trex_selector_methods/ad/trex_screening/README.md#what-is-actually-measured-in-these-demos)
 in the C++ suite README).
 
 This is the R port of the C++ demo
@@ -163,16 +164,16 @@ to use another R installation).
 
 The numbers and figure below are this R run's own results (200 MC trials per grid point). R draws its own random
 numbers, so they agree with the
-[C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_01_mc_sim_screen_trex/README.md#simulation-results)
-up to MC noise, not exactly. The screening tables store only the 200-trial means, without standard
+[C++
+reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_01_mc_sim_screen_trex/README.md#simulation-results) up to MC noise, not exactly. The screening tables store only the 200-trial means, without standard
 deviations, so agreement is judged by size. The mean absolute difference from the C++ run is $0.023$ in the FDR,
 $0.009$ in the TPR and $0.013$ in the estimated FDR, against $0.022$, $0.015$ and $0.012$ between the Python and C++
 runs. Both rules screen the same 200 datasets per SNR point, so a deviation at one point repeats in both series and
 stems from one dataset realization.
 
-- **Screening is not FDR-controlling at low SNR.** At $\mathrm{SNR} \le 0.2$ the realized FDR runs between $0.24$
-  and $0.48$ for both rules, while the TPR stays at or below $0.115$. Screening has no target level that would hold
-  the FDR down when almost no signal can be recovered. At $\mathrm{SNR} = 0.1$ the FDR of both rules lies above the
+- **Screening does not keep the FDR at the target at low SNR.** At $\mathrm{SNR} \le 0.2$ the realized FDR runs between
+  $0.24$ and $0.48$ for both rules, while the TPR stays at or below $0.115$. Screening has no target level that would
+  hold the FDR down when almost no signal can be recovered. At $\mathrm{SNR} = 0.1$ the FDR of both rules lies above the
   C++ run, by $0.118$ for Ordinary ($0.447$ against $0.328$) and $0.068$ for Bootstrap-CI. Rerunning the Ordinary
   rule on the same datasets with fresh dummies reproduces the excess ($0.464$ and $0.458$), while three fresh seed
   bands give $0.367$, $0.404$ and $0.434$, against $0.328$ in C++ and $0.396$ in Python. The datasets of one band

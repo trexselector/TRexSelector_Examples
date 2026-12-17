@@ -2,8 +2,8 @@
 
 ## Purpose
 
-The Terminating-Random Experiments (T-Rex) selector controls the false discovery rate (FDR) at a target FDR (tFDR)
-that the user chooses. This demo sweeps $\mathrm{tFDR}$ and records the achieved FDR, the mean false
+The Terminating-Random Experiments (T-Rex) selector aims to control the false discovery rate (FDR) at a target FDR
+(tFDR) that the user chooses. This demo sweeps $\mathrm{tFDR}$ and records the achieved FDR, the mean false
 discovery proportion over the trials, and the true positive rate (TPR) for three base solvers and four
 signal-to-noise ratios (SNR). FDR control shows as an FDR curve on or below the diagonal $\mathrm{FDR} = \mathrm{tFDR}$,
 and the TPR curve shows how much power each level of control costs.

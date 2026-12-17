@@ -8,7 +8,7 @@
  *        selector as a function of the target FDR, for three base solvers
  *        (TLARS, TOMP, TAFS) and four signal-to-noise ratios.
  *
- * @details The T-Rex selector controls the FDR at the target level tFDR. This
+ * @details The T-Rex selector aims to control the FDR at the target level tFDR. This
  *  demo sweeps tFDR and records the achieved FDR (the mean false discovery
  *  proportion) and TPR, so FDR control shows as the FDR curve staying on or
  *  below the diagonal FDR = tFDR, and the TPR curve shows what each level of

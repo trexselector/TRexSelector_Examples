@@ -136,8 +136,8 @@ memory-mapped dummy files, so disk input/output (I/O) — not RAM — is what sc
 
 The numbers and figure below are this Python run's own results (200 MC trials per grid point).
 They are compared with the
-[C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_02_mc_sim_screen_trex_mmap/README.md#simulation-results)
-by size, not digit for digit, because the two ports draw from independent RNG streams (NumPy here, the C++
+[C++
+reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_02_mc_sim_screen_trex_mmap/README.md#simulation-results) by size, not digit for digit, because the two ports draw from independent RNG streams (NumPy here, the C++
 engine there). The tables store only the 200-trial means without standard deviations. The mean absolute
 difference from the C++ run is $0.017$ in the FDR, $0.017$ in the TPR and $0.024$ in the estimated FDR.
 
@@ -152,7 +152,7 @@ difference from the C++ run is $0.017$ in the FDR, $0.017$ in the TPR and $0.024
    against MC noise. The Bootstrap-CI rule shows the widest of them (TPR $0.170$ here vs. $0.214$ in
    Demo 01 at $\mathrm{SNR} = 0.5$). Its threshold is itself a bootstrap estimate, which plausibly adds a
    second layer of sampling variability.
-- **The baseline conclusions carry over unchanged.** Screening is not FDR-controlling at low SNR — at
+- **The baseline conclusions carry over unchanged.** Screening does not keep the FDR at the target at low SNR — at
    $\mathrm{SNR} \le 0.2$ the realized FDR runs between $0.169$ and $0.475$ with TPR $\le 0.123$ — and both
    rules become reliable from $\mathrm{SNR} \ge 0.5$, where the Ordinary rule's FDR falls to $0.127$ and
    settles around $0.05\text{–}0.06$ while its TPR climbs $0.426 \to 1.000$.

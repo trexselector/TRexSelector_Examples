@@ -12,7 +12,7 @@
  * @details Sparse recovery needs n to grow like s log p (the Donoho-Tanner
  *  scaling). This demo sets n = round(c * s * ln p) for a grid of c and two
  *  values of p, so curves of the two p that fall onto each other on the c axis
- *  confirm that c governs the power of the FDR-controlled selection. Demo 08
+ *  confirm that c governs the power of the selection that aims to control the FDR. Demo 08
  *  already shows the drop of the TPR between c of about 2 and 8 at SNR = 1,
  *  and the tsolvers demo demo_ts_perf_04 shows the path-level counterpart
  *  (exact support recovery at T = 1, without FDR control).

@@ -137,7 +137,7 @@ produced by `./generate_plots.sh`.
    of backend therefore only matters where the signal is neither absent nor obvious.
 - **At very low SNR the backends are indistinguishable, and all uncontrolled.** For $\mathrm{SNR} \le 0.2$
    the realized FDR runs $0.272\text{–}0.457$ for all three with TPR $\le 0.124$, reproducing the Demo 01 finding
-   that screening is not FDR-controlling when there is no recoverable signal.
+   that screening does not keep the FDR at the target when there is no recoverable signal.
 - **The internal FDR estimate behaves the same way for every backend.** It peaks around $0.47\text{–}0.50$ at
    $\mathrm{SNR} = 0.1\text{–}0.2$ and then settles at $0.093\text{–}0.094$ for all three at $\mathrm{SNR} = 5$,
    sitting *above* the realized FDR once signal is present.

@@ -22,7 +22,7 @@ PC". The proportion of explained variance
 
 One framing is worth keeping in mind throughout. T-Rex SPCA supervises each component's selector with the *plug-in*
 ordinary PC $\boldsymbol z_m = \boldsymbol X \boldsymbol v_m$, a one-shot construction instead of the
-iterative refinement most sparse-PCA methods use. **The FDR guarantee is therefore conditional on the
+iterative refinement most sparse-PCA methods use. **The FDR control the selector aims at is therefore conditional on the
 plug-in PC being a faithful proxy for its factor.** Where that proxy is good (PC1, factors above the noise
 floor) control is real. Where it degrades, the selector still controls FDR *with respect to the regression
 it was handed*, which is not the same claim. The union-FDR section below measures exactly where the
@@ -128,7 +128,7 @@ estimated score matrix, the **adjusted EV** keeps only each component's incremen
 The **TRex-SPCA** paper [[1]](#references) adopts this corrected EV and builds its **Definition 1** on top of
 it, asking *where* the variance comes from. Variance on the true active variables (Signal + Mixed EV) is
 worth explaining, while variance on null variables (Null EV) is not — and that split is exactly what separates
-the non-sparse baseline from the FDR-controlled methods. Accordingly, the demo reports three readings.
+the non-sparse baseline from the methods that aim to control the FDR. Accordingly, the demo reports three readings.
 
 The first is the share of the **total** variance, bounded by 1,
 
@@ -273,11 +273,11 @@ slightly below its per-factor FDR.
    is inflated ($6.3\text{–}7.5$ variables) at $-3$ dB and below, falls to $5.5$ at $0$ dB and $4.3$ at $+3$ dB,
    and settles at $3.6\text{–}3.7$ from $+5$ dB up.
 
-**Consequences.** The FDR guarantee is **conditional on the plug-in PC being a faithful proxy for its
-factor**. Where a factor is buried, the selector still controls the FDR of the noise regression it was
-handed, so the nominal guarantee holds and is vacuous. Per-component control is therefore only as good as
-the component's effective SNR. The data point to the one-shot plug-in construction rather than the selector as
-the source of this caveat, but only demo 02's oracle-response comparison for PC1 tests that directly.
+**Consequences.** The FDR control the selector aims at is **conditional on the plug-in PC being a faithful proxy for its
+factor**. Where a factor is buried, the selector still aims to control the FDR of the noise regression it was
+handed, so its aim is met on the noise regression, which says nothing about the factor. Per-component control is
+therefore only as good as the component's effective SNR. The data point to the one-shot plug-in construction rather than
+the selector as the source of this caveat, but only demo 02's oracle-response comparison for PC1 tests that directly.
 
 ![T-Rex SPCA: union-support FDR per PC](simulation_results/plots/demo_trex_spca_01_mc_sim_union_fdr.png)
 
@@ -322,8 +322,8 @@ with the dashed reference in the right panel showing OrdPCA's own Signal + Mixed
 - **The two panels together are the actual result.** At low SNR ordinary PCA's lead in the left panel is bought
    largely with the variance the dashed decomposition in the right panel exposes as null, and at high SNR the lead
    shrinks to a few points ($91.7\%$ vs. $88.1\%$ for `THRESHOLDED` and $89.3\%$ for OraclePCA at $+10$ dB). The
-   FDR-controlled variants pay a modest, quantified price in captured variance, and in exchange claim much less
-   variance that is not theirs.
+   variants that aim to control the FDR pay a modest, quantified price in captured variance, and in exchange claim much
+   less variance that is not theirs.
 
 ![T-Rex SPCA: cumulative PEV under both normalizations](simulation_results/plots/demo_trex_spca_01_mc_sim_pev.png)
 

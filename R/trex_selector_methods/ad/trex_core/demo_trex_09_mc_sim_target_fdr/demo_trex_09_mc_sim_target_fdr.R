@@ -8,7 +8,7 @@
 # Mirrors:
 # cpp/trex_selector_methods/ad/trex_core/demo_trex_09_mc_sim_target_fdr/demo_trex_09_mc_sim_target_fdr.cpp
 #
-# The T-Rex selector controls the FDR at the target level tFDR. The demo sweeps
+# The T-Rex selector aims to control the FDR at the target level tFDR. The demo sweeps
 # tFDR and records the achieved FDR (the mean false discovery proportion) and
 # TPR, so FDR control shows as the FDR curve on or below the diagonal
 # FDR = tFDR, and the TPR curve shows what each level of control costs in power.

@@ -11,7 +11,7 @@
 # Sparse recovery needs n to grow like s log p (Donoho-Tanner scaling). The demo
 # sets n = round(c * s * ln p) for a grid of ratios c and two p, and records FDR
 # and TPR at tFDR = 0.1, so curves of the two p that fall onto each other on the
-# c axis confirm that c governs the power of the FDR-controlled selection.
+# c axis confirm that c governs the power of the selection that aims to control the FDR.
 #
 # Data as in demo 03 except for n: s = 10 unit coefficients on a support
 # redrawn per trial, Normal predictors and noise.

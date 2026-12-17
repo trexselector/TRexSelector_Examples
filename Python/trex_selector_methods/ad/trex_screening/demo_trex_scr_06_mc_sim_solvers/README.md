@@ -149,8 +149,8 @@ MC trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` wo
 The numbers and figures below are this Python run's own results (200 MC trials per grid point).
 The two ports draw their data from independent RNG streams (NumPy here, the C++ engine there), so they are not
 expected to match the
-[C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_06_mc_sim_solvers/README.md#simulation-results)
-exactly. The tables carry no standard deviations, so the agreement is described by size. The mean absolute
+[C++
+reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_06_mc_sim_solvers/README.md#simulation-results) exactly. The tables carry no standard deviations, so the agreement is described by size. The mean absolute
 difference to C++ is $0.019$ for the FDR and $0.006$ for the TPR in Part 1, and $0.012$ and $0.015$ in Part 2. From
 $\mathrm{SNR} = 0.5$ on the largest differences are the Bootstrap-CI TPR values at $\mathrm{SNR} = 1$, TAFS-0.3 at
 $0.509$ against $0.635$ and TLARS at $0.444$ against $0.341$.
@@ -167,7 +167,7 @@ $0.509$ against $0.635$ and TLARS at $0.444$ against $0.341$.
    obvious.
 - **At very low SNR the backends are indistinguishable, and all uncontrolled.** For $\mathrm{SNR} \le 0.2$
    the realized FDR runs $0.217\text{–}0.473$ for all three with TPR $\le 0.125$, reproducing the Demo 01 finding
-   that screening is not FDR-controlling when there is no recoverable signal.
+   that screening does not keep the FDR at the target when there is no recoverable signal.
 - **The internal FDR estimate behaves the same way for every backend.** It peaks at $\mathrm{SNR} = 0.2$
    ($0.516\text{–}0.530$) and then settles at $0.094$ for all three at $\mathrm{SNR} = 5$, sitting *above* the
    realized FDR from $\mathrm{SNR} = 0.5$ on.

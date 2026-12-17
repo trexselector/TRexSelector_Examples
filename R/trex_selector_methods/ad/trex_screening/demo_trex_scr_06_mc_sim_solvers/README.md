@@ -13,7 +13,8 @@ least-angle regression (LARS), **TAFS** with $\rho = 0.3$ (terminating adaptive 
 Bootstrap-CI rule, whose threshold comes from a bootstrap confidence interval (CI).
 Screening returns a *candidate set*, and the false discovery rate (FDR) and the true positive rate (TPR) are evaluated
 on the individual selected variables (see
-[What is actually measured](../../../../../cpp/trex_selector_methods/ad/trex_screening/README.md#what-is-actually-measured-in-these-demos)
+[What is actually
+measured](../../../../../cpp/trex_selector_methods/ad/trex_screening/README.md#what-is-actually-measured-in-these-demos)
 in the C++ suite README).
 
 This is the R port of the C++ demo
@@ -183,8 +184,8 @@ to use another R installation).
 
 The numbers and figures below are this R run's own results (200 MC trials per grid point). R draws its own random
 numbers, so they are not expected to match the
-[C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_06_mc_sim_solvers/README.md#simulation-results)
-or the Python run exactly. The tables carry no standard errors, so the agreement is described by size. The mean
+[C++
+reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_06_mc_sim_solvers/README.md#simulation-results) or the Python run exactly. The tables carry no standard errors, so the agreement is described by size. The mean
 absolute difference to C++ is $0.023$ for the FDR and $0.006$ for the TPR in Part 1 (Python $0.019$ and $0.006$), and
 $0.021$ and $0.010$ in Part 2 (Python $0.012$ and $0.015$). From $\mathrm{SNR} = 0.5$ on the largest difference is the
 Bootstrap-CI TAFS-0.3 TPR at $\mathrm{SNR} = 1$ (R $0.540$, C++ $0.635$), a cell where Python ($0.509$) lies even
@@ -202,8 +203,8 @@ further from C++.
   therefore only matters where the signal is neither absent nor obvious.
 - **At very low SNR the backends are indistinguishable, and all uncontrolled.** For $\mathrm{SNR} \le 0.2$ the
   realized FDR runs $0.290\text{–}0.490$ for all three with TPR $\le 0.110$, reproducing the Demo 01 finding that
-  screening is not FDR-controlling when there is no recoverable signal. At $\mathrm{SNR} = 0.1$ R's FDR lies
-  $0.06\text{–}0.16$ above C++ in every series of both parts (TOMP $0.490$ against $0.335$). Demo 01 traces this to
+  screening does not keep the FDR at the target when there is no recoverable signal. At $\mathrm{SNR} = 0.1$ R's FDR
+  lies $0.06\text{–}0.16$ above C++ in every series of both parts (TOMP $0.490$ against $0.335$). Demo 01 traces this to
   the draw of the 200 datasets of that SNR point, because fresh seeds bring its R value close to C++. Every series
   shares these datasets, so the offset repeats in every row and counts as one observation, not many. Repeating the
   Ordinary series on the same datasets with new random experiments (Part 2) moves the FDR at $\mathrm{SNR} \le 0.2$
