@@ -163,8 +163,7 @@ Rscript "$demo" 8    # 8 worker cores
   [`../../../simulation_utils.R`](../../../simulation_utils.R), [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R) and
   [`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R).
 
-The recorded run (library commit `44cf1ab`, 8 workers) took about 3.1 hours. The TIENET_AUG rows come from a rerun of
-that solver alone on library commit `09debc6`, with the same trial seeds.
+The recorded reduced run with 25 MC trials took about 25 minutes on 8 workers.
 
 Afterwards, regenerate the figure from the CSV file with [`generate_plots.sh`](generate_plots.sh), which drives the
 suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_utils.R) through `Rscript` (set `RSCRIPT`
@@ -174,40 +173,43 @@ to use another R installation).
 
 ## Simulation Results
 
-The numbers and figure below are this R run's own results (200 MC trials per cell). The false discovery rate (FDR) and
+The numbers and figure below are this R run's own results. They come from a reduced run with 25 MC trials per grid
+point on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+The false discovery rate (FDR) and
 the true positive rate (TPR) of a cell are the means of FDP and TPP over its trials. R draws its own random numbers,
 so the results agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_06_mc_sim_ar1_blocks/README.md#simulation-results)
 and the
 [Python port](../../../../../Python/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_06_mc_sim_ar1_blocks/README.md#simulation-results)
 up to MC noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference divided by
-the combined MC standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the 180 cells
-of this demo (FDR and TPR of every solver at every grid point). Over the whole T-Rex+GVS suite no cell of 1,710 has
-$|z| > 3$.
+the combined MC standard error of the two 25-trial means, finds no cell with $|z| > 3$ among the 180 cells
+of this demo (FDR and TPR of every solver at every grid point), and the largest is $|z| = 1.78$. Over Demos 01–07 of
+the T-Rex+GVS suite no cell of 1,326 has $|z| > 3$.
 
-- The FDR stays under control everywhere (no cyan cells). **TENET** and **TENET_AUG** return identical numbers
-  (means and standard deviations agree in every cell). Their FDR is $0.009\text{–}0.018$ at $\rho = 0.3$, rises
-  column by column to a peak of $0.090$ ($\mathrm{SNR} = 5$, $\rho = 0.9$), just below the $\mathrm{tFDR} = 0.1$
-  target, and is $0.066\text{–}0.080$ at $\rho = 0.99$. The FDR of **TIENET_AUG** peaks at $0.055$, and from
-  $\rho = 0.7$ on it lies below TENET's in every cell.
+- **TENET** and **TENET_AUG** keep the FDR below the $\mathrm{tFDR} = 0.1$ target in every cell (no cyan cells). They
+  return identical numbers (means and standard deviations agree in every cell). Their FDR is $0\text{–}0.012$ at
+  $\rho = 0.3$, rises column by column to a peak of $0.086$ ($\mathrm{SNR} = 5$, $\rho = 0.9$), and is
+  $0.058\text{–}0.080$ at $\rho = 0.99$. The C++ run has one cell just above the target ($0.105$ at
+  $\mathrm{SNR} = 5$, $\rho = 0.9$). The FDR of **TIENET_AUG** peaks at $0.052$, and from $\rho = 0.9$ on it lies
+  below TENET's in every cell.
 - **Up to $\rho = 0.9$ the TPR recovers much more slowly with SNR than in the equicorrelated demos.** At
-  $\mathrm{SNR} = 5$, TENET's TPR runs $0.016 / 0.12 / 0.52 / 0.89 / 0.95 / 0.96$ across
+  $\mathrm{SNR} = 5$, TENET's TPR runs $0.014 / 0.12 / 0.50 / 0.89 / 0.95 / 0.97$ across
   $\rho \in \lbrace0.3, 0.5, 0.7, 0.85, 0.9, 0.99\rbrace$, so the $\text{low-}\rho$ columns barely lift off zero. At
-  $\rho = 0.5$ and $\mathrm{SNR} = 5$ it reaches $0.12$ here, against $0.92$ in the R run of the equicorrelated Demo 03.
+  $\rho = 0.5$ and $\mathrm{SNR} = 5$ it reaches $0.12$ here, against $0.91$ in the R run of the equicorrelated Demo 03.
   The AR(1) decay keeps only nearby columns of a block strongly correlated, so the active columns share no common factor
   and plausibly each carries too little of the signal on its own at $n = 200$. The HAC grouping is not the cause,
   because below $\rho = 0.99$ neighboring columns stay under `corr_max = 0.98` and the fixed cut leaves every variable
   in its own cluster, here as in Demo 03. The C++ and Python runs show the same gap. Full recovery needs both a high
-  $\rho$ and a high SNR, and only the $\rho = 0.99$ column starts high ($0.78$ already at $\mathrm{SNR} = 0.2$).
+  $\rho$ and a high SNR, and only the $\rho = 0.99$ column starts high ($0.80$ already at $\mathrm{SNR} = 0.2$).
 - **TIENET_AUG** has less power than the TENET variants, as in most cells of the other block demos. It gains power
-  with SNR (from $0.10$ to $0.86$ at $\rho = 0.9$, against $0.95$ for TENET at $\mathrm{SNR} = 5$). In the
+  with SNR (from $0.090$ to $0.87$ at $\rho = 0.9$, against $0.95$ for TENET at $\mathrm{SNR} = 5$). In the
   $\rho = 0.99$ column, the only one where neighboring columns exceed `corr_max = 0.98` and single-linkage HAC chains
-  each block into one cluster, its TPR stays far below TENET's at $0.011\text{–}0.104$, rising with SNR, on average
-  1.6 to 15.7 of the 150 active variables. Its FDR there is $0.015\text{–}0.022$. At $\rho \le 0.5$, where every
-  method stays at a TPR of at most $0.12$, TIENET_AUG trails TENET by at most $0.026$.
+  each block into one cluster, its TPR stays far below TENET's at $0.010\text{–}0.101$, rising with SNR, on average
+  1.4 to 15.1 of the 150 active variables. Its FDR there is $0.007\text{–}0.014$. At $\rho \le 0.5$, where every
+  method stays at a TPR of at most $0.12$, TIENET_AUG trails TENET by at most $0.016$.
 - The $\rho$ axis is the most informative view of this demo. Recovery degrades sharply as $\rho$ decreases and the
-  AR(1) decay becomes steeper. At $\mathrm{SNR} = 2$, TENET's TPR falls from $0.95$ at $\rho = 0.99$ to $0.82$ at
-  $0.85$, $0.36$ at $0.7$ and $0.049$ at $0.5$.
+  AR(1) decay becomes steeper. At $\mathrm{SNR} = 2$, TENET's TPR falls from $0.95$ at $\rho = 0.99$ to $0.81$ at
+  $0.85$, $0.35$ at $0.7$ and $0.046$ at $0.5$.
 
 TPR (top) and FDR (bottom) heatmaps over the SNR $\times$ $\rho$ grid, one column per solver.
 FDR cells above the $\mathrm{tFDR} = 0.1$ target would be outlined in cyan (none are here).

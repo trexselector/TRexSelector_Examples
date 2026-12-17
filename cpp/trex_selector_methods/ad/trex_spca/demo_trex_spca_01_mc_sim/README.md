@@ -24,8 +24,8 @@ One framing is worth keeping in mind throughout. T-Rex SPCA supervises each comp
 ordinary PC $\boldsymbol z_m = \boldsymbol X \boldsymbol v_m$, a one-shot construction instead of the
 iterative refinement most sparse-PCA methods use. **The FDR control the selector aims at is therefore conditional on the
 plug-in PC being a faithful proxy for its factor.** Where that proxy is good (PC1, factors above the noise
-floor) control is real. Where it degrades, the selector still controls FDR *with respect to the regression
-it was handed*, which is not the same claim. The union-FDR section below measures exactly where the
+floor) control is real. Where it degrades, the selector still aims to control the FDR *with respect to the
+regression it was handed*, which is not the same claim. The union-FDR section below measures exactly where the
 condition holds.
 
 ---
@@ -105,7 +105,7 @@ factor 1 and $\widehat{\mathcal S_1}$ the estimated (nonzero) support of the fir
 {\max\{1, |\mathcal{S}_1|\}}\right],
 ```
 
-with the expectations estimated as Monte Carlo means over the 200 trials. FDR *control* is claimed for PC1
+with the expectations estimated as Monte Carlo means over the trials. FDR *control* is claimed for PC1
 only (see [Purpose](#purpose)), while the union-support variant for the later components is defined in the
 [dedicated results subsection](#union-support-fdr-beyond-pc1).
 
@@ -205,21 +205,24 @@ and `TREX_SPCA_PARTS` selects the sections (default `12`, with `1` = method comp
 
 ## Simulation Results
 
-- **All four T-Rex SPCA variants hold the FDR at the $\mathrm{tFDR} = 0.10$ target across the whole sweep**,
-   with realized values between $0.053$ and $0.099$ — highest at the hardest point ($-10$ dB) and settling
-   around $0.05\text{–}0.08$ from $-7$ dB upward. The highest reading (`TRexSPCA-EN-Act`, $0.0990$ at
-   $-10$ dB) stays just below the target. TPR is $1.000$ everywhere except $-10$ dB, where it is
-   $0.995\text{–}0.996$.
+The recorded numbers come from a reduced run with 25 Monte Carlo trials per SNR point on library commit f4424a5f
+(C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
+- **All four T-Rex SPCA variants keep the FDR at or below the $\mathrm{tFDR} = 0.10$ target at seven of the nine
+   SNR points**, with realized values between $0.020$ and $0.129$. All four exceed it at $+5$ dB
+   ($0.115\text{–}0.129$), and `TRexSPCA-ENaug-Act` also at $+3$ dB ($0.116$). All methods see the same datasets
+   at a grid point, so the four variants rise and fall together. The Python and R runs exceed the target at other
+   SNR points. A per-trial false discovery proportion lies in $[0, 1]$, so the standard error of a 25-trial mean of
+   $0.129$ can reach $\sqrt{0.129 \cdot 0.871 / 25} \approx 0.067$. TPR is $1.000$ everywhere.
 - **OrdPCA's FDR of $0.95$ is not a defeat, it is arithmetic.** Retaining all $p = 100$ loadings against a
    true support of $p_1 = 5$ makes 95 of every 100 selections false by construction. It is a non-sparse
    reference line, not a competitor.
-- **OraclePCA is the near-ideal reference**, with FDR $\leq 0.006$ and TPR $\geq 0.994$, because it is handed the
-   true support size. Its FDR gap to the T-Rex variants is the price of *estimating* the support rather than
-   being told its size, and on this design that price is small. It is no strict ceiling, because the T-Rex variants pass
-   its TPR at $-10$ dB ($0.995\text{–}0.996$ vs. $0.994$), and `THRESHOLDED` passes its Definition 1 reading at
-   $-10$ and $-7$ dB.
-- **`TENET` and `TENET_AUG` behave alike on this problem.** Their rows differ by at most $0.008$ in FDR in the
-   `ACTIVE_SET` mode and $0.007$ in the `THRESHOLDED` mode, by at most $0.003$ in the Definition 1 reading, and the
+- **OraclePCA is the near-ideal reference**, with FDR $0.000$ and TPR $1.000$ at every point, because it is handed
+   the true support size. Its FDR gap to the T-Rex variants is the price of *estimating* the support rather than
+   being told its size. It is no strict ceiling, because `THRESHOLDED` passes its Definition 1 reading at $-10$ and
+   $-7$ dB.
+- **`TENET` and `TENET_AUG` behave alike on this problem.** Their rows differ by at most $0.026$ in FDR in the
+   `ACTIVE_SET` mode and $0.018$ in the `THRESHOLDED` mode, by at most $0.008$ in the Definition 1 reading, and the
    sign of the differences flips between SNR points. The dummies come from hardware entropy in every trial, so these
    differences include dummy noise, and the data cannot show whether the two solvers would select identically on
    identical dummies.
@@ -259,19 +262,19 @@ $\mathbb{E}\bigl[|\widehat{\mathcal A_m}|\bigr]$. For $m = 1$ this differs from 
 more lenient truth ($\mathcal S_1 \subseteq \mathcal S_{\cup}$), which is why PC1's union-FDR sits
 slightly below its per-factor FDR.
 
-- **PC1 is controlled everywhere** (union-FDR $0.013\text{–}0.065$, the union is a more lenient truth than factor 1's
-   own support).
-- **The second component (PC2) and the third (PC3) are controlled where their factors are strong, and break where
+- **PC1 keeps the target everywhere** (union-FDR $0.007\text{–}0.038$, the union is a more lenient truth than
+   factor 1's own support).
+- **The second component (PC2) and the third (PC3) keep the target where their factors are strong, and break where
    they drown.** The factors have amplitudes $\sigma = (5, 3, 1)$, so relative to factor 1 the second factor sits
    $\approx 4$ dB and the third $\approx 14$ dB lower in effective SNR. PC2 holds the target from $-5$ dB up
-   ($\leq 0.06$) and breaks below it ($0.15$ at $-7$ dB, $0.43$ at $-10$ dB), while PC3 holds only from $+5$ dB up
-   ($\leq 0.04$), exceeds the target at $+3$ dB ($0.12$) and collapses below ($0.40$ at $0$ dB,
-   $0.74\text{–}0.83$ at $\leq -3$ dB). The two crossings lie about 10 dB apart (between $-7$ and $-5$ dB for PC2,
+   ($\leq 0.07$) and breaks below it ($0.22$ at $-7$ dB, $0.40$ at $-10$ dB), while PC3 holds only from $+5$ dB up
+   ($\leq 0.06$), exceeds the target at $+3$ dB ($0.11$) and collapses below ($0.33$ at $0$ dB,
+   $0.56\text{–}0.84$ at $\leq -3$ dB). The two crossings lie about 10 dB apart (between $-7$ and $-5$ dB for PC2,
    between $+3$ and $+5$ dB for PC3), in line with the $\approx 9.5$ dB amplitude gap between factors 2 and 3.
    A plausible reading is that once a factor is buried, its plug-in PC is essentially a noise direction, and the
    selector, asked to explain a noise response, selects noise variables. In the support-size panel PC3's selection
-   is inflated ($6.3\text{–}7.5$ variables) at $-3$ dB and below, falls to $5.5$ at $0$ dB and $4.3$ at $+3$ dB,
-   and settles at $3.6\text{–}3.7$ from $+5$ dB up.
+   is inflated ($6.3\text{–}7.2$ variables) from $-7$ to $-3$ dB ($4.8$ at $-10$ dB), falls to $5.5$ at $0$ dB and
+   settles at $3.6\text{–}3.9$ from $+3$ dB up.
 
 **Consequences.** The FDR control the selector aims at is **conditional on the plug-in PC being a faithful proxy for its
 factor**. Where a factor is buried, the selector still aims to control the FDR of the noise regression it was
@@ -300,28 +303,28 @@ with the dashed reference in the right panel showing OrdPCA's own Signal + Mixed
 (`PEVsigmix`) over the same denominator.
 
 - **Under the total-variance normalization (left panel), ordinary PCA wins at every SNR**
-   ($20.2\% \to 91.7$\% across the grid), because it keeps all $p$ loadings. The T-Rex variants trail it, and
-   `THRESHOLDED` is the better of the two modes at every SNR point ($88.1\%$ vs. $74.2\text{–}74.4\%$ at $+10$ dB).
+   ($20.3\% \to 91.8\%$ across the grid), because it keeps all $p$ loadings. The T-Rex variants trail it, and
+   `THRESHOLDED` is the better of the two modes at every SNR point ($87.6\%$ vs. $77.2\text{–}77.3\%$ at $+10$ dB).
    This fits the `THRESHOLDED` mode taking its loadings from ordinary PCA instead of from a ridge refit on the
    selected columns. Read alone, this panel says sparsity is a pure cost.
 - **Under Definition 1 (right panel) the picture changes, and at low SNR ordinary PCA's lead is mostly Null EV.**
    The oracle and `THRESHOLDED` curves now *rise* with SNR, as in the reference paper's Fig. 3(b), because the
    denominator is the variance the true active variables carry, and at low SNR most of that is noise no
-   3-component method can capture. The `ACTIVE_SET` pair peaks at $85.4\text{–}85.6\%$ at $+3$ dB and eases to
-   $80.6\text{–}80.8\%$ at $+10$ dB. Ordinary PCA hugs the $100\%$ line ($96.5\text{–}99.6\%$) — but the dashed
+   3-component method can capture. The `ACTIVE_SET` pair levels off at $81.5\text{–}85.6\%$ from $0$ dB up
+   ($83.8\text{–}83.9\%$ at $+10$ dB). Ordinary PCA hugs the $100\%$ line ($95.9\text{–}99.6\%$) — but the dashed
    reference curve shows how.
-   At $-10$ dB only $66.4\%$ of its $98.3\%$ points are Signal + Mixed EV, and the rest is variance harvested from
-   null variables. The gap closes with rising SNR ($2.6$ points at $0$ dB, below $0.1$ point at $+10$ dB). The
+   At $-10$ dB only $67.5\%$ of its $97.5\%$ points are Signal + Mixed EV, and the rest is variance harvested from
+   null variables. The gap closes with rising SNR ($2.1$ points at $0$ dB, below $0.1$ point at $+10$ dB). The
    sparse methods carry far less of this excess, though not none at low SNR. From $0$ dB up their Definition 1 and
-   Sig + Mix readings lie within $0.021$ of each other for the T-Rex variants and $0.043$ for OraclePCA, while at
-   $-10$ dB the Definition 1 reading exceeds the Sig + Mix part by $0.08\text{–}0.10$ and $0.07$, against $0.32$
+   Sig + Mix readings lie within $0.024$ of each other for the T-Rex variants and $0.046$ for OraclePCA, while at
+   $-10$ dB the Definition 1 reading exceeds the Sig + Mix part by $0.060\text{–}0.075$ and $0.055$, against $0.30$
    for ordinary PCA. (The Sig + Mix part comes from the raw, unadjusted EV, so for correlated sparse components
-   the difference is no clean Null EV measure.) `THRESHOLDED` reaches $95.7\%$ and OraclePCA $96.9\%$ at
+   the difference is no clean Null EV measure.) `THRESHOLDED` reaches $95.1\%$ and OraclePCA $96.7\%$ at
    $+10$ dB. (With only $M = 3$ extracted components the ordinary-PCA overshoot past $100\%$ stays latent, and
-   demo 02's PC-count sweep is where it erupts to $165\%$.)
+   demo 02's PC-count sweep is where it erupts to $164.8\%$.)
 - **The two panels together are the actual result.** At low SNR ordinary PCA's lead in the left panel is bought
    largely with the variance the dashed decomposition in the right panel exposes as null, and at high SNR the lead
-   shrinks to a few points ($91.7\%$ vs. $88.1\%$ for `THRESHOLDED` and $89.3\%$ for OraclePCA at $+10$ dB). The
+   shrinks to a few points ($91.8\%$ vs. $87.6\%$ for `THRESHOLDED` and $89.1\%$ for OraclePCA at $+10$ dB). The
    variants that aim to control the FDR pay a modest, quantified price in captured variance, and in exchange claim much
    less variance that is not theirs.
 

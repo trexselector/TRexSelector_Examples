@@ -49,7 +49,8 @@ every option explicit, taken from the C++ reference.
   proportion (FDP), and the internal T-Rex statistics `Phi_prime` and `Phi_mat` (printed sparsely), `FDP_hat_mat`,
   `R_mat`, and the voting grid.
 
-This is not a Monte Carlo study. Results are from a single seed.
+This is not a Monte Carlo study. Results are from a single seed, and the recorded files come from a run on library
+commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0).
 
 ---
 

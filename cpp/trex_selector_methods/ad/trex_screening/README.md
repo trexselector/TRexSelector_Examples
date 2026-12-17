@@ -104,8 +104,10 @@ with $\sigma_{\varepsilon}$ calibrated to hit a target SNR for a fixed $(\boldsy
 >
 > Screen-TRex additionally reports an **estimated FDR** — its own internal assessment of the selection's
 > error rate. Every figure in this folder plots it (dashed) against the realized FDR (solid), because the
-> two can diverge severely. The estimate is conservative on i.i.d. designs, except at the weakest signal, but
-> wildly optimistic under equicorrelation (Demo 03).
+> two can diverge severely. The estimate lies above the realized FDR on i.i.d. designs but is wildly optimistic
+> under equicorrelation (Demo 03). An empty selection has an estimated FDR of $1$ (the estimator $1/\max(1, R)$ of
+> the screening paper, with $R$ selected variables), so the mean estimate approaches $1$ where most trials select
+> nothing, at low SNR and for the Bootstrap-CI selection.
 >
 > In the biobank demos, the FDR and the true positive rate (TPR) are accumulated **conditionally** on which method a
 > phenotype was routed to, alongside the unconditional **Usage %**. A conditional rate over a route that handled no
@@ -180,7 +182,9 @@ trex_screening/
 ```
 
 Demos 01–06 are MC studies (200 repetitions per grid point), and demos 07 and 08 measure the thread
-speed-up. Every result in this folder was produced by the committed sources.
+speed-up. Every result in this folder was produced by the committed sources. The recorded results of demos 01–06
+come from a reduced run with 25 repetitions per grid point on library commit f4424a5f (C++ 1.1.0, R 2.1.0,
+Python 1.1.0).
 
 ---
 

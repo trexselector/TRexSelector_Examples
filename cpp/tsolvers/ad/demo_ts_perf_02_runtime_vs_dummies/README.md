@@ -13,7 +13,7 @@ step, and it compares a warm start from $T$ to $T + 1$ with a fresh run to $T + 
 - $n = 500$ observations and $p = 1{,}000$ variables with independent standard normal entries,
 - ten true coefficients equal to 3 on a fixed random support, noise standard deviation about 1 (`snr = 90`),
 - $L \in \lbrace p, 2p, 5p, 10p, 20p \rbrace$ standard normal dummies, and $T = 10$,
-- 500 Monte Carlo runs, with medians over the runs.
+- 500 Monte Carlo runs in the full setting, with medians over the runs.
 
 Every run draws $20p = 20{,}000$ dummies once, and each $L$ uses the first $L$ of them, so the dummy sets are nested
 across the grid. The run centers and scales $\mathbf{X}$ and $\mathbf{D}$ and centers $\mathbf{y}$ once, and all 15
@@ -37,13 +37,13 @@ cpp/tsolvers/ad/demo_ts_perf_02_runtime_vs_dummies/generate_plots.sh            
 - The two optional arguments are the number of runs and of threads. The runs are spread over the threads, and each
   solver runs single-threaded inside its run, so the times show the cost of the algorithms rather than their parallel
   speed.
-- The 500 runs take about 9 minutes on an Apple Silicon machine with 6 threads.
-- The result files carry the number of runs in their name (`runtime_vs_dummies_mc500.csv` and `.txt`), so a short test
-  run does not overwrite the full one.
+- The 25 runs of the recorded output take 29.3 s on an Apple Silicon machine with 6 threads.
+- The result files carry the number of runs in their name, `runtime_vs_dummies_mc500.csv` and `.txt` in the full
+  setting and `runtime_vs_dummies_mc25.csv` and `.txt` for the recorded run, so a short test run does not overwrite
+  the full one. `generate_plots.sh` draws the figures from the newest of them.
 
-The output below is a run against library b95b984, and its T-Stagewise rows come from a rerun of the 500 runs on library
-09debc6 in a session of their own, with the same seeds and threads. The wall time in the output is that of the first
-run.
+The output below is a reduced run with 25 runs on 6 threads on library commit f4424a5f (C++ 1.1.0, R 2.1.0,
+Python 1.1.0), while the full setting of the demo is 500 runs.
 
 ---
 
@@ -53,49 +53,49 @@ run.
 
 ```text
 n = 500, p = 1000, L in {1, 2, 5, 10, 20} x p, T = 10, true coefficients: 10 x 3, SNR = 90
-15 solvers, 500 runs on 6 threads (single-threaded solvers)
+15 solvers, 25 runs on 6 threads (single-threaded solvers)
 
 Median time to T = 10 (ms)
 solver                      L=p     L=2p     L=5p    L=10p    L=20p
 -------------------------------------------------------------------
-T-LARS                    11.81    13.84    26.55    47.23    88.59
-T-LASSO                   10.59    13.59    27.63    46.39    90.58
-T-Stepwise                 9.75    13.38    25.67    44.58    86.24
-T-ENET (lambda2 0.5)      17.87    27.36    50.16    87.99   166.05
-T-Stagewise                6.93    10.08    17.98    31.35    59.13
-T-OMP                      9.08    14.21    26.28    44.27    83.42
-T-GP                       9.29    14.26    27.27    47.77    87.59
-T-ACGP                     8.38    14.66    26.07    45.99    85.92
-T-MP                       9.62    17.30    30.71    57.16   106.97
-T-NCGMP                   10.29    16.91    31.06    57.21   104.75
-T-OLS                     12.06    15.91    29.78    52.01    98.65
-T-AFS (rho 0.1)           10.15    13.74    26.43    46.67    84.41
-T-AFS (rho 0.3)            9.67    13.42    25.67    45.51    79.00
-T-AFS (rho 0.5)            9.45    13.26    25.92    45.78    80.79
-T-AFS (rho 1)              8.93    13.17    25.96    43.86    80.91
+T-LARS                    10.89    14.25    27.95    48.95    91.35
+T-LASSO                   10.98    17.23    30.38    47.85    89.66
+T-Stepwise                 6.27    14.24    26.79    47.09    87.14
+T-ENET (lambda2 0.5)      12.07    27.33    52.98    90.88   165.47
+T-Stagewise                8.30    14.01    28.78    49.46    90.90
+T-OMP                      6.43    14.82    24.88    49.33    84.78
+T-GP                       9.90    13.96    27.18    47.41    88.44
+T-ACGP                     7.29    15.65    30.10    48.60    83.60
+T-MP                      10.85    19.05    33.50    58.85   113.36
+T-NCGMP                    8.90    19.70    30.67    58.41   102.22
+T-OLS                     11.98    17.57    30.52    53.78   102.91
+T-AFS (rho 0.1)            7.98    15.23    25.74    46.71    82.36
+T-AFS (rho 0.3)            8.39    14.29    26.65    50.76    82.36
+T-AFS (rho 0.5)            9.17    16.59    27.58    48.04    80.14
+T-AFS (rho 1)              7.63    15.89    28.14    44.59    76.16
 
 Median steps to T = 10
 solver                      L=p     L=2p     L=5p    L=10p    L=20p
 -------------------------------------------------------------------
-T-LARS                     29.0     25.0     22.0     21.0     20.0
-T-LASSO                    29.0     25.0     22.0     21.0     20.0
-T-Stepwise                 29.0     25.0     22.0     21.0     20.0
-T-ENET (lambda2 0.5)       29.0     25.0     22.0     21.0     20.0
-T-Stagewise                29.0     25.0     22.0     21.0     20.0
-T-OMP                      29.0     25.0     22.0     21.0     20.0
-T-GP                       30.0     26.0     23.0     22.0     21.0
-T-ACGP                     30.0     26.0     23.0     21.0     21.0
-T-MP                       36.0     31.0     28.0     27.0     26.0
-T-NCGMP                    36.0     31.0     28.0     27.0     26.0
-T-OLS                      30.0     25.0     22.0     21.0     20.0
-T-AFS (rho 0.1)            29.5     25.0     22.0     21.0     20.0
-T-AFS (rho 0.3)            30.0     25.0     22.0     21.0     20.0
-T-AFS (rho 0.5)            29.0     24.0     22.0     21.0     20.0
-T-AFS (rho 1)              29.0     25.0     22.0     21.0     20.0
+T-LARS                     30.0     25.0     22.0     21.0     20.0
+T-LASSO                    30.0     25.0     22.0     21.0     20.0
+T-Stepwise                 30.0     25.0     22.0     21.0     20.0
+T-ENET (lambda2 0.5)       30.0     26.0     22.0     21.0     20.0
+T-Stagewise                30.0     25.0     22.0     21.0     20.0
+T-OMP                      30.0     25.0     22.0     21.0     20.0
+T-GP                       32.0     26.0     23.0     22.0     21.0
+T-ACGP                     32.0     26.0     23.0     21.0     21.0
+T-MP                       39.0     31.0     28.0     27.0     26.0
+T-NCGMP                    39.0     31.0     28.0     27.0     26.0
+T-OLS                      31.0     26.0     22.0     21.0     20.0
+T-AFS (rho 0.1)            29.0     25.0     21.0     21.0     20.0
+T-AFS (rho 0.3)            31.0     25.0     22.0     21.0     20.0
+T-AFS (rho 0.5)            30.0     25.0     23.0     21.0     21.0
+T-AFS (rho 1)              30.0     25.0     22.0     21.0     20.0
 ```
 
-The time to $T = 10$ grows about linearly with $L$ once $L \ge 2p$. T-LARS needs 12 ms at $L = p$ and 89 ms at
-$L = 20p$, 7.5 times as much for 10.5 times as many columns. The number of steps falls at the same time, from 29 at
+The time to $T = 10$ grows about linearly with $L$ once $L \ge 2p$. T-LARS needs 11 ms at $L = p$ and 91 ms at
+$L = 20p$, 8.4 times as much for 10.5 times as many columns. The number of steps falls at the same time, from 30 at
 $L = p$ to 20 at $L = 20p$, and the exchangeability of null variables and dummies from
 [demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md) predicts these counts. A path to the tenth dummy holds
 the ten true variables and the ten dummies, plus on average
@@ -106,7 +106,7 @@ the ten true variables and the ten dummies, plus on average
 
 null variables: 9.9 at $L = p$, 4.9 at $L = 2p$, 2.0 at $L = 5p$ and 0.5 at $L = 20p$. The expected path lengths of
 29.9, 24.9, 22.0 and 20.5 steps match the medians of most solvers within one step. T-MP and T-NCGMP need more steps,
-36 at $L = p$, because matching pursuit can select a variable again.
+39 at $L = p$, because matching pursuit can select a variable again.
 
 ### Time per step
 
@@ -114,46 +114,47 @@ null variables: 9.9 at $L = p$, 4.9 at $L = 2p$, 2.0 at $L = 5p$ and 0.5 at $L =
 Median time per step (us)
 solver                      L=p     L=2p     L=5p    L=10p    L=20p
 -------------------------------------------------------------------
-T-LARS                    403.3    560.9   1223.8   2255.6   4316.3
-T-LASSO                   374.8    554.2   1250.8   2167.6   4433.7
-T-Stepwise                329.3    537.1   1185.8   2145.7   4212.7
-T-ENET (lambda2 0.5)      607.3   1128.7   2293.0   4188.4   8127.5
-T-Stagewise               233.8    411.5    844.6   1517.8   2869.0
-T-OMP                     308.9    575.1   1193.9   2137.5   4064.0
-T-GP                      295.4    556.8   1192.9   2175.6   4106.0
-T-ACGP                    270.2    581.3   1169.0   2135.6   4094.2
-T-MP                      262.1    570.7   1103.5   2150.3   4090.3
-T-NCGMP                   266.5    546.7   1125.4   2148.6   4019.1
-T-OLS                     405.7    643.9   1369.2   2508.0   4801.1
-T-AFS (rho 0.1)           362.9    559.6   1193.3   2210.9   4121.6
-T-AFS (rho 0.3)           339.3    547.5   1185.5   2169.5   3910.2
-T-AFS (rho 0.5)           333.9    553.5   1190.8   2186.2   3915.9
-T-AFS (rho 1)             302.0    537.5   1189.3   2118.7   3929.0
+T-LARS                    372.9    500.5   1206.0   2343.9   4480.1
+T-LASSO                   359.8    661.3   1386.8   2307.3   4482.9
+T-Stepwise                212.9    537.4   1231.2   2247.9   4288.5
+T-ENET (lambda2 0.5)      408.3   1110.5   2279.8   4192.8   8078.7
+T-Stagewise               236.7    601.2   1267.3   2368.2   4446.6
+T-OMP                     200.7    557.7   1132.4   2396.8   4167.4
+T-GP                      285.5    558.2   1168.2   2154.8   4194.3
+T-ACGP                    226.0    586.3   1299.2   2208.9   4131.4
+T-MP                      241.9    583.2   1171.6   2102.9   4282.4
+T-NCGMP                   225.7    596.3   1153.1   2089.7   4034.8
+T-OLS                     416.4    687.3   1349.8   2564.7   4860.4
+T-AFS (rho 0.1)           294.4    609.3   1211.8   2231.0   4118.2
+T-AFS (rho 0.3)           261.1    577.9   1217.1   2354.7   4105.5
+T-AFS (rho 0.5)           328.1    666.0   1240.6   2280.3   3873.3
+T-AFS (rho 1)             240.9    654.3   1231.1   2109.4   3523.7
 ```
 
 The time per step grows with the number of columns $p + L$, since every step scans the correlations of all columns.
-T-LARS needs 0.40 ms per step at $L = p$ and 4.3 ms at $L = 20p$, 10.7 times as much for 10.5 times as many columns.
-The orthogonal matching pursuit (OMP) family starts lower, at about 0.3 ms, and grows 12 to 16 times, so at
-$L = 20p$ all solvers except T-ENET and T-Stagewise need about 4 to 5 ms per step, where the scan over the columns
-dominates. T-ENET needs about twice as long per step as the other solvers. More dummies therefore cut the path by the
-null variables they keep out, but every step gets dearer, and in total a path to $T = 10$ at $L = 20p$ costs about
-7.5 times a path at $L = p$.
+T-LARS needs 0.37 ms per step at $L = p$ and 4.5 ms at $L = 20p$, 12.0 times as much for 10.5 times as many columns.
+The orthogonal matching pursuit (OMP) family starts lower, at 0.20 to 0.29 ms (T-OLS at 0.42 ms), and grows 15 to 21
+times (T-OLS 12 times), so at $L = 20p$ all solvers except T-ENET need about 3.5 to 4.9 ms per step, where the scan
+over the columns dominates. From $L = 2p$ on, T-ENET needs about twice as long per step as the other solvers. More
+dummies therefore cut the path by the null variables they keep out, but every step gets dearer, and in total a path to
+$T = 10$ at $L = 20p$ costs 8.2 to 13.9 times a path at $L = p$. These factors vary widely because the short paths at
+$L = p$, 6.3 to 12.1 ms, carry the most run-to-run noise of the 25 runs.
 
-T-Stagewise needs the least time per step at every $L$, 0.23 ms at $L = p$ and 2.9 ms at $L = 20p$. With the same
-steps as T-LARS it reaches $T = 10$ first at every $L$, about 30% below the typical solver, in 59 ms at $L = 20p$
-against 89 ms for T-LARS. Its rows come from a rerun in a session of their own, so part of this lead may come from the
-timing of that session rather than from the solver.
+T-Stagewise takes the same steps as T-LARS at every $L$ and about the same time from $L = 2p$ on, within 3%, with
+90.90 ms against 91.35 ms at $L = 20p$. At $L = p$ it finishes earlier, in 8.30 ms against 10.89 ms.
 
 Gradient pursuit (T-GP) and approximate conjugate gradient pursuit (T-ACGP) were proposed by Blumensath and Davies
 (2008) as cheaper alternatives to OMP, and these short paths show no such saving. Every greedy step scans the
 correlations of all $p + L$ columns, which costs $O(n(p + L))$. T-OMP adds an incremental Cholesky update for its
-least-squares refit, which costs $O(nk + k^2)$ for $k$ active columns and stays small while the path holds 20 to 30
-variables. The gradient pursuits replace that update by one gradient step, but their residual is no longer orthogonal to
-the active columns, and T-GP needs one step more than T-OMP at every $L$ (21 instead of 20 at $L = 20p$). With the same
-time per step (4.06, 4.11 and 4.09 ms at $L = 20p$), T-GP and T-ACGP finish within a few percent of T-OMP, mostly a
-little later (87.6 and 85.9 ms against 83.4 ms at $L = 20p$), which lies inside the run-to-run noise of the medians
-noted below. Their saving appears only on long paths, where $k$ approaches $n$ and the Cholesky update dominates, as
-[demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md) shows along $T$.
+least-squares refit, which costs $O(nk + k^2)$ for $k$ active columns and stays small while the path holds about 20 to
+30 variables. The gradient pursuits replace that update by one gradient step, but their residual is no longer
+orthogonal to the active columns, and T-GP needs one or two steps more than T-OMP at every $L$ (32 instead of 30 at
+$L = p$, 21 instead of 20 at $L = 20p$). With about the same time per step at $L = 20p$ (4.17, 4.19 and 4.13 ms for
+T-OMP, T-GP and T-ACGP), T-GP and T-ACGP finish close to T-OMP there, in 88.44 and 83.60 ms against 84.78 ms. From
+$L = 2p$ on they lie between 6% below and 21% above T-OMP, while the medians of T-MP and T-NCGMP, which follow the same
+path, differ by up to 11% there. At $L = p$ they lie 54% and 13% above T-OMP, whose 6.43 ms are among the lowest
+medians at $L = p$. Their saving can appear only on long paths, where $k$ approaches $n$ and the Cholesky update
+dominates, which [demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md) examines along $T$.
 
 ### Warm start
 
@@ -161,49 +162,50 @@ noted below. Their saving appears only on long paths, where $k$ approaches $n$ a
 Median warm start T = 10 -> 11 (ms)
 solver                      L=p     L=2p     L=5p    L=10p    L=20p
 -------------------------------------------------------------------
-T-LARS                    0.516    0.752    1.172    2.110    4.010
-T-LASSO                   0.513    0.760    1.182    2.108    4.038
-T-Stepwise                0.499    0.748    1.206    2.091    4.022
-T-ENET (lambda2 0.5)      1.002    1.498    2.313    4.223    8.021
-T-Stagewise               0.380    0.458    0.787    1.430    2.722
-T-OMP                     0.458    0.693    1.241    2.100    3.997
-T-GP                      0.410    0.751    1.197    2.169    3.972
-T-ACGP                    0.422    0.751    1.168    2.107    3.993
-T-MP                      0.399    0.740    1.132    2.082    3.979
-T-NCGMP                   0.453    0.732    1.171    2.078    4.006
-T-OLS                     0.555    0.793    1.333    2.241    4.249
-T-AFS (rho 0.1)           0.508    0.749    1.164    2.107    3.986
-T-AFS (rho 0.3)           0.509    0.726    1.162    2.114    3.972
-T-AFS (rho 0.5)           0.512    0.732    1.168    2.122    3.904
-T-AFS (rho 1)             0.480    0.595    1.284    2.095    3.913
+T-LARS                    0.482    0.752    1.417    2.510    3.913
+T-LASSO                   0.529    0.777    1.527    2.510    4.437
+T-Stepwise                0.471    0.775    1.172    2.165    3.663
+T-ENET (lambda2 0.5)      0.776    1.524    2.334    4.345    7.878
+T-Stagewise               0.493    0.601    1.237    2.323    4.043
+T-OMP                     0.423    0.743    1.149    2.771    3.943
+T-GP                      0.380    0.582    1.168    2.096    4.042
+T-ACGP                    0.366    0.753    1.517    2.339    4.666
+T-MP                      0.348    0.599    1.257    1.850    3.988
+T-NCGMP                   0.293    0.754    1.123    2.061    4.170
+T-OLS                     0.596    0.825    1.250    2.155    4.279
+T-AFS (rho 0.1)           0.472    0.771    1.166    2.249    3.709
+T-AFS (rho 0.3)           0.495    0.767    1.508    2.601    3.903
+T-AFS (rho 0.5)           0.518    0.781    1.521    2.308    3.720
+T-AFS (rho 1)             0.488    0.782    1.171    2.710    2.685
 
 Median fresh run to T = 11 over warm start 10 -> 11 (ratio)
 solver                      L=p     L=2p     L=5p    L=10p    L=20p
 -------------------------------------------------------------------
-T-LARS                     22.5     24.8     23.8     23.6     23.7
-T-LASSO                    23.3     24.9     24.0     23.1     22.7
-T-Stepwise                 21.3     24.1     22.9     22.0     21.9
-T-ENET (lambda2 0.5)       22.1     22.8     22.5     21.5     21.5
-T-Stagewise                22.6     25.1     23.9     23.6     23.5
-T-OMP                      21.3     24.7     22.6     22.4     22.0
-T-GP                       24.6     24.7     23.6     23.0     23.3
-T-ACGP                     23.0     24.5     23.6     23.0     22.5
-T-MP                       29.3     29.5     28.8     28.0     27.2
-T-NCGMP                    30.6     29.7     28.8     28.0     27.3
-T-OLS                      23.2     25.4     24.6     24.1     23.9
-T-AFS (rho 0.1)            21.5     23.4     23.0     22.6     22.0
-T-AFS (rho 0.3)            21.2     24.1     23.0     22.3     22.1
-T-AFS (rho 0.5)            21.3     23.8     22.9     22.0     22.3
-T-AFS (rho 1)              20.6     24.7     22.4     22.2     22.6
+T-LARS                     25.2     25.7     24.6     23.0     23.6
+T-LASSO                    23.3     20.4     22.6     23.4     21.0
+T-Stepwise                 18.1     18.1     20.8     24.3     26.1
+T-ENET (lambda2 0.5)       17.5     21.2     23.8     21.5     21.4
+T-Stagewise                29.4     25.9     24.7     23.2     22.5
+T-OMP                      18.3     21.3     22.5     19.7     23.0
+T-GP                       25.5     18.8     25.9     23.3     23.3
+T-ACGP                     33.1     23.5     24.0     23.0     19.7
+T-MP                       39.9     29.0     27.5     28.9     25.8
+T-NCGMP                    40.8     26.5     31.4     29.6     25.9
+T-OLS                      18.6     18.0     24.4     24.0     24.9
+T-AFS (rho 0.1)            17.0     24.5     23.8     22.3     22.5
+T-AFS (rho 0.3)            22.1     23.5     19.4     20.3     23.2
+T-AFS (rho 0.5)            18.6     16.9     20.7     21.8     22.8
+T-AFS (rho 1)              22.8     19.0     21.9     20.7     22.1
 
 Failed solver runs: 0
-Wall time: 545.8 s
+Wall time: 29.3 s
 ```
 
-A warm start from $T = 10$ to 11 costs about 1/23 of a fresh run to 11 for most solvers, over the whole range of $L$,
-and about 1/29 for T-MP and T-NCGMP, whose paths are longer. A fresh run repeats the whole path of about 21 to 40
-steps, while the warm start adds only the steps between the tenth and the eleventh dummy, on average
-$1 + (p - s)/(L + 1)$, about two at $L = p$ and one at $L = 20p$.
+A warm start from $T = 10$ to 11 costs about 1/22 of a fresh run to 11 for most solvers, over the whole range of $L$,
+and about 1/30 for T-MP and T-NCGMP, whose paths are longer. The single ratios range from 16.9 to 33.1 for most
+solvers and from 25.8 to 40.8 for T-MP and T-NCGMP. A fresh run repeats the whole path of about 21 to 40 steps, while
+the warm start adds only the steps between the tenth and the eleventh dummy, on average $1 + (p - s)/(L + 1)$, about
+two at $L = p$ and one at $L = 20p$.
 
 ---
 
@@ -213,11 +215,11 @@ The first figure shows the time to $T$, the steps and the time per step against 
 library family. The dashed line in the bottom row grows in proportion to $p + L$ from the median of the family at
 $L = p$.
 
-![Runtime vs. the number of dummies for all T-solvers](simulation_results/plots/runtime_vs_dummies_mc500_runtime.png)
+![Runtime vs. the number of dummies for all T-solvers](simulation_results/plots/runtime_vs_dummies_mc25_runtime.png)
 
 The second figure shows the ratio of a fresh run to $T + 1$ over the warm start from $T$ to $T + 1$.
 
-![Gain of the warm start vs. the number of dummies](simulation_results/plots/runtime_vs_dummies_mc500_warm_start.png)
+![Gain of the warm start vs. the number of dummies](simulation_results/plots/runtime_vs_dummies_mc25_warm_start.png)
 
 ---
 
@@ -225,7 +227,8 @@ The second figure shows the ratio of a fresh run to $T + 1$ over the warm start 
 
 - The runs share the memory bandwidth of the machine, and at $L = 20p$ every run holds about 84 MB of data. The absolute
   times are therefore higher than in a run alone and serve for comparison only. T-MP and T-NCGMP follow the same path,
-  and their times differ by up to 7%, which marks the run-to-run noise of the medians.
+  and their median times to $T = 10$ differ by up to 22% at $L = p$ and by up to 11% from $L = 2p$ on, which marks the
+  run-to-run noise of the medians over 25 runs.
 - The nested dummy sets keep the comparison across $L$ tight, because a larger $L$ adds dummies to the same data
   instead of drawing new ones.
 - Reference: T. Blumensath and M. E. Davies, *Gradient Pursuits*, IEEE Transactions on Signal Processing 56(6),

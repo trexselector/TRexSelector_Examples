@@ -90,19 +90,20 @@ Visualization** below shows them.
 The shared plotting module [`../trex_plt_utils.py`](../trex_plt_utils.py) renders
 the tidy CSV three ways (all written to `simulation_results/plots/`).
 
+The recorded numbers come from a reduced run with 25 Monte Carlo trials on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 ### Overview (all 14 solvers)
 
-FDR and TPR versus SNR (log-scaled x-axis), all solvers on one pair of panels:
+FDR and TPR versus SNR, all solvers on one pair of panels:
 
 ![FDR and TPR versus SNR for all 14 solvers](simulation_results/plots/demo_trex_02_mc_sim_fixed_support_trex_results_n300_p1000_stagnation_window_7_fdr_tpr_vs_snr.png)
 
-*Left:* FDR stays comfortably below the target `tFDR = 0.1` (black dotted line)
-across all SNR levels for every solver, and the maximum over the whole run is only
-$\approx 0.045$. *Right:* TPR rises from near-zero at SNR 0.1 to full recovery
-(TPR $= 1.0$) by SNR 5.0 for every solver. The greedy solvers
-(TSTEPWISE/TOMP/TGP/…) already hit $1.0$ at SNR 2.0, while the solvers on the
-least-angle regression (LARS) path (TLARS/TLASSO/TENET/TSTAGEWISE) reach
-$0.97\text{–}0.99$ there.
+*Left:* FDR stays below the target `tFDR = 0.1` (black dotted line) across all SNR levels for every solver. The
+maximum over the whole run is $0.083$ (TSTAGEWISE at SNR 0.5), where few variables are selected and a single trial
+moves the mean by up to $0.04$. *Right:* TPR rises from zero at SNR 0.1 to full recovery (TPR $= 1.0$) by SNR 5.0
+for every solver. The greedy solvers (TSTEPWISE/TOMP/TGP/…) already hit $1.0$ at SNR 2.0, while the solvers on the
+least-angle regression (LARS) path (TLARS/TLASSO/TENET/TSTAGEWISE) reach $0.976\text{–}0.992$ there.
 
 ### Grouped 2×2 view (de-cluttered)
 

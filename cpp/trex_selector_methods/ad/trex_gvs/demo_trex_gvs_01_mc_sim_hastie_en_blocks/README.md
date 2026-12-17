@@ -142,26 +142,29 @@ For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_S
 
 ## Simulation Results
 
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 ### Part 1 — 2-D SNR $\times$ $\rho$ sweep
 
-- FDR stays at or below the $\mathrm{tFDR} = 0.1$ target everywhere (no cyan violation outlines, at most $0.09$),
+- FDR stays at or below the $\mathrm{tFDR} = 0.1$ target everywhere (no cyan violation outlines, at most $0.097$),
   and **TENET** and **TENET_AUG** reach a TPR of $\approx 1$ once $\mathrm{SNR} \gtrsim 1$ and
   $\rho \ge 0.5$.
-- **TIENET_AUG** is more conservative (FDR at most $0.053$, below TENET in all 30 cells) and has less power,
-  most of all at low $\rho$. From $\mathrm{SNR} = 1$ on it reaches a TPR of $0.97\text{–}0.999$ for
-  $\rho = 0.9\text{–}0.95$, against $0.85\text{–}0.96$ at $\rho = 0.7$ and $0.54\text{–}0.80$ at $\rho = 0.3$. Its
-  power collapses in the extreme $\rho = 0.99$ column (TPR $0.007\text{–}0.062$), where the within-group columns
+- **TIENET_AUG** is more conservative (FDR at most $0.078$, below TENET in 29 of the 30 cells) and has less power,
+  most of all at low $\rho$. From $\mathrm{SNR} = 1$ on it reaches a TPR of $0.96\text{–}0.99$ for
+  $\rho = 0.9\text{–}0.95$, against $0.83\text{–}0.95$ at $\rho = 0.7$ and $0.53\text{–}0.79$ at $\rho = 0.3$. Its
+  power collapses in the extreme $\rho = 0.99$ column (TPR $0.007\text{–}0.061$), where the within-group columns
   become nearly collinear. This conservatism is not specific to this design — the same pattern recurs across the
   other block demos in this folder.
 - Below $\rho = 0.99$ a stronger within-group correlation helps both solver families at low SNR. At
-  $\mathrm{SNR} = 0.2$ the TPR rises from $0.165$ at $\rho = 0.3$ to $0.808$ at $\rho = 0.95$ for TENET and from
-  $0.099$ to $0.612$ for TIENET_AUG. The grouping does not cause this gain. HAC clusters on the distance
+  $\mathrm{SNR} = 0.2$ the TPR rises from $0.136$ at $\rho = 0.3$ to $0.793$ at $\rho = 0.95$ for TENET and from
+  $0.077$ to $0.560$ for TIENET_AUG. The grouping does not cause this gain. HAC clusters on the distance
   $1 - |\mathrm{corr}|$ and joins each group at a distance of about $1 - \rho$, but the fixed cut at
   `corr_max = 0.98` lies above the within-group correlation for every $\rho < 0.99$ (at $\rho = 0.95$ the largest
   within-group sample correlation is about $0.97$), so it leaves every variable in its own cluster.
 - Only the extreme $\rho = 0.99$ column is cut into groups. A plausible reading of the TIENET_AUG collapse is that
   each active group then forms one cluster and TIENET_AUG keeps very few members per cluster. Its TPR there rises
-  from $0.007$ at $\mathrm{SNR} = 0.2$ to $0.062$ at $\mathrm{SNR} = 5$, about 1 to 9 of the 150 active variables,
+  from $0.007$ at $\mathrm{SNR} = 0.2$ to $0.061$ at $\mathrm{SNR} = 5$, about 1 to 9 of the 150 active variables,
   so at most about three per group.
 
 TPR (top) and FDR (bottom) heatmaps, one column per solver. FDR cells above the
@@ -173,16 +176,16 @@ $\mathrm{tFDR} = 0.1$ target would be outlined in cyan.
 
 ### Part 2 — $\lambda_2$ selection method
 
-- For TENET, `CV_1SE_SVD` and `CV_1SE_CCD` give essentially the same FDR/TPR ($0.068$ / $1.000$), so at this
+- For TENET, `CV_1SE_SVD` and `CV_1SE_CCD` give essentially the same FDR/TPR ($0.082$ / $1.000$), so at this
   operating point the pipeline is insensitive to the ridge-shaped penalty-selection backend.
-- For TIENET_AUG, the two IEN-geometry rules differ. `CV_1SE_TIK_SVD` reaches FDR $0.010$ and TPR $0.983$, and
-  `CV_1SE_IEN_CCD` FDR $0.026$ and TPR $0.909$. The EN rules are not compared on this track, because
+- For TIENET_AUG, the two IEN-geometry rules differ. `CV_1SE_TIK_SVD` reaches FDR $0.008$ and TPR $0.981$, and
+  `CV_1SE_IEN_CCD` FDR $0.030$ and TPR $0.897$. The EN rules are not compared on this track, because
   an EN tuner would fit the wrong objective there (the library maps `CV_1SE_CCD` to `CV_1SE_IEN_CCD` on the IEN
   track).
 - `CV_1SE_IEN_CCD` cross-validates $\lambda_2$ jointly with $\lambda_1$, and its $\lambda_1$ path stops at
   `cv_dfmax_ratio` $\cdot\, n_{\mathrm{train}}$ selected variables. The library default $0.8$ gives $144$, below the
-  $s = 150$ true variables of this design, so Demos 01–07 set `cv_dfmax_ratio = 1.0` ($180$ variables). All $200$
-  picks are still boundary picks at this cap. With the default cap the previous run gave FDR $0.040$ and TPR $0.830$.
+  $s = 150$ true variables of this design, so Demos 01–07 set `cv_dfmax_ratio = 1.0` ($180$ variables). All $25$
+  picks are still boundary picks at this cap.
 - `CV_1SE_TIK_SVD` has no such cap, but it needs fewer within-group contrasts than training samples
   ($p - M < n_{\mathrm{train}}$, with $M$ the number of clusters). This holds here, where no groups form, and the
   library refuses the rule otherwise, for example on the trap blocks of Demo 04 at $\rho = 0.99$. The sweeps of
@@ -198,8 +201,8 @@ $\pm 1$ MC standard deviation.
 
 ### Part 3 — HAC linkage
 
-- Single / Complete / Average / WPGMA linkage produce numerically identical results (FDR $0.068$ and TPR $1.000$
-  for TENET, FDR $0.026$ and TPR $0.909$ for TIENET_AUG), equal to the Part 1 cell at this operating point.
+- Single / Complete / Average / WPGMA linkage produce numerically identical results (FDR $0.082$ and TPR $1.000$
+  for TENET, FDR $0.030$ and TPR $0.897$ for TIENET_AUG), equal to the Part 1 cell at this operating point.
 - At $\rho = 0.7$ the fixed cut at `corr_max = 0.98` lies far above the within-group correlation, so it leaves every
   variable in its own cluster under any linkage, and this point cannot show a linkage effect. The linkage rule would
   matter only where the cut forms groups, as in the $\rho = 0.99$ column of Part 1, which this comparison does not
@@ -217,18 +220,18 @@ Grouped bar charts at the same fixed operating point as Part 2. Error bars show 
 ### Part 4 — Clustering cut
 
 - With the fixed cut `corr_max = 0.98` the selector forms no group at this operating point, and both solvers
-  reproduce the Part 3 single-linkage numbers exactly (FDR $0.068$ and TPR $1.000$ for TENET, FDR
-  $0.026$ and TPR $0.909$ for TIENET_AUG). The noise floor forms $3.03$ clusters with at
-  least two members on average, against 3 for the oracle groups, and gives nearly the same rates as the oracle groups
+  reproduce the Part 3 single-linkage numbers exactly (FDR $0.082$ and TPR $1.000$ for TENET, FDR
+  $0.030$ and TPR $0.897$ for TIENET_AUG). The noise floor forms $3.12$ clusters with at
+  least two members on average, against 3 for the oracle groups, and gives the same rates as the oracle groups
   for both solvers.
-- **TENET** keeps its TPR of $1.000$ under real groups, and its FDR drops slightly, from $0.068$ to
-  $0.056$. The Python and R runs show the same drop ($0.070$ to $0.058$ and $0.067$ to $0.053$). Its group FDR of
-  $0.66\text{–}0.69$ next to a variable-level FDR below $0.1$ is the effect described under
+- **TENET** keeps its TPR of $1.000$ under real groups, and its FDR drops from $0.082$ to
+  $0.061$. The Python and R runs show the same drop ($0.078$ to $0.061$ and $0.072$ to $0.057$). Its group FDR of
+  $0.72\text{–}0.78$ next to a variable-level FDR below $0.1$ is the effect described under
   [Four Parts](#four-parts). The few falsely selected background variables are singleton groups, and next to the three
-  active groups they make up about two thirds of the selected groups. The selector does not control this rate.
+  active groups they make up about three quarters of the selected groups. The selector does not control this rate.
 - **TIENET_AUG** keeps only a few variables per active group once the groups are real. Its TPR falls from
-  $0.909$ to $0.141$, about 21 of the 150 active variables or 7 per group, while it hits every active group
-  (group hit $1.00$). Its variable FDR falls from $0.026$ to $0.020$ and its group FDR from $0.45$ to $0.10$, and its
+  $0.897$ to $0.145$, about 22 of the 150 active variables or 7 per group, while it hits every active group
+  (group hit $1.00$). Its variable FDR falls from $0.030$ to $0.021$ and its group FDR from $0.48$ to $0.11$, and its
   full-group recovery falls from $0.08$ to $0$. A plausible reading is that the IEN penalty acts on the sum of the
   coefficients within each group, so a few members already carry the signal of their group. This matches the
   TIENET_AUG collapse in the $\rho = 0.99$ column of Part 1, the only column where the fixed cut forms groups, and

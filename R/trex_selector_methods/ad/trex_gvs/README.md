@@ -125,13 +125,13 @@ same stems and comma-separated values (CSV) schemas as the C++ and Python suites
 renders the figures from these tables into `simulation_results/plots/` via the shared
 [trex_gvs_plt_utils.R](trex_gvs_plt_utils.R), with the same file names as the Python suite.
 
-The committed results are the first R run of demos 01–08 (200 MC trials per cell, 8 workers, 30.0 h in total),
-except demo 07 (stationary ARMA(2,1) block) and demo 01 Part 4, which come from a later run on library commit
-`61fd84c`. The TIENET_AUG rows of demos 01–07 come from a rerun of that solver alone on library commit `09debc6`,
-with the same trial seeds. R draws its own random numbers, so its cells agree with C++ and Python up to MC
-noise, not exactly. Of 1,710 cells compared with C++, none lies more than three MC standard errors away. The
-block benchmark of demo 08 agrees in all 384 compared cells (largest $|z| = 2.82$), and its IEN rows pick
-$\lambda_2$ with the IEN rule at the same order of magnitude as in C++ and Python.
+The recorded results of demos 01–07 come from a reduced run with 25 MC trials per grid point on library commit
+f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting is 200. The seven demos took about 2.9 hours in
+total on 8 workers. The results of demo 08 come from a full run with 200 MC trials per cell. R draws its own random
+numbers, so its cells agree with C++ and Python up to MC noise, not exactly. Of the 1,326 cells of demos 01–07
+compared with C++, none lies more than three MC standard errors away (largest $|z| = 2.71$). The block benchmark of
+demo 08 agrees in all 384 compared cells (largest $|z| = 2.82$), and its IEN rows pick $\lambda_2$ with the IEN rule
+at the same order of magnitude as in C++ and Python.
 
 ---
 

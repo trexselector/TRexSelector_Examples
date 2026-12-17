@@ -220,6 +220,9 @@ def plot_path_comparison(variants: list[tuple[str, pd.DataFrame, pd.DataFrame]],
 
 FAMILIES = ["LARS-based", "OMP-based", "AFS-based"]
 MARKERS = ["o", "s", "^", "D", "v", "P", "X"]
+# matplotlib's tab10 with the olive #bcbd22 swapped for dark indigo (no yellow)
+TAB10 = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
+         "#8c564b", "#e377c2", "#7f7f7f", "#393b79", "#17becf"]
 
 
 def display_name(name: str) -> str:
@@ -229,12 +232,11 @@ def display_name(name: str) -> str:
 
 def _solver_styles(df: pd.DataFrame) -> dict[str, tuple[str, str]]:
     """Colour (hex) and marker per solver, cycling within each family in file order."""
-    cmap = plt.get_cmap("tab10")
     styles: dict[str, tuple[str, str]] = {}
     for family in FAMILIES:
         names = list(dict.fromkeys(df.loc[df["family"] == family, "solver"]))
         for k, name in enumerate(names):
-            styles[name] = (to_hex(cmap(k % 10)), MARKERS[k % len(MARKERS)])
+            styles[name] = (TAB10[k % len(TAB10)], MARKERS[k % len(MARKERS)])
     return styles
 
 
@@ -579,6 +581,19 @@ RECOVERY_METRICS = {
     "TPR": ("TPR at $T = 1$ (%)", "TPR at the first dummy"),
     "FDR": ("FDR at $T = 1$ (%)", "FDR at the first dummy"),
 }
+SEQ_VIRIDIS_END = 0.7  # viridis stops before its yellow-green part
+SEQ_LAST_COLOR = "#ff7f0e"  # the last value takes orange
+RECOVERY_CMAP = "Blues"  # blue scale of the recovery heatmaps (no yellow end)
+
+
+def _sequential_colors(values: list[int]) -> dict[int, str]:
+    """Colour per sorted value: viridis between 0 and 0.7, orange for the last value."""
+    cmap = plt.get_cmap("viridis")
+    steps = max(len(values) - 2, 1)
+    colors = {v: to_hex(cmap(SEQ_VIRIDIS_END * k / steps)) for k, v in enumerate(values[:-1])}
+    if values:
+        colors[values[-1]] = SEQ_LAST_COLOR
+    return colors
 
 
 def plot_recovery(df: pd.DataFrame, metric: str, title: str) -> plt.Figure:
@@ -586,8 +601,7 @@ def plot_recovery(df: pd.DataFrame, metric: str, title: str) -> plt.Figure:
     label, subject = RECOVERY_METRICS[metric]
     ratios = sorted(float(r) for r in df["ratio"].unique())
     p_values = sorted(int(p) for p in df["p"].unique())
-    cmap = plt.get_cmap("viridis")
-    colors = {p: to_hex(cmap(0.9 * k / max(1, len(p_values) - 1))) for k, p in enumerate(p_values)}
+    colors = _sequential_colors(p_values)
     per_family = [list(dict.fromkeys(df.loc[df["family"] == f, "solver"])) for f in FAMILIES]
     cols = max(len(names) for names in per_family)
     fig, axes = plt.subplots(len(FAMILIES), cols, figsize=(3.1 * cols, 3.0 * len(FAMILIES)), sharex=True,
@@ -683,7 +697,7 @@ def plot_phase_transition(df: pd.DataFrame, title: str) -> plt.Figure:
         ax = axes[0, col]
         grid = df[df["solver"] == name].pivot(index="s_over_n", columns="n_over_p", values="exact").sort_index()
         grid = grid[sorted(grid.columns)]
-        mesh = ax.pcolormesh(edges_x, edges_y, 100 * grid.to_numpy(), cmap="viridis", vmin=0, vmax=100)
+        mesh = ax.pcolormesh(edges_x, edges_y, 100 * grid.to_numpy(), cmap=RECOVERY_CMAP, vmin=0, vmax=100)
         ax.contour(x_values, y_values, 100 * grid.to_numpy(), levels=[50], colors="white", linewidths=1.4)
         ax.plot(l1_x, l1_y, color="#d62728", linestyle="--", linewidth=1.6)
         ax.axhline(kstep, color="#ff7f0e", linestyle=":", linewidth=1.8)

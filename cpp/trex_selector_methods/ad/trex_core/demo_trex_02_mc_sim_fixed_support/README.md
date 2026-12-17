@@ -81,18 +81,18 @@ Aligned tabular format showing FDR and TPR for each solver across SNR levels:
 
 ```txt
 ======================================================================
-=== T-Rex Results (averaged over 200 Monte Carlo runs) ===
+=== T-Rex Results (averaged over 25 Monte Carlo runs) ===
 ======================================================================
 
   SNR                          0.10      0.50      1.00      2.00      5.00
 ---------------------------------------------------------------------------
 
 TLARS
-  FDR                        0.0200    0.0342    0.0367    0.0317    0.0317
-  TPR                        0.0035    0.2730    0.7220    0.9820    1.0000
+  FDR                        0.0400    0.0000    0.0319    0.0382    0.0109
+  TPR                        0.0000    0.1840    0.7400    0.9800    1.0000
 
 TLASSO
-  FDR                        0.0200    0.0294    0.0393    0.0305    0.0299
+  FDR                        0.0400    0.0000    0.0274    0.0686    0.0218
   ...
 
 ... (12 more solvers)
@@ -128,9 +128,8 @@ FDR and TPR versus SNR, all solvers on one pair of panels:
 
 ![FDR and TPR versus SNR for all 14 solvers](simulation_results/plots/demo_trex_02_mc_sim_fixed_support_trex_results_n300_p1000_stagnation_window_7_fdr_tpr_vs_snr.png)
 
-*Left:* FDR stays comfortably below the target `tFDR = 0.1` (black dotted line)
-across all SNR levels for every solver. *Right:* TPR rises from near-zero at SNR
-0.1 to near-perfect recovery by SNR 2.0.
+*Left:* FDR stays below the target `tFDR = 0.1` (black dotted line) across all SNR levels for every solver.
+*Right:* TPR rises from near-zero at SNR 0.1 to near-perfect recovery by SNR 2.0.
 
 ### Grouped 2×2 view (de-cluttered)
 
@@ -193,11 +192,15 @@ count.
 
 ## Key Findings
 
+The recorded numbers come from a reduced run with 25 Monte Carlo trials on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 ### FDR Control
 
-- FDR stays **below the target $\mathrm{tFDR} = 0.1$ for every solver at every SNR level**, at most $0.041$
-  (TENET at SNR 1.0).
-- At low SNR, FDR tends to be conservative due to few selections, and it stabilizes as SNR increases.
+- FDR stays **below the target $\mathrm{tFDR} = 0.1$ for every solver at every SNR level**, at most $0.069$
+  (TLASSO at SNR 2.0).
+- At low SNR the solvers select very few variables, so a single trial with a false selection moves the FDR by up
+  to $1/25 = 0.04$. This is the value of every solver at SNR 0.1, while at SNR 0.5 the FDR is at most $0.008$.
 
 ### Power
 
@@ -209,9 +212,9 @@ count.
 
 - The 14 solvers do **not** produce identical selections, so FDR/TPR curves differ between them.
 - **Two groups separate at moderate SNR.** At SNR 1.0 the four LARS-path solvers (TLARS, TLASSO, TENET,
-  TSTAGEWISE) reach a TPR of $0.71\text{–}0.73$ at an FDR of $0.037\text{–}0.043$, while the ten pursuit and
-  forward-selection solvers reach $0.85\text{–}0.87$ at $0.021\text{–}0.030$. By SNR 2.0 every solver recovers
-  at least $97\%$ of the support.
+  TSTAGEWISE) reach a TPR of $0.68\text{–}0.74$ at an FDR of $0.024\text{–}0.032$, while the ten pursuit and
+  forward-selection solvers reach $0.81\text{–}0.85$ at $0.009\text{–}0.023$. By SNR 2.0 every solver recovers
+  at least $96.8\%$ of the support.
 - The demo compares the statistical behaviour of the base solvers under a shared DGP and FDR target.
 
 ---

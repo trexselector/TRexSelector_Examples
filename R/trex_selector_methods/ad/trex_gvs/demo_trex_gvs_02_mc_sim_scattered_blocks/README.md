@@ -16,9 +16,9 @@ with the same data-generating process (DGP), control parameters, sweep grid and 
 own results. R draws its own random numbers, so they differ from the C++ and
 [Python](../../../../../Python/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_02_mc_sim_scattered_blocks/README.md)
 runs within Monte Carlo (MC) noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference
-divided by the combined MC standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the
-180 cells of this demo (false discovery rate (FDR) and true positive rate (TPR) of every method at every grid point).
-Over the whole T-Rex+GVS suite no cell of 1,710 has $|z| > 3$.
+divided by the combined MC standard error of the two 25-trial means, finds no cell with $|z| > 3$ among the
+180 cells of this demo (false discovery rate (FDR) and true positive rate (TPR) of every method at every grid point),
+and the largest is $|z| = 2.06$. Over Demos 01–07 of the T-Rex+GVS suite no cell of 1,326 has $|z| > 3$.
 
 ---
 
@@ -162,8 +162,7 @@ Rscript "$dir/demo_trex_gvs_02_mc_sim_scattered_blocks.R" 8    # 8 worker cores
   [`../../../simulation_utils.R`](../../../simulation_utils.R) (the `.run_mc_scattered()` runner and the `.gvs_select()`
   adapter) and [`../../../support_generators.R`](../../../support_generators.R).
 
-The recorded run (library commit `44cf1ab`, 8 workers) took about 2.9 hours. The TIENET_AUG rows come from a rerun of
-that solver alone on library commit `09debc6`, with the same trial seeds.
+The recorded reduced run with 25 MC trials took about 26 minutes on 8 workers.
 
 Afterwards, regenerate the figure from the CSV file with [`generate_plots.sh`](generate_plots.sh), which drives the
 suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_utils.R) through `Rscript` (set
@@ -173,31 +172,35 @@ suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_util
 
 ## Simulation Results
 
-The numbers and figure below are this R run's own results (200 MC trials per cell). They agree with the
+The numbers and figure below are this R run's own results. They come from a reduced run with 25 MC trials per grid
+point on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. They
+agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_02_mc_sim_scattered_blocks/README.md#simulation-results)
 up to MC noise (see [Purpose](#purpose)).
 
 - **TENET** and **TENET_AUG** are identical in every cell and keep the FDR below the $\mathrm{tFDR} = 0.1$ target
-  everywhere ($0.052\text{–}0.089$, no cyan violation outlines). Their TPR is at least $0.984$ from
-  $\mathrm{SNR} \ge 1$ for $\rho \ge 0.5$, and it climbs $0.87 \to 0.96 \to 0.99$ over
+  everywhere ($0.044\text{–}0.089$, no cyan violation outlines). Their TPR is at least $0.978$ from
+  $\mathrm{SNR} \ge 1$ for $\rho \ge 0.5$, and it climbs $0.87 \to 0.95 \to 0.99$ over
   $\mathrm{SNR} \in \lbrace1, 2, 5\rbrace$ in the weakest column $\rho = 0.30$.
-- **TIENET_AUG** is markedly more conservative. Its FDR stays at or below $0.051$, under the TENET value in all 30
-  cells, and it has less power, most of all at low $\rho$ ($0.526$ at $\mathrm{SNR}=1$, $\rho=0.3$ against $0.87$
-  for TENET). From $\mathrm{SNR} = 1$ on it reaches a TPR of $0.968\text{–}0.998$ for $\rho = 0.9\text{–}0.95$,
-  against $0.845\text{–}0.952$ at $\rho = 0.7$ and $0.526\text{–}0.801$ at $\rho = 0.3$. Its power collapses in the
-  extreme $\rho = 0.99$ column (TPR at most $0.062$, about 9 of the 150 active variables), the only column above
+- **TIENET_AUG** is markedly more conservative. Its FDR stays at or below $0.058$, under the TENET value in all 30
+  cells, and it has less power, most of all at low $\rho$ ($0.533$ at $\mathrm{SNR}=1$, $\rho=0.3$ against $0.87$
+  for TENET). From $\mathrm{SNR} = 1$ on it reaches a TPR of $0.964\text{–}0.997$ for $\rho = 0.9\text{–}0.95$,
+  against $0.838\text{–}0.952$ at $\rho = 0.7$ and $0.533\text{–}0.799$ at $\rho = 0.3$. Its power collapses in the
+  extreme $\rho = 0.99$ column (TPR at most $0.056$, about 8 of the 150 active variables), the only column above
   `corr_max = 0.98`, where HAC merges each group into one cluster and plausibly only a few variables per group are
   selected, as in Demo 01.
 - Scattering the group members leaves the FDR and TPR pattern of Demo 01's contiguous blocks unchanged within MC noise.
   Over the 120 distinct cells (FDR and TPR of TENET and TIENET_AUG at every grid point) the largest gap
-  is $0.013$ in TPR (TENET at $\mathrm{SNR}=0.2$, $\rho=0.7$, $0.654$ here against $0.667$) and $0.013$ in FDR
-  (TIENET_AUG at $\mathrm{SNR}=1$, $\rho=0.99$, $0.015$ against $0.028$). No cell differs by more than two combined
-  MC standard errors (largest $|z| = 1.98$, TENET's FDR at $\mathrm{SNR}=1$, $\rho=0.9$). Both demos use
+  is $0.040$ in TPR (TIENET_AUG at $\mathrm{SNR}=0.5$, $\rho=0.5$, $0.551$ here against $0.591$) and $0.043$ in FDR
+  (TIENET_AUG at $\mathrm{SNR}=0.2$, $\rho=0.99$, $0.043$ against $0$). Four cells differ by more than two combined
+  MC standard errors and none by more than three (largest $|z| = 2.37$). Both demos use
   the same trial seeds, but they draw their designs differently, so the comparison holds approximately.
 - HAC clusters the columns on the distance 1 − |correlation|, which does not depend on column order. Below
   $\rho = 0.99$ the within-group correlation stays under `corr_max = 0.98` and the fixed cut leaves every variable in
-  its own cluster, so only the $\rho = 0.99$ column tests group *discovery*. There the largest gap to Demo 01 is
-  $|z| = 1.94$ (the TIENET_AUG FDR cell above), so the scattered layout does not change it.
+  its own cluster, so only the $\rho = 0.99$ column tests group *discovery*. There the TIENET_AUG TPR lies lower
+  than in Demo 01 by $0.004\text{–}0.007$ from $\mathrm{SNR} = 0.5$ on (largest $|z| = 2.37$ at
+  $\mathrm{SNR} = 2$, $0.035$ against $0.043$), about one of the 150 active variables. The C++ run shows no such
+  gap, so it is no clear effect of the layout.
 
 TPR (top) and FDR (bottom) heatmaps over the SNR $\times$ $\rho$ grid, one column per solver.
 FDR cells above the $\mathrm{tFDR} = 0.1$ target would be outlined in cyan.

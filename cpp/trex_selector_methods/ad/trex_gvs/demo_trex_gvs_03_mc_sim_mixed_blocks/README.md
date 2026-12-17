@@ -103,21 +103,24 @@ For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_S
 
 ## Simulation Results
 
-- **TENET** and **TENET_AUG** track each other closely and keep the false discovery rate (FDR) controlled (roughly
-   $0.05\text{–}0.08$, everywhere below target), so the inactive equicorrelated trap block does not push the FDR over
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
+- **TENET** and **TENET_AUG** track each other closely and keep the false discovery rate (FDR) below the target
+   everywhere ($0.055\text{–}0.079$), so the inactive equicorrelated trap block does not push the FDR over
    target. A plausible reading is that the trap variables are mostly left out, but the data do not record which
    variables are false discoveries.
-- **TIENET_AUG** is far more conservative (FDR $0.008\text{–}0.039$, below TENET in all 35 cells). Its true positive
-   rate (TPR) lies below TENET's at low $\rho$ and SNR, but above it in five of the six cells with
-   $\mathrm{SNR} \ge 2$ and $\rho = 0.85\text{–}0.95$ (up to $0.995$ against $0.956$ at $\mathrm{SNR} = 5$,
-   $\rho = 0.95$). Its TPR collapses in the extreme $\rho = 0.99$ column ($0.007\text{–}0.059$), where the
+- **TIENET_AUG** is far more conservative (FDR $0\text{–}0.040$, below TENET in all 35 cells). Its true positive
+   rate (TPR) lies below TENET's at low $\rho$ and SNR, but at or above it in five of the six cells with
+   $\mathrm{SNR} \ge 2$ and $\rho = 0.85\text{–}0.95$ (up to $0.993$ against $0.953$ at $\mathrm{SNR} = 5$,
+   $\rho = 0.95$). Its TPR collapses in the extreme $\rho = 0.99$ column ($0.008\text{–}0.058$), where the
    within-block columns become nearly collinear.
 - The random gaps and random block order test whether the grouping and selection are invariant to block
    *placement*. TPR rises with SNR just as in the contiguous design of
-   [Demo 01](../demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md), but TENET's TPR stays below Demo 01 in 26 of the
-   30 shared grid points and lies above it only in four cells with $\mathrm{SNR} \le 0.5$ and $\rho \le 0.7$. At
+   [Demo 01](../demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md), but TENET's TPR stays below Demo 01 in 25 of the
+   30 shared grid points and lies above it only in five cells with $\mathrm{SNR} \le 0.5$ and $\rho \le 0.9$. At
    $\mathrm{SNR} \ge 2$ and $\rho \ge 0.9$ Demo 01's TENET finds every active variable in every run (TPR $1$), while
-   this demo reaches $0.940\text{–}0.957$. The two demos also differ in block sizes and the trap block, so the data
+   this demo reaches $0.938\text{–}0.959$. The two demos also differ in block sizes and the trap block, so the data
    cannot attribute this gap to placement alone.
 - Sweeping $\rho$ from $0.30$ up to $0.99$ shows how detection power and FDR control respond as within-block
    correlation strengthens, all else equal.

@@ -8,8 +8,9 @@
 # simulation_results/plots/.
 #
 # Usage:
-#   ./generate_plots.sh                          # the 500-run result file
+#   ./generate_plots.sh                          # the newest result file in data/
 #   ./generate_plots.sh 4                        # the file of a 4-run test
+#   ./generate_plots.sh <file.csv>               # an explicit result file
 #   ./generate_plots.sh --formats png            # extra args pass through to
 #                                                # ts_plt_utils.py
 set -euo pipefail
@@ -33,19 +34,27 @@ if [[ -z "$venv_python" ]]; then
   exit 1
 fi
 
-# First non-flag argument selects the number of runs in the file name.
-mc=500
+# First non-flag argument is the run count N or a CSV, else the newest
+# null_counts_vs_nhg_mc*.csv in data/.
+data="$here/simulation_results/data"
+csv=""
 if [[ $# -gt 0 && "$1" != -* ]]; then
-  mc="$1"
+  if [[ "$1" =~ ^[0-9]+$ ]]; then csv="$data/null_counts_vs_nhg_mc$1.csv"; else csv="$1"; fi
   shift
+else
+  for f in "$data"/null_counts_vs_nhg_mc*.csv; do
+    [[ -f "$f" ]] || continue
+    if [[ -z "$csv" || "$f" -nt "$csv" ]]; then csv="$f"; fi
+  done
 fi
-
-csv="$here/simulation_results/data/null_counts_vs_nhg_mc$mc.csv"
-if [[ ! -f "$csv" ]]; then
-  echo "error: no result file for $mc runs ($csv)" >&2
+if [[ -z "$csv" || ! -f "$csv" ]]; then
+  echo "error: no result file ${csv:-null_counts_vs_nhg_mc*.csv in $data}" >&2
   exit 1
 fi
 
+# Run count for the title, taken from the file name (<stem>_mc<N>.csv).
+mc="$(basename "$csv" .csv | sed -n 's/.*_mc\([0-9][0-9]*\)$/\1/p')"
+
 exec "$venv_python" "$here/../../ts_plt_utils.py" nhg "$csv" \
-  --title "T-solvers (\$L = p\$, $mc runs)" \
+  --title "T-solvers (\$L = p\$${mc:+, $mc runs})" \
   "$@"

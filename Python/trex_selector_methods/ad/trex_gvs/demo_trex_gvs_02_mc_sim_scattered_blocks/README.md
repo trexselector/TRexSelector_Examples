@@ -110,7 +110,7 @@ produced by `./generate_plots.sh`.
 ## Running the Demo
 
 ```bash
-python demo_trex_gvs_02_mc_sim_scattered_blocks.py       # full run (about 2.5 h on 8 workers)
+python demo_trex_gvs_02_mc_sim_scattered_blocks.py       # full run, 200 MC trials per grid point
 python demo_trex_gvs_02_mc_sim_scattered_blocks.py 8     # with 8 worker processes
 ./generate_plots.sh                                      # render the figure below from the saved CSV
 ```
@@ -118,40 +118,44 @@ python demo_trex_gvs_02_mc_sim_scattered_blocks.py 8     # with 8 worker process
 MC trials are parallelized with `ProcessPoolExecutor`, and the optional first command-line interface (CLI)
 argument sets the number of worker processes. Without it the demo uses `TREX_NUM_WORKERS` workers (default 8, and `0`
 uses every usable core). For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
-selects the methods.
+selects the methods. The recorded reduced run with 25 MC trials took about 23 minutes on 8 workers.
 
 ---
 
 ## Simulation Results
 
-The numbers and figure below are this Python run's own results (200 MC trials per cell). They agree with the
+The numbers and figure below are this Python run's own results. They come from a reduced run with 25 MC trials per
+grid point on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+They agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_02_mc_sim_scattered_blocks/README.md#simulation-results)
-up to MC noise — the two ports draw from independent random number generator (RNG) streams.
+up to MC noise — the two ports draw from independent random number generator (RNG) streams. Over the 180 cells of the
+grid the largest gap to C++ is $2.9$ combined MC standard errors.
 
 - **TENET** and **TENET_AUG** are numerically identical here and keep the false discovery rate (FDR) below the
-   $\mathrm{tFDR} = 0.1$ target in every cell ($0.042\text{–}0.088$, no cyan violation outlines), with true positive
-   rate (TPR) $\approx 1$ from $\mathrm{SNR} \ge 1$ for $\rho \ge 0.5$ and $0.87 \to 0.96 \to 0.99$ over
+   $\mathrm{tFDR} = 0.1$ target in every cell ($0.046\text{–}0.088$, no cyan violation outlines), with true positive
+   rate (TPR) $\approx 1$ from $\mathrm{SNR} \ge 1$ for $\rho \ge 0.5$ and $0.88 \to 0.96 \to 0.99$ over
    $\mathrm{SNR} \in \lbrace1, 2, 5\rbrace$ in the weakest column $\rho = 0.30$.
-- **TIENET_AUG** is markedly more conservative (FDR $\le 0.047$, below TENET in all 30 cells) and has less power,
-   most of all at low $\rho$. From $\mathrm{SNR} = 1$ on it reaches a TPR of $0.976\text{–}0.999$ for
-   $\rho = 0.9\text{–}0.95$, against $0.851\text{–}0.957$ at $\rho = 0.7$. Its power collapses in the extreme
-   $\rho = 0.99$ column (TPR $\le 0.064$, about 10 of the 150 active variables), where the within-group columns
+- **TIENET_AUG** is markedly more conservative (FDR $\le 0.051$, below TENET in all 30 cells) and has less power,
+   most of all at low $\rho$. From $\mathrm{SNR} = 1$ on it reaches a TPR of $0.983\text{–}1.000$ for
+   $\rho = 0.9\text{–}0.95$, against $0.879\text{–}0.967$ at $\rho = 0.7$. Its power collapses in the extreme
+   $\rho = 0.99$ column (TPR $\le 0.060$, about 9 of the 150 active variables), where the within-group columns
    become nearly collinear. This is the only column that the fixed cut at `corr_max = 0.98` divides into groups, and
    a plausible reading is that each group then forms one cluster and TIENET_AUG keeps only a few variables per group,
    as in Demo 01.
 - Scattering the group members leaves the FDR/TPR pattern very close to Demo 01's contiguous-block results. Over the
-   120 distinct cells (FDR and TPR of TENET and TIENET_AUG at every grid point) the largest gap is $0.024$ in TPR
-   (TENET at $\mathrm{SNR}=0.2$, $\rho=0.7$, $0.657$ here vs. $0.682$) and $0.011$ in FDR. The largest gap in units
-   of the combined MC standard error is $|z| = 2.44$, and 4 of the 120 cells exceed $|z| = 1.96$. TENET's
-   FDR is lower here in 28 of 30 cells, by $0.004$ on average. All cells of a demo reuse the same 200 trial seeds,
+   120 distinct cells (FDR and TPR of TENET and TIENET_AUG at every grid point) the largest gap is $0.042$ in TPR
+   (TENET at $\mathrm{SNR}=0.2$, $\rho=0.9$, $0.835$ here vs. $0.793$) and $0.029$ in FDR. The largest gap in units
+   of the combined MC standard error is $|z| = 2.76$, and 7 of the 120 cells exceed $|z| = 1.96$. TENET's
+   FDR is lower here in all 30 cells, by $0.013$ on average. All cells of a demo reuse the same 25 trial seeds,
    so their MC errors are correlated, and such a common shift does not by itself point to a layout effect.
 - HAC clusters the columns on the distance $1 - |\mathrm{corr}|$, which does not depend on column order. The
    dendrogram merges each group at a distance of about $1 - \rho$, but below $\rho = 0.99$ the fixed cut at
    `corr_max = 0.98` lies above the within-group correlation and leaves every variable in its own cluster. So only
    the $\rho = 0.99$ column, the only one cut into groups, tests group *discovery*. There the TPR of both families
-   agrees with Demo 01 within $0.005$, and the largest standardized gap is the TENET FDR at $\mathrm{SNR}=1$
-   ($0.053$ vs. $0.063$, $|z| = 2.44$). A gap of the same size appears without any grouping at $\rho = 0.95$
-   ($0.058$ vs. $0.067$, $|z| = 2.03$), so it does not point to a layout effect on group discovery.
+   agrees with Demo 01 within $0.028$, and the largest standardized gap is the TIENET_AUG TPR at $\mathrm{SNR}=2$
+   ($0.037$ vs. $0.045$, $|z| = 2.76$), about one active variable. A gap of the same size appears without any
+   grouping at $\rho = 0.95$ (the TIENET_AUG FDR at $\mathrm{SNR}=0.2$, $0.018$ vs. $0.041$, $|z| = 2.62$), so it
+   does not point to a layout effect on group discovery.
 
 TPR (top) and FDR (bottom) heatmaps over the SNR $\times$ $\rho$ grid, one column per solver.
 FDR cells above the $\mathrm{tFDR} = 0.1$ target would be outlined in cyan.

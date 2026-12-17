@@ -80,24 +80,24 @@ Figures are written separately to `simulation_results/plots/` by `./generate_plo
 while the demo binary itself writes only the `.txt` / `.csv` pair per scenario.
 
 The `.txt` file (written by the shared `save_and_print_mc_results`) is an aligned table with FDR, TPR, Avg L, and
-Avg T rows for the single TLARS solver across the 5 SNR columns:
+Avg T rows for the single TLARS solver across the 5 SNR columns (Demo C of the recorded run):
 
 ```text
 ======================================================================
-=== T-Rex Results (averaged over 200 Monte Carlo runs) ===
+=== T-Rex Results (averaged over 25 Monte Carlo runs) ===
 ======================================================================
 
   SNR                          0.10      0.50      1.00      2.00      5.00
 ---------------------------------------------------------------------------
 
 TLARS
-  FDR                        0.0250    0.0343    0.0412    0.0314    0.0307
-  TPR                        0.0015    0.2970    0.7320    0.9815    1.0000
-  Avg L                      2.7900    6.6300    3.5350    1.8850    1.1350
-  Avg T                      3.7600    5.6450    5.9800    5.5500    4.5800
+  FDR                        0.0400    0.0000    0.0294    0.0470    0.0109
+  TPR                        0.0000    0.2120    0.6920    0.9800    1.0000
+  Avg L                      3.4400    6.1600    3.3200    1.7200    1.0800
+  Avg T                      3.3600    4.0800    5.8800    4.8400    4.2800
 ```
 
-Both scenarios report "averaged over 200 Monte Carlo runs". The `.csv` uses the tidy header
+Both scenarios report the number of Monte Carlo runs in the header. The `.csv` uses the tidy header
 **`solver,metric,snr,value`** with `FDR`, `TPR`, `AvgL`, `AvgT` rows.
 
 ---
@@ -108,6 +108,9 @@ The suite-level plotting module [../trex_plt_utils.py](../trex_plt_utils.py) ren
 (CSV) files into `simulation_results/plots/`. Only the `FDR` and `TPR` rows are plotted, while the `AvgL` / `AvgT` rows
 are ignored by the plotter (they remain in the CSV and the `.txt` table).
 
+The recorded numbers come from a reduced run with 25 Monte Carlo trials on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 ### Storage scenarios compared (headline figure)
 
 Both scenarios run the identical sweep, so they belong on one pair of axes, because this demo's question is whether
@@ -116,13 +119,13 @@ scenario takes the place of the "solver" row that the other demos sweep:
 
 ![FDR and TPR versus SNR for Demo C and Demo D, the two curves coinciding](simulation_results/plots/d03_trex_mmap_demo_c_vs_d.png)
 
-*Left:* FDR stays far below the target `tFDR = 0.1` (black dotted line) across the whole SNR grid under **both**
-storage pipelines, peaking at only $0.041$ (C) / $0.044$ (D) at $\mathrm{SNR}=1$. *Right:* the power curves are
-indistinguishable — TPR climbs from at most $0.003$ at $\mathrm{SNR}=0.1$ to full recovery ($1.000$ in both) by
+*Left:* FDR stays below the target `tFDR = 0.1` (black dotted line) across the whole SNR grid under **both**
+storage pipelines, peaking at $0.047$ (C) / $0.042$ (D) at $\mathrm{SNR}=2$. *Right:* the power curves are
+indistinguishable — TPR climbs from at most $0.004$ at $\mathrm{SNR}=0.1$ to full recovery ($1.000$ in both) by
 $\mathrm{SNR}=5$.
 
-The two pipelines agree to within **0.005 (FDR)** and **0.020 (TPR)** at every grid point — the scale of Monte
-Carlo noise at $\mathrm{MC}=200$, not of a systematic effect. This is the result the demo exists to show. Memory
+The two pipelines agree to within **0.007 (FDR)** and **0.012 (TPR)** at every grid point — well inside the Monte
+Carlo noise at $\mathrm{MC}=25$, not a systematic effect. This is the result the demo exists to show. Memory
 mapping $\mathbf{X}$ and $\mathbf{D}$ is transparent to the selector, so it buys its memory savings without moving
 the statistics. Note the curves are *not* expected to coincide exactly — the two scenarios drive different data
 paths, so their MC trials are not bit-identical draws.
@@ -183,9 +186,9 @@ temporary file, so `simulation_results/data/` keeps only what the demo binary wr
    - Expected: yes, because the RAII `MmapFileGuard` cleanup runs even if `select()` throws.
 
 3. **Do the two storage pipelines agree?**
-   - Expected: yes, up to MC noise. Both scenarios run the same sweep at `num_MC = 200`, so any systematic
-     gap would point at the mmap pipeline rather than at sampling variability.
-   - Observed: max $|\text{C} - \text{D}|$ of $0.005$ (FDR) and $0.020$ (TPR) — see *Results Visualization*.
+   - Expected: yes, up to MC noise. Both scenarios run the same sweep with the same number of trials, so any
+     systematic gap would point at the mmap pipeline rather than at sampling variability.
+   - Observed: max $|\text{C} - \text{D}|$ of $0.007$ (FDR) and $0.012$ (TPR) — see *Results Visualization*.
 
 ---
 

@@ -49,6 +49,9 @@ from matplotlib.ticker import (  # noqa: E402
 METHOD_MARKERS = ["o", "s", "^", "D", "v", "P"]
 # Routing FDR window of the biobank workflow (TRexBiobankScreeningControl).
 ROUTING_FDR_WINDOW = (0.05, 0.15)
+# matplotlib's tab10 with the olive #bcbd22 swapped for dark indigo (no yellow)
+TAB10 = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
+         "#8c564b", "#e377c2", "#7f7f7f", "#393b79", "#17becf"]
 
 
 # ---------------------------------------------------------------------------
@@ -166,8 +169,7 @@ def plot_sweep(df: pd.DataFrame, title: str,
     xlabel = _axis_label(sweep)
     xs = sorted(df[sweep].unique())
     methods = list(dict.fromkeys(df["method"]))
-    cmap = plt.get_cmap("tab10")
-    colors = [cmap(i) for i in range(cmap.N)]
+    colors = TAB10
 
     fig, axes = plt.subplots(1, 2, figsize=(11.6, 4.8))
 
@@ -213,8 +215,7 @@ def plot_biobank(df: pd.DataFrame, title: str,
     xlabel = _axis_label(sweep)
     xs = sorted(df[sweep].unique())
     methods = list(dict.fromkeys(df["method"]))
-    cmap = plt.get_cmap("tab10")
-    colors = [cmap(i) for i in range(cmap.N)]
+    colors = TAB10
 
     fig, axes = plt.subplots(1, 3, figsize=(15.6, 4.8))
 

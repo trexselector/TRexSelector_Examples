@@ -1,0 +1,841 @@
+solver,family,p0,L,T,K,statistic,count,frequency
+T-LARS,LARS-based,295,300,20,20,included,4,1
+T-LARS,LARS-based,295,300,20,20,included,6,1
+T-LARS,LARS-based,295,300,20,20,included,7,4
+T-LARS,LARS-based,295,300,20,20,included,8,4
+T-LARS,LARS-based,295,300,20,20,included,9,10
+T-LARS,LARS-based,295,300,20,20,included,10,11
+T-LARS,LARS-based,295,300,20,20,included,11,14
+T-LARS,LARS-based,295,300,20,20,included,12,26
+T-LARS,LARS-based,295,300,20,20,included,13,20
+T-LARS,LARS-based,295,300,20,20,included,14,21
+T-LARS,LARS-based,295,300,20,20,included,15,26
+T-LARS,LARS-based,295,300,20,20,included,16,27
+T-LARS,LARS-based,295,300,20,20,included,17,25
+T-LARS,LARS-based,295,300,20,20,included,18,30
+T-LARS,LARS-based,295,300,20,20,included,19,33
+T-LARS,LARS-based,295,300,20,20,included,20,32
+T-LARS,LARS-based,295,300,20,20,included,21,30
+T-LARS,LARS-based,295,300,20,20,included,22,33
+T-LARS,LARS-based,295,300,20,20,included,23,23
+T-LARS,LARS-based,295,300,20,20,included,24,35
+T-LARS,LARS-based,295,300,20,20,included,25,20
+T-LARS,LARS-based,295,300,20,20,included,26,17
+T-LARS,LARS-based,295,300,20,20,included,27,10
+T-LARS,LARS-based,295,300,20,20,included,28,13
+T-LARS,LARS-based,295,300,20,20,included,29,11
+T-LARS,LARS-based,295,300,20,20,included,30,5
+T-LARS,LARS-based,295,300,20,20,included,31,4
+T-LARS,LARS-based,295,300,20,20,included,32,3
+T-LARS,LARS-based,295,300,20,20,included,33,2
+T-LARS,LARS-based,295,300,20,20,included,34,1
+T-LARS,LARS-based,295,300,20,20,included,35,3
+T-LARS,LARS-based,295,300,20,20,included,36,2
+T-LARS,LARS-based,295,300,20,20,included,37,1
+T-LARS,LARS-based,295,300,20,20,included,44,1
+T-LARS,LARS-based,295,300,20,20,included,45,1
+T-LARS,LARS-based,295,300,20,20,selected_v1,2,1
+T-LARS,LARS-based,295,300,20,20,selected_v1,3,2
+T-LARS,LARS-based,295,300,20,20,selected_v1,4,4
+T-LARS,LARS-based,295,300,20,20,selected_v1,5,4
+T-LARS,LARS-based,295,300,20,20,selected_v1,6,3
+T-LARS,LARS-based,295,300,20,20,selected_v1,7,2
+T-LARS,LARS-based,295,300,20,20,selected_v1,8,3
+T-LARS,LARS-based,295,300,20,20,selected_v1,9,3
+T-LARS,LARS-based,295,300,20,20,selected_v1,10,2
+T-LARS,LARS-based,295,300,20,20,selected_v1,16,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.75,6,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.75,7,2
+T-LARS,LARS-based,295,300,20,20,selected_v0.75,8,2
+T-LARS,LARS-based,295,300,20,20,selected_v0.75,9,4
+T-LARS,LARS-based,295,300,20,20,selected_v0.75,10,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.75,11,2
+T-LARS,LARS-based,295,300,20,20,selected_v0.75,12,5
+T-LARS,LARS-based,295,300,20,20,selected_v0.75,13,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.75,14,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.75,15,3
+T-LARS,LARS-based,295,300,20,20,selected_v0.75,16,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.75,17,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.75,20,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,9,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,12,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,13,2
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,14,6
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,15,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,16,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,17,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,18,2
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,19,2
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,20,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,21,3
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,22,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,23,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,25,1
+T-LARS,LARS-based,295,300,20,20,selected_v0.5,26,1
+T-LASSO,LARS-based,295,300,20,20,included,4,1
+T-LASSO,LARS-based,295,300,20,20,included,6,1
+T-LASSO,LARS-based,295,300,20,20,included,7,4
+T-LASSO,LARS-based,295,300,20,20,included,8,5
+T-LASSO,LARS-based,295,300,20,20,included,9,10
+T-LASSO,LARS-based,295,300,20,20,included,10,9
+T-LASSO,LARS-based,295,300,20,20,included,11,16
+T-LASSO,LARS-based,295,300,20,20,included,12,26
+T-LASSO,LARS-based,295,300,20,20,included,13,17
+T-LASSO,LARS-based,295,300,20,20,included,14,23
+T-LASSO,LARS-based,295,300,20,20,included,15,26
+T-LASSO,LARS-based,295,300,20,20,included,16,28
+T-LASSO,LARS-based,295,300,20,20,included,17,26
+T-LASSO,LARS-based,295,300,20,20,included,18,29
+T-LASSO,LARS-based,295,300,20,20,included,19,32
+T-LASSO,LARS-based,295,300,20,20,included,20,34
+T-LASSO,LARS-based,295,300,20,20,included,21,28
+T-LASSO,LARS-based,295,300,20,20,included,22,34
+T-LASSO,LARS-based,295,300,20,20,included,23,28
+T-LASSO,LARS-based,295,300,20,20,included,24,31
+T-LASSO,LARS-based,295,300,20,20,included,25,20
+T-LASSO,LARS-based,295,300,20,20,included,26,18
+T-LASSO,LARS-based,295,300,20,20,included,27,8
+T-LASSO,LARS-based,295,300,20,20,included,28,12
+T-LASSO,LARS-based,295,300,20,20,included,29,8
+T-LASSO,LARS-based,295,300,20,20,included,30,7
+T-LASSO,LARS-based,295,300,20,20,included,31,6
+T-LASSO,LARS-based,295,300,20,20,included,32,2
+T-LASSO,LARS-based,295,300,20,20,included,33,2
+T-LASSO,LARS-based,295,300,20,20,included,34,2
+T-LASSO,LARS-based,295,300,20,20,included,35,5
+T-LASSO,LARS-based,295,300,20,20,included,41,1
+T-LASSO,LARS-based,295,300,20,20,included,45,1
+T-LASSO,LARS-based,295,300,20,20,selected_v1,2,1
+T-LASSO,LARS-based,295,300,20,20,selected_v1,3,3
+T-LASSO,LARS-based,295,300,20,20,selected_v1,4,3
+T-LASSO,LARS-based,295,300,20,20,selected_v1,5,5
+T-LASSO,LARS-based,295,300,20,20,selected_v1,6,4
+T-LASSO,LARS-based,295,300,20,20,selected_v1,7,1
+T-LASSO,LARS-based,295,300,20,20,selected_v1,8,2
+T-LASSO,LARS-based,295,300,20,20,selected_v1,9,3
+T-LASSO,LARS-based,295,300,20,20,selected_v1,10,2
+T-LASSO,LARS-based,295,300,20,20,selected_v1,15,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.75,6,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.75,7,2
+T-LASSO,LARS-based,295,300,20,20,selected_v0.75,8,2
+T-LASSO,LARS-based,295,300,20,20,selected_v0.75,9,4
+T-LASSO,LARS-based,295,300,20,20,selected_v0.75,10,2
+T-LASSO,LARS-based,295,300,20,20,selected_v0.75,11,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.75,12,5
+T-LASSO,LARS-based,295,300,20,20,selected_v0.75,13,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.75,14,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.75,15,4
+T-LASSO,LARS-based,295,300,20,20,selected_v0.75,16,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.75,20,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.5,9,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.5,12,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.5,13,3
+T-LASSO,LARS-based,295,300,20,20,selected_v0.5,14,5
+T-LASSO,LARS-based,295,300,20,20,selected_v0.5,15,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.5,16,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.5,17,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.5,18,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.5,19,3
+T-LASSO,LARS-based,295,300,20,20,selected_v0.5,20,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.5,21,4
+T-LASSO,LARS-based,295,300,20,20,selected_v0.5,23,1
+T-LASSO,LARS-based,295,300,20,20,selected_v0.5,25,2
+T-Stepwise,LARS-based,295,300,20,20,included,4,1
+T-Stepwise,LARS-based,295,300,20,20,included,7,4
+T-Stepwise,LARS-based,295,300,20,20,included,8,5
+T-Stepwise,LARS-based,295,300,20,20,included,9,8
+T-Stepwise,LARS-based,295,300,20,20,included,10,9
+T-Stepwise,LARS-based,295,300,20,20,included,11,12
+T-Stepwise,LARS-based,295,300,20,20,included,12,11
+T-Stepwise,LARS-based,295,300,20,20,included,13,24
+T-Stepwise,LARS-based,295,300,20,20,included,14,26
+T-Stepwise,LARS-based,295,300,20,20,included,15,29
+T-Stepwise,LARS-based,295,300,20,20,included,16,38
+T-Stepwise,LARS-based,295,300,20,20,included,17,30
+T-Stepwise,LARS-based,295,300,20,20,included,18,23
+T-Stepwise,LARS-based,295,300,20,20,included,19,49
+T-Stepwise,LARS-based,295,300,20,20,included,20,34
+T-Stepwise,LARS-based,295,300,20,20,included,21,31
+T-Stepwise,LARS-based,295,300,20,20,included,22,34
+T-Stepwise,LARS-based,295,300,20,20,included,23,22
+T-Stepwise,LARS-based,295,300,20,20,included,24,20
+T-Stepwise,LARS-based,295,300,20,20,included,25,12
+T-Stepwise,LARS-based,295,300,20,20,included,26,16
+T-Stepwise,LARS-based,295,300,20,20,included,27,11
+T-Stepwise,LARS-based,295,300,20,20,included,28,14
+T-Stepwise,LARS-based,295,300,20,20,included,29,5
+T-Stepwise,LARS-based,295,300,20,20,included,30,12
+T-Stepwise,LARS-based,295,300,20,20,included,31,9
+T-Stepwise,LARS-based,295,300,20,20,included,33,4
+T-Stepwise,LARS-based,295,300,20,20,included,34,1
+T-Stepwise,LARS-based,295,300,20,20,included,35,1
+T-Stepwise,LARS-based,295,300,20,20,included,36,2
+T-Stepwise,LARS-based,295,300,20,20,included,37,2
+T-Stepwise,LARS-based,295,300,20,20,included,40,1
+T-Stepwise,LARS-based,295,300,20,20,selected_v1,0,15
+T-Stepwise,LARS-based,295,300,20,20,selected_v1,1,7
+T-Stepwise,LARS-based,295,300,20,20,selected_v1,2,3
+T-Stepwise,LARS-based,295,300,20,20,selected_v0.75,0,6
+T-Stepwise,LARS-based,295,300,20,20,selected_v0.75,1,9
+T-Stepwise,LARS-based,295,300,20,20,selected_v0.75,2,5
+T-Stepwise,LARS-based,295,300,20,20,selected_v0.75,3,3
+T-Stepwise,LARS-based,295,300,20,20,selected_v0.75,4,2
+T-Stepwise,LARS-based,295,300,20,20,selected_v0.5,1,4
+T-Stepwise,LARS-based,295,300,20,20,selected_v0.5,2,6
+T-Stepwise,LARS-based,295,300,20,20,selected_v0.5,3,4
+T-Stepwise,LARS-based,295,300,20,20,selected_v0.5,4,1
+T-Stepwise,LARS-based,295,300,20,20,selected_v0.5,5,4
+T-Stepwise,LARS-based,295,300,20,20,selected_v0.5,6,3
+T-Stepwise,LARS-based,295,300,20,20,selected_v0.5,7,2
+T-Stepwise,LARS-based,295,300,20,20,selected_v0.5,9,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,7,3
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,8,7
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,9,5
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,10,14
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,11,8
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,12,18
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,13,26
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,14,20
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,15,19
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,16,33
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,17,26
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,18,33
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,19,32
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,20,33
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,21,31
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,22,29
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,23,26
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,24,32
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,25,21
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,26,25
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,27,17
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,28,8
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,29,5
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,30,9
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,31,3
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,32,8
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,33,5
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,34,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,36,2
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,included,46,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v1,5,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v1,6,4
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v1,7,3
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v1,8,4
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v1,9,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v1,10,3
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v1,11,2
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v1,12,4
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v1,14,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v1,17,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v1,19,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.75,8,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.75,10,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.75,11,4
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.75,12,4
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.75,14,4
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.75,15,2
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.75,16,4
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.75,18,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.75,20,2
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.75,21,2
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.5,9,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.5,13,2
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.5,14,2
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.5,15,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.5,17,2
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.5,18,3
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.5,19,2
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.5,20,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.5,21,5
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.5,22,1
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.5,23,2
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.5,24,2
+T-ENET (lambda2 0.5),LARS-based,295,300,20,20,selected_v0.5,25,1
+T-Stagewise,LARS-based,295,300,20,20,included,4,1
+T-Stagewise,LARS-based,295,300,20,20,included,6,1
+T-Stagewise,LARS-based,295,300,20,20,included,7,4
+T-Stagewise,LARS-based,295,300,20,20,included,8,4
+T-Stagewise,LARS-based,295,300,20,20,included,9,10
+T-Stagewise,LARS-based,295,300,20,20,included,10,10
+T-Stagewise,LARS-based,295,300,20,20,included,11,16
+T-Stagewise,LARS-based,295,300,20,20,included,12,24
+T-Stagewise,LARS-based,295,300,20,20,included,13,21
+T-Stagewise,LARS-based,295,300,20,20,included,14,20
+T-Stagewise,LARS-based,295,300,20,20,included,15,27
+T-Stagewise,LARS-based,295,300,20,20,included,16,28
+T-Stagewise,LARS-based,295,300,20,20,included,17,22
+T-Stagewise,LARS-based,295,300,20,20,included,18,28
+T-Stagewise,LARS-based,295,300,20,20,included,19,35
+T-Stagewise,LARS-based,295,300,20,20,included,20,30
+T-Stagewise,LARS-based,295,300,20,20,included,21,33
+T-Stagewise,LARS-based,295,300,20,20,included,22,34
+T-Stagewise,LARS-based,295,300,20,20,included,23,27
+T-Stagewise,LARS-based,295,300,20,20,included,24,29
+T-Stagewise,LARS-based,295,300,20,20,included,25,22
+T-Stagewise,LARS-based,295,300,20,20,included,26,19
+T-Stagewise,LARS-based,295,300,20,20,included,27,8
+T-Stagewise,LARS-based,295,300,20,20,included,28,13
+T-Stagewise,LARS-based,295,300,20,20,included,29,10
+T-Stagewise,LARS-based,295,300,20,20,included,30,4
+T-Stagewise,LARS-based,295,300,20,20,included,31,5
+T-Stagewise,LARS-based,295,300,20,20,included,32,3
+T-Stagewise,LARS-based,295,300,20,20,included,33,4
+T-Stagewise,LARS-based,295,300,20,20,included,34,2
+T-Stagewise,LARS-based,295,300,20,20,included,35,1
+T-Stagewise,LARS-based,295,300,20,20,included,36,2
+T-Stagewise,LARS-based,295,300,20,20,included,37,1
+T-Stagewise,LARS-based,295,300,20,20,included,43,1
+T-Stagewise,LARS-based,295,300,20,20,included,45,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v1,2,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v1,3,2
+T-Stagewise,LARS-based,295,300,20,20,selected_v1,4,4
+T-Stagewise,LARS-based,295,300,20,20,selected_v1,5,4
+T-Stagewise,LARS-based,295,300,20,20,selected_v1,6,3
+T-Stagewise,LARS-based,295,300,20,20,selected_v1,7,3
+T-Stagewise,LARS-based,295,300,20,20,selected_v1,8,2
+T-Stagewise,LARS-based,295,300,20,20,selected_v1,9,3
+T-Stagewise,LARS-based,295,300,20,20,selected_v1,10,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v1,11,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v1,16,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.75,6,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.75,7,2
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.75,8,2
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.75,9,4
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.75,10,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.75,11,2
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.75,12,4
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.75,13,2
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.75,14,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.75,15,3
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.75,16,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.75,17,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.75,20,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,9,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,12,2
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,13,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,14,6
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,15,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,16,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,17,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,18,2
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,19,3
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,21,2
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,22,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,23,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,24,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,25,1
+T-Stagewise,LARS-based,295,300,20,20,selected_v0.5,26,1
+T-OMP,OMP-based,295,300,20,20,included,4,1
+T-OMP,OMP-based,295,300,20,20,included,7,4
+T-OMP,OMP-based,295,300,20,20,included,8,5
+T-OMP,OMP-based,295,300,20,20,included,9,8
+T-OMP,OMP-based,295,300,20,20,included,10,9
+T-OMP,OMP-based,295,300,20,20,included,11,12
+T-OMP,OMP-based,295,300,20,20,included,12,11
+T-OMP,OMP-based,295,300,20,20,included,13,24
+T-OMP,OMP-based,295,300,20,20,included,14,26
+T-OMP,OMP-based,295,300,20,20,included,15,29
+T-OMP,OMP-based,295,300,20,20,included,16,38
+T-OMP,OMP-based,295,300,20,20,included,17,30
+T-OMP,OMP-based,295,300,20,20,included,18,23
+T-OMP,OMP-based,295,300,20,20,included,19,49
+T-OMP,OMP-based,295,300,20,20,included,20,34
+T-OMP,OMP-based,295,300,20,20,included,21,31
+T-OMP,OMP-based,295,300,20,20,included,22,34
+T-OMP,OMP-based,295,300,20,20,included,23,22
+T-OMP,OMP-based,295,300,20,20,included,24,20
+T-OMP,OMP-based,295,300,20,20,included,25,12
+T-OMP,OMP-based,295,300,20,20,included,26,16
+T-OMP,OMP-based,295,300,20,20,included,27,11
+T-OMP,OMP-based,295,300,20,20,included,28,14
+T-OMP,OMP-based,295,300,20,20,included,29,5
+T-OMP,OMP-based,295,300,20,20,included,30,12
+T-OMP,OMP-based,295,300,20,20,included,31,9
+T-OMP,OMP-based,295,300,20,20,included,33,4
+T-OMP,OMP-based,295,300,20,20,included,34,1
+T-OMP,OMP-based,295,300,20,20,included,35,1
+T-OMP,OMP-based,295,300,20,20,included,36,2
+T-OMP,OMP-based,295,300,20,20,included,37,2
+T-OMP,OMP-based,295,300,20,20,included,40,1
+T-OMP,OMP-based,295,300,20,20,selected_v1,0,15
+T-OMP,OMP-based,295,300,20,20,selected_v1,1,7
+T-OMP,OMP-based,295,300,20,20,selected_v1,2,3
+T-OMP,OMP-based,295,300,20,20,selected_v0.75,0,6
+T-OMP,OMP-based,295,300,20,20,selected_v0.75,1,9
+T-OMP,OMP-based,295,300,20,20,selected_v0.75,2,5
+T-OMP,OMP-based,295,300,20,20,selected_v0.75,3,3
+T-OMP,OMP-based,295,300,20,20,selected_v0.75,4,2
+T-OMP,OMP-based,295,300,20,20,selected_v0.5,1,4
+T-OMP,OMP-based,295,300,20,20,selected_v0.5,2,6
+T-OMP,OMP-based,295,300,20,20,selected_v0.5,3,4
+T-OMP,OMP-based,295,300,20,20,selected_v0.5,4,1
+T-OMP,OMP-based,295,300,20,20,selected_v0.5,5,4
+T-OMP,OMP-based,295,300,20,20,selected_v0.5,6,3
+T-OMP,OMP-based,295,300,20,20,selected_v0.5,7,2
+T-OMP,OMP-based,295,300,20,20,selected_v0.5,9,1
+T-GP,OMP-based,295,300,20,20,included,4,1
+T-GP,OMP-based,295,300,20,20,included,5,1
+T-GP,OMP-based,295,300,20,20,included,6,1
+T-GP,OMP-based,295,300,20,20,included,7,2
+T-GP,OMP-based,295,300,20,20,included,8,4
+T-GP,OMP-based,295,300,20,20,included,9,3
+T-GP,OMP-based,295,300,20,20,included,10,10
+T-GP,OMP-based,295,300,20,20,included,11,24
+T-GP,OMP-based,295,300,20,20,included,12,23
+T-GP,OMP-based,295,300,20,20,included,13,16
+T-GP,OMP-based,295,300,20,20,included,14,22
+T-GP,OMP-based,295,300,20,20,included,15,27
+T-GP,OMP-based,295,300,20,20,included,16,39
+T-GP,OMP-based,295,300,20,20,included,17,29
+T-GP,OMP-based,295,300,20,20,included,18,27
+T-GP,OMP-based,295,300,20,20,included,19,33
+T-GP,OMP-based,295,300,20,20,included,20,30
+T-GP,OMP-based,295,300,20,20,included,21,33
+T-GP,OMP-based,295,300,20,20,included,22,30
+T-GP,OMP-based,295,300,20,20,included,23,27
+T-GP,OMP-based,295,300,20,20,included,24,19
+T-GP,OMP-based,295,300,20,20,included,25,15
+T-GP,OMP-based,295,300,20,20,included,26,19
+T-GP,OMP-based,295,300,20,20,included,27,12
+T-GP,OMP-based,295,300,20,20,included,28,9
+T-GP,OMP-based,295,300,20,20,included,29,9
+T-GP,OMP-based,295,300,20,20,included,30,11
+T-GP,OMP-based,295,300,20,20,included,31,5
+T-GP,OMP-based,295,300,20,20,included,32,6
+T-GP,OMP-based,295,300,20,20,included,33,5
+T-GP,OMP-based,295,300,20,20,included,34,2
+T-GP,OMP-based,295,300,20,20,included,35,2
+T-GP,OMP-based,295,300,20,20,included,36,2
+T-GP,OMP-based,295,300,20,20,included,37,1
+T-GP,OMP-based,295,300,20,20,included,38,1
+T-GP,OMP-based,295,300,20,20,selected_v1,0,15
+T-GP,OMP-based,295,300,20,20,selected_v1,1,9
+T-GP,OMP-based,295,300,20,20,selected_v1,2,1
+T-GP,OMP-based,295,300,20,20,selected_v0.75,0,4
+T-GP,OMP-based,295,300,20,20,selected_v0.75,1,9
+T-GP,OMP-based,295,300,20,20,selected_v0.75,2,5
+T-GP,OMP-based,295,300,20,20,selected_v0.75,3,5
+T-GP,OMP-based,295,300,20,20,selected_v0.75,4,2
+T-GP,OMP-based,295,300,20,20,selected_v0.5,1,4
+T-GP,OMP-based,295,300,20,20,selected_v0.5,2,3
+T-GP,OMP-based,295,300,20,20,selected_v0.5,3,4
+T-GP,OMP-based,295,300,20,20,selected_v0.5,4,5
+T-GP,OMP-based,295,300,20,20,selected_v0.5,5,4
+T-GP,OMP-based,295,300,20,20,selected_v0.5,6,2
+T-GP,OMP-based,295,300,20,20,selected_v0.5,7,3
+T-ACGP,OMP-based,295,300,20,20,included,5,1
+T-ACGP,OMP-based,295,300,20,20,included,6,3
+T-ACGP,OMP-based,295,300,20,20,included,7,3
+T-ACGP,OMP-based,295,300,20,20,included,8,7
+T-ACGP,OMP-based,295,300,20,20,included,9,3
+T-ACGP,OMP-based,295,300,20,20,included,10,7
+T-ACGP,OMP-based,295,300,20,20,included,11,11
+T-ACGP,OMP-based,295,300,20,20,included,12,20
+T-ACGP,OMP-based,295,300,20,20,included,13,23
+T-ACGP,OMP-based,295,300,20,20,included,14,21
+T-ACGP,OMP-based,295,300,20,20,included,15,24
+T-ACGP,OMP-based,295,300,20,20,included,16,27
+T-ACGP,OMP-based,295,300,20,20,included,17,24
+T-ACGP,OMP-based,295,300,20,20,included,18,33
+T-ACGP,OMP-based,295,300,20,20,included,19,32
+T-ACGP,OMP-based,295,300,20,20,included,20,37
+T-ACGP,OMP-based,295,300,20,20,included,21,35
+T-ACGP,OMP-based,295,300,20,20,included,22,33
+T-ACGP,OMP-based,295,300,20,20,included,23,21
+T-ACGP,OMP-based,295,300,20,20,included,24,27
+T-ACGP,OMP-based,295,300,20,20,included,25,18
+T-ACGP,OMP-based,295,300,20,20,included,26,13
+T-ACGP,OMP-based,295,300,20,20,included,27,15
+T-ACGP,OMP-based,295,300,20,20,included,28,12
+T-ACGP,OMP-based,295,300,20,20,included,29,15
+T-ACGP,OMP-based,295,300,20,20,included,30,10
+T-ACGP,OMP-based,295,300,20,20,included,31,5
+T-ACGP,OMP-based,295,300,20,20,included,32,4
+T-ACGP,OMP-based,295,300,20,20,included,33,4
+T-ACGP,OMP-based,295,300,20,20,included,34,3
+T-ACGP,OMP-based,295,300,20,20,included,35,2
+T-ACGP,OMP-based,295,300,20,20,included,36,2
+T-ACGP,OMP-based,295,300,20,20,included,37,2
+T-ACGP,OMP-based,295,300,20,20,included,39,2
+T-ACGP,OMP-based,295,300,20,20,included,43,1
+T-ACGP,OMP-based,295,300,20,20,selected_v1,0,15
+T-ACGP,OMP-based,295,300,20,20,selected_v1,1,10
+T-ACGP,OMP-based,295,300,20,20,selected_v0.75,0,6
+T-ACGP,OMP-based,295,300,20,20,selected_v0.75,1,7
+T-ACGP,OMP-based,295,300,20,20,selected_v0.75,2,5
+T-ACGP,OMP-based,295,300,20,20,selected_v0.75,3,5
+T-ACGP,OMP-based,295,300,20,20,selected_v0.75,4,2
+T-ACGP,OMP-based,295,300,20,20,selected_v0.5,0,1
+T-ACGP,OMP-based,295,300,20,20,selected_v0.5,1,2
+T-ACGP,OMP-based,295,300,20,20,selected_v0.5,2,5
+T-ACGP,OMP-based,295,300,20,20,selected_v0.5,3,5
+T-ACGP,OMP-based,295,300,20,20,selected_v0.5,4,1
+T-ACGP,OMP-based,295,300,20,20,selected_v0.5,5,3
+T-ACGP,OMP-based,295,300,20,20,selected_v0.5,6,4
+T-ACGP,OMP-based,295,300,20,20,selected_v0.5,7,3
+T-ACGP,OMP-based,295,300,20,20,selected_v0.5,8,1
+T-MP,OMP-based,295,300,20,20,included,4,1
+T-MP,OMP-based,295,300,20,20,included,7,5
+T-MP,OMP-based,295,300,20,20,included,8,4
+T-MP,OMP-based,295,300,20,20,included,9,4
+T-MP,OMP-based,295,300,20,20,included,10,7
+T-MP,OMP-based,295,300,20,20,included,11,21
+T-MP,OMP-based,295,300,20,20,included,12,12
+T-MP,OMP-based,295,300,20,20,included,13,18
+T-MP,OMP-based,295,300,20,20,included,14,32
+T-MP,OMP-based,295,300,20,20,included,15,23
+T-MP,OMP-based,295,300,20,20,included,16,34
+T-MP,OMP-based,295,300,20,20,included,17,29
+T-MP,OMP-based,295,300,20,20,included,18,35
+T-MP,OMP-based,295,300,20,20,included,19,37
+T-MP,OMP-based,295,300,20,20,included,20,38
+T-MP,OMP-based,295,300,20,20,included,21,27
+T-MP,OMP-based,295,300,20,20,included,22,27
+T-MP,OMP-based,295,300,20,20,included,23,29
+T-MP,OMP-based,295,300,20,20,included,24,18
+T-MP,OMP-based,295,300,20,20,included,25,20
+T-MP,OMP-based,295,300,20,20,included,26,16
+T-MP,OMP-based,295,300,20,20,included,27,16
+T-MP,OMP-based,295,300,20,20,included,28,11
+T-MP,OMP-based,295,300,20,20,included,29,9
+T-MP,OMP-based,295,300,20,20,included,30,7
+T-MP,OMP-based,295,300,20,20,included,31,3
+T-MP,OMP-based,295,300,20,20,included,32,4
+T-MP,OMP-based,295,300,20,20,included,33,3
+T-MP,OMP-based,295,300,20,20,included,34,3
+T-MP,OMP-based,295,300,20,20,included,36,1
+T-MP,OMP-based,295,300,20,20,included,37,1
+T-MP,OMP-based,295,300,20,20,included,38,2
+T-MP,OMP-based,295,300,20,20,included,40,1
+T-MP,OMP-based,295,300,20,20,included,41,1
+T-MP,OMP-based,295,300,20,20,included,42,1
+T-MP,OMP-based,295,300,20,20,selected_v1,0,18
+T-MP,OMP-based,295,300,20,20,selected_v1,1,4
+T-MP,OMP-based,295,300,20,20,selected_v1,2,2
+T-MP,OMP-based,295,300,20,20,selected_v1,3,1
+T-MP,OMP-based,295,300,20,20,selected_v0.75,0,3
+T-MP,OMP-based,295,300,20,20,selected_v0.75,1,9
+T-MP,OMP-based,295,300,20,20,selected_v0.75,2,7
+T-MP,OMP-based,295,300,20,20,selected_v0.75,3,2
+T-MP,OMP-based,295,300,20,20,selected_v0.75,4,4
+T-MP,OMP-based,295,300,20,20,selected_v0.5,2,1
+T-MP,OMP-based,295,300,20,20,selected_v0.5,3,4
+T-MP,OMP-based,295,300,20,20,selected_v0.5,4,3
+T-MP,OMP-based,295,300,20,20,selected_v0.5,5,3
+T-MP,OMP-based,295,300,20,20,selected_v0.5,6,7
+T-MP,OMP-based,295,300,20,20,selected_v0.5,7,2
+T-MP,OMP-based,295,300,20,20,selected_v0.5,8,2
+T-MP,OMP-based,295,300,20,20,selected_v0.5,9,2
+T-MP,OMP-based,295,300,20,20,selected_v0.5,13,1
+T-NCGMP,OMP-based,295,300,20,20,included,4,1
+T-NCGMP,OMP-based,295,300,20,20,included,7,5
+T-NCGMP,OMP-based,295,300,20,20,included,8,4
+T-NCGMP,OMP-based,295,300,20,20,included,9,4
+T-NCGMP,OMP-based,295,300,20,20,included,10,7
+T-NCGMP,OMP-based,295,300,20,20,included,11,21
+T-NCGMP,OMP-based,295,300,20,20,included,12,12
+T-NCGMP,OMP-based,295,300,20,20,included,13,18
+T-NCGMP,OMP-based,295,300,20,20,included,14,32
+T-NCGMP,OMP-based,295,300,20,20,included,15,23
+T-NCGMP,OMP-based,295,300,20,20,included,16,34
+T-NCGMP,OMP-based,295,300,20,20,included,17,29
+T-NCGMP,OMP-based,295,300,20,20,included,18,35
+T-NCGMP,OMP-based,295,300,20,20,included,19,37
+T-NCGMP,OMP-based,295,300,20,20,included,20,38
+T-NCGMP,OMP-based,295,300,20,20,included,21,27
+T-NCGMP,OMP-based,295,300,20,20,included,22,27
+T-NCGMP,OMP-based,295,300,20,20,included,23,29
+T-NCGMP,OMP-based,295,300,20,20,included,24,18
+T-NCGMP,OMP-based,295,300,20,20,included,25,20
+T-NCGMP,OMP-based,295,300,20,20,included,26,16
+T-NCGMP,OMP-based,295,300,20,20,included,27,16
+T-NCGMP,OMP-based,295,300,20,20,included,28,11
+T-NCGMP,OMP-based,295,300,20,20,included,29,9
+T-NCGMP,OMP-based,295,300,20,20,included,30,7
+T-NCGMP,OMP-based,295,300,20,20,included,31,3
+T-NCGMP,OMP-based,295,300,20,20,included,32,4
+T-NCGMP,OMP-based,295,300,20,20,included,33,3
+T-NCGMP,OMP-based,295,300,20,20,included,34,3
+T-NCGMP,OMP-based,295,300,20,20,included,36,1
+T-NCGMP,OMP-based,295,300,20,20,included,37,1
+T-NCGMP,OMP-based,295,300,20,20,included,38,2
+T-NCGMP,OMP-based,295,300,20,20,included,40,1
+T-NCGMP,OMP-based,295,300,20,20,included,41,1
+T-NCGMP,OMP-based,295,300,20,20,included,42,1
+T-NCGMP,OMP-based,295,300,20,20,selected_v1,0,18
+T-NCGMP,OMP-based,295,300,20,20,selected_v1,1,4
+T-NCGMP,OMP-based,295,300,20,20,selected_v1,2,2
+T-NCGMP,OMP-based,295,300,20,20,selected_v1,3,1
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.75,0,3
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.75,1,9
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.75,2,7
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.75,3,2
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.75,4,4
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.5,2,1
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.5,3,4
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.5,4,3
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.5,5,3
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.5,6,7
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.5,7,2
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.5,8,2
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.5,9,2
+T-NCGMP,OMP-based,295,300,20,20,selected_v0.5,13,1
+T-OLS,OMP-based,295,300,20,20,included,3,1
+T-OLS,OMP-based,295,300,20,20,included,6,1
+T-OLS,OMP-based,295,300,20,20,included,7,1
+T-OLS,OMP-based,295,300,20,20,included,8,7
+T-OLS,OMP-based,295,300,20,20,included,9,10
+T-OLS,OMP-based,295,300,20,20,included,10,14
+T-OLS,OMP-based,295,300,20,20,included,11,11
+T-OLS,OMP-based,295,300,20,20,included,12,17
+T-OLS,OMP-based,295,300,20,20,included,13,20
+T-OLS,OMP-based,295,300,20,20,included,14,16
+T-OLS,OMP-based,295,300,20,20,included,15,33
+T-OLS,OMP-based,295,300,20,20,included,16,34
+T-OLS,OMP-based,295,300,20,20,included,17,41
+T-OLS,OMP-based,295,300,20,20,included,18,43
+T-OLS,OMP-based,295,300,20,20,included,19,31
+T-OLS,OMP-based,295,300,20,20,included,20,35
+T-OLS,OMP-based,295,300,20,20,included,21,27
+T-OLS,OMP-based,295,300,20,20,included,22,28
+T-OLS,OMP-based,295,300,20,20,included,23,22
+T-OLS,OMP-based,295,300,20,20,included,24,20
+T-OLS,OMP-based,295,300,20,20,included,25,24
+T-OLS,OMP-based,295,300,20,20,included,26,11
+T-OLS,OMP-based,295,300,20,20,included,27,13
+T-OLS,OMP-based,295,300,20,20,included,28,8
+T-OLS,OMP-based,295,300,20,20,included,29,8
+T-OLS,OMP-based,295,300,20,20,included,30,9
+T-OLS,OMP-based,295,300,20,20,included,31,4
+T-OLS,OMP-based,295,300,20,20,included,32,1
+T-OLS,OMP-based,295,300,20,20,included,33,3
+T-OLS,OMP-based,295,300,20,20,included,34,3
+T-OLS,OMP-based,295,300,20,20,included,35,1
+T-OLS,OMP-based,295,300,20,20,included,36,1
+T-OLS,OMP-based,295,300,20,20,included,37,1
+T-OLS,OMP-based,295,300,20,20,included,41,1
+T-OLS,OMP-based,295,300,20,20,selected_v1,0,15
+T-OLS,OMP-based,295,300,20,20,selected_v1,1,7
+T-OLS,OMP-based,295,300,20,20,selected_v1,2,3
+T-OLS,OMP-based,295,300,20,20,selected_v0.75,0,7
+T-OLS,OMP-based,295,300,20,20,selected_v0.75,1,9
+T-OLS,OMP-based,295,300,20,20,selected_v0.75,2,6
+T-OLS,OMP-based,295,300,20,20,selected_v0.75,3,1
+T-OLS,OMP-based,295,300,20,20,selected_v0.75,4,2
+T-OLS,OMP-based,295,300,20,20,selected_v0.5,0,1
+T-OLS,OMP-based,295,300,20,20,selected_v0.5,1,3
+T-OLS,OMP-based,295,300,20,20,selected_v0.5,2,4
+T-OLS,OMP-based,295,300,20,20,selected_v0.5,3,6
+T-OLS,OMP-based,295,300,20,20,selected_v0.5,4,4
+T-OLS,OMP-based,295,300,20,20,selected_v0.5,5,4
+T-OLS,OMP-based,295,300,20,20,selected_v0.5,6,2
+T-OLS,OMP-based,295,300,20,20,selected_v0.5,8,1
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,7,4
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,8,7
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,9,3
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,10,8
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,11,18
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,12,15
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,13,21
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,14,34
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,15,29
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,16,35
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,17,31
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,18,39
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,19,27
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,20,37
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,21,28
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,22,25
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,23,23
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,24,22
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,25,19
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,26,14
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,27,13
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,28,9
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,29,6
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,30,10
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,31,6
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,32,5
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,33,2
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,34,3
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,36,2
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,37,2
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,39,1
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,40,1
+T-AFS (rho 0.1),AFS-based,295,300,20,20,included,47,1
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v1,0,2
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v1,1,6
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v1,2,10
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v1,3,4
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v1,4,3
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.75,2,4
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.75,3,6
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.75,4,5
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.75,5,3
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.75,6,2
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.75,7,1
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.75,8,2
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.75,9,1
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.75,10,1
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.5,4,2
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.5,5,2
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.5,6,3
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.5,7,2
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.5,8,2
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.5,9,5
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.5,10,3
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.5,11,1
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.5,12,1
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.5,13,3
+T-AFS (rho 0.1),AFS-based,295,300,20,20,selected_v0.5,15,1
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,5,1
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,6,3
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,7,2
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,8,4
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,9,5
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,10,14
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,11,12
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,12,24
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,13,20
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,14,19
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,15,28
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,16,35
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,17,29
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,18,35
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,19,35
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,20,31
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,21,30
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,22,29
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,23,23
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,24,24
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,25,22
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,26,19
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,27,12
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,28,10
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,29,7
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,30,7
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,31,3
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,32,6
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,33,2
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,34,1
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,35,4
+T-AFS (rho 0.3),AFS-based,295,300,20,20,included,36,4
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v1,0,13
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v1,1,8
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v1,2,4
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.75,0,2
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.75,1,6
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.75,2,5
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.75,3,6
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.75,4,6
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.5,1,2
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.5,2,2
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.5,3,3
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.5,4,5
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.5,5,1
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.5,6,3
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.5,7,2
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.5,8,6
+T-AFS (rho 0.3),AFS-based,295,300,20,20,selected_v0.5,10,1
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,3,1
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,5,3
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,6,1
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,7,3
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,8,4
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,9,4
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,10,6
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,11,10
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,12,16
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,13,23
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,14,27
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,15,31
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,16,36
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,17,45
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,18,27
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,19,36
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,20,31
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,21,27
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,22,28
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,23,22
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,24,16
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,25,13
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,26,24
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,27,13
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,28,11
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,29,9
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,30,7
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,31,6
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,32,8
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,33,4
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,34,1
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,35,1
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,36,1
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,37,3
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,38,1
+T-AFS (rho 0.5),AFS-based,295,300,20,20,included,43,1
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v1,0,13
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v1,1,10
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v1,2,2
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.75,0,4
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.75,1,7
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.75,2,5
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.75,3,6
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.75,4,3
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.5,0,1
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.5,1,1
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.5,2,1
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.5,3,7
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.5,4,3
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.5,5,4
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.5,6,3
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.5,7,3
+T-AFS (rho 0.5),AFS-based,295,300,20,20,selected_v0.5,8,2
+T-AFS (rho 1),AFS-based,295,300,20,20,included,4,1
+T-AFS (rho 1),AFS-based,295,300,20,20,included,7,4
+T-AFS (rho 1),AFS-based,295,300,20,20,included,8,5
+T-AFS (rho 1),AFS-based,295,300,20,20,included,9,8
+T-AFS (rho 1),AFS-based,295,300,20,20,included,10,9
+T-AFS (rho 1),AFS-based,295,300,20,20,included,11,12
+T-AFS (rho 1),AFS-based,295,300,20,20,included,12,11
+T-AFS (rho 1),AFS-based,295,300,20,20,included,13,24
+T-AFS (rho 1),AFS-based,295,300,20,20,included,14,26
+T-AFS (rho 1),AFS-based,295,300,20,20,included,15,29
+T-AFS (rho 1),AFS-based,295,300,20,20,included,16,38
+T-AFS (rho 1),AFS-based,295,300,20,20,included,17,30
+T-AFS (rho 1),AFS-based,295,300,20,20,included,18,23
+T-AFS (rho 1),AFS-based,295,300,20,20,included,19,49
+T-AFS (rho 1),AFS-based,295,300,20,20,included,20,34
+T-AFS (rho 1),AFS-based,295,300,20,20,included,21,31
+T-AFS (rho 1),AFS-based,295,300,20,20,included,22,34
+T-AFS (rho 1),AFS-based,295,300,20,20,included,23,22
+T-AFS (rho 1),AFS-based,295,300,20,20,included,24,20
+T-AFS (rho 1),AFS-based,295,300,20,20,included,25,12
+T-AFS (rho 1),AFS-based,295,300,20,20,included,26,16
+T-AFS (rho 1),AFS-based,295,300,20,20,included,27,11
+T-AFS (rho 1),AFS-based,295,300,20,20,included,28,14
+T-AFS (rho 1),AFS-based,295,300,20,20,included,29,5
+T-AFS (rho 1),AFS-based,295,300,20,20,included,30,12
+T-AFS (rho 1),AFS-based,295,300,20,20,included,31,9
+T-AFS (rho 1),AFS-based,295,300,20,20,included,33,4
+T-AFS (rho 1),AFS-based,295,300,20,20,included,34,1
+T-AFS (rho 1),AFS-based,295,300,20,20,included,35,1
+T-AFS (rho 1),AFS-based,295,300,20,20,included,36,2
+T-AFS (rho 1),AFS-based,295,300,20,20,included,37,2
+T-AFS (rho 1),AFS-based,295,300,20,20,included,40,1
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v1,0,15
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v1,1,7
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v1,2,3
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v0.75,0,6
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v0.75,1,9
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v0.75,2,5
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v0.75,3,3
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v0.75,4,2
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v0.5,1,4
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v0.5,2,6
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v0.5,3,4
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v0.5,4,1
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v0.5,5,4
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v0.5,6,3
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v0.5,7,2
+T-AFS (rho 1),AFS-based,295,300,20,20,selected_v0.5,9,1

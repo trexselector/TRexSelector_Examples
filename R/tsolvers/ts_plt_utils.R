@@ -334,9 +334,9 @@ plot_path_comparison <- function(variants, title) {
 
 FAMILIES <- c("LARS-based", "OMP-based", "AFS-based")
 MARKERS <- c("o", "s", "^", "D", "v", "P", "X")
-# matplotlib's tab10 colour cycle
+# matplotlib's tab10 colour cycle with the olive #bcbd22 swapped for dark indigo (no yellow)
 TAB10 <- c(
-  "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf"
+  "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#e377c2", "#7f7f7f", "#393b79", "#17becf"
 )
 COLOR_REF <- "#595959"  # grey 0.35 of the reference lines
 COLOR_GRID <- "#dfdfdf"  # matplotlib's grid colour #b0b0b0 at alpha 0.4 on white
@@ -943,6 +943,19 @@ RECOVERY_METRICS <- list(
 #' Colours of matplotlib's 256-entry viridis map at positions v in [0, 1].
 .viridis <- function(v) viridisLite::viridis(256L)[pmin(floor(v * 256), 255) + 1L]
 
+SEQ_VIRIDIS_END <- 0.7  # viridis stops before its yellow-green part
+SEQ_LAST_COLOR <- "#ff7f0e"  # the last value takes orange
+# Scale of the recovery heatmaps (no yellow end): the ColorBrewer colours of matplotlib's "Blues",
+# interpolated linearly to 256 steps as matplotlib does
+BLUES <- grDevices::colorRampPalette(
+  c("#f7fbff", "#deebf7", "#c6dbef", "#9ecae1", "#6baed6", "#4292c6", "#2171b5", "#08519c", "#08306b")
+)(256L)
+
+#' Colours of k sorted values: viridis between 0 and 0.7, orange for the last value.
+.sequential_colors <- function(k) {
+  c(.viridis(SEQ_VIRIDIS_END * (seq_len(k - 1L) - 1) / max(k - 2L, 1L)), SEQ_LAST_COLOR)
+}
+
 #' One panel per solver from panel(name, row, col, bottom), a row per family, spacers in the unused slots.
 #' The legend grob goes to the lower right, into the empty slot there if the last family has fewer solvers.
 .solver_grid <- function(df, panel, legend = NULL) {
@@ -992,7 +1005,7 @@ plot_recovery <- function(df, metric, title) {
   label <- latex_title(RECOVERY_METRICS[[metric]][1L])
   ratios <- sort(unique(df$ratio))
   p_values <- sort(unique(as.integer(df$p)))
-  colours <- .viridis(0.9 * (seq_along(p_values) - 1) / max(1L, length(p_values) - 1L))
+  colours <- .sequential_colors(length(p_values))
   x_axis <- .axis(.auto_limits(ratios, log = TRUE), ratios, sprintf("%g", ratios), log = TRUE)
   y_axis <- .linear_axis(c(-3, 103))
   x_title <- latex_title("$n/(s \\log p)$")
@@ -1050,12 +1063,12 @@ l1_phase_transition <- function(columns_over_p) {
   data.frame(x = columns_over_p * delta[keep], y = eps[keep] / delta[keep])
 }
 
-#' Colour bar of the viridis scale from 0 to 100, as a narrow panel with its axis on the right.
+#' Colour bar of the blue recovery scale from 0 to 100, as a narrow panel with its axis on the right.
 .colour_bar <- function(title) {
   bar <- data.frame(x = 0, y = (seq_len(256L) - 0.5) * 100 / 256)
   ggplot(bar, aes(x, y, fill = y)) +
     geom_raster() +
-    scale_fill_viridis_c(limits = c(0, 100), guide = "none") +
+    scale_fill_gradientn(colours = BLUES, limits = c(0, 100), guide = "none") +
     scale_x_continuous(expand = c(0, 0), breaks = NULL) +
     scale_y_continuous(limits = c(0, 100), breaks = .linear_ticks(c(0, 100)), expand = c(0, 0), position = "right") +
     labs(x = NULL, y = title) +
@@ -1088,7 +1101,7 @@ plot_phase_transition <- function(df, title) {
       geom_raster(aes(fill = z)) +
       geom_contour(aes(z = z), breaks = 50, colour = "white", linewidth = .lw(1.4)) +
       .ref_layers(refs) +
-      scale_fill_viridis_c(limits = c(0, 100), guide = "none") +
+      scale_fill_gradientn(colours = BLUES, limits = c(0, 100), guide = "none") +
       .axis_scale(x_axis, "x") + .axis_scale(y_axis, "y") +
       labs(title = display_name(solvers[k]), x = latex_title("$n/p$"), y = if (k == 1L) latex_title("$s/n$")) +
       .series_theme(show_y_text = k == 1L, grid = FALSE)

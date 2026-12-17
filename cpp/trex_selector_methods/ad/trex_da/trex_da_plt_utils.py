@@ -79,7 +79,7 @@ matplotlib.use("Agg")  # headless / batch-safe: no display required
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.colors import ListedColormap
+from matplotlib.colors import ListedColormap, to_hex, to_rgb
 from matplotlib.ticker import AutoMinorLocator, MaxNLocator, ScalarFormatter
 
 # ---------------------------------------------------------------------
@@ -109,6 +109,12 @@ SD_OF = {"FDR": "SD_FDR", "TPR": "SD_TPR"}
 
 # Black is reserved for the tFDR reference line, so no data row uses it.
 TFDR_COLOR = "black"
+
+# No yellow in figures: tab10 olive -> dark indigo, Dark2 mustard -> dark red-brown
+YELLOW_SWAPS = {"#bcbd22": "#393b79", "#e6ab02": "#843c39"}
+# Heatmap scales: blue for TPR, orange-red for FDR (no yellow end)
+TPR_CMAP = "Blues"
+FDR_CMAP = "OrRd"
 
 # Markers cycle independently of colour so many rows stay distinguishable.
 MARKERS = [
@@ -274,7 +280,8 @@ def qualitative_colors(name: str) -> list:
     only exists on ``ListedColormap`` -- which is what the qualitative maps
     (tab10, Dark2) actually are. Narrowing here keeps the read type-safe and
     fails loudly on a colormap that carries no discrete colour list at all
-    (a ``LinearSegmentedColormap`` such as jet).
+    (a ``LinearSegmentedColormap`` such as jet). Yellow tones are swapped for
+    the dark colours of ``YELLOW_SWAPS``.
     """
     cmap = plt.get_cmap(name)
     if not isinstance(cmap, ListedColormap):
@@ -284,7 +291,8 @@ def qualitative_colors(name: str) -> list:
         )
     # `.colors` is declared as the broad ArrayLike (which admits scalars); on a
     # ListedColormap it is concretely the sequence of RGB tuples.
-    return list(cast(Sequence[Any], cmap.colors))
+    colors = cast(Sequence[Any], cmap.colors)
+    return [to_rgb(YELLOW_SWAPS.get(to_hex(color), color)) for color in colors]
 
 
 # A "<solver>_STAG" row is <solver> with the T-loop stagnation stop on (the
@@ -943,8 +951,8 @@ def plot_gap_rho(df: pd.DataFrame, title: str, tfdr: float = DEFAULT_TFDR) -> pl
 
     # --- Heatmaps (CappedSpread) with the kappa-boundary overlaid ------------
     heat_specs = [
-        (ax_tpp, tpp, "TPR (true positive rate)", "viridis", 0.0, 1.0),
-        (ax_fdp, fdp, "FDR (false discovery rate)", "magma_r", 0.0, None),
+        (ax_tpp, tpp, "TPR (true positive rate)", TPR_CMAP, 0.0, 1.0),
+        (ax_fdp, fdp, "FDR (false discovery rate)", FDR_CMAP, 0.0, None),
     ]
     for ax, Z, subtitle, cmap, vmin, vmax in heat_specs:
         im = ax.imshow(
@@ -957,14 +965,15 @@ def plot_gap_rho(df: pd.DataFrame, title: str, tfdr: float = DEFAULT_TFDR) -> pl
         ax.set_yticklabels([f"{int(g)}" for g in gap_vals])
         ax.set_xticks(rho_vals)
         ax.set_xticklabels([f"{r:g}" for r in rho_vals])
-        # Annotate each cell with its value.
+        # Annotate each cell with its value, white on dark cells (luminance).
         for i in range(Z.shape[0]):
             for j in range(Z.shape[1]):
                 if np.isfinite(Z[i, j]):
+                    r, g, b, _ = im.cmap(im.norm(Z[i, j]))
+                    luminance = 0.299 * r + 0.587 * g + 0.114 * b
                     ax.text(rho_vals[j], i + 0.5, f"{Z[i, j]:.2f}",
                             ha="center", va="center", fontsize=7,
-                            color="white" if cmap == "viridis" and Z[i, j] < 0.6
-                            else "0.15")
+                            color="white" if luminance < 0.5 else "0.15")
         # kappa-boundary: map kappa(rho) onto the discrete gap-row axis.
         fine_rho = np.linspace(max(rho_vals.min(), 1e-3), rho_vals.max(), 200)
         kap = kappa_boundary(fine_rho)
@@ -1131,11 +1140,11 @@ def plot_sweep2d(
     )
 
     metric_specs = [
-        ("mean_TPP", "TPR (true positive rate)", plt.get_cmap("viridis"), 0.0, 1.0),
-        ("mean_FDP", "FDR (false discovery rate)", plt.get_cmap("magma_r"), 0.0, fdr_top),
+        ("mean_TPP", "TPR (true positive rate)", plt.get_cmap(TPR_CMAP), 0.0, 1.0),
+        ("mean_FDP", "FDR (false discovery rate)", plt.get_cmap(FDR_CMAP), 0.0, fdr_top),
     ]
-    # Violation outline: cyan reads clearly on both ends of the magma_r FDR
-    # palette (light orange and dark purple), where red would blend in.
+    # Violation outline: cyan reads clearly on both ends of the OrRd FDR
+    # palette (pale cream and dark red), where red would blend in.
     violation_color = "cyan"
     for mi, (metric, metric_label, cmap, vmin, vmax) in enumerate(metric_specs):
         im = None

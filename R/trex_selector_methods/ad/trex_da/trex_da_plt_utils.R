@@ -6,7 +6,7 @@
 # Shared plotting utilities for the DA-TRex demo suite — ggplot2 port of the
 # Python plotter of the same name (trex_da_plt_utils.py), kept visually aligned
 # with it: tab10 (+ Dark2 overflow) method colours, hollow per-method markers,
-# black dotted tFDR reference, viridis TPR / reversed-magma FDR heatmaps with
+# black dotted tFDR reference, Blues TPR / OrRd FDR heatmaps with
 # cyan outlines marking realized FDR above the tFDR target, ONE collected
 # legend outside the panels, PNG + PDF output into the sibling
 # simulation_results/plots/ folder.
@@ -79,12 +79,24 @@ SD_OF <- c(FDR = "SD_FDR", TPR = "SD_TPR")
 
 # matplotlib "tab10" + "Dark2" (18 hand-picked, high-contrast colours) — the
 # colour convention shared by every suite's figures; black is reserved for the
-# tFDR reference line, so no data row uses it.
+# tFDR reference line, so no data row uses it. No yellow: tab10 olive -> dark
+# indigo, Dark2 mustard -> dark red-brown.
 TAB10 <- c("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
-           "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf")
+           "#8c564b", "#e377c2", "#7f7f7f", "#393b79", "#17becf")
 DARK2 <- c("#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e",
-           "#e6ab02", "#a6761d", "#666666")
+           "#843c39", "#a6761d", "#666666")
 PALETTE <- c(TAB10, DARK2)
+
+# Heatmap scales, the ColorBrewer colours of matplotlib's "Blues" (TPR) and
+# "OrRd" (FDR), interpolated linearly to 256 steps as matplotlib does.
+BLUES <- grDevices::colorRampPalette(c(
+  "#f7fbff", "#deebf7", "#c6dbef", "#9ecae1", "#6baed6",
+  "#4292c6", "#2171b5", "#08519c", "#08306b"
+))(256)
+ORRD <- grDevices::colorRampPalette(c(
+  "#fff7ec", "#fee8c8", "#fdd49e", "#fdbb84", "#fc8d59",
+  "#ef6548", "#d7301f", "#b30000", "#7f0000"
+))(256)
 
 # Hollow per-method markers (o, s, ^, D, v) first — overlapping curves stay
 # distinguishable. ggplot2 shapes 21-25 honour fill; the rest cycle.
@@ -716,9 +728,9 @@ plot_gap_rho <- function(df, title, tfdr = DEFAULT_TFDR) {
                 y_lab = "CappedSpread gap between active vars",
                 fill_name = fill_name, overlay = overlay)
   }
-  h_tpp <- heat("mean_TPP", viridisLite::viridis(256), 0, 1,
+  h_tpp <- heat("mean_TPP", BLUES, 0, 1,
                 "TPR (true positive rate)", "TPR")
-  h_fdp <- heat("mean_FDP", viridisLite::magma(256, direction = -1), 0, NULL,
+  h_fdp <- heat("mean_FDP", ORRD, 0, NULL,
                 "FDR (false discovery rate)", "FDR")
 
   # --- Random support baseline (1D vs rho) --------------------------------
@@ -853,9 +865,9 @@ plot_sweep2d <- function(df, support, title, row_label, col_label,
 
   specs <- list(
     list(metric = "mean_TPP", mlabel = "TPR (true positive rate)",
-         pal = viridisLite::viridis(256), vmin = 0, vmax = 1),
+         pal = BLUES, vmin = 0, vmax = 1),
     list(metric = "mean_FDP", mlabel = "FDR (false discovery rate)",
-         pal = viridisLite::magma(256, direction = -1), vmin = 0,
+         pal = ORRD, vmin = 0,
          vmax = fdr_top)
   )
 

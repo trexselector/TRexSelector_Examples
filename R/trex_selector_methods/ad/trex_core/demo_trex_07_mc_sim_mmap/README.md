@@ -53,6 +53,9 @@ in parallel over `num_cores` workers (first command-line argument, else `TREX_NU
 Portable Document Format (PDF) files. This port has no interactive `.html` output. Only the `FDR` and `TPR`
 rows are plotted — the `AvgL` / `AvgT` rows stay in the `.txt` / `.csv` files.
 
+The recorded numbers come from a reduced run with 25 Monte Carlo trials on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 ### Storage scenarios overlaid (headline figure)
 
 Both parts run the identical sweep, so they belong on one pair of axes. The
@@ -60,17 +63,15 @@ question is whether the storage medium is visible in the *results*, and two curv
 lying on top of each other answer it. The scenario takes the place of the "solver"
 row the other demos sweep (the plotter's `--overlay` mode):
 
-![FDR and TPR versus SNR for Part C and Part D, the two curves coinciding](simulation_results/plots/d03_trex_mmap_demo_c_vs_d.png)
+![FDR and TPR versus SNR for Part C and Part D, the two curves close together](simulation_results/plots/d03_trex_mmap_demo_c_vs_d.png)
 
-*Left:* FDR stays far below the target `tFDR = 0.1` under both pipelines across
-the whole grid, peaking at only 0.0403 (Part C) / 0.0440 (Part D) at SNR 1.0 and
-falling back to 0.0266 / 0.0273 at SNR 5.0. *Right:* the power curves are
-indistinguishable — TPR climbs from 0.0015 in both at SNR 0.1 to
-1.0000 in both at SNR 5.0, passing through 0.7380 / 0.7330 at SNR 1.0.
+*Left:* FDR stays below the target `tFDR = 0.1` under both pipelines across the whole grid, peaking at 0.0449
+(Part C) / 0.0518 (Part D) at SNR 1.0 and falling back to 0.0248 / 0.0242 at SNR 5.0. *Right:* the power curves
+nearly coincide — TPR climbs from 0.0000 in both at SNR 0.1 to 1.0000 in both at SNR 5.0, passing through
+0.6840 / 0.7200 at SNR 1.0.
 
-Across the five SNR levels the two pipelines never differ by more than 0.0044 in
-FDR (at SNR 2.0) or 0.0050 in TPR (at SNR 1.0) — Monte Carlo noise at
-`num_MC = 200`, not a systematic effect. This is the result the demo exists to
+Across the five SNR levels the two pipelines never differ by more than 0.0167 in FDR (at SNR 2.0) or 0.0360 in TPR
+(at SNR 1.0) — Monte Carlo noise at `num_MC = 25`, not a systematic effect. This is the result the demo exists to
 show. Memory-mapping `X` and `D` buys its memory savings without moving the
 statistics. The curves are *not* expected to coincide exactly — the two scenarios
 drive different data paths and the selector runs with `seed = -1` (hardware

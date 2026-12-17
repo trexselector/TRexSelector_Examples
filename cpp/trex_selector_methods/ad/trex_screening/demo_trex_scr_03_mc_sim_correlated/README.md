@@ -149,25 +149,32 @@ Portable Document Format (PDF) go to `simulation_results/plots/`, produced by `.
 
 ## Simulation Results
 
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 ### Part 1 — AR(1) Design, SNR Sweep ($\rho = 0.5$)
 
-- **AR(1) correlation is survivable.** At $\rho = 0.5$ the Ordinary rule's FDR falls $0.45 \to 0.10$ across the
-   sweep while TPR climbs $0.002 \to 1.00$, recovering all ten active variables at $\mathrm{SNR} = 5$. For
-   $\mathrm{SNR} \ge 0.5$ the TPR matches Demo 01 within $0.013$, while the FDR runs $0.03\text{–}0.06$ higher
-   ($0.128$ vs. $0.069$ at $\mathrm{SNR} = 1$). The two demos also differ in the support placement (evenly spaced
-   here, random there), so the data cannot attribute this gap to the correlation alone. Local, decaying
-   dependence does not break the screener.
+- **AR(1) correlation is survivable.** At $\rho = 0.5$ the Ordinary rule's FDR falls $0.35 \to 0.11$ across the
+   sweep while TPR climbs $0.008 \to 1.00$, recovering all ten active variables at $\mathrm{SNR} = 5$. For
+   $\mathrm{SNR} \ge 0.5$ the TPR is as high as in Demo 01 or higher ($0.984$ vs. $0.992$ at $\mathrm{SNR} = 2$ is
+   the only point below), while the FDR runs $0.03\text{–}0.06$ higher ($0.130$ vs. $0.069$ at
+   $\mathrm{SNR} = 1$). The two demos also differ in the support placement (evenly spaced here, random there), so
+   the data cannot attribute this gap to the correlation alone. Local, decaying dependence does not break the
+   screener.
 - **DA lowers the error rate at a modest power cost.** Ordinary+DA-AR1 roughly *halves* the plain
-   Ordinary FDR at $\mathrm{SNR} = 1$ ($0.063$ vs. $0.128$) and cuts it to $0.28\text{–}0.33$ times its value
-   at $\mathrm{SNR} = 2$ and $5$ ($0.033$ vs. $0.101$ at $\mathrm{SNR} = 2$). It gives up $0.074$ TPR at
-   $\mathrm{SNR} = 1$ ($0.748$ vs. $0.822$) and $0.02\text{–}0.03$ at $\mathrm{SNR} \ge 2$.
-- **Bootstrap-CI+DA-AR1 is extremely conservative.** Its FDR never exceeds $0.0151$ once
-   $\mathrm{SNR} \ge 0.5$, but its TPR tops out at $0.430$ at $\mathrm{SNR} = 5$ — it buys near-zero
-   false discoveries by leaving more than half the true signal on the table.
+   Ordinary FDR at $\mathrm{SNR} = 1$ ($0.066$ vs. $0.130$) and cuts it to about a third of its value
+   at $\mathrm{SNR} = 2$ and $5$ ($0.030$ vs. $0.092$ at $\mathrm{SNR} = 2$). It gives up $0.068$ TPR at
+   $\mathrm{SNR} = 1$ ($0.768$ vs. $0.836$) and about $0.01$ at $\mathrm{SNR} \ge 2$.
+- **Bootstrap-CI+DA-AR1 is extremely conservative.** Its FDR never exceeds $0.011$ once
+   $\mathrm{SNR} \ge 0.5$, but its TPR tops out at $0.520$ at $\mathrm{SNR} = 5$ — it buys near-zero
+   false discoveries by leaving about half the true signal on the table.
 - **The internal estimate is still well-behaved here.** For $\mathrm{SNR} \ge 0.5$ it tracks the realized FDR
-   of the two plain rules within $0.042$ and never lies more than $0.019$ below it. For the DA rules it sits
-   2 to 5 times above the realized FDR (Ordinary+DA-AR1: $0.131$ estimated vs. $0.063$ realized at
-   $\mathrm{SNR} = 1$). The equicorrelated parts below show where this breaks.
+   of the plain Ordinary rule within $0.024$ in both directions. For the other three rules it sits above the
+   realized FDR, 2 to 5 times for Ordinary+DA-AR1 ($0.125$ estimated vs. $0.066$ realized at $\mathrm{SNR} = 1$)
+   and by $0.4\text{–}0.9$ for the two Bootstrap-CI rules up to $\mathrm{SNR} = 2$. An empty selection has an
+   estimated FDR of $1$ (the estimator $1/\max(1, R)$ of the screening paper, with $R$ selected variables), so the
+   mean estimate approaches $1$ where most trials select nothing, at low SNR and for the Bootstrap-CI selection. The
+   equicorrelated parts below show where this breaks.
 
 TPR (left) and FDR (right) vs. SNR, one line per method. On the FDR panel the solid line is
 the realized FDR and the dashed line the procedure's own estimated FDR.
@@ -177,25 +184,25 @@ the realized FDR and the dashed line the procedure's own estimated FDR.
 ### Part 2 — Equicorrelated Design, SNR Sweep ($\rho = 0.4$)
 
 - **Equicorrelation breaks screening outright.** Even at a moderate $\rho = 0.4$, the Ordinary rule's FDR
-   sits between $0.80$ and $0.96$ for every $\mathrm{SNR} \ge 0.1$ — four out of five selections are
-   false — and it is still $0.803$ at $\mathrm{SNR} = 5$, where TPR has reached $0.988$. More signal
+   sits between $0.79$ and $0.97$ for every $\mathrm{SNR} \ge 0.1$ — four out of five selections are
+   false — and it is still $0.794$ at $\mathrm{SNR} = 5$, where TPR has reached $1.000$. More signal
    recovers the true variables but does *not* clean up the candidate set.
-- **Plain Bootstrap-CI is no better.** Its FDR stays at $0.80\text{–}0.93$ for $\mathrm{SNR} \ge 0.1$, with
+- **Plain Bootstrap-CI is no better.** Its FDR stays at $0.78\text{–}0.97$ for $\mathrm{SNR} \ge 0.1$, with
    nearly the Ordinary rule's TPR.
-- **DA-EQUI rejects the whole tied top of the vote and selects nothing.** From $\mathrm{SNR} = 0.2$ on both
-   DA-EQUI rules return empty sets (FDR $=$ TPR $= 0$), and below that their few selections are all false
-   (Ordinary FDR $0.18$ at $\mathrm{SNR} = 0.01$ and $0.035$ at $\mathrm{SNR} = 0.1$, TPR $0$). Screen-TRex
+- **DA-EQUI rejects the whole tied top of the vote and selects nothing.** From $\mathrm{SNR} = 0.1$ on both
+   DA-EQUI rules return empty sets (FDR $=$ TPR $= 0$), and at $\mathrm{SNR} = 0.01$ their few selections are all
+   false (Ordinary FDR $0.20$, TPR $0$). Screen-TRex
    runs a single step ($T = 1$), so the vote shares are coarse and dozens of variables reach exactly
    $\Phi_j = 1$, the ten active ones together with the nulls that share their factor. Every one of them has a
    twin with the same share, the adjustment divides it by $2 - 0 = 2$, and $\Phi'_j = 0.5$ fails the strict
    majority rule $\Phi'_j > 0.5$. Under equicorrelation the DA-EQUI variants of Screen-TRex therefore carry no
    information.
 - **A non-monotone artifact at the bottom of the sweep.** The realized Ordinary FDR is *lower* at
-   $\mathrm{SNR} = 0.01$ ($0.519$) than at $\mathrm{SNR} = 0.1$ ($0.961$). This is not a sweet spot, because at
-   $\mathrm{SNR} = 0.01$ the rule finds almost nothing true (TPR $= 0.002$). Low-SNR FDR numbers must be read
+   $\mathrm{SNR} = 0.01$ ($0.480$) than at $\mathrm{SNR} = 0.1$ ($0.973$). This is not a sweet spot, because at
+   $\mathrm{SNR} = 0.01$ the rule finds nothing true (TPR $= 0$). Low-SNR FDR numbers must be read
    alongside the TPR column.
 - **The FDR estimate has already come apart.** For $\mathrm{SNR} \ge 0.1$ the plain rules report
-   $0.020\text{–}0.118$ while the realized FDR is $0.80\text{–}0.96$, a factor of 8 to 40 too low, in the
+   $0.021\text{–}0.110$ while the realized FDR is $0.78\text{–}0.97$, a factor of 9 to 39 too low, in the
    optimistic direction.
 
 TPR (left) and FDR (right) vs. SNR, one line per method. Solid = realized FDR, dashed =
@@ -206,19 +213,19 @@ estimated FDR.
 ### Part 3 — AR(1) Design, $\rho$ Sweep (SNR $= 1$)
 
 - **Degradation is gradual and only bites at high $\rho$.** The Ordinary rule holds FDR near
-   $0.07\text{–}0.10$ up to $\rho = 0.5$, then deteriorates to $0.165$, $0.227$, $0.309$, and finally $0.514$
-   at $\rho = 0.9$. TPR is remarkably stable ($\approx 0.81$) up to $\rho = 0.7$ and drops to $0.766$ at
-   $\rho = 0.8$ and $0.645$ at $\rho = 0.9$.
+   $0.06\text{–}0.12$ up to $\rho = 0.5$, then deteriorates to $0.161$, $0.204$, $0.309$, and finally $0.490$
+   at $\rho = 0.9$. TPR is remarkably stable ($0.79\text{–}0.84$) up to $\rho = 0.7$ and drops to $0.732$ at
+   $\rho = 0.8$ and $0.664$ at $\rho = 0.9$.
 - **DA-AR1 buys roughly one step of the $\rho$ grid.** Ordinary+DA-AR1 lowers FDR at every $\rho$
-   ($0.348$ vs. $0.514$ at $\rho = 0.9$, and $0.138$ vs. $0.309$ at $\rho = 0.8$) at a cost of six to
-   twenty-three points of TPR. It is a real improvement, but it delays the failure rather than preventing it.
+   ($0.277$ vs. $0.490$ at $\rho = 0.9$, and $0.132$ vs. $0.309$ at $\rho = 0.8$) at a cost of four to
+   nineteen points of TPR. It is a real improvement, but it delays the failure rather than preventing it.
 - **Bootstrap-CI+DA-AR1 keeps the FDR near zero by declining to select.** Its FDR stays within
-   $0.000\text{–}0.014$ across the *entire* $\rho$ range — nominally the best result in this demo — but its TPR
-   peaks at $0.172$ at $\rho = 0.2$ and falls to $0.058$ at $\rho = 0.6$ and $0.000$ at $\rho = 0.9$. At high
-   correlation it returns essentially an empty set. This is an FDR/power trade, not a free fix, and a near-zero
+   $0.000\text{–}0.013$ across the *entire* $\rho$ range — nominally the best result in this demo — but its TPR
+   peaks at $0.240$ at $\rho = 0.2$ and falls to $0.032$ at $\rho = 0.7$ and $0.000$ at $\rho = 0.8$ and $0.9$. At
+   high correlation it returns an empty set. This is an FDR/power trade, not a free fix, and a near-zero
    FDR is only meaningful when read next to its TPR.
-- **The estimate degrades in step with the method.** At $\rho = 0.9$ Ordinary reports $0.076$ against a
-   realized $0.514$ — the estimate is least trustworthy exactly where the user most needs a warning.
+- **The estimate degrades in step with the method.** At $\rho = 0.9$ Ordinary reports $0.077$ against a
+   realized $0.490$ — the estimate is least trustworthy exactly where the user most needs a warning.
 
 TPR (left) and FDR (right) vs. $\rho$, one line per method. Solid = realized FDR, dashed = estimated FDR.
 
@@ -226,17 +233,17 @@ TPR (left) and FDR (right) vs. $\rho$, one line per method. Solid = realized FDR
 
 ### Part 4 — Equicorrelated Design, $\rho$ Sweep (SNR $= 1$)
 
-- **Failure from the very first grid point.** Ordinary FDR starts at $0.658$ for $\rho = 0.1$ and rises
-   monotonically to $0.958$ at $\rho = 0.9$, while TPR collapses $0.902 \to 0.060$. Unlike AR(1), there
+- **Failure from the very first grid point.** Ordinary FDR starts at $0.668$ for $\rho = 0.1$ and rises
+   monotonically to $0.950$ at $\rho = 0.9$, while TPR collapses $0.892 \to 0.076$. Unlike AR(1), there
    is no usable region of the sweep.
 - **No variant rescues it.** Plain Bootstrap-CI tracks the Ordinary rule from $\rho = 0.2$ on (FDR
-   $0.75 \to 0.95$) and lies clearly below it only at $\rho = 0.1$ ($0.523$ vs. $0.658$). Both DA-EQUI rules
+   $0.76 \to 0.95$) and lies clearly below it only at $\rho = 0.1$ ($0.540$ vs. $0.668$). Both DA-EQUI rules
    select nothing at any $\rho$ (FDR $=$ TPR $= 0$), for the tie reason explained in Part 2.
 - **The demo's central caution is that the FDR estimate is wildly optimistic exactly where the method
-   fails.** Across the whole sweep the estimate reports $0.028\text{–}0.074$ while the realized FDR is
-   $0.66\text{–}0.96$, a gap of a factor of thirteen to thirty.
+   fails.** Across the whole sweep the Ordinary rule's estimate reports $0.027\text{–}0.070$ while the realized FDR
+   is $0.67\text{–}0.95$, a gap of a factor of fourteen to thirty.
    Under equicorrelation the procedure's self-assessment cannot be trusted at all. Contrast this with
-   Demo 01, where the same estimate sat *above* the realized FDR and erred on the safe side.
+   Demo 01, where the same estimate sat *above* the realized FDR.
 
 TPR (left) and FDR (right) vs. $\rho$, one line per method. Solid = realized FDR, dashed = estimated FDR.
 
@@ -245,21 +252,21 @@ TPR (left) and FDR (right) vs. $\rho$, one line per method. Solid = realized FDR
 ### Part 5 — Block-Equicorrelated Design, $\rho$ Sweep (SNR $= 1$, 5 blocks)
 
 - **Block structure sits between the two extremes — but closer to the bad one.** Ordinary FDR grows
-   $0.202 \to 0.929$ over the sweep. It is far better than the fully equicorrelated case at low $\rho$
-   ($0.202$ vs. $0.658$ at $\rho = 0.1$), plausibly because independence *across* blocks survives, but by
+   $0.210 \to 0.940$ over the sweep. It is far better than the fully equicorrelated case at low $\rho$
+   ($0.210$ vs. $0.668$ at $\rho = 0.1$), plausibly because independence *across* blocks survives, but by
    $\rho = 0.9$ the two designs are equally hopeless.
 - **DA-BLOCK-EQUI trades almost all power for a low FDR.** Ordinary+DA-BLOCK-EQUI keeps the FDR at
-   $0.02\text{–}0.21$ up to $\rho = 0.6$ (against $0.20\text{–}0.77$ without DA), but its TPR falls from $0.249$
-   at $\rho = 0.1$ to $0.034$ at $\rho = 0.6$ and $0.008$ at $\rho = 0.9$. The adjustment works within each
+   $0.01\text{–}0.26$ up to $\rho = 0.6$ (against $0.21\text{–}0.77$ without DA), but its TPR falls from $0.256$
+   at $\rho = 0.1$ to $0.064$ at $\rho = 0.6$ and $0.004$ at $\rho = 0.9$. The adjustment works within each
    block, so the tie effect of Part 2 halves every variable whose vote share has a twin in its block, and
    only shares that stand alone in their block survive.
 - **Bootstrap-CI+DA-BLOCK-EQUI selects nothing** at any $\rho$ (FDR $=$ TPR $= 0$).
 - **The estimate is again too optimistic for the plain rules, though less catastrophically at weak
-   correlation.** Ordinary reports $0.036\text{–}0.092$ against a realized $0.20\text{–}0.93$, a factor of $2.2$
-   too low at $\rho = 0.1$ but of $19\text{–}22$ from $\rho = 0.5$ on. As in Part 4, it gives no signal that
-   anything has gone wrong. With DA-BLOCK-EQUI it turns pessimistic instead
-   ($0.42\text{–}0.62$ against a realized $0.02\text{–}0.56$). It lies above the realized FDR up to
-   $\rho = 0.8$ and just below it at $\rho = 0.9$ ($0.543$ vs. $0.556$).
+   correlation.** Ordinary reports $0.036\text{–}0.093$ against a realized $0.21\text{–}0.94$, a factor of $2.3$
+   too low at $\rho = 0.1$ but of $18\text{–}23$ from $\rho = 0.5$ on. As in Part 4, it gives no signal that
+   anything has gone wrong. With DA-BLOCK-EQUI it lies above the realized FDR at every $\rho$
+   ($0.47\text{–}0.98$ against $0.01\text{–}0.42$), because that rule selects very few variables or none in many
+   trials (see Part 1).
 
 TPR (left) and FDR (right) vs. $\rho$, one line per method. Solid = realized FDR, dashed = estimated FDR.
 

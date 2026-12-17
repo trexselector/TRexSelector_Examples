@@ -5,7 +5,7 @@
 # using the repo's local .venv. Figures are written to
 # simulation_results/plots/.
 #
-# Demo 07 runs the same MC sweep (TLARS, SNR in {0.1, 0.5, 1, 2, 5}, MC=200)
+# Demo 07 runs the same MC sweep (TLARS, SNR in {0.1, 0.5, 1, 2, 5}, 200 trials by default)
 # under two storage scenarios: (C) X in RAM with the dummy matrices D memory-
 # mapped, and (D) a fully memory-mapped X + D pipeline. The demo's question is
 # whether the storage medium is transparent to the algorithm, so the headline
@@ -73,6 +73,9 @@ fi
 mkdir -p "$plots"
 
 # --- Headline figure: both storage scenarios on one pair of axes -------------
+# Trial count of the run, read from its TXT ("averaged over N Monte Carlo runs")
+mc="$(grep -m1 -oE 'averaged over [0-9]+ Monte Carlo' "${csv_c%.csv}.txt" 2>/dev/null | grep -oE '[0-9]+')"
+mc="${mc:-?}"
 tmpdir="$(mktemp -d)"
 trap 'rm -rf "$tmpdir"' EXIT
 merged="$tmpdir/mmap_c_vs_d.csv"
@@ -86,7 +89,7 @@ merged="$tmpdir/mmap_c_vs_d.csv"
 } > "$merged"
 
 "$venv_python" "$plotter" "$merged" \
-  --title 'T-Rex MC under memory-mapped I/O ($n=300$, $p=1000$, TLARS, MC=200): storage scenarios compared' \
+  --title 'T-Rex MC under memory-mapped I/O ($n=300$, $p=1000$, TLARS, MC='"$mc"'): storage scenarios compared' \
   --legend-title 'Scenario' --tfdr "$tfdr" --no-grouped \
   --stem "${prefix}_c_vs_d" --outdir "$plots" "$@"
 

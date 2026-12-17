@@ -111,6 +111,10 @@ scope exit.
   RAM usage low, while Demo B additionally keeps $\mathbf{X}$ off the heap.
 - Disk speed, solid-state drive (SSD) vs. hard disk drive (HDD), drives the wall-clock cost of the page-fault-driven
   access.
+- **Recorded run**: the files come from a single run on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0).
+  Demo A and Demo B give identical output for each configuration. The high-dimensional configuration selects exactly
+  the five actives (FDP 0, TPP 1), while the low-dimensional one adds the null index 205 (FDP 0.1667, TPP 1), which
+  lies above the target on this single draw.
 
 ---
 

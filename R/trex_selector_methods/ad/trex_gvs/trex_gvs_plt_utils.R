@@ -5,7 +5,7 @@
 #
 # Plotting utilities for the T-Rex+GVS demonstration suite — ggplot2 port of
 # the Python plotter of the same name (trex_gvs_plt_utils.py), kept visually
-# aligned with it: viridis for TPR, reversed magma for FDR, cyan outlines
+# aligned with it: Blues for TPR, OrRd for FDR, cyan outlines
 # marking realized FDR above the tFDR target, tab10 method colours, hollow
 # per-method markers, ONE legend outside the panels, PNG + PDF output into the
 # sibling simulation_results/plots/ folder.
@@ -66,9 +66,21 @@ METHOD_LABELS <- c(
 # high rho) stay distinguishable by marker shape. ggplot2 shapes 21-25.
 METHOD_SHAPES <- c(21L, 22L, 24L, 23L)
 
-# matplotlib "tab10" — the colour convention shared by every suite's figures.
+# matplotlib "tab10" — the colour convention shared by every suite's figures,
+# with the olive swapped for dark indigo (no yellow).
 TAB10 <- c("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
-           "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf")
+           "#8c564b", "#e377c2", "#7f7f7f", "#393b79", "#17becf")
+
+# Heatmap scales, the ColorBrewer colours of matplotlib's "Blues" (TPR) and
+# "OrRd" (FDR), interpolated linearly to 256 steps as matplotlib does.
+BLUES <- grDevices::colorRampPalette(c(
+  "#f7fbff", "#deebf7", "#c6dbef", "#9ecae1", "#6baed6",
+  "#4292c6", "#2171b5", "#08519c", "#08306b"
+))(256)
+ORRD <- grDevices::colorRampPalette(c(
+  "#fff7ec", "#fee8c8", "#fdd49e", "#fdbb84", "#fc8d59",
+  "#ef6548", "#d7301f", "#b30000", "#7f0000"
+))(256)
 
 # Axis-prefix -> human label for the swept quantity.
 AXIS_LABEL <- c(snr = "SNR", rho = "ρ", ac = "AR coefficient",
@@ -217,8 +229,8 @@ plot_2d_heatmaps <- function(df, title, tfdr = DEFAULT_TFDR) {
   n_col <- length(unique(df$col_val))
   fig_w <- max(11.0, 1.6 + length(solvers) * (1.4 + 0.5 * n_col))
 
-  pal_tpr <- viridisLite::viridis(256)
-  pal_fdr <- viridisLite::magma(256, direction = -1)
+  pal_tpr <- BLUES
+  pal_fdr <- ORRD
   specs <- list(
     list(metric = "mean_TPP", mlabel = "TPR (true positive rate)",
          pal = pal_tpr, vmin = 0, vmax = 1),

@@ -61,16 +61,17 @@ Python/tsolvers/ad/demo_ts_perf_01_fdr_tpr_vs_T/generate_plots.sh               
 - The two optional arguments are the number of runs and of worker processes. A multiprocessing pool spreads the runs
   over the workers. The library runs single-threaded by default, so each solver runs single-threaded inside its run, in
   place of the Open Multi-Processing (OpenMP) threads of the C++ demo.
-- The 500 runs take 7.4 s on an Apple Silicon machine with 6 workers, close to the 7.3 s of the C++ run.
-- The result files carry the number of runs in their name (`fdr_tpr_vs_T_mc500.csv` and `.txt`), so a short test run
-  does not overwrite the full one.
+- The 25 runs of the recorded run took 0.5 s on an Apple Silicon machine with 6 workers, against 0.3 s for the C++
+  run.
+- The result files carry the number of runs in their name (`fdr_tpr_vs_T_mc500.csv` and `.txt` for the full setting,
+  `fdr_tpr_vs_T_mc25.*` for the recorded run), so a short test run does not overwrite the full one.
 - `generate_plots.sh` draws the figures with `Python/tsolvers/ts_plt_utils.py`, a byte-identical copy of the C++
   plotting module, into `simulation_results/plots/`.
 - Run $k$ draws its data with the seed `1000 + k` and its test set with the seed `2000000 + k`, so the results do not
   depend on the number of workers.
 
-The output below is a run against library b95b984 (TRexSelector 1.0.0), and its T-Stagewise rows come from a rerun of
-that solver alone against library 09debc6 with the same seeds.
+The output below is a reduced run with 25 runs on 6 workers on library commit f4424a5f (C++ 1.1.0, R 2.1.0,
+Python 1.1.0), while the full setting of the demo is 500 runs.
 
 ---
 
@@ -82,54 +83,54 @@ that solver alone against library 09debc6 with the same seeds.
 n = 100, p = 300, L = p = 300, true coefficients: 10 x 3, SNR = 90
 True support: 60 66 93 117 190 201 203 231 236 295
 T grid: 1 2 5 10 20 50 100
-15 solvers, 500 runs on 6 worker processes (single-threaded solvers)
+15 solvers, 25 runs on 6 worker processes (single-threaded solvers)
 
 FDR (%)
 solver                     T=1     T=2     T=5    T=10    T=20    T=50   T=100
 ------------------------------------------------------------------------------
-T-LARS                     9.1    14.8    30.2    46.1    64.4    81.1    81.3
-T-LASSO                    8.8    14.5    30.1    46.3    64.3    81.0    81.2
-T-Stepwise                 7.8    14.1    29.6    45.8    64.0    81.1    81.2
-T-ENET (lambda2 0.5)       9.8    16.1    30.7    46.9    63.9    82.3    90.5
-T-Stagewise                9.1    14.7    30.4    46.3    64.0    82.3    90.5
-T-OMP                      7.8    14.1    29.6    45.8    64.0    81.1    81.2
-T-GP                       7.7    13.9    29.8    46.7    64.3    81.2    81.3
-T-ACGP                     7.3    13.8    28.9    46.1    63.9    81.1    81.2
-T-MP                       7.3    14.2    30.4    47.0    64.1    81.1    81.2
-T-NCGMP                    7.3    14.2    30.4    47.0    64.1    81.1    81.2
-T-OLS                      7.8    14.2    29.7    46.0    64.1    81.1    81.3
-T-AFS (rho 0.1)            8.8    14.1    29.4    46.4    64.2    81.1    81.2
-T-AFS (rho 0.3)            6.6    13.2    29.3    45.8    63.8    81.0    81.2
-T-AFS (rho 0.5)            6.5    13.1    28.7    46.2    64.3    81.1    81.3
-T-AFS (rho 1)              7.8    14.1    29.6    45.8    64.0    81.1    81.2
+T-LARS                     6.3    14.3    28.9    46.5    65.6    81.4    81.4
+T-LASSO                    6.3    14.3    29.7    46.8    64.9    81.4    81.4
+T-Stepwise                 6.7    12.9    28.8    45.8    62.7    81.1    81.3
+T-ENET (lambda2 0.5)       9.4    18.2    34.9    49.1    63.9    82.3    90.5
+T-Stagewise                6.3    13.8    28.9    46.2    65.3    82.5    90.5
+T-OMP                      6.7    12.9    28.8    45.8    62.7    81.1    81.3
+T-GP                       8.8    15.3    27.4    46.6    63.9    81.3    81.4
+T-ACGP                     5.8    11.7    25.2    44.7    62.8    81.5    81.7
+T-MP                       8.5    15.6    31.1    47.6    63.0    80.5    80.8
+T-NCGMP                    8.5    15.6    31.1    47.6    63.0    80.5    80.8
+T-OLS                      7.4    13.2    29.5    45.9    65.0    81.3    81.4
+T-AFS (rho 0.1)           10.4    16.3    34.6    48.6    65.2    80.8    81.3
+T-AFS (rho 0.3)            6.8    12.9    29.2    46.6    64.4    81.2    81.3
+T-AFS (rho 0.5)            8.5    13.4    26.5    45.9    64.4    81.3    81.4
+T-AFS (rho 1)              6.7    12.9    28.8    45.8    62.7    81.1    81.3
 
 TPR (%)
 solver                     T=1     T=2     T=5    T=10    T=20    T=50   T=100
 ------------------------------------------------------------------------------
-T-LARS                    77.5    92.7    99.9   100.0   100.0   100.0   100.0
-T-LASSO                   77.5    92.7    99.9   100.0   100.0   100.0   100.0
-T-Stepwise                96.8    99.5    99.9    99.9    99.9    99.9    99.9
-T-ENET (lambda2 0.5)      67.7    82.7    94.8    98.6    99.7    99.9    99.9
-T-Stagewise               77.5    92.7    99.9   100.0   100.0   100.0   100.0
-T-OMP                     96.8    99.5    99.9    99.9    99.9    99.9    99.9
-T-GP                      96.4    99.4    99.9    99.9    99.9    99.9    99.9
-T-ACGP                    96.5    99.4    99.9    99.9    99.9    99.9    99.9
-T-MP                      95.9    99.3    99.8    99.9    99.9    99.9    99.9
-T-NCGMP                   95.9    99.3    99.8    99.9    99.9    99.9    99.9
-T-OLS                     96.6    99.5    99.9   100.0   100.0   100.0   100.0
-T-AFS (rho 0.1)           80.8    95.9   100.0   100.0   100.0   100.0   100.0
-T-AFS (rho 0.3)           95.1    99.7   100.0   100.0   100.0   100.0   100.0
-T-AFS (rho 0.5)           96.7    99.9    99.9    99.9    99.9    99.9    99.9
-T-AFS (rho 1)             96.8    99.5    99.9    99.9    99.9    99.9    99.9
+T-LARS                    76.0    94.4   100.0   100.0   100.0   100.0   100.0
+T-LASSO                   76.0    94.4   100.0   100.0   100.0   100.0   100.0
+T-Stepwise               100.0   100.0   100.0   100.0   100.0   100.0   100.0
+T-ENET (lambda2 0.5)      68.0    87.2    96.0    98.8    99.6   100.0   100.0
+T-Stagewise               76.0    94.4   100.0   100.0   100.0   100.0   100.0
+T-OMP                    100.0   100.0   100.0   100.0   100.0   100.0   100.0
+T-GP                      97.2   100.0   100.0   100.0   100.0   100.0   100.0
+T-ACGP                    97.2   100.0   100.0   100.0   100.0   100.0   100.0
+T-MP                      97.2   100.0   100.0   100.0   100.0   100.0   100.0
+T-NCGMP                   97.2   100.0   100.0   100.0   100.0   100.0   100.0
+T-OLS                    100.0   100.0   100.0   100.0   100.0   100.0   100.0
+T-AFS (rho 0.1)           82.0    98.0   100.0   100.0   100.0   100.0   100.0
+T-AFS (rho 0.3)           93.2   100.0   100.0   100.0   100.0   100.0   100.0
+T-AFS (rho 0.5)          100.0   100.0   100.0   100.0   100.0   100.0   100.0
+T-AFS (rho 1)            100.0   100.0   100.0   100.0   100.0   100.0   100.0
 ```
 
-At $T = 1$ every solver keeps the FDR between 6.5% and 9.8%, and the TPR separates the families. The solvers that refit
-by least squares after each entry (T-Stepwise, the orthogonal matching pursuit (OMP) family and T-AFS for
-$\rho \ge 0.3$) find 95.1% to 96.8% of the true variables. T-LARS, T-LASSO and T-Stagewise find 77.5%, T-ENET 67.7%, and
-T-AFS at $\rho = 0.1$ sits close to its least-angle regression (LARS) end at 80.8%. The C++ run gives the same picture
-within about two percentage points.
+At $T = 1$ every solver keeps the FDR between 5.8% and 10.4%, and the TPR separates the families. The solvers that
+refit by least squares after each entry (T-Stepwise, the orthogonal matching pursuit (OMP) family, T-OLS and T-AFS for
+$\rho \ge 0.3$) find 93.2% to 100% of the true variables. T-LARS, T-LASSO and T-Stagewise find 76.0%, T-ENET 68.0%,
+and T-AFS at $\rho = 0.1$ sits close to its least-angle regression (LARS) end at 82.0%. The C++ run gives the same
+picture within about five percentage points.
 
-As $T$ grows, the FDR rises alike for all solvers, to about 30% at $T = 5$, 46% at $T = 10$ and 64%
+As $T$ grows, the FDR rises alike for all solvers, on average to about 30% at $T = 5$, 47% at $T = 10$ and 64%
 at $T = 20$. This follows from the exchangeability of null variables and dummies. The 290 null variables and the 300
 dummies are independent standard normal columns that carry no information about $\mathbf{y}$, so a solver cannot tell
 them apart, and every order in which they enter the path is equally likely. When the $T$-th dummy enters, the number
@@ -140,10 +141,10 @@ $V_T$ of null variables that entered before it follows a negative hypergeometric
 ```
 
 With $s = 10$ true variables that are nearly always found, a path holds about $10 + 0.96\,T$ variables, which matches
-the tables. At $T = 20$, for example, the paths of all solvers hold 28.8 to 29.3 variables, and 18.8 to 19.3 of them
+the tables. At $T = 20$, for example, the paths of all solvers hold 28.0 to 30.1 variables, and 18.0 to 20.1 of them
 are null against the expected 19.3. This is the idea behind the T-Rex selector. The included dummies count the null
-variables that entered, so they estimate the false discoveries of a path. The TPR reaches at least 99.8% by $T = 5$ for
-every solver except T-ENET, which needs $T = 20$ for 99.7%. A single terminated path therefore trades FDR against TPR
+variables that entered, so they estimate the false discoveries of a path. The TPR reaches 100% by $T = 5$ for every
+solver except T-ENET, which needs $T = 50$. A single terminated path therefore trades FDR against TPR
 through $T$, and the T-Rex selector aims to control the FDR by averaging many such paths with a calibrated $T$ and $L$.
 
 ### Paths that end early
@@ -152,44 +153,44 @@ through $T$, and the T-Rex selector aims to control the FDR by averaging many su
 Runs that reached T dummies (%)
 solver                     T=1     T=2     T=5    T=10    T=20    T=50   T=100
 ------------------------------------------------------------------------------
-T-LARS                     100     100     100     100     100      17       0
-T-LASSO                    100     100     100     100     100      20       0
-T-Stepwise                 100     100     100     100     100      19       0
+T-LARS                     100     100     100     100     100       8       0
+T-LASSO                    100     100     100     100     100       8       0
+T-Stepwise                 100     100     100     100     100      24       0
 T-ENET (lambda2 0.5)       100     100     100     100     100     100     100
 T-Stagewise                100     100     100     100     100     100     100
-T-OMP                      100     100     100     100     100      19       0
-T-GP                       100     100     100     100     100      15       0
-T-ACGP                     100     100     100     100     100      16       0
-T-MP                       100     100     100     100     100      18       0
-T-NCGMP                    100     100     100     100     100      18       0
-T-OLS                      100     100     100     100     100      16       0
-T-AFS (rho 0.1)            100     100     100     100     100      17       0
-T-AFS (rho 0.3)            100     100     100     100     100      16       0
-T-AFS (rho 0.5)            100     100     100     100     100      17       0
-T-AFS (rho 1)              100     100     100     100     100      19       0
+T-OMP                      100     100     100     100     100      24       0
+T-GP                       100     100     100     100     100       8       0
+T-ACGP                     100     100     100     100     100      12       0
+T-MP                       100     100     100     100     100      32       0
+T-NCGMP                    100     100     100     100     100      32       0
+T-OLS                      100     100     100     100     100       8       0
+T-AFS (rho 0.1)            100     100     100     100     100      16       0
+T-AFS (rho 0.3)            100     100     100     100     100      12       0
+T-AFS (rho 0.5)            100     100     100     100     100      12       0
+T-AFS (rho 1)              100     100     100     100     100      24       0
 
 Average number of selected variables
 solver                     T=1     T=2     T=5    T=10    T=20    T=50   T=100
 ------------------------------------------------------------------------------
-T-LARS                     8.8    11.2    14.9    19.5    29.3    53.4    53.7
-T-LASSO                    8.8    11.2    14.9    19.6    29.2    53.2    53.7
-T-Stepwise                10.6    11.8    14.7    19.3    28.8    53.3    53.6
-T-ENET (lambda2 0.5)       7.8    10.2    14.3    19.5    28.8    57.8   106.0
-T-Stagewise                8.8    11.2    15.0    19.6    29.1    57.8   106.3
-T-OMP                     10.6    11.8    14.7    19.3    28.8    53.3    53.6
-T-GP                      10.6    11.8    14.7    19.6    29.1    53.5    53.7
-T-ACGP                    10.5    11.8    14.5    19.4    28.8    53.3    53.6
-T-MP                      10.5    11.8    15.0    19.8    29.1    53.3    53.6
-T-NCGMP                   10.5    11.8    15.0    19.8    29.1    53.3    53.6
-T-OLS                     10.6    11.9    14.7    19.4    29.1    53.3    53.7
-T-AFS (rho 0.1)            9.1    11.5    14.7    19.5    29.1    53.3    53.6
-T-AFS (rho 0.3)           10.3    11.7    14.7    19.3    28.9    53.2    53.5
-T-AFS (rho 0.5)           10.5    11.7    14.6    19.4    29.2    53.3    53.7
-T-AFS (rho 1)             10.6    11.8    14.7    19.3    28.8    53.3    53.6
+T-LARS                     8.2    11.2    14.4    19.4    30.1    54.1    54.2
+T-LASSO                    8.2    11.2    14.6    19.6    29.5    54.0    54.2
+T-Stepwise                10.8    11.8    14.6    19.3    28.0    53.4    53.7
+T-ENET (lambda2 0.5)       7.8    10.9    15.3    19.8    28.5    58.8   106.4
+T-Stagewise                8.2    11.1    14.4    19.4    30.1    57.9   105.8
+T-OMP                     10.8    11.8    14.6    19.3    28.0    53.4    53.7
+T-GP                      10.8    12.0    14.2    19.4    28.6    53.7    54.0
+T-ACGP                    10.4    11.5    13.8    18.8    28.1    54.5    54.9
+T-MP                      10.8    12.1    15.4    20.4    28.4    52.1    52.7
+T-NCGMP                   10.8    12.1    15.4    20.4    28.4    52.1    52.7
+T-OLS                     10.9    11.8    14.8    19.1    29.8    53.9    54.2
+T-AFS (rho 0.1)            9.4    11.9    15.5    20.0    29.5    53.0    53.8
+T-AFS (rho 0.3)           10.2    11.6    14.6    19.4    28.9    53.6    53.8
+T-AFS (rho 0.5)           11.1    12.0    14.2    20.0    29.2    53.8    53.9
+T-AFS (rho 1)             10.8    11.8    14.6    19.3    28.0    53.4    53.7
 ```
 
 The readers are precentered, so the active set of most solvers is capped at the rank $n - 1 = 99$ of the centered
-design, dummies included. At $T = 50$ only 15% to 20% of the runs reach 50 dummies before the cap, and no run
+design, dummies included. At $T = 50$ only 8% to 32% of the runs reach 50 dummies before the cap, and no run
 reaches 100. The paths then end with about 54 original variables and 45 dummies, and the FDR stays at about 81%. The
 open markers in the figures show these $T$ values. T-NCGMP stops by the rules of T-MP and ends exactly like it.
 
@@ -198,11 +199,11 @@ hold more than $n$ variables, as in the algorithm of Zou and Hastie (2005). It e
 selected variables. T-Stagewise freezes the variables it drops from the active set, and a frozen variable keeps its
 coefficient, so its support grows past the cap while its active set stays at the cap. The dummies of the support count
 toward $T$, so T-Stagewise reaches 50 and 100 dummies in every run. Its selection matches the expected $10 + 0.96\,T$
-with 57.8 variables at $T = 50$ and 106.3 at $T = 100$, more than $n$, and like T-ENET it ends at an FDR of 90.5%. The
+with 57.9 variables at $T = 50$ and 105.8 at $T = 100$, more than $n$, and like T-ENET it ends at an FDR of 90.5%. The
 cap still costs it steps, because its path cycles through drops and re-entries once the active set is full. It needs
-55.1 steps to reach $T = 20$, close to the 49 to 57 of the other solvers, but 168.6 to reach $T = 50$ and 513.6 to
-reach $T = 100$, against 107.9 and 206.3 for T-ENET. On average it stays well below its step limit of
-$8 \cdot 99 = 792$. The step counts of the C++ run differ from these by at most 1.3.
+58.0 steps to reach $T = 20$, close to the 48 to 56 of the other solvers, but 169.4 to reach $T = 50$ and 507.8 to
+reach $T = 100$, against 109.1 and 206.7 for T-ENET. On average it stays well below its step limit of
+$8 \cdot 99 = 792$. The step counts of the C++ run differ from these by at most 3.8.
 
 ### Steps and run time
 
@@ -210,48 +211,48 @@ $8 \cdot 99 = 792$. The step counts of the C++ run differ from these by at most 
 Average number of steps
 solver                     T=1     T=2     T=5    T=10    T=20    T=50   T=100
 ------------------------------------------------------------------------------
-T-LARS                     9.8    13.2    19.9    29.5    49.3    98.4    99.0
-T-LASSO                    9.8    13.4    20.5    30.6    52.1   149.8   153.8
-T-Stepwise                11.6    13.8    19.7    29.3    48.8    98.3    99.0
-T-ENET (lambda2 0.5)       8.8    12.2    19.3    29.5    48.8   107.9   206.3
-T-Stagewise                9.8    13.2    20.2    30.7    55.1   168.6   513.6
-T-OMP                     11.6    13.8    19.7    29.3    48.8    98.3    99.0
-T-GP                      12.8    15.0    21.0    30.9    50.4    99.7   100.2
-T-ACGP                    12.2    14.5    20.3    30.1    49.5    99.2    99.7
-T-MP                      16.4    19.6    26.5    36.7    56.8   112.1   112.9
-T-NCGMP                   16.4    19.6    26.5    36.7    56.8   112.1   112.9
-T-OLS                     11.6    13.9    19.7    29.4    49.0    98.3    99.0
-T-AFS (rho 0.1)           10.1    13.5    19.7    29.5    49.1    98.4    99.0
-T-AFS (rho 0.3)           11.3    13.7    19.7    29.3    48.9    98.3    99.0
-T-AFS (rho 0.5)           11.5    13.7    19.6    29.4    49.2    98.3    99.0
-T-AFS (rho 1)             11.6    13.8    19.7    29.3    48.8    98.3    99.0
+T-LARS                     9.2    13.2    19.4    29.4    50.1    98.8    99.0
+T-LASSO                    9.2    13.3    20.1    30.3    52.2   150.2   151.2
+T-Stepwise                11.8    13.8    19.6    29.3    48.0    98.6    99.0
+T-ENET (lambda2 0.5)       8.8    12.9    20.3    29.8    48.5   109.1   206.7
+T-Stagewise                9.2    13.2    19.7    30.5    58.0   169.4   507.8
+T-OMP                     11.8    13.8    19.6    29.3    48.0    98.6    99.0
+T-GP                      13.1    15.4    20.7    30.8    50.0   100.0   100.5
+T-ACGP                    12.2    14.3    19.6    29.6    48.9    99.3    99.8
+T-MP                      16.7    19.8    26.8    36.9    55.8   111.0   112.6
+T-NCGMP                   16.7    19.8    26.8    36.9    55.8   111.0   112.6
+T-OLS                     11.9    13.8    19.8    29.1    49.8    98.4    99.0
+T-AFS (rho 0.1)           10.4    13.9    20.5    30.0    49.5    97.8    99.0
+T-AFS (rho 0.3)           11.2    13.6    19.6    29.4    48.9    98.7    99.0
+T-AFS (rho 0.5)           12.1    14.0    19.2    30.0    49.2    98.9    99.0
+T-AFS (rho 1)             11.8    13.8    19.6    29.3    48.0    98.6    99.0
 
 Average time from construction to T (ms, cumulative)
 solver                     T=1     T=2     T=5    T=10    T=20    T=50   T=100
 ------------------------------------------------------------------------------
-T-LARS                    0.19    0.25    0.37    0.53    0.90    2.01    2.04
-T-LASSO                   0.20    0.26    0.39    0.56    0.97    3.33    3.45
-T-Stepwise                0.21    0.24    0.33    0.47    0.78    1.76    1.79
-T-ENET (lambda2 0.5)      0.27    0.36    0.54    0.81    1.33    3.25    8.09
-T-Stagewise               0.18    0.24    0.36    0.54    1.01    3.73   13.79
-T-OMP                     0.27    0.31    0.40    0.54    0.87    1.95    1.98
-T-GP                      0.22    0.26    0.34    0.49    0.77    1.60    1.62
-T-ACGP                    0.22    0.26    0.35    0.50    0.81    1.73    1.75
-T-MP                      0.26    0.31    0.40    0.54    0.82    1.64    1.66
-T-NCGMP                   0.26    0.30    0.39    0.52    0.77    1.43    1.45
-T-OLS                     0.32    0.38    0.52    0.75    1.27    2.85    2.89
-T-AFS (rho 0.1)           0.19    0.24    0.33    0.48    0.81    1.92    1.95
-T-AFS (rho 0.3)           0.20    0.24    0.33    0.47    0.80    1.90    1.93
-T-AFS (rho 0.5)           0.20    0.24    0.33    0.47    0.81    1.90    1.93
-T-AFS (rho 1)             0.20    0.24    0.33    0.48    0.80    1.90    1.93
+T-LARS                    0.24    0.31    0.42    0.59    0.97    2.02    2.03
+T-LASSO                   0.21    0.28    0.40    0.57    0.97    3.34    3.38
+T-Stepwise                0.25    0.29    0.37    0.51    0.79    1.74    1.76
+T-ENET (lambda2 0.5)      0.29    0.40    0.59    0.83    1.33    3.23    7.58
+T-Stagewise               0.21    0.28    0.39    0.58    1.14    3.86   13.87
+T-OMP                     0.26    0.29    0.38    0.54    0.85    1.93    1.95
+T-GP                      0.25    0.29    0.37    0.51    0.79    1.61    1.63
+T-ACGP                    0.23    0.27    0.35    0.50    0.80    1.73    1.75
+T-MP                      0.28    0.32    0.42    0.56    0.81    1.63    1.66
+T-NCGMP                   0.26    0.31    0.40    0.52    0.75    1.39    1.42
+T-OLS                     0.32    0.37    0.51    0.74    1.28    2.86    2.90
+T-AFS (rho 0.1)           0.20    0.25    0.35    0.49    0.80    1.81    1.85
+T-AFS (rho 0.3)           0.19    0.23    0.32    0.46    0.79    1.81    1.83
+T-AFS (rho 0.5)           0.21    0.24    0.32    0.48    0.79    1.84    1.86
+T-AFS (rho 1)             0.21    0.24    0.32    0.47    0.77    1.82    1.84
 ```
 
-Up to $T = 20$, where every path still reaches its $T$, a whole warm-started path takes 0.8 to 1.3 ms for every
+Up to $T = 20$, where every path still reaches its $T$, a whole warm-started path takes 0.75 to 1.33 ms for every
 solver, and T-OMP needs about 0.9 ms. T-OLS belongs to this group, because the library scores its candidates in one
-pass per step, and needs about 1.3 ms to $T = 20$ and 2.9 ms to $T = 100$. T-Stagewise needs about 1.0 ms to $T = 20$,
-and its time grows to 3.7 ms at $T = 50$ and 13.8 ms at $T = 100$, the most of all solvers, while its path cycles
-through drops and re-entries at the cap for 168.6 and 513.6 steps on average. T-LASSO shows the same effect more
-mildly, with 150 steps at $T = 50$ against about 98 for T-LARS. The times at $T = 50$ and 100 therefore describe the
+pass per step, and needs about 1.3 ms to $T = 20$ and 2.9 ms to $T = 100$. T-Stagewise needs about 1.1 ms to $T = 20$,
+and its time grows to 3.9 ms at $T = 50$ and 13.9 ms at $T = 100$, the most of all solvers, while its path cycles
+through drops and re-entries at the cap for 169.4 and 507.8 steps on average. T-LASSO shows the same effect more
+mildly, with 150 steps at $T = 50$ against about 99 for T-LARS. The times at $T = 50$ and 100 therefore describe the
 saturated regime rather than the solvers. They are measured inside the parallel workers and serve for comparison only.
 Both demos run the same C++ solvers, and up to $T = 20$ the Python times lie within about 0.1 ms of the C++ ones for
 every solver.
@@ -260,101 +261,101 @@ every solver.
 
 After each $T$, the demo drops the dummies from the selection, fits least squares with an intercept on the selected
 original variables of the unscaled data with `np.linalg.lstsq`, and scores the fit on a fresh test set of 1,000 rows.
-The refit on the true support is the reference, with a prediction root-mean-square error (RMSE) of 1.06 against the
-noise level $\sigma \approx 1$ and a coefficient error of 0.33.
+The refit on the true support is the reference, with a prediction root-mean-square error (RMSE) of 1.05 against the
+noise level $\sigma \approx 1$ and a coefficient error of 0.31.
 
 ```text
 Prediction RMSE of the least-squares refit on the selected variables (test set)
 solver                     T=1     T=2     T=5    T=10    T=20    T=50   T=100
 ------------------------------------------------------------------------------
-T-LARS                    3.87    2.19    1.19    1.24    1.35    1.52    1.53
-T-LASSO                   3.87    2.19    1.19    1.24    1.35    1.53    1.53
-T-Stepwise                1.40    1.19    1.23    1.29    1.35    1.50    1.50
-T-ENET (lambda2 0.5)      5.21    3.76    2.15    1.48    1.32    1.69    7.32
-T-Stagewise               3.87    2.20    1.18    1.24    1.35    1.58    4.77
-T-OMP                     1.40    1.19    1.23    1.29    1.35    1.50    1.50
-T-GP                      1.44    1.20    1.23    1.30    1.36    1.53    1.53
-T-ACGP                    1.44    1.20    1.22    1.29    1.36    1.52    1.52
-T-MP                      1.49    1.21    1.24    1.31    1.39    1.57    1.57
-T-NCGMP                   1.49    1.21    1.24    1.31    1.39    1.57    1.57
-T-OLS                     1.42    1.19    1.23    1.28    1.34    1.54    1.54
-T-AFS (rho 0.1)           3.42    1.72    1.13    1.23    1.36    1.54    1.54
-T-AFS (rho 0.3)           1.57    1.13    1.20    1.28    1.35    1.50    1.51
-T-AFS (rho 0.5)           1.40    1.14    1.22    1.29    1.36    1.51    1.51
-T-AFS (rho 1)             1.40    1.19    1.23    1.29    1.35    1.50    1.50
+T-LARS                    3.94    1.99    1.13    1.23    1.35    1.52    1.52
+T-LASSO                   3.94    1.99    1.13    1.23    1.34    1.52    1.52
+T-Stepwise                1.09    1.13    1.19    1.25    1.32    1.47    1.48
+T-ENET (lambda2 0.5)      5.17    3.15    1.95    1.46    1.34    1.68    7.34
+T-Stagewise               3.94    1.99    1.13    1.24    1.36    1.60    5.35
+T-OMP                     1.09    1.13    1.19    1.25    1.32    1.47    1.48
+T-GP                      1.38    1.15    1.20    1.28    1.33    1.50    1.50
+T-ACGP                    1.37    1.12    1.18    1.26    1.32    1.53    1.53
+T-MP                      1.38    1.13    1.22    1.28    1.35    1.52    1.52
+T-NCGMP                   1.38    1.13    1.22    1.28    1.35    1.52    1.52
+T-OLS                     1.10    1.13    1.20    1.25    1.33    1.55    1.55
+T-AFS (rho 0.1)           3.13    1.50    1.12    1.22    1.36    1.53    1.53
+T-AFS (rho 0.3)           1.69    1.09    1.18    1.27    1.33    1.51    1.51
+T-AFS (rho 0.5)           1.09    1.12    1.18    1.25    1.31    1.46    1.46
+T-AFS (rho 1)             1.09    1.13    1.19    1.25    1.32    1.47    1.48
 
 Coefficient error of the refit, ||beta_hat - beta||_2
 solver                     T=1     T=2     T=5    T=10    T=20    T=50   T=100
 ------------------------------------------------------------------------------
-T-LARS                    3.51    1.67    0.59    0.71    0.90    1.14    1.14
-T-LASSO                   3.51    1.67    0.60    0.72    0.90    1.14    1.15
-T-Stepwise                0.77    0.57    0.68    0.79    0.88    1.10    1.10
-T-ENET (lambda2 0.5)      5.01    3.45    1.66    0.93    0.80    1.33    7.19
-T-Stagewise               3.51    1.68    0.59    0.71    0.89    1.21    4.62
-T-OMP                     0.77    0.57    0.68    0.79    0.88    1.10    1.10
-T-GP                      0.81    0.58    0.68    0.80    0.90    1.14    1.14
-T-ACGP                    0.80    0.59    0.67    0.79    0.89    1.13    1.13
-T-MP                      0.85    0.58    0.69    0.81    0.94    1.19    1.19
-T-NCGMP                   0.85    0.58    0.69    0.81    0.94    1.19    1.19
-T-OLS                     0.79    0.58    0.69    0.78    0.88    1.15    1.16
-T-AFS (rho 0.1)           3.00    1.13    0.49    0.69    0.91    1.15    1.16
-T-AFS (rho 0.3)           0.91    0.47    0.63    0.78    0.89    1.11    1.11
-T-AFS (rho 0.5)           0.74    0.50    0.67    0.79    0.89    1.11    1.11
-T-AFS (rho 1)             0.77    0.57    0.68    0.79    0.88    1.10    1.10
+T-LARS                    3.55    1.43    0.50    0.69    0.88    1.12    1.12
+T-LASSO                   3.55    1.43    0.51    0.70    0.87    1.12    1.12
+T-Stepwise                0.42    0.50    0.64    0.74    0.84    1.06    1.06
+T-ENET (lambda2 0.5)      4.96    2.73    1.42    0.90    0.82    1.33    7.19
+T-Stagewise               3.55    1.43    0.50    0.70    0.90    1.23    5.18
+T-OMP                     0.42    0.50    0.64    0.74    0.84    1.06    1.06
+T-GP                      0.75    0.53    0.63    0.77    0.86    1.09    1.10
+T-ACGP                    0.72    0.49    0.60    0.74    0.84    1.14    1.14
+T-MP                      0.74    0.50    0.66    0.78    0.89    1.14    1.14
+T-NCGMP                   0.74    0.50    0.66    0.78    0.89    1.14    1.14
+T-OLS                     0.43    0.51    0.64    0.73    0.87    1.17    1.18
+T-AFS (rho 0.1)           2.60    0.88    0.49    0.67    0.90    1.14    1.14
+T-AFS (rho 0.3)           1.03    0.40    0.60    0.76    0.86    1.10    1.10
+T-AFS (rho 0.5)           0.41    0.47    0.60    0.74    0.83    1.04    1.04
+T-AFS (rho 1)             0.42    0.50    0.64    0.74    0.84    1.06    1.06
 
-Least-squares refit on the true support: prediction RMSE 1.06, coefficient error 0.33
+Least-squares refit on the true support: prediction RMSE 1.05, coefficient error 0.31
 
 Failed solver runs: 0
-Wall time: 7.4 s
+Wall time: 0.5 s
 ```
 
-Every solver has a sweet spot at a small $T$. The least-squares refit solvers reach a prediction RMSE of 1.13 to 1.21
-already at $T = 2$, where they have found 99.3% to 99.9% of the true variables with few false ones. T-LARS, T-LASSO
-and T-Stagewise miss more than a fifth of the true variables at $T = 1$ (RMSE 3.87) and are best at $T = 5$ (1.19 and
-1.18), and T-ENET only at $T = 20$ (1.32). T-AFS at $\rho = 0.1$ reaches the smallest prediction error of all, 1.128
-at $T = 5$ in `fdr_tpr_vs_T_mc500.csv`, just ahead of T-AFS at $\rho = 0.3$ with 1.135 at $T = 2$. The coefficient
-error has its minimum of 0.47 for $\rho = 0.3$ at $T = 2$, just below the 0.49 of $\rho = 0.1$ at $T = 5$. Beyond the
-sweet spot the errors grow slowly, because every further null variable in the refit adds estimation noise, to about
-1.5 at the cap. The refit does not blow up there, because the dummies are dropped and about 54 variables remain for
-100 rows.
+Every solver has a sweet spot at a small $T$. The least-squares refit solvers reach a prediction RMSE of 1.09 to 1.15
+already at $T = 2$, where they have found all true variables with few false ones. T-LARS, T-LASSO and T-Stagewise
+miss about a quarter of the true variables at $T = 1$ (RMSE 3.94) and are best at $T = 5$ (1.13), and T-ENET only at
+$T = 20$ (1.34). T-AFS at $\rho = 0.3$ reaches the smallest prediction error of all, 1.089 at $T = 2$ in
+`fdr_tpr_vs_T_mc25.csv`, just ahead of T-OMP, T-Stepwise and T-AFS at $\rho \ge 0.5$ with 1.092 to 1.093 at $T = 1$.
+The coefficient error has its minimum of 0.405 at the same point, just below the 0.406 of $\rho = 0.5$ at $T = 1$.
+Beyond the sweet spot the errors grow slowly, because every further null variable in the refit adds estimation noise,
+to about 1.5 at the cap. The refit does not blow up there, because the dummies are dropped and about 54 variables
+remain for 100 rows.
 
 Only T-Stagewise and T-ENET, whose selections grow past $n$ at $T = 100$, end with a minimum-norm refit that
-interpolates the training data, with a prediction RMSE of 4.8 and 7.3 there. The C++ run ends T-Stagewise at 5.7, with
-a standard error of 0.60 against 0.16 here, so the gap of 0.9 amounts to 1.5 combined standard errors.
+interpolates the training data, with a prediction RMSE of 5.3 and 7.3 there. The C++ run ends T-Stagewise at 4.3, with
+a standard error of 0.24 against 0.70 here, so the gap of 1.1 amounts to 1.4 combined standard errors.
 
 ---
 
 ## Figures
 
 The first figure shows FDR (top row) and TPR (bottom row) against $T$, one column per library family. Solvers with
-equal or nearly equal results overlap within a panel. T-LARS lies under T-LASSO, and T-MP under T-NCGMP. T-Stagewise
-lies on T-LARS in TPR, and its FDR follows T-LARS up to $T = 20$ and T-ENET at $T = 50$ and 100.
+equal or nearly equal results overlap within a panel. T-LARS lies nearly under T-LASSO, and T-MP under T-NCGMP.
+T-Stagewise lies on T-LARS in TPR, and its FDR follows T-LARS up to $T = 20$ and T-ENET at $T = 50$ and 100.
 
-![FDR and TPR vs. T for all T-solvers](simulation_results/plots/fdr_tpr_vs_T_mc500_fdr_tpr_vs_T.png)
+![FDR and TPR vs. T for all T-solvers](simulation_results/plots/fdr_tpr_vs_T_mc25_fdr_tpr_vs_T.png)
 
 The second figure shows TPR against FDR along the $T$ grid. The least-squares refit solvers start near the top left
-corner, with a TPR of about 96% at an FDR of about 7%, while T-LARS, T-LASSO, T-Stagewise, T-ENET and T-AFS at
+corner, with a TPR of 93% to 100% at an FDR of 6% to 9%, while T-LARS, T-LASSO, T-Stagewise, T-ENET and T-AFS at
 $\rho = 0.1$ need a larger $T$ and a higher FDR for the same TPR.
 
-![TPR vs. FDR along the T grid for all T-solvers](simulation_results/plots/fdr_tpr_vs_T_mc500_tpr_vs_fdr.png)
+![TPR vs. FDR along the T grid for all T-solvers](simulation_results/plots/fdr_tpr_vs_T_mc25_tpr_vs_fdr.png)
 
 The third figure shows the remaining tables against $T$ on log axes. The dashed line in the top row is the expected
 selection $10 + 0.96\,T$ derived above. The OMP family and T-AFS for $\rho \ge 0.3$ follow it until the active-set cap
 stops their paths after $T = 20$. T-ENET, which has no cap at $n - 1$, and T-Stagewise, whose frozen coefficients
 carry its selection past the cap, stay on it up to $T = 100$ with about 106 variables. T-LARS, T-LASSO, T-ENET,
 T-Stagewise and T-AFS at $\rho = 0.1$ start below the line because they find fewer true variables at $T = 1$. The
-middle row shows T-Stagewise climbing to 513.6 steps at $T = 100$, below the dotted step limit of 792, and T-LASSO
+middle row shows T-Stagewise climbing to 507.8 steps at $T = 100$, below the dotted step limit of 792, and T-LASSO
 climbing at saturation. The bottom row shows the rise of T-Stagewise, T-LASSO and T-ENET at saturation, with
 T-Stagewise the slowest solver at $T = 50$ and 100, while the other solvers, T-OLS included, stay within a factor of
 two of each other.
 
-![Selected variables, steps and time vs. T](simulation_results/plots/fdr_tpr_vs_T_mc500_path_stats.png)
+![Selected variables, steps and time vs. T](simulation_results/plots/fdr_tpr_vs_T_mc25_path_stats.png)
 
 The fourth figure shows both errors of the refit against $T$ on log axes, with the refit on the true support as the
 dashed reference. The U shape of every solver marks its sweet spot, and the jumps of T-Stagewise and T-ENET at
 $T = 100$ mark their selections past $n$.
 
-![Least-squares refit errors vs. T](simulation_results/plots/fdr_tpr_vs_T_mc500_refit_errors.png)
+![Least-squares refit errors vs. T](simulation_results/plots/fdr_tpr_vs_T_mc25_refit_errors.png)
 
 ---
 

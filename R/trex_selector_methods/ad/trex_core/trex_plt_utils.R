@@ -103,11 +103,18 @@ METRIC_LABELS <- c(FDR = "False discovery rate", TPR = "True positive rate")
 
 # matplotlib "tab10" + "Dark2" — 18 hand-picked qualitative colours, matching
 # the Python plotter's row_colors(). Black is reserved for the tFDR line.
+# No yellow: tab10 olive -> dark indigo, Dark2 mustard -> dark red-brown.
 TAB10 <- c("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
-           "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf")
+           "#8c564b", "#e377c2", "#7f7f7f", "#393b79", "#17becf")
 DARK2 <- c("#1b9e77", "#d95f02", "#7570b3", "#e7298a", "#66a61e",
-           "#e6ab02", "#a6761d", "#666666")
+           "#843c39", "#a6761d", "#666666")
 PALETTE <- c(TAB10, DARK2)
+
+#' Colours of k sorted line values: viridis between 0 and 0.7, orange for the
+#' last value, so no yellow-green appears (mirrors Python's _scal_n_colors()).
+.seq_colors <- function(k) {
+  c(viridisLite::viridis(k - 1L, end = 0.7), "#FF7F0E")
+}
 
 # Hollow per-row markers (o, s, ^, D, v, then line shapes) — overlapping curves
 # stay distinguishable; markers cycle independently of colour. ggplot2 shapes
@@ -599,11 +606,7 @@ plot_sweep_grid <- function(df, x, lines, title, diagonal = FALSE,
   line_name <- if (lines %in% names(SWEEP_LINE_LABELS)) SWEEP_LINE_LABELS[[lines]] else lines
   line_lbls <- sprintf("%s = %s", line_name, format(line_vals, big.mark = ",", trim = TRUE,
                                                     drop0trailing = TRUE))
-  # viridis per line value, with orange instead of its yellow end
-  cols <- viridisLite::viridis(length(line_vals))
-  pos <- if (length(line_vals) > 1L) seq(0, 1, length.out = length(line_vals)) else 0
-  cols[pos > 0.85] <- "#FF7F0E"
-  cols <- setNames(cols, line_lbls)
+  cols <- setNames(.seq_colors(length(line_vals)), line_lbls)
   shapes <- setNames(ROW_SHAPES[seq_along(line_vals)], line_lbls)
   x_vals <- sort(unique(df[[x]]))
   x_label <- if (x %in% names(SWEEP_X_LABELS)) SWEEP_X_LABELS[[x]] else x
@@ -836,11 +839,7 @@ plot_scalability_dashboard <- function(df, title, tfdr = DEFAULT_TFDR,
   p_values <- sort(unique(w$p))
   n_labels <- sprintf("n = %s", format(n_values, big.mark = ",", trim = TRUE))
   w$n_f <- factor(w$n, levels = n_values, labels = n_labels)
-  # viridis per n, with orange instead of its yellow end (hard to read on white)
-  n_cols <- viridisLite::viridis(length(n_values))
-  n_pos <- if (length(n_values) > 1L) seq(0, 1, length.out = length(n_values)) else 0
-  n_cols[n_pos > 0.85] <- "#FF7F0E"
-  n_cols <- setNames(n_cols, n_labels)
+  n_cols <- setNames(.seq_colors(length(n_values)), n_labels)
   ram <- .scal_ram_gib()
   slv_lines <- SCAL_SOLVER_LINES[solvers]
   names(slv_lines) <- scal_solver_label(solvers)

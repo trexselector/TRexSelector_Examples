@@ -75,7 +75,7 @@ The demo writes two output files to `simulation_results/data/`, one per scenario
 
 The program prints (both to console and file), in order: the selected indices, the false discovery proportion (FDP),
 the true positive proportion (TPP), and the internal T-Rex matrices.
-Actual contents:
+The contents below come from a single run on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0).
 
 ```txt
 High-dimensional (p > n)
@@ -100,7 +100,7 @@ R Matrix (R):
 ...
 
 Voting Grid:
- 0.5 0.55  0.6 0.65  0.7 0.75  0.8 0.85  0.9 0.95    1
+ 0.5 0.55  0.6 0.65  0.7 0.75  0.8 0.85  0.9 0.95
 ```
 
 ### `d01_trex_basic_n5000_p1000.txt`
@@ -124,8 +124,9 @@ Output appears on the console and is simultaneously written to the files above.
 
 ## Expected Results
 
-- **FDP** is well controlled. The committed high-dimensional run reports $\text{FDP} = 0.0$ (no false selections).
-- **TPP** at SNR $= 1.0$ is partial in the harder high-dimensional case (the committed run recovers 4 of the 6 actives,
+- **FDP** stays at or below the target $\mathrm{tFDR} = 0.1$ in both scenarios. Both runs report
+   $\text{FDP} = 0.0$ (no false selections).
+- **TPP** at SNR $= 1.0$ is partial in the harder high-dimensional case (the run recovers 4 of the 6 actives,
    $\text{TPP} = 0.6667$), while the easier low-dimensional case recovers all six ($\text{TPP} = 1$).
 - The **voting grid** spans $\lbrace0.5, 0.55, \ldots, 0.95\rbrace$ and the **R** / **FDP_hat** matrices show how the
    relative-occurrence threshold and dummy multiplier $L$ evolve across the T-loop.

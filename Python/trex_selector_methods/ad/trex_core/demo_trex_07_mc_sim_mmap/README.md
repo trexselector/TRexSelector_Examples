@@ -94,6 +94,9 @@ renders the tidy comma-separated values (CSV) files into
 plotter ignores the `AvgL` / `AvgT` rows (they remain in the CSV and the `.txt`
 table).
 
+The recorded numbers come from a reduced run with 25 Monte Carlo trials on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 ### Storage scenarios compared (headline figure)
 
 Both scenarios run the identical sweep, so they belong on one pair of axes. This
@@ -101,17 +104,15 @@ demo's question is whether the storage medium is visible in the *results*, and t
 curves that lie on top of each other answer it directly. The scenario takes the
 place of the "solver" row that the other demos sweep:
 
-![FDR and TPR versus SNR for Part C and Part D, the two curves coinciding](simulation_results/plots/d03_trex_mmap_demo_c_vs_d.png)
+![FDR and TPR versus SNR for Part C and Part D, the two curves close together](simulation_results/plots/d03_trex_mmap_demo_c_vs_d.png)
 
-*Left:* FDR stays far below the target `tFDR = 0.1` across the whole SNR grid under
-**both** storage pipelines, peaking at only $0.0417$ (C) / $0.0424$ (D) at
-$\mathrm{SNR}=1.0$. *Right:* the power curves are indistinguishable — TPR climbs
-from $\approx 0.002$ at $\mathrm{SNR}=0.1$ to full recovery ($1.0000$ in both) by
-$\mathrm{SNR}=5$.
+*Left:* FDR stays below the target `tFDR = 0.1` across the whole SNR grid under **both** storage pipelines, peaking
+at $0.0713$ (C) / $0.0659$ (D) at $\mathrm{SNR}=0.5$. *Right:* the power curves nearly coincide — TPR climbs from
+$0.0000$ at $\mathrm{SNR}=0.1$ to full recovery ($1.0000$ in both) by $\mathrm{SNR}=5$.
 
-The two pipelines agree to within **0.0037 (FDR, at $\mathrm{SNR}=0.5$)** and
-**0.0015 (TPR, at $\mathrm{SNR}=1.0$)** at every grid point — the scale of Monte
-Carlo noise at $\text{num\_MC} = 200$, not a systematic effect. This is the result
+The two pipelines agree to within **0.0176 (FDR, at $\mathrm{SNR}=2.0$)** and **0.0360 (TPR, at
+$\mathrm{SNR}=1.0$)** at every grid point — the scale of Monte Carlo noise at $\text{num\_MC} = 25$, not a
+systematic effect. This is the result
 the demo exists to show. Memory-mapping $\mathbf{X}$ and $\mathbf{D}$ is
 transparent to the selector, so it buys its memory savings without moving the
 statistics. Note the curves are *not* expected to coincide exactly — the two

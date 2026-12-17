@@ -47,9 +47,10 @@ DEFAULT_TFDR <- 0.1
 # Routing FDR window of the biobank workflow (BiobankScreenTRexControl).
 ROUTING_FDR_WINDOW <- c(0.05, 0.15)
 
-# matplotlib "tab10" — the colour convention shared by every suite's figures.
+# matplotlib "tab10" — the colour convention shared by every suite's figures,
+# with the olive swapped for dark indigo (no yellow).
 TAB10 <- c("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
-           "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf")
+           "#8c564b", "#e377c2", "#7f7f7f", "#393b79", "#17becf")
 
 # Hollow per-method markers (o, s, ^, D, v, P) — overlapping curves stay
 # distinguishable. ggplot2 shapes 21-25 honour fill; 3 is the plus.

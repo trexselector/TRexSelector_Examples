@@ -75,9 +75,8 @@ positive proportion (TPP), the sparsely-printed `Phi_prime` and `Phi_mat`
 
 ## Recorded Results
 
-The committed recordings (single seed — not an average) give the table below,
-which counts true positives (TP) and false positives (FP) among the selected
-variables:
+The recordings come from a single run on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0). They are one
+seed and no average, and the table counts true positives (TP) and false positives (FP) among the selected variables.
 
 | Scenario | Calibration | Selected | TP | FP | FDP | TPP |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -89,7 +88,7 @@ variables:
 - The **high-dimensional** case recovers five of the six actives and admits a
   single false positive (index 64), for FDP $= 1/6 \approx 0.167$ on this seed.
   Being a one-shot run, FDP can exceed the target $\mathrm{tFDR} = 0.1$ on an individual
-  draw, while the Monte Carlo demos show that the *average* FDR stays controlled.
+  draw, while the Monte Carlo demos show that the *average* FDR stays at or below the target.
 - The numbers differ from the C++ recording, which recovers four of six on its seed, because NumPy's pseudo-random
   number generator (PRNG) produces a different draw. The qualitative behaviour is the same.
 

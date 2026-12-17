@@ -4,7 +4,7 @@
 Reads the tidy result CSVs written by the demos (see each demo's
 ``simulation_results/data/``) and renders publication-style figures into the
 sibling ``simulation_results/plots/`` folder. The visual conventions mirror the
-DA-TRex suite (``../trex_da/trex_da_plt_utils.py``): viridis for TPR, magma_r
+DA-TRex suite (``../trex_da/trex_da_plt_utils.py``): Blues for TPR, OrRd
 for FDR, cyan outlines / colorbar ticks marking realized FDR above the tFDR
 target, PNG + PDF output.
 
@@ -71,6 +71,12 @@ METHOD_MARKERS = ["o", "s", "^", "D"]
 AXIS_LABEL = {"snr": "SNR", "rho": r"$\rho$", "ac": "AR coefficient",
               "ar_coef": "AR coefficient"}
 VIOLATION = "cyan"
+# matplotlib's tab10 with the olive #bcbd22 swapped for dark indigo (no yellow)
+TAB10 = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
+         "#8c564b", "#e377c2", "#7f7f7f", "#393b79", "#17becf"]
+# Heatmap scales: blue for TPR, orange-red for FDR (no yellow end)
+TPR_CMAP = "Blues"
+FDR_CMAP = "OrRd"
 
 
 # ---------------------------------------------------------------------------
@@ -223,8 +229,8 @@ def plot_2d_heatmaps(df: pd.DataFrame, title: str,
                              sharey=True, gridspec_kw={"hspace": 0.32})
 
     specs = [
-        ("mean_TPP", "TPR (true positive rate)", plt.get_cmap("viridis"), 0.0, 1.0),
-        ("mean_FDP", "FDR (false discovery rate)", plt.get_cmap("magma_r"), 0.0, fdr_top),
+        ("mean_TPP", "TPR (true positive rate)", plt.get_cmap(TPR_CMAP), 0.0, 1.0),
+        ("mean_FDP", "FDR (false discovery rate)", plt.get_cmap(FDR_CMAP), 0.0, fdr_top),
     ]
     for mi, (metric, mlabel, cmap, vmin, vmax) in enumerate(specs):
         im = None
@@ -274,8 +280,7 @@ def plot_method_bars(df: pd.DataFrame, param_col: str, title: str,
                      param_label: str, tfdr: float = DEFAULT_TFDR) -> plt.Figure:
     levels = list(dict.fromkeys(df[param_col]))
     solvers = [s for s in SOLVER_ORDER if s in set(df["method"])]
-    cmap = plt.get_cmap("tab10")
-    colors = [cmap(i) for i in range(cmap.N)]
+    colors = TAB10
 
     panels = [("mean_TPP", "TPR (true positive rate)"),
               ("mean_FDP", "FDR (false discovery rate)")]
@@ -349,8 +354,7 @@ def plot_block_bench(df: pd.DataFrame, title: str,
             raise ValueError(f"--panels {panels} matches no {panel_col} value "
                              f"in the CSV ({sorted(df[panel_col].unique())})")
     methods = list(dict.fromkeys(df["method"]))
-    cmap = plt.get_cmap("tab10")
-    colors = [cmap(i) for i in range(cmap.N)]
+    colors = TAB10
     # Shared across panels (sharex=True), so the axis is configured from the
     # full swept grid rather than one panel's slice.
     x_values = sorted(df[x_col].unique())

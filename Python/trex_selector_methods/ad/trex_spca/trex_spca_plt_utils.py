@@ -58,6 +58,9 @@ from matplotlib.ticker import (  # noqa: E402
 )
 
 DEFAULT_TFDR = 0.1
+# matplotlib's tab10 with the olive #bcbd22 swapped for dark indigo (no yellow)
+TAB10 = ["#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
+         "#8c564b", "#e377c2", "#7f7f7f", "#393b79", "#17becf"]
 # Per-method marker cycle — overlapping curves stay distinguishable.
 METHOD_MARKERS = ["o", "s", "^", "D", "v", "P"]
 # Baselines first, then the T-Rex SPCA variants, so the legend reads top-down.
@@ -179,7 +182,7 @@ def plot_spca_sweep(df: pd.DataFrame, title: str, tfdr: float = DEFAULT_TFDR,
     methods = [m for m in METHOD_ORDER if m in present]
     methods += [m for m in present if m not in methods]   # keep any newcomers
     xs = sorted(df["snr_db"].unique())
-    colors = matplotlib.color_sequences["tab10"]
+    colors = TAB10
 
     fig, axes = plt.subplots(1, len(METRICS), figsize=(6.2 * len(METRICS), 4.8))
     legend_handles: list = []
@@ -245,7 +248,7 @@ def plot_spca_pev_normalizations(df: pd.DataFrame, title: str,
     methods = [m for m in METHOD_ORDER if m in present]
     methods += [m for m in present if m not in methods]
     xs = sorted(df["snr_db"].unique())
-    colors = matplotlib.color_sequences["tab10"]
+    colors = TAB10
 
     panels = [("PEV", "Normalized by the total variance of $X$"),
               ("PEVsig", "Normalized by Signal + Mixed EV (Definition 1)")]
@@ -342,7 +345,7 @@ def plot_spca_pev_panels(frames: dict, metric: str, title: str,
     if not cols:
         raise ValueError("No sweeps to plot.")
 
-    colors = matplotlib.color_sequences["tab10"]
+    colors = TAB10
     fig, axes = plt.subplots(1, len(cols), figsize=(4.4 * len(cols), 4.8))
     if len(cols) == 1:
         axes = [axes]
@@ -440,7 +443,7 @@ def plot_union_fdr(df: pd.DataFrame, title: str, tfdr: float = DEFAULT_TFDR,
     """
     pcs = sorted(df["pc"].unique())
     xs = sorted(df["snr_db"].unique())
-    colors = matplotlib.color_sequences["tab10"]
+    colors = TAB10
 
     panels = [("FDRunion", "Union-support FDR", "FDR (vs. union support)"),
               ("k", "Selected support size", "mean $|A_m|$")]
@@ -497,7 +500,8 @@ def plot_fdr_tpr_heatmaps(df: pd.DataFrame, title: str) -> plt.Figure:
     TPR of PC1's support.
 
     The FDR panels are colored by the realized FDR itself on a sequential red
-    scale from 0; the TPR panels by the TPR. Annotations show the values.
+    scale from 0; the TPR panels by the TPR on a blue scale. Annotations show
+    the values.
     """
     tfdrs = sorted(df["tfdr"].unique())
     snrs = sorted(df["snr_db"].unique())
@@ -522,7 +526,7 @@ def plot_fdr_tpr_heatmaps(df: pd.DataFrame, title: str) -> plt.Figure:
                 shown = M
             else:
                 vmin = min(0.5, float(np.nanmin(M)))
-                im = ax.imshow(M, cmap="viridis", vmin=vmin, vmax=1.0,
+                im = ax.imshow(M, cmap="Blues", vmin=vmin, vmax=1.0,
                                aspect="auto", origin="lower")
                 cbar_label = "TPR"
                 shown = M

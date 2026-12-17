@@ -102,21 +102,26 @@ For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_S
 
 ## Simulation Results
 
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 - **TENET** and **TENET_AUG** track each other closely and keep the false discovery rate (FDR) below the
    $\mathrm{tFDR} = 0.1$ target everywhere. **TIENET_AUG** is markedly more conservative (lower FDR), and its power
    collapses in the extreme $\rho = 0.99$ column where the within-group columns become nearly collinear. Its true
-   positive rate (TPR) there is at most $0.063$, about 9 of the 150 active variables. This is the only column that
+   positive rate (TPR) there is at most $0.063$, about 10 of the 150 active variables. This is the only column that
    the fixed cut at `corr_max = 0.98` splits into groups, and a plausible reading is that each group forms one
    cluster there and TIENET_AUG selects only a few variables per group, as in Demo 01.
-- Scattering the group members leaves the FDR and TPR pattern very close to Demo 01's contiguous-block results. Over
-   the 120 distinct cells (FDR and TPR of TENET and TIENET_AUG at every grid point) the largest gap is
-   $|z| = 2.27$ (TENET's FDR at $\mathrm{SNR} = 1$, $\rho = 0.7$, $0.072$ here against $0.081$), with $z$ the
-   difference divided by the combined MC standard error of the two 200-trial means. Only 3 of the 120 cells
-   exceed $|z| = 2$, fewer than the share that MC noise alone produces.
+- Scattering the group members leaves the TPR pattern and the TIENET_AUG FDR close to Demo 01's contiguous-block
+   results, while the TENET FDR lies lower by $0.015$ on average. Over the 120 distinct cells (FDR and TPR of TENET
+   and TIENET_AUG at every grid point) the largest gap is $|z| = 3.64$ (TENET's FDR at $\mathrm{SNR} = 5$,
+   $\rho = 0.7$, $0.043$ here against $0.080$), with $z$ the difference divided by the combined MC standard error of
+   the two 25-trial means. All 11 cells above $|z| = 2$ are TENET FDR cells. Every grid point reuses the same trial
+   seeds, so the cells of one run move together. The Python and R runs show a smaller shift ($0.013$ and $0.003$).
 - HAC clusters on the distance $1 - |\mathrm{corr}|$, which does not depend on column order. Below $\rho = 0.99$ the
    fixed cut at `corr_max = 0.98` lies above the within-group correlation, so it leaves every variable in its own
    cluster, and only the $\rho = 0.99$ column, which the cut splits into groups, tests group *discovery*. There the
-   largest gap to Demo 01 is $|z| = 1.94$, so the scattered layout does not change it.
+   largest gap to Demo 01 is again a TENET FDR cell ($|z| = 2.72$), while the TIENET_AUG cells stay within
+   $|z| = 1.1$, so the scattered layout does not change group discovery.
 
 TPR (top) and FDR (bottom) heatmaps over the SNR $\times$ $\rho$ grid, one column per solver.
 FDR cells above the $\mathrm{tFDR} = 0.1$ target would be outlined in cyan.

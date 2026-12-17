@@ -111,37 +111,38 @@ Each demo writes its result tables to its own `simulation_results/data/` folder 
 `./generate_plots.sh` renders the figures from these tables into `simulation_results/plots/` via the shared
 [trex_da_plt_utils.R](trex_da_plt_utils.R), with the same file names as the Python suite.
 
-The committed results are the R run of demos 01–08 on library commit `09debc6` (200 MC trials per cell,
-8 workers, about 25 h in total). R draws its own random numbers, so its cells agree with C++ and Python up to Monte
-Carlo noise, not exactly. Of 9,344 cells compared with C++, 29 (0.31 %) lie more than three MC standard
-errors away, the rate noise alone produces. The largest single differences are 0.120 in the false discovery rate
-(FDR) (Demo 01, DA-TLARS at gap 10 and $\rho = 0.9$, a high-variance false-alarm cell below the correction-window
-boundary) and 0.122 in the true positive rate (TPR) (Demo 04, DA-TLARS_STAG at $M = 3$ with heavy-tailed noise and
-Single linkage).
+The numbers below come from a reduced R run of demos 01, 03–06 and 08 with 25 MC trials per grid point on library
+commit `f4424a5f` (C++ 1.1.0, R 2.1.0, Python 1.1.0, 8 workers), while the full setting of these demos is 200. R
+draws its own random numbers, so its cells agree with C++ and Python up to MC noise, not exactly. Of their
+6,800 cells compared with C++, 12 (0.18 %) lie more than three combined MC standard errors away, no more than noise
+alone produces, and the mean gap $|R - C|$ is $0.035$. The largest single differences are 0.207 in the false
+discovery rate (FDR) (Demo 05, DA-TOMP at $\mathrm{SNR} = 0.2$ with heavy-tailed noise, a high-variance cell where
+almost nothing is selected) and 0.36 in the true positive rate (TPR) (Demo 03, DA-TLARS and DA-TLARS_STAG at
+$M = 1$, a single active variable).
 
 ## What to expect
 
 DA-TRex keeps the FDR far closer to the target than the classical (no-DA) T-Rex selector on the same correlated
-data. In Demo 01 at $\mathrm{SNR} = 2$ and $\rho = 0.7$ the DA rows realize an FDR of $0.03\text{–}0.05$, while base
-T-Rex TLARS reaches $0.27\text{–}0.29$. The greedy DA solvers stay below the target of $0.2$ across the whole $\rho$
-grid of Demo 01 for both support placements (at most $0.19$).
+data. In Demo 01 at $\mathrm{SNR} = 2$ and $\rho = 0.7$ the DA rows realize an FDR of $0.02\text{–}0.05$, while base
+T-Rex TLARS reaches $0.23\text{–}0.26$. The greedy DA solvers stay below the target of $0.2$ across the whole $\rho$
+grid of Demo 01 for both support placements (at most $0.14$).
 
-TLARS_STAG matches TLARS within MC noise in every demo, except below the correction-window boundary of
-Demo 01, where it raises fewer false alarms (FDR at most $0.015$ against $0.050\text{–}0.115$ at $\rho = 0.9$).
-Averaged over a demo's DA cells, the TPR changes by at most $0.004$ and the FDR by at most $+0.003$. TLARS breaks the
-target in 55 DA cells over all demos and TLARS_STAG in 52. The cells where only one of the two crosses it lie within
-$0.018$ of the target, and the T-loop of TLARS_STAG stops after at most $8.0$ steps on average.
+TLARS_STAG matches TLARS within MC noise in every demo. Averaged over a demo's DA cells, the TPR changes by at most
+$0.004$ and the FDR by at most $+0.003$. TLARS breaks the target in 55 DA cells over all demos and TLARS_STAG in 52.
+The cells where only one of the two crosses it lie within $0.018$ of the target, and the T-loop of TLARS_STAG stops
+after at most $8.0$ steps on average.
 
 The demo READMEs document the known rough edges.
 
-- TLARS, and TLARS_STAG with it, breaks the target at $\rho = 0.9$ on the block designs under Average and Complete
-  linkage (Demos 03 and 04, FDR $0.21\text{–}0.25$), and on the multi-level prior-groups design of Demo 06, where its
-  FDR stays near $0.36$ from $\mathrm{SNR} = 0.5$ on while TAFS and TOMP stay below $0.2$.
-- Heavy-tailed noise raises the FDR in Demo 05 (mean over the DA cells $0.113$ against $0.071$ with Gaussian noise)
-  without costing power, while in Demo 04 the two noise models give the same averages.
+- TLARS, and TLARS_STAG with it, does not keep the FDR at the target at $\rho = 0.9$ on the heavy-tailed block design
+  of Demo 04 (FDR $0.20\text{–}0.30$, while the Gaussian Demo 03 stays below it in this run), and on the multi-level
+  prior-groups design of Demo 06, where its FDR stays at $0.35\text{–}0.40$ from $\mathrm{SNR} = 0.5$ on while TAFS
+  and TOMP stay at or below $0.2$.
+- Heavy-tailed noise raises the FDR in Demo 05 (mean over the DA cells $0.117$ against $0.067$ with Gaussian noise)
+  without costing power, while in Demo 04 the two noise models give about the same averages.
 - The NN correction breaks down when applied to AR(1) data at $\rho \geq 0.8$ (Demo 07, FDR up to $0.62$ for TLARS
   at $\rho = 0.9$).
-- Equicorrelation suppresses the DA selector from $\rho = 0.025$ on (Demo 08, TPR at most $0.005$).
+- Equicorrelation suppresses the DA selector from $\rho = 0.025$ on (Demo 08, TPR at most $0.012$).
 
 ---
 

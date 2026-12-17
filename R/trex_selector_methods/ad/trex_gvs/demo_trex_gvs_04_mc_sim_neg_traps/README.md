@@ -166,8 +166,7 @@ Rscript "$demo" 8    # 8 worker cores
   [`../../../support_generators.R`](../../../support_generators.R) and
   [`../../../simulation_utils.R`](../../../simulation_utils.R).
 
-The recorded run (library commit `44cf1ab`, 8 workers) took about 2.9 hours. The TIENET_AUG rows come from a rerun of
-that solver alone on library commit `09debc6`, with the same trial seeds.
+The recorded reduced run with 25 MC trials took about 18 minutes on 8 workers.
 
 Afterwards, regenerate the figure from the CSV file with [`generate_plots.sh`](generate_plots.sh), which drives the
 suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_utils.R) through `Rscript` (set `RSCRIPT`
@@ -177,30 +176,32 @@ to use another R installation).
 
 ## Simulation Results
 
-The numbers and figure below are this R run's own results (200 MC trials per cell). R draws its own random numbers, so
-they agree with the
+The numbers and figure below are this R run's own results. They come from a reduced run with 25 MC trials per grid
+point on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. R
+draws its own random numbers, so they agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_04_mc_sim_neg_traps/README.md#simulation-results)
 up to MC noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference divided by
-the combined MC standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the 180 cells
-of this demo (false discovery rate (FDR) and true positive rate (TPR) of every solver at every grid point). Over the
-whole T-Rex+GVS suite no cell of 1,710 has $|z| > 3$.
+the combined MC standard error of the two 25-trial means, finds no cell with $|z| > 3$ among the 180 cells
+of this demo (false discovery rate (FDR) and true positive rate (TPR) of every solver at every grid point), and the
+largest is $|z| = 1.64$. Over Demos 01–07 of the T-Rex+GVS suite no cell of 1,326 has $|z| > 3$.
 
 - **TENET** and **TENET_AUG** are numerically identical in every cell, means and standard deviations alike, so the
   first two columns of the figure coincide. Both recover the active sign-flipped group almost completely. The TPR is
-  at least $0.967$ everywhere except the $\mathrm{SNR}=0.2$, $\rho=0.3$ cell ($0.778$), and in 23 of the 30 cells
+  at least $0.976$ everywhere except the $\mathrm{SNR}=0.2$, $\rho=0.3$ cell ($0.814$), and in 24 of the 30 cells
   every active variable is found in every run (TPR exactly $1$).
-- The FDR stays below the $\mathrm{tFDR} = 0.1$ target in every cell ($0.066\text{–}0.095$, no cyan outlines). It
-  falls from $0.080\text{–}0.092$ at $\rho = 0.3$ to $0.066\text{–}0.077$ at $\rho = 0.9\text{–}0.95$ and jumps
-  back to $0.087\text{–}0.095$ in the $\rho = 0.99$ column, the highest column on average. The highest cell,
-  $0.095$ at $\mathrm{SNR} = 2$ and $\rho = 0.99$, lies less than one MC standard error ($0.007$) below the
-  target. This column runs close enough to $0.1$ for single cells of other runs to cross it, as two cells of the
-  Python run do.
-- The two spatially separated traps are a stronger test of false-group exclusion than a single trap. The FDR does
-  not creep up with SNR in any column. From $\mathrm{SNR} = 0.2$ to $\mathrm{SNR} = 5$ it changes by less than
-  $0.006$ in every column, within MC noise, and in the $\rho = 0.99$ column it moves between $0.087$ and
-  $0.095$ without a trend. So the false selections do not grow as the signal strengthens.
-- The FDP spread, in contrast, grows with $\rho$. Its standard deviation is $0.043\text{–}0.055$ at $\rho = 0.3$ and
-  $0.092\text{–}0.109$ at $\rho \ge 0.9$, so at strong correlation the FDP varies much more from run to run. A
+- The FDR stays at or below the $\mathrm{tFDR} = 0.1$ target in 29 of the 30 cells ($0.043\text{–}0.099$). It
+  falls from $0.073\text{–}0.083$ at $\rho = 0.3$ to $0.043\text{–}0.077$ at $\rho = 0.9\text{–}0.95$ and jumps
+  back to $0.078\text{–}0.104$ in the $\rho = 0.99$ column, the highest column on average. There the cell at
+  $\mathrm{SNR} = 5$ does not keep the FDR at the target ($0.104$, outlined in cyan), less than a quarter of an MC
+  standard error ($0.021$) above it. The C++ run has one such cell in this column too, at $\mathrm{SNR} = 2$.
+- The two spatially separated traps are a stronger test of false-group exclusion than a single trap. From
+  $\mathrm{SNR} = 0.2$ to $\mathrm{SNR} = 5$ the FDR changes by at most $0.011$ at $\rho \le 0.7$ and in the
+  $\rho = 0.99$ column, while at $\rho = 0.9\text{–}0.95$ it rises from $0.048$ to $0.076\text{–}0.077$, within
+  $1.2$ combined MC standard errors. The C++ run shows no such rise there, so the false selections do not clearly
+  grow as the signal strengthens.
+- The FDP spread, in contrast, grows with $\rho$ from $\mathrm{SNR} = 1$ on. There its standard deviation is
+  $0.041\text{–}0.058$ at $\rho = 0.3$ and $0.097\text{–}0.121$ at $\rho \ge 0.9$, so at strong correlation the
+  FDP varies much more from run to run. A
   plausible reading is that correlated trap variables then enter or leave the selection together. The data do not
   record which variables are false discoveries.
 - The HAC step clusters on the dissimilarity $1 - |\mathrm{corr}|$, so the two halves of a group, correlated at
@@ -212,14 +213,15 @@ whole T-Rex+GVS suite no cell of 1,710 has $|z| > 3$.
 - **TIENET_AUG** is far more conservative, with an FDR of at most $0.048$ ($\mathrm{SNR} = 0.2$, $\rho = 0.3$),
   below TENET's in all 30 cells. Away from $\rho = 0.99$ it reaches a TPR of at least $0.98$ from
   $\mathrm{SNR} = 0.5$ at $\rho \ge 0.7$ and from $\mathrm{SNR} = 2$ at $\rho = 0.5$, while at $\rho = 0.3$ it climbs
-  from $0.500$ to $0.972$. At each of the 25 grid points it shares with
+  from $0.549$ to $0.979$. At each of the 25 grid points it shares with
   [Demo 03](../demo_trex_gvs_03_mc_sim_mixed_blocks/README.md) below $\rho = 0.99$, its TPR here is the higher one.
-  Away from $\rho = 0.99$ it trails TENET most at low SNR and weak correlation ($0.500$ against $0.778$ at
+  Away from $\rho = 0.99$ it trails TENET most at low SNR and weak correlation ($0.549$ against $0.814$ at
   $\mathrm{SNR} = 0.2$, $\rho = 0.3$).
-- In the extreme $\rho = 0.99$ column the TPR of TIENET_AUG collapses to $0.026\text{–}0.078$, rising with SNR. This
-  is the only column where its FDR rises with SNR, from $0.015$ to $0.036$, while elsewhere it falls with SNR, to at
-  most $0.016$ from $\mathrm{SNR} = 2$ (at most $0.006$ for $\rho \ge 0.5$). The same collapse appears in the
-  positively correlated blocks of Demo 03 (TPR $0.008\text{–}0.059$), so the sign flips are not needed to trigger it.
+- In the extreme $\rho = 0.99$ column the TPR of TIENET_AUG collapses to $0.028\text{–}0.077$, rising with SNR. This
+  is the only column where its FDR clearly rises with SNR, from $0.013$ to $0.033$, while elsewhere it mostly falls
+  with SNR, to at most $0.017$ from $\mathrm{SNR} = 2$ (at most $0.004$ for $\rho \ge 0.5$). The same collapse
+  appears in the positively correlated blocks of Demo 03 (TPR $0.009\text{–}0.064$), so the sign flips are not needed
+  to trigger it.
 
 TPR (top) and FDR (bottom) heatmaps over the SNR $\times$ $\rho$ grid, one column per solver.
 FDR cells above the $\mathrm{tFDR} = 0.1$ target would be outlined in cyan.

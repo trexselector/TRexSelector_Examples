@@ -56,13 +56,14 @@ unknown string stops `trex_screening_control()` with an error that lists the acc
 
 Screen-TRex returns a set of variable indices, so every rate is evaluated on individual variables. A false discovery
 is a selected variable that is not truly active. The figures plot the estimated FDR (dashed) against the realized FDR
-(solid), because the two can diverge. The estimate is conservative on independent designs, except at the weakest
-signal, and far too optimistic under equicorrelation (demo 03).
+(solid), because the two can diverge. The estimate mostly lies above the realized FDR on independent designs and is
+far too optimistic under equicorrelation (demo 03). An empty selection has an estimated FDR of $1$ (the estimator
+$1/\max(1, R)$ of the screening paper, with $R$ selected variables), so the mean estimate approaches $1$ where most
+trials select nothing, at a low signal-to-noise ratio (SNR) and for the Bootstrap-CI selection.
 
 In the biobank demos 04 and 05, the FDR and the true positive rate (TPR) of each rule are averaged **only over the
-cases routed to that rule**, next to the unconditional **Usage** share. A rule that handled few cases at a
-signal-to-noise ratio (SNR) point therefore gives a noisy average, and a rule that handled none gives an average over
-an empty set.
+cases routed to that rule**, next to the unconditional **Usage** share. A rule that handled few cases at an SNR
+point therefore gives a noisy average, and a rule that handled none gives an average over an empty set.
 
 ---
 
@@ -178,22 +179,25 @@ bit-identical.
 
 ## Recorded results
 
-The committed results are the first R run of demos 01–06 on library commit 44cf1ab (200 trials per grid point,
-8 workers, 77 minutes in total). R draws its own data from the mirrored seeds, so its cells agree with C++ and Python
-up to MC noise, not exactly.
+The committed results of demos 01–06 come from a reduced run with 25 trials per grid point on library commit
+f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demos is 200 (8 workers, 12 minutes in
+total). R draws its own data from the mirrored seeds, so its cells agree with C++ and Python up to MC noise, not
+exactly.
 
 The result tables carry no standard deviations, so the comparison with C++ measures the size of the gaps and sets it
-against the gaps between Python and C++. Over the 552 FDR and TPR cells of demos 01–03 and 06, the mean gap is 0.012
-between R and C++ and 0.013 between Python and C++. Over the 96 FDR and TPR cells of the biobank demos in which every
-port routed at least one case, it is 0.010 against 0.008, and the routing shares agree within binomial noise. The 24
-cells left out have no routed case in any port, except Bootstrap-CI at SNR 0.1 in the multi-phenotype table of demo
-05, which rests on a single routed case in R and none in C++ or Python.
+against the gaps between Python and C++. Over the 552 FDR and TPR cells of demos 01–03 and 06, the mean gap is 0.035
+between R and C++ and 0.031 between Python and C++. Over the 92 FDR and TPR cells of the biobank demos in which every
+port routed at least one case, it is 0.019 against 0.024. The 28 cells left out are the screening rules at SNR 0.1,
+where only R routes a single case (to Bootstrap-CI in the multi-phenotype table of demo 04), and the fallback from
+SNR 1 on, where R routes no case and C++ and Python one or two. The routing shares agree within binomial noise
+except in one cell of demo 04 (Bootstrap-CI at SNR 1, 60.0% in R against 24.0% in C++), where the C++ run of demo 05
+on the same datasets reads 40.0%.
 
-Within one port, all series of a sweep share the same 200 datasets per grid point, so a gap at one grid point repeats
-in every series. R's FDR at SNR 0.1 in demos 01, 02 and 06 is such a case. It lies 0.06–0.16 above C++ in every
-series. A rerun of that grid point for Ordinary TLARS gave an FDR of 0.46 again on the original seed band and 0.367,
-0.404 and 0.434 on three fresh bands, so the 200 datasets of one band move the FDR by about 0.1. The gap is of the
-size the draw of R's datasets alone produces, so it is no evidence of a difference between the ports.
+Within one port, all series of a sweep share the same 25 datasets per grid point, so a gap at one grid point repeats
+in every series. R's FDR at SNR 0.1 and below in demos 01, 02 and 06 is such a case. It lies above C++ in most series,
+by up to 0.28. With almost no true selections the false discovery proportion of a trial is close to 0 or 1, so a
+mean over 25 trials moves by about 0.1 from one set of datasets to the next. The gap is of the size the draw of R's
+datasets alone produces, so it is no evidence of a difference between the ports.
 
 ---
 
@@ -217,11 +221,11 @@ Demos run from any working directory, because each resolves the shared files rel
 finished grid point is stored in the demo's cell cache (`simulation_results/cache/`, gitignored), so a restarted demo
 resumes where it stopped. `TREX_FRESH=1` starts from scratch, and a finished demo removes its cache.
 
-Runtimes of the committed run at 8 workers:
+Runtimes of the recorded reduced run (25 trials per grid point) at 8 workers:
 
 | Demo | 01 | 02 | 03 | 04 | 05 | 06 | total |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Runtime | 2 min | 2 min | 22 min | 20 min | 24 min | 8 min | 77 min |
+| Runtime | 17 s | 19 s | 3 min 35 s | 3 min 13 s | 3 min 47 s | 1 min 16 s | 12 min 27 s |
 
 Each demo writes into its own `simulation_results/` subfolder:
 

@@ -91,20 +91,21 @@ renders the tidy comma-separated values (CSV) file three ways (all written to
 the plotter ignores the `AvgL` / `AvgT` rows, which remain available in the
 `.txt` / `.csv` data files.
 
+The recorded numbers come from a reduced run with 25 Monte Carlo trials on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 ### Overview (all 14 solvers)
 
-FDR and TPR versus SNR (log-scaled x-axis) over the fine 21-point grid, all
-solvers on one pair of panels, with the legend just right of the TPR panel:
+FDR and TPR versus SNR over the fine 21-point grid, all solvers on one pair of panels, with the legend just right of
+the TPR panel:
 
 ![FDR and TPR versus SNR for all 14 solvers](simulation_results/plots/demo_trex_03_mc_sim_variable_support_trex_results_n300_p1000_stagnation_window_5_fdr_tpr_vs_snr.png)
 
-*Left:* even with the support indices redrawn every trial, FDR stays well below
-the target `tFDR = 0.1` (black dotted line) for every solver across the whole SNR
-grid — FDR control is robust to the location of the active set (the maximum over
-the entire table is $\approx 0.054$). *Right:* with `num_MC = 200` the fine grid
-gives a smooth power curve — TLARS TPR climbs from near-zero at SNR 0.1
-($\approx 0.001$) to near-perfect recovery by SNR $\approx 2$ ($\approx 0.975$)
-and full recovery at SNR 5.0 ($1.000$).
+*Left:* even with the support indices redrawn every trial, FDR stays below the target `tFDR = 0.1` (black dotted
+line) for every solver across the whole SNR grid. The location of the active set does not push the FDR above the
+target (the maximum over the entire table is $0.074$, TENET at SNR 0.8), while the 25 trials make the curves jagged.
+*Right:* the fine grid traces the power curve. TLARS TPR climbs from near-zero at SNR 0.1 ($0.004$) to near-perfect
+recovery by SNR 2.0 ($0.964$) and full recovery at SNR 5.0 ($1.000$).
 
 ### Grouped 2×2 view (de-cluttered)
 

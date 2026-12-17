@@ -165,8 +165,7 @@ Rscript "$demo" 8    # 8 worker cores
   [`../../../simulation_utils.R`](../../../simulation_utils.R), [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R) and
   [`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R).
 
-The recorded run (library commit `44cf1ab`, 8 workers) took about 2.8 hours. The TIENET_AUG rows come from a rerun of
-that solver alone on library commit `09debc6`, with the same trial seeds.
+The recorded reduced run with 25 MC trials took about 29 minutes on 8 workers.
 
 Afterwards, regenerate the figure from the CSV file with [`generate_plots.sh`](generate_plots.sh), which drives the
 suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_utils.R) through `Rscript` (set `RSCRIPT`
@@ -176,41 +175,43 @@ to use another R installation).
 
 ## Simulation Results
 
-The numbers and figure below are this R run's own results (200 MC trials per cell). The false discovery rate (FDR) and
+The numbers and figure below are this R run's own results. They come from a reduced run with 25 MC trials per grid
+point on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+The false discovery rate (FDR) and
 the true positive rate (TPR) of a cell are the means of FDP and TPP over its trials. R draws its own random numbers,
 so the results agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_05_mc_sim_t3_blocks/README.md#simulation-results)
 and the
 [Python port](../../../../../Python/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_05_mc_sim_t3_blocks/README.md#simulation-results)
 up to MC noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference divided by
-the combined MC standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the 180 cells
-of this demo (FDR and TPR of every solver at every grid point). Over the whole T-Rex+GVS suite no cell of 1,710 has
-$|z| > 3$.
+the combined MC standard error of the two 25-trial means, finds no cell with $|z| > 3$ among the 180 cells
+of this demo (FDR and TPR of every solver at every grid point), and the largest is $|z| = 2.54$. Over Demos 01–07 of
+the T-Rex+GVS suite no cell of 1,326 has $|z| > 3$.
 
-- Despite the $t(3)$ tails, FDR control holds throughout. **TENET** and **TENET_AUG** return identical numbers
-  (means and standard deviations agree in every cell) and stay in the $0.070\text{–}0.090$ band, below the
-  $\mathrm{tFDR} = 0.1$ target in every cell, while their TPR rises from $0.41$ ($\mathrm{SNR} = 0.2$, $\rho = 0.3$)
-  to $0.96$ ($\mathrm{SNR} = 5$, $\rho = 0.99$).
+- Despite the $t(3)$ tails, **TENET** and **TENET_AUG** keep the FDR below the $\mathrm{tFDR} = 0.1$ target in every
+  cell. They return identical numbers (means and standard deviations agree in every cell) and stay in the
+  $0.050\text{–}0.090$ band, while their TPR rises from $0.40$ ($\mathrm{SNR} = 0.2$, $\rho = 0.3$) to $0.97$
+  ($\mathrm{SNR} = 5$, $\rho = 0.99$). The C++ run, in contrast, does not keep the FDR at the target in 11 of its 30
+  cells (up to $0.140$, each within one MC standard error of $0.1$), and its TENET FDR lies above the R value at all
+  30 grid points, by $0.030$ on average.
 - Against the Gaussian [Demo 03](../demo_trex_gvs_03_mc_sim_mixed_blocks/README.md) at the same SNR and $\rho$ (its
-  R run), the heavy tails leave TENET's TPR almost unchanged. Apart from the corner $\mathrm{SNR} = 0.2$,
-  $\rho = 0.3$, where the $t(3)$ design is $0.060$ ahead, the two differ by at most $0.021$. The $t(3)$ TPR is lower
-  at $\rho = 0.3$ from $\mathrm{SNR} = 0.5$ on (by $0.015\text{–}0.021$) and higher by $0.007\text{–}0.012$ at
-  $\rho \ge 0.85$ from $\mathrm{SNR} = 1$ on. TENET's FDR is higher at all 30 grid points, by $0.001\text{–}0.031$,
-  and still stays below target. In this R run the heavy tails therefore cost TENET a little FDR margin rather than
-  power.
-- **TIENET_AUG** is the most conservative of the three, with an FDR below TENET's in all 30 cells. Outside the
-  $\rho = 0.99$ column its FDR falls with SNR, from $0.027\text{–}0.068$ at $\mathrm{SNR} = 0.2$ to
-  $0.008\text{–}0.028$ at $\mathrm{SNR} = 5$. Its TPR lies below TENET's at low $\rho$ but peaks at $0.974$
-  ($\mathrm{SNR} = 5$, $\rho = 0.9$), above the TENET value of $0.960$ there and in the $\rho = 0.85$ cell ($0.972$
-  against $0.958$). In the $\rho = 0.99$ column its power collapses (TPR $0.014\text{–}0.063$, rising with SNR, on
-  average 2.1 to 9.4 of the 150 active variables). Its FDR there is $0.062$ at $\mathrm{SNR} = 0.2$, $0.039$ at
-  $\mathrm{SNR} = 0.5$ and at most $0.019$ from $\mathrm{SNR} = 1$ on.
+  R run), the $t(3)$ design gives TENET a higher TPR at all 30 grid points, by $0.007\text{–}0.080$, most of all at
+  $\mathrm{SNR} = 0.2$ ($0.05\text{–}0.08$). TENET's FDR is lower at 22 of the 30 grid points (by up to $0.023$) and
+  higher at 8 (by up to $0.043$). In this R run the heavy tails therefore cost TENET neither power nor FDR margin,
+  while the C++ and Python runs show a small cost in both.
+- **TIENET_AUG** is the most conservative of the three, with an FDR below TENET's in 29 of the 30 cells (all but
+  $\mathrm{SNR} = 0.2$, $\rho = 0.99$). Outside the $\rho = 0.99$ column its FDR falls with SNR, from
+  $0.020\text{–}0.073$ at $\mathrm{SNR} = 0.2$ to $0.006\text{–}0.023$ at $\mathrm{SNR} = 5$. Its TPR lies below
+  TENET's at low $\rho$ but peaks at $0.976$ ($\mathrm{SNR} = 5$, $\rho = 0.9$), above the TENET value of $0.967$
+  there and in the $\rho = 0.85$ cell ($0.967$ against $0.966$). In the $\rho = 0.99$ column its power collapses
+  (TPR $0.016\text{–}0.062$, rising with SNR, on average 2.4 to 9.3 of the 150 active variables). Its FDR there is
+  $0.053$ at $\mathrm{SNR} = 0.2$, $0.030$ at $\mathrm{SNR} = 0.5$ and at most $0.008$ from $\mathrm{SNR} = 1$ on.
 - This is the pattern of the Gaussian equicorrelated designs. In the R runs of Demos 01–03, too, TIENET_AUG has a
   lower FDR than TENET at every grid point, mostly at a lower TPR, and collapses only at $\rho = 0.99$, while
-  elsewhere its TPR reaches $0.999$ in Demo 01, $0.998$ in Demo 02 and $0.996$ in Demo 03. The heavy tails keep this
+  elsewhere its TPR reaches $0.998$ in Demo 01, $0.997$ in Demo 02 and $0.989$ in Demo 03. The heavy tails keep this
   pattern and do not cost TIENET_AUG power against Demo 03. From $\mathrm{SNR} = 1$ on, its TPR at $\rho \le 0.9$
-  lies above Demo 03 in 11 of the 15 cells (by $-0.014$ to $+0.044$), while its FDR is higher at only 10 of the 30
-  grid points (by at most $0.048$).
+  lies above Demo 03 in 14 of the 15 cells (by $-0.004$ to $+0.064$), while its FDR is higher at only 5 of the 30
+  grid points (by at most $0.040$).
 
 TPR (top) and FDR (bottom) heatmaps over the SNR $\times$ $\rho$ grid, one column per solver.
 FDR cells above the $\mathrm{tFDR} = 0.1$ target would be outlined in cyan (none are here).

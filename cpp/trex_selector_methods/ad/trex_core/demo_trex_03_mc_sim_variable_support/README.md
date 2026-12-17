@@ -88,6 +88,9 @@ The suite-level plotting module [../trex_plt_utils.py](../trex_plt_utils.py) ren
 (CSV) file three ways into `simulation_results/plots/`, the interactive one only on request. It plots only the `FDR`
 and `TPR` rows and ignores the `AvgL` / `AvgT` rows.
 
+The recorded numbers come from a reduced run with 25 Monte Carlo trials on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 ### Overview (all 14 solvers)
 
 FDR and TPR versus SNR over the fine 21-point grid, all solvers on one pair of panels, with the legend just right of
@@ -95,10 +98,10 @@ the TPR panel:
 
 ![FDR and TPR versus SNR for all 14 solvers](simulation_results/plots/demo_trex_03_mc_sim_variable_support_trex_results_n300_p1000_stagnation_window_5_fdr_tpr_vs_snr.png)
 
-*Left:* even with the support indices redrawn every trial, FDR stays well below the target `tFDR = 0.1` (black
-dotted line) for every solver across the whole SNR grid, at most $0.055$ (TENET at SNR 0.9). FDR control is robust
-to the location of the active set. *Right:* the fine grid gives a smooth power curve, with TPR climbing from near-zero
-at SNR 0.1 to at least $0.98$ for every solver at SNR 2.0.
+*Left:* even with the support indices redrawn every trial, FDR stays below the target `tFDR = 0.1` (black dotted
+line) for every solver across the whole SNR grid, at most $0.081$ (TLARS at SNR 0.6). The location of the active set
+does not push the FDR above the target, while the 25 trials make the FDR curves jagged. *Right:* the fine grid traces
+the power curve, with TPR climbing from near-zero at SNR 0.1 to at least $0.964$ for every solver at SNR 2.0.
 
 ### Grouped 2×2 view (de-cluttered)
 
@@ -149,16 +152,18 @@ of this suite (see [demo 02](../demo_trex_02_mc_sim_fixed_support/README.md) for
 
 1. **Is FDR control robust to the location of the active set?**
    - Expected: FDR remains $\leq \mathrm{tFDR}$ regardless of which 10 indices are active.
-   - The committed run confirms it, with a highest FDR of $0.055$ over all 14 solvers and 21 SNR points.
+   - The recorded run keeps the FDR at or below the target, with a highest FDR of $0.081$ over all 14 solvers and
+     21 SNR points.
 
 2. **How do the averaged $L$ and $T$ behave across SNR?**
    - The Avg L and Avg T rows expose how the dummy multiplier and stopping time adapt as signal strength rises.
-   - In the committed run, averaged over the solvers, Avg L climbs from $2.6$ at SNR 0.1 to a peak of $7.1$ at
-     SNR 0.4 and falls to $1.1$ at SNR 5.0. Avg T peaks later, at $6.4$ around SNR 0.8, and settles near $5$.
+   - In the recorded run, averaged over the solvers, Avg L climbs from $1.9$ at SNR 0.1 to a peak of $6.7$ at
+     SNR 0.4 and falls to $1.1$ at SNR 5.0. Avg T peaks later, at $6.5$ around SNR 0.7, and settles between $5.0$
+     and $5.9$ from SNR 1.1 on.
 
 3. **How does TPR climb across the fine SNR grid?**
-   - The 21-point grid gives a smooth power curve from weak to strong signal.
-   - In the committed run the lowest TPR over the solvers is $0.729$ at SNR 1.0 and $0.979$ at SNR 2.0.
+   - The 21-point grid traces the power curve from weak to strong signal.
+   - In the recorded run the lowest TPR over the solvers is $0.732$ at SNR 1.0 and $0.964$ at SNR 2.0.
 
 ---
 
@@ -174,5 +179,5 @@ of this suite (see [demo 02](../demo_trex_02_mc_sim_fixed_support/README.md) for
 
 - Demo 02 (fixed support indices) is the baseline.
 - Demo 03 (support indices redrawn per trial, fixed cardinality) tests robustness to support location. Both demos
-  run 200 trials per point, but demo 03 also uses the `HCONCAT` L-loop strategy and a stagnation window of 5
-  (demo 02 uses `STANDARD` and 7), so the two are not a pure support-location comparison.
+  have 200 trials per point in their full setting, but demo 03 also uses the `HCONCAT` L-loop strategy and a
+  stagnation window of 5 (demo 02 uses `STANDARD` and 7), so the two are not a pure support-location comparison.

@@ -106,20 +106,24 @@ For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_S
 
 ## Simulation Results
 
-- The false discovery rate (FDR) stays under control everywhere (no cyan cells). **TENET** and **TENET_AUG** track
-   each other and peak near $0.09$, just below the $\mathrm{tFDR} = 0.1$ target, while **TIENET_AUG** is markedly more
-   conservative (FDR at most $0.056$).
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
+- **TENET** and **TENET_AUG** track each other and keep the false discovery rate (FDR) at or below the
+   $\mathrm{tFDR} = 0.1$ target in 29 of the 30 cells. At $\mathrm{SNR} = 5$, $\rho = 0.9$ they do not keep the FDR
+   at the target ($0.105$, outlined in cyan), about half an MC standard error ($0.009$) above it. **TIENET_AUG** is
+   markedly more conservative (FDR at most $0.060$).
 - **The true positive rate (TPR) recovers much more slowly with SNR than in the equicorrelated Hastie/Mixed-Blocks
-   demos.** At $\mathrm{SNR} = 5$ and $\rho = 0.5$ TENET reaches $0.13$ here, against $0.93$ in the equicorrelated
+   demos.** At $\mathrm{SNR} = 5$ and $\rho = 0.5$ TENET reaches $0.12$ here, against $0.93$ in the equicorrelated
    [Demo 03](../demo_trex_gvs_03_mc_sim_mixed_blocks/README.md). The grouping is not the cause, because below
    $\rho = 0.99$ the fixed cut at `corr_max = 0.98` lies above the correlation of even neighboring columns, so it
    leaves every variable in its own cluster, here as in Demo 03. The
    AR(1) decay keeps only nearby columns of a block strongly correlated, so the active columns share no common factor
    and plausibly each carries too little of the signal on its own at $n = 200$. Full recovery needs both high $\rho$
    and high SNR, and even at $\mathrm{SNR} = 5$ the $\text{low-}\rho$ columns barely lift off zero.
-- **TIENET_AUG** again has less power than the TENET-based methods (TPR up to $0.86$ against $0.96$), as in most
+- **TIENET_AUG** again has less power than the TENET-based methods (TPR up to $0.87$ against $0.95$), as in most
    cells of the other block demos. Its TPR rises with SNR in every column, but in the $\rho = 0.99$ column it stays
-   far below TENET's at $0.010\text{–}0.104$. That is the only column the fixed cut at `corr_max = 0.98` splits into
+   far below TENET's at $0.011\text{–}0.099$. That is the only column the fixed cut at `corr_max = 0.98` splits into
    groups. Neighboring columns, correlated at $0.99$, lie above the cut, so single-linkage HAC chains each block into
    one cluster. Only neighboring columns are nearly collinear there, because the correlation still decays with column
    distance.

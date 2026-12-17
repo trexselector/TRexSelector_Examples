@@ -22,12 +22,18 @@ Python port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white/README.md),
 with the same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file
 naming. The numbers below are this Python run's own results. They agree with the C++ reference up to MC
-noise, because the random number generator (RNG) streams are independent.
+noise, because the random number generator (RNG) streams are independent. Over the 2,112 FDR and true positive rate
+(TPR) cells of the demo the mean gap $|P - C|$ to the C++ run is $0.038$, and 4 cells differ by more than three
+combined MC standard errors.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
 TLARS and TLARS_STAG) in every part, as in C++. TAFS runs with its adaptive forward stepwise (AFS) shrinkage
 parameter `rho_afs = 0.3` throughout (`0` for TLARS, TLARS_STAG and TOMP), which is why the figures label it
 `TAFS (rho = 0.3)`.
+
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit `f4424a5f` (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. Ranges below run over both noise scenarios and the
+three linkages unless they name one.
 
 ---
 
@@ -110,7 +116,7 @@ python Python/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_
   processes (default 8, and `0` uses every usable core, see `resolve_workers()` in
   [`../da_sim_common.py`](../da_sim_common.py)).
 
-A full run takes about 3.2 hours on 8 workers.
+The reduced run with 25 MC trials took about 31 minutes on 8 workers.
 
 Afterwards, regenerate the figures from the comma-separated values (CSV) files with
 [`generate_plots.sh`](generate_plots.sh), which drives the suite plotting module
@@ -125,7 +131,7 @@ Data tables are written to `simulation_results/data/` (60 files = 30 scenario st
 `.txt`+`.csv` pair each):
 `da_trex_mc_da_ht_blocks_plus_white_{snr,rho,Q,M,tFDR}_{s1_Gauss,s2_Heavy}_{Single,Complete,Average}.txt` / `.csv`.
 
-Figures go to `simulation_results/plots/`: one FDR and true positive rate (TPR) overview (Portable Network Graphics
+Figures go to `simulation_results/plots/`: one FDR and TPR overview (Portable Network Graphics
 (PNG) and Portable Document Format (PDF), plus interactive Plotly `.html` with `--plotly`) per sweep × scenario ×
 linkage, one linkage-comparison grid per sweep × scenario, and one **Gaussian-vs-heavy scenario grid** per sweep (at
 Average linkage) — the five scenario grids, this demo's core exhibits, are embedded below. The numbers quoted below
@@ -135,14 +141,14 @@ are read at Average linkage unless stated otherwise.
 
 ## Part 1 — SNR sweep ($\mathrm{SNR} \in \lbrace0.1, 0.2, 0.5, 0.6, 1, 2, 5\rbrace$)
 
-- **Gaussian noise is comfortably controlled.** FDR peaks at $0.122$ (TLARS_STAG, $\mathrm{SNR}=0.5$) and
-  falls to $\approx 0.04$ at $\mathrm{SNR}=5$ — under the $\mathrm{tFDR}=0.2$ target
-  everywhere.
-- **Heavy-tailed noise costs FDR, not power**. The whole `s2_Heavy` column sits $\approx 0.02\text{–}0.11$
-  higher (peak $0.178$, TAFS at $\mathrm{SNR}=0.6$) while staying under target, and TPR is unchanged or
-  slightly *better* at low SNR.
-- TPR is nearly scenario-independent: TOMP $0.91\text{–}0.97$ from $\mathrm{SNR}=2$, TAFS
-  $\approx 0.80\text{–}0.87$, TLARS and TLARS_STAG $\approx 0.76\text{–}0.84$.
+- **Gaussian noise keeps the FDR below the target.** FDR peaks at $0.143$ (TLARS at $\mathrm{SNR}=0.5$, Complete
+  linkage) and falls to $0.04$ on average at $\mathrm{SNR}=5$ — under the $\mathrm{tFDR}=0.2$ target everywhere.
+- **Heavy-tailed noise costs FDR, not power**. The `s2_Heavy` column sits $0.02\text{–}0.15$ higher (mean over the
+  cells of each SNR), and at $\mathrm{SNR}=0.2$, where almost nothing is selected, five cells end above the target
+  (up to $0.300$, TLARS under Complete linkage), none by more than two standard errors. TPR is unchanged or slightly
+  *better*.
+- TPR is nearly scenario-independent: TOMP $0.93\text{–}0.99$ from $\mathrm{SNR}=2$, TAFS $0.83\text{–}0.92$,
+  TLARS and TLARS_STAG $0.70\text{–}0.90$.
 
 ![SNR sweep, Gaussian vs heavy-tailed noise](simulation_results/plots/da_trex_mc_da_ht_blocks_plus_white_snr_scenario_grid.png)
 
@@ -150,13 +156,13 @@ are read at Average linkage unless stated otherwise.
 
 ## Part 2 — $\rho$ sweep ($\rho \in \lbrace0.0, 0.1, \ldots, 0.9\rbrace$)
 
-- FDR stays flat up to $\rho = 0.8$ and rises at $\rho = 0.9$ in both scenarios, but remains controlled
-  throughout. The Gaussian scenario peaks at $0.111$ and the heavy scenario at $0.156$ (both TAFS at $\rho = 0.9$)
-  — the heavy scenario carries a roughly constant $+0.05$ offset over the whole grid.
-- TPR holds up well to $\rho = 0.8$ (TOMP $\approx 0.91\text{–}0.93$) and drops at $\rho = 0.9$
-  (TOMP $\approx 0.78\text{–}0.83$, TAFS $\approx 0.71\text{–}0.73$, TLARS and TLARS_STAG $\approx 0.63\text{–}0.65$)
+- FDR stays below the target throughout. Under Gaussian noise it stays flat up to $\rho = 0.8$ and rises at
+  $\rho = 0.9$ (peak $0.124$, TAFS at Average linkage). The heavy scenario runs $0.03\text{–}0.10$ higher up to
+  $\rho = 0.8$ (peak $0.172$) and meets the Gaussian one at $\rho = 0.9$.
+- TPR holds up well to $\rho = 0.8$ (TOMP $0.87\text{–}0.94$) and drops at $\rho = 0.9$
+  (TOMP $0.74\text{–}0.85$, TAFS $0.74\text{–}0.76$, TLARS and TLARS_STAG $0.64\text{–}0.72$)
   — the usual strong-correlation power cost, essentially identical across noise scenarios. At $\rho \le 0.2$ Single
-  linkage costs power (TPR $\approx 0.56\text{–}0.68$ against $\approx 0.89\text{–}0.99$), as in Demo 03.
+  linkage costs power (four-solver mean TPR $0.55\text{–}0.68$ against $0.91\text{–}0.99$), as in Demo 03.
 
 ![rho sweep, Gaussian vs heavy-tailed noise](simulation_results/plots/da_trex_mc_da_ht_blocks_plus_white_rho_scenario_grid.png)
 
@@ -166,11 +172,12 @@ are read at Average linkage unless stated otherwise.
 
 The block part grows as $p_{\text{ar}} = 5Q$, while the white padding shrinks as $p_{\text{white}} = 500 - 5Q$.
 
-- TPR is remarkably flat in $Q$ (TOMP $0.90\text{–}0.93$, TAFS $0.84\text{–}0.89$, TLARS and TLARS_STAG
-  $0.72\text{–}0.80$ at Average linkage) — growing the correlated blocks inside a fixed $p_{\text{total}}$ barely
+- TPR is remarkably flat in $Q$ (TOMP $0.86\text{–}0.98$, TAFS $0.79\text{–}0.97$, TLARS and TLARS_STAG
+  $0.70\text{–}0.90$ at Average linkage) — growing the correlated blocks inside a fixed $p_{\text{total}}$ barely
   affects power here.
-- FDR stays controlled in the Gaussian scenario (max $0.141$, TLARS at $Q=40$), while the heavy scenario sits up
-  to $0.09$ higher and tops out at $0.162$ (TLARS at $Q=45$) — still under target across the sweep.
+- FDR stays below the target in both scenarios apart from one Gaussian-noise cell ($0.216$, TLARS_STAG at $Q=30$
+  under Complete linkage, within MC noise). The heavy scenario sits up to $0.05$ higher on average and tops out at
+  $0.194$ (TLARS at $Q=50$).
 
 ![Q sweep, Gaussian vs heavy-tailed noise](simulation_results/plots/da_trex_mc_da_ht_blocks_plus_white_Q_scenario_grid.png)
 
@@ -179,16 +186,16 @@ The block part grows as $p_{\text{ar}} = 5Q$, while the white padding shrinks as
 ## Part 4 — Number-of-blocks $M$ sweep ($M \in \lbrace1, 3, 5, 10, 15, 20, 30\rbrace$, $s = M$)
 
 - The power collapse hits **earlier and harder than in the Gaussian demos 02/03**. TPR is already
-  down to $\leq 0.21$ at $M=15$, $\leq 0.10$ at $M=20$ and about $0.02\text{–}0.03$ at $M=30$ (vs.
-  $\approx 0.12\text{–}0.19$ at $M=20$ in Demo 03) — spreading a fixed signal budget over many *heavy-tailed* blocks
+  down to $\leq 0.21$ at $M=15$, $\leq 0.08$ at $M=20$ and $0.01\text{–}0.04$ at $M=30$ (vs.
+  $0.10\text{–}0.20$ at $M=20$ in Demo 03) — spreading a fixed signal budget over many *heavy-tailed* blocks
   at $n=150$ is the hardest setting in this suite.
-- During the collapse the realized FDR peaks at $M=15\text{–}20$, where TLARS and TLARS_STAG touch the target
-  (TLARS $0.212$ heavy and TLARS_STAG $0.202$ Gaussian, both at $M=15$) — with almost nothing
-  selected, a single false discovery dominates the false discovery proportion (FDP) ratio, so these cells are
-  high-variance.
-- The $M=1$ corner separates the solvers sharply. TOMP finds the lone signal essentially always
-  (TPR $0.99\text{–}1.0$), TLARS and TLARS_STAG $\approx 0.73\text{–}0.80$, TAFS almost never ($\leq 0.02$) — the
-  same TAFS single-signal failure seen in Demos 03 and 04.
+- During the collapse the realized FDR peaks at $M=15\text{–}20$. Thirteen cells at $M = 10\text{–}20$ end above
+  the target, for all four solvers and up to $0.290$ (TLARS at $M=15$, Gaussian noise, Complete linkage), none by
+  more than two standard errors — with almost nothing selected, a single false discovery dominates the false
+  discovery proportion (FDP) ratio, so these cells are high-variance.
+- The $M=1$ corner separates the solvers sharply. TOMP finds the lone signal always (TPR $1.00$), TLARS and
+  TLARS_STAG in $0.60\text{–}0.84$ of the runs, TAFS almost never ($\leq 0.04$) — the same TAFS single-signal
+  failure seen in Demos 03 and 04.
 
 ![M sweep, Gaussian vs heavy-tailed noise](simulation_results/plots/da_trex_mc_da_ht_blocks_plus_white_M_scenario_grid.png)
 
@@ -196,22 +203,14 @@ The block part grows as $p_{\text{ar}} = 5Q$, while the white padding shrinks as
 
 ## Part 5 — tFDR sweep ($\mathrm{tFDR} \in \lbrace0.05, 0.10, \ldots, 0.50\rbrace$)
 
-- Realized FDR **tracks at or below the target across the whole range** (the identity line is the
-  reference in these panels). The only excess is a small overshoot of TOMP at the strictest target
-  ($\mathrm{tFDR}=0.05$) under heavy-tailed noise ($0.060$, $+0.010$).
+- Realized FDR **tracks at or below the target across most of the range** (the identity line is the reference in
+  these panels). The excesses sit at the strictest targets under heavy-tailed noise, where 13 cells at
+  $\mathrm{tFDR} = 0.05\text{–}0.1$ overshoot by at most $0.015$ (all four solvers).
 - The selector grows increasingly *conservative* as the target loosens — at $\mathrm{tFDR}=0.5$ TOMP
-  realizes $0.12$ (Gaussian) / $0.21$ (heavy), i.e. $0.29\text{–}0.38$ below target, while TLARS and TLARS_STAG
-  stay closest ($0.23\text{–}0.24$ / $0.31\text{–}0.32$). The TPR of TOMP and TAFS saturates around $0.9$ from
-  $\mathrm{tFDR}\approx 0.2$ on, so loosening the target beyond that buys little power.
-
-Against the previous run on library commit `44cf1ab`, this sweep shows one systematic move, like the one in Demo 04.
-Library commit `415484d` removed the lower clamp $\Phi' \geq 0$ from the FDP estimate, which makes the estimate larger,
-so the realized FDR now falls from a target of about $0.35$ upward, while targets up to $0.30$ and the other sweeps at
-$\mathrm{tFDR}=0.2$ move only by noise. All three language trees show the same move. Averaged over the six scenario ×
-linkage cells at $\mathrm{tFDR}=0.5$, the FDR drops from $0.299$ to $0.225$ for TLARS, from $0.293$ to $0.222$ for
-TLARS_STAG, from $0.259$ to $0.195$ for TAFS and from $0.182$ to $0.139$ for TOMP. TPR does not pay for this, since
-the same averages go from $0.829$ to $0.846$, from $0.832$ to $0.845$, from $0.910$ to $0.907$ and from $0.943$ to
-$0.942$, and no single cell of the demo moves by more than two standard errors in TPR.
+  realizes $0.12$ (Gaussian) / $0.19$ (heavy) at Average linkage, i.e. $0.31\text{–}0.38$ below target, while TLARS
+  and TLARS_STAG stay closest ($0.23\text{–}0.25$ / $0.27\text{–}0.29$). The TPR of TOMP and TAFS saturates around
+  $0.9$ from $\mathrm{tFDR}\approx 0.2$ on ($0.82\text{–}0.98$), so loosening the target beyond that buys little
+  power.
 
 ![tFDR sweep, Gaussian vs heavy-tailed noise](simulation_results/plots/da_trex_mc_da_ht_blocks_plus_white_tFDR_scenario_grid.png)
 
@@ -219,11 +218,11 @@ $0.942$, and no single cell of the demo moves by more than two standard errors i
 
 ## TLARS_STAG
 
-TLARS_STAG (TLARS with the T-loop stagnation stop) matches TLARS in every sweep. Averaged over a sweep's cells, TPR
-changes by at most $0.001$ and FDR by at most $0.002$. The largest single-cell difference is $+0.033$ in FDR at a cell
-where both T-loops stop early ($M=15$, heavy noise, Complete linkage, $5.0$ against $5.4$ steps), which is MC
-noise. Its mean T-loop length is at most $7.1$ steps, while TLARS runs to a median of $11$ and up to $38$ steps. No
-solver exceeds the target by more than two standard errors in any cell.
+TLARS_STAG (TLARS with the T-loop stagnation stop) matches TLARS within MC noise in every sweep. Averaged over a
+sweep's cells, TPR and FDR change by at most $0.004$. The largest single-cell difference is $-0.100$ in FDR at a cell
+where both T-loops stop early and almost nothing is selected ($\mathrm{SNR}=0.2$, heavy noise, Complete linkage,
+$4.2$ against $5.5$ steps), which is MC noise. Its mean T-loop length is at most $6.6$ steps, while TLARS runs to a
+median of $11$ and up to $26$ steps. No solver exceeds the target by more than two standard errors in any cell.
 
 ---
 
@@ -231,12 +230,12 @@ solver exceeds the target by more than two standard errors in any cell.
 
 - Read as the "combined effects" check against **Demo 03** (Gaussian, no white noise), **Demo 02**
   (Gaussian, with white noise), and **Demo 04** (heavy-tailed, no white noise). The white-noise
-  padding again *helps* FDR control (mean over the Gaussian-scenario cells $0.072$ here against $0.095$ in Demo 04,
-  and TLARS $0.050$ against $0.144$ at $\mathrm{SNR}=2$, although Demo 04 also has far fewer variables, $p = 25$
-  against $500$), while heavy-tailed *response* noise adds a roughly constant FDR offset on top — the two effects
-  partially offset, and every base-parameter cell stays under target.
-- Heavy tails cost almost no power. Their price is paid in FDR (the `s2_Heavy` offset, plus the
-  high-variance cells in the $M$-collapse).
-- Solver ranking matches the block-design pattern: **TOMP strongest** (highest TPR, and the lowest FDR in most
-  Gaussian-noise cells), TLARS weakest in power and, with TLARS_STAG, the only solver to touch the target in the
-  $M$-collapse, TAFS in between but unusable in the single-signal corner.
+  padding again *helps* FDR control (mean over the Gaussian-scenario cells $0.070$ here against $0.093$ in Demo 04,
+  and TLARS $0.036$ against $0.161$ at $\mathrm{SNR}=2$, although Demo 04 also has far fewer variables, $p = 25$
+  against $500$), while heavy-tailed *response* noise adds an FDR offset on top ($0.108$ against $0.070$ on average)
+  — the two effects partially offset, and every base-parameter cell stays under target.
+- Heavy tails cost no power. Their price is paid in FDR (the `s2_Heavy` offset, plus the high-variance cells in the
+  $M$-collapse, at $\mathrm{SNR}=0.2$ and at the strictest targets).
+- Solver ranking matches the block-design pattern: **TOMP strongest** (highest TPR in $222$ of the $264$ cells),
+  TLARS weakest in power, all four solvers above the target in some $M$-collapse cells, and TAFS in between but
+  unusable in the single-signal corner.

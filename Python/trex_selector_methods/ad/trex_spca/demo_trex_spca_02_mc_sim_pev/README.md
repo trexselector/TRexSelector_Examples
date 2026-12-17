@@ -150,7 +150,7 @@ per normalization:
 
 ```bash
 cd Python/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev
-python demo_trex_spca_02_mc_sim_pev.py            # full run (about 66 min on 8 workers)
+python demo_trex_spca_02_mc_sim_pev.py            # full run (200 trials per point, 8 workers)
 python demo_trex_spca_02_mc_sim_pev.py 12         # 12 workers (0 = all usable cores)
 ./generate_plots.sh                               # render the figures from the saved CSVs
 ```
@@ -167,51 +167,53 @@ The optional first command-line interface (CLI) argument overrides that count an
 `resolve_workers()`.
 
 The PC-count sweep is the most expensive part, because extracting 49 components means 49 independent T-Rex
-selections per trial. The committed run (all five parts, 200 Monte Carlo (MC) trials) took $\approx 66$ min on
-8 workers.
+selections per trial. The recorded run (all five parts, 25 Monte Carlo (MC) trials per grid point) took about
+11 min on 8 workers.
 
 ---
 
 ## Simulation Results
 
-All five parts, 200 MC trials per grid point (8 workers, $\approx 66$ min).
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit f4424a5f
+(C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
 
 ### Cumulative PEV under Definition 1
 
 - **Panel (a) is the clearest statement in this suite.** The data has three true factors, so every component
    past the third can only add Null EV — and that is exactly what the curves show. Ordinary PCA climbs from
-   $65.5\%$ at one PC past the $100\%$ line just after five PCs to $165.1\%$ at 49. By the time it has
-   extracted 49 components it is reporting two thirds more variance than the true active variables carry.
-   Its dashed Sig + Mix decomposition saturates at $107.8\%$ — everything between the solid and dashed
-   curves is Null EV. OraclePCA reaches $117.8\%$ and even overtakes the dashed reference (crossover
+   $64.8\%$ at one PC past the $100\%$ line between five and ten PCs to $163.7\%$ at 49. By the time it has
+   extracted 49 components it is reporting almost two thirds more variance than the true active variables carry.
+   Its dashed Sig + Mix decomposition saturates at $107.8\text{–}108.0\%$ — everything between the solid and dashed
+   curves is Null EV. OraclePCA reaches $116.6\%$ and even overtakes the dashed reference (crossover
    between 10 and 20 PCs). It is an oracle only about the support *size* $p_1$. A plausible reading is that on the
    components beyond the third, which carry no factor, its $\text{top-}p_1$ thresholding keeps mostly null variables
    (on average about 21 of the 100 variables are active) and the renormalization hands them full weight, so knowing
    the cardinality does not protect against thresholding noise. The four T-Rex variants flatten out by
-   three-to-five PCs and stay there ($79.8\text{–}79.9\%$ `ACTIVE_SET`, $85.6\text{–}85.7\%$ `THRESHOLDED` at 49),
+   three-to-five PCs and stay there ($79.3\text{–}79.5\%$ `ACTIVE_SET`, $85.5\text{–}85.7\%$ `THRESHOLDED` at 49),
    declining to claim variance that is not theirs even when handed 46 components they do not need. The data do not
    record the supports on the extra components, so whether the selector returns (near-)empty supports there is not
    measured.
 - **Panel (b) rises with SNR, as in the published Fig. 3(b).** At $-10$ dB the true active columns are
-   dominated by noise that no 3-component method can capture, so everything sits low: $40.2\text{–}45.3\%$ for
-   the T-Rex variants, $48.1\%$ for OraclePCA, $72.0\%$ for ordinary PCA. Ordinary PCA's dashed Sig + Mix curve
-   sits at $52.0\%$ there, so $20.1$ points of its $24.0$-point lead over OraclePCA are Null EV. With rising SNR
-   the `THRESHOLDED` variants and OraclePCA converge toward the line ($93.0\%$ and $94.3\%$ at $+10$ dB), the
-   `ACTIVE_SET` variants level off at $81.4\text{–}83.7\%$ from $+5$ dB up (the ridge-refit loadings' known variance
-   gap), and ordinary PCA's solid and dashed curves merge at $98.8\%$ — at high SNR there is hardly any null
-   variance left to harvest.
+   dominated by noise that no 3-component method can capture, so everything sits low: $41.7\text{–}47.0\%$ for
+   the T-Rex variants, $48.5\%$ for OraclePCA, $72.7\%$ for ordinary PCA. Ordinary PCA's dashed Sig + Mix curve
+   sits at $52.0\%$ there, so $20.6$ points of its $24.1$-point lead over OraclePCA are Null EV. With rising SNR
+   the `THRESHOLDED` variants and OraclePCA converge toward the line ($92.5\text{–}93.1\%$ and $94.5\%$ at
+   $+10$ dB), the `ACTIVE_SET` variants level off at $80.9\text{–}84.0\%$ from $+5$ dB up (the ridge-refit
+   loadings' known variance gap), and ordinary PCA's solid and dashed curves merge at $98.8\%$ — at high SNR there
+   is hardly any null variance left to harvest.
 - **Panel (c) is non-monotone.** All methods start near
-   $100\%$ at $p_1 = 1$ (ordinary PCA at $106.8\%$, again split by its dashed curve at $103.6\%$), sag to a
-   minimum around $p_1 = 15\text{–}25$ ($74.3\%$ `ACTIVE_SET`, $78.4\%$ `THRESHOLDED`, $80.0\%$ OraclePCA,
-   $85.7\%$ ordinary), and recover toward $p_1 = 30$. At $p_1 = 1$ the union of the factor supports holds at most
-   three variables, and at $p_1 = 30$ every factor's support is the whole overlap pool, so the three supports
-   coincide. The middle of the range is where support selection actually matters.
+   $100\%$ at $p_1 = 1$ (ordinary PCA at $106.7\%$, again split by its dashed curve at $103.8\%$), sag to a
+   minimum around $p_1 = 10\text{–}20$ ($73.4\text{–}73.5\%$ `ACTIVE_SET`, $77.8\text{–}77.9\%$ `THRESHOLDED`,
+   $80.0\%$ OraclePCA, $85.6\%$ ordinary), and recover toward $p_1 = 30$. At $p_1 = 1$ the union of the factor
+   supports holds at most three variables, and at $p_1 = 30$ every factor's support is the whole overlap pool, so
+   the three supports coincide. The middle of the range is where support selection actually matters.
 - **Panel (d) shows the price of a strict target.** The two ordinary-PCA references are `tFDR`-blind and sit flat
-   ($90.8\%$ solid, $88.7\%$ dashed). The T-Rex variants pay most at the strictest target ($59.3\text{–}59.4\%$
-   `ACTIVE_SET` / $63.8\%$ `THRESHOLDED` at $\mathrm{tFDR} = 0.01$). The step to $\mathrm{tFDR} = 0.05$ adds
-   $14.4\text{–}15.8$ points, and the range from $0.05$ to $0.50$ adds $7.3\text{–}9.2$ more ($75.0 \to 81.4\%$ and
-   $80.9 \to 88.7\%$ from $\mathrm{tFDR} = 0.10$ to $0.50$). Loosening the target buys captured variance slowly —
-   and pays for it in realized FDR (see the caveat below).
+   up to Monte Carlo noise ($90.4\text{–}91.3\%$ solid, $88.5\text{–}89.2\%$ dashed). The T-Rex variants pay most at
+   the strictest target ($60.0\text{–}60.1\%$ `ACTIVE_SET` / $63.7\%$ `THRESHOLDED` at $\mathrm{tFDR} = 0.01$).
+   The step to $\mathrm{tFDR} = 0.05$ adds $14.4\text{–}16.2$ points, and the range from $0.05$ to $0.50$ adds
+   $7.0\text{–}8.7$ more ($76.1\text{–}76.2 \to 81.4\text{–}82.0\%$ and $81.1\text{–}81.2 \to 88.6\%$ from
+   $\mathrm{tFDR} = 0.10$ to $0.50$). Loosening the target buys captured variance slowly — and pays for it in
+   realized FDR (see the caveat below).
 
 ![T-Rex SPCA: cumulative PEV (Definition 1)](simulation_results/plots/demo_trex_spca_02_mc_sim_pev_signal.png)
 
@@ -221,27 +223,27 @@ Read through the conventional denominator, the ranking of the methods stays the 
 PCA's surplus as Null EV, and the story becomes "sparsity costs variance":
 
 - In panel (a) ordinary PCA rises to exactly $100.0\%$ at 49 PCs — with $n - 1 = 49$ components it spans the
-   whole centered row space and reproduces the data completely. The T-Rex variants saturate at $48\text{–}52\%$
+   whole centered row space and reproduces the data completely. The T-Rex variants saturate at $47\text{–}52\%$
    after about five components and then stop, which is the same flatness as before seen from the other side.
-   They add only $1.4\text{–}1.7$ points after five components.
+   They add only $1.1\text{–}1.6$ points after five components.
 - The gap between the two figures at $p_1 = 10$, 49 PCs is the whole argument in two numbers. Ordinary PCA
-   explains $100\%$ of the total variance, and $165\%$ of the variance that belongs to the true active
+   explains $100\%$ of the total variance, and $163.7\%$ of the variance that belongs to the true active
    variables.
 
 ![T-Rex SPCA: cumulative PEV as a share of the total variance](simulation_results/plots/demo_trex_spca_02_mc_sim_pev_total.png)
 
 ### Agreement with the cpp reference
 
-Panel for panel and grid point for grid point, the Python numbers reproduce the cpp reference to within the
-Monte Carlo noise of independent dummy draws. Across all four sweep tables no PEV reading differs by more
-than $0.016$ and no realized FDR by more than $0.033$. The part-5 heatmaps agree to $\leq 0.028$ per FDR cell
-and $\leq 0.009$ per TPR cell, except in the low-TPR corner ($\mathrm{tFDR} = 0.01$ at $-10$ dB, $0.58$ vs.
-$0.62$ plug-in and $0.42$ vs. $0.48$ oracle), where the Monte Carlo spread is largest. The 49-PC
-Definition-1 endpoints land within half a percentage point for every method ($165.1$ vs. $165.2\%$ ordinary
-PCA, $117.8$ vs. $117.3\%$ oracle, $79.8\text{–}79.9$ vs. $79.7\text{–}79.9\%$ `ACTIVE_SET`, $85.6\text{–}85.7$
-vs. $85.5\text{–}85.6\%$ `THRESHOLDED`), and the total-variance panel closes on $100.0\%$ in both. Exact
-per-trial agreement is impossible by construction, because numpy's permuted congruential generator (PCG64) and
-C++ `std::mt19937` draw different numbers. See the
+Panel for panel and grid point for grid point, the Python numbers agree with the cpp reference up to the Monte
+Carlo noise of independent draws. Across all four sweep tables the PEV readings differ by $0.006$ on average (at
+most $0.028$) and the realized FDR by $0.020$ (at most $0.107$). The part-5 heatmaps differ by $0.027$ on average
+per FDR cell (at most $0.115$) and by at most $0.024$ per TPR cell outside the low-TPR corner
+($\mathrm{tFDR} = 0.01$ at $-10$ and $-7$ dB, up to $0.044$). The 49-PC Definition-1 endpoints land within about
+one percentage point for every method ($163.7$ vs. $164.8\%$ ordinary PCA, $116.6$ vs. $116.7\%$ oracle,
+$79.3\text{–}79.5$ vs. $79.8\text{–}80.2\%$ `ACTIVE_SET`, $85.5\text{–}85.7$ vs. $85.4\text{–}85.7\%$
+`THRESHOLDED`), and the total-variance panel closes on $100.0\%$ in both. Exact per-trial agreement is impossible
+by construction, because numpy's permuted congruential generator (PCG64) and C++ `std::mt19937` draw different
+numbers. See the
 [cpp demo-02 README](../../../../../cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/README.md)
 for the reference tables.
 
@@ -258,10 +260,10 @@ same ranking, read as a cost of sparsity under one normalization and as harveste
 ### A caveat on FDR at loose targets
 
 Part 5 maps the realized FDR and TPR of PC1's support over the **full** (target FDR $\times$ SNR) grid —
-200 MC trials per cell, same datasets across each row's targets. The FDR panels show the realized FDR on a
-red scale from $0$, and whether a cell is in control is read against its column's target. Each configuration
-is run for two selector responses, and the pairing is a controlled test of the mechanism suspected behind the
-overshoot:
+25 MC trials per cell in the recorded run, same datasets across each row's targets. The FDR panels show the
+realized FDR on a red scale from $0$, and whether a cell is in control is read against its column's target. Each
+configuration is run for two selector responses, and the pairing is a controlled test of the mechanism suspected
+behind the overshoot:
 
 - **plug-in response** $y = \boldsymbol{X} v_1$ — the ordinary PC1, exactly what T-Rex SPCA regresses on.
    The regression's own true support is **dense** ($v_1$ is nonzero on every variable), while the scoring truth
@@ -277,33 +279,34 @@ overshoot:
 What the grid shows:
 
 - **Under the plug-in response the realized FDR overshoots already at the strict targets, and from
-   $\mathrm{tFDR} = 0.15$ at every SNR.**
-   At $\mathrm{tFDR} = 0.05$ the realized FDR is $0.042\text{–}0.104$, above target at seven of the nine SNR
-   points, and at $0.10$ it is $0.084\text{–}0.154$, above target at $-10$ dB, $-3$ dB and from $0$ dB up, with
-   the largest excursions at the high-SNR end. From
-   $\mathrm{tFDR} = 0.15$ the exceedance is systematic at every SNR — $+0.02$ to $+0.09$ at $0.15$, growing
-   to $+0.11$ to $+0.19$ at $0.50$ (realized $0.615\text{–}0.687$). The excess is present at every SNR, so low
-   SNR is not its cause.
-- **Under the oracle response most of the overshoot vanishes.** With the true factor
-   as response, the realized FDR stays **at or below target through $\mathrm{tFDR} = 0.25$ at every
-   SNR** (e.g. $0.072\text{–}0.094$ against $0.15$, $0.144\text{–}0.173$ against $0.20$). From $0.30$ on the cells
-   drift above target, four of nine by at most $+0.011$ at $0.30$ and all nine by $+0.02\text{–}0.04$ at $0.50$
-   ($0.524\text{–}0.543$). The two responses share the data and the selector, so the comparison attributes the bulk
-   of the plug-in overshoot to the response. A plausible reading is the **evaluation mismatch**, a dense-truth
-   regression scored against a sparse truth, rather than a failure of the selector. A small overshoot remains at
-   loose targets even under the oracle response, whose regression truth need not coincide with $\mathcal S_1$.
-- **TPR is a non-issue except in the strict-target / low-SNR corner.** It is $\geq 0.958$ everywhere outside
-   the $\mathrm{tFDR} = 0.01$ column, and inside it dips only at low SNR, where the selector keeps too few
-   variables ($0.948$ oracle at $-7$ dB, and $0.578$ plug-in / $0.421$ oracle at $-10$ dB). Panel (d) runs at
-   $0$ dB, where the PC1 TPR of the T-Rex variants is at least $0.997$ even at $\mathrm{tFDR} = 0.01$, so its PEV
-   dip at the strictest target does not come from this corner.
+   $\mathrm{tFDR} = 0.25$ at every SNR.**
+   At $\mathrm{tFDR} = 0.05$ the realized FDR is $0.014\text{–}0.132$, above target at four of the nine SNR
+   points, and at $0.10$ it is $0.047\text{–}0.194$, above target at $-3$ dB and from $+3$ dB up, with the largest
+   excursions at the high-SNR end. At $0.15$ and $0.20$ eight of the nine points exceed the target (all but
+   $-5$ dB), and from $\mathrm{tFDR} = 0.25$ the exceedance is systematic at every SNR, $+0.04$ to $+0.15$ at
+   $0.25$, growing to $+0.05$ to $+0.19$ at $0.50$ (realized $0.552\text{–}0.688$). The excess is present at every
+   SNR, so low SNR is not its cause.
+- **Under the oracle response the overshoot vanishes.** With the true factor as response, the realized FDR stays
+   **at or below target in 97 of the 99 cells** (e.g. $0.045\text{–}0.100$ against $0.15$,
+   $0.090\text{–}0.170$ against $0.20$ and $0.425\text{–}0.491$ against $0.50$). The two exceptions sit at
+   $+3$ dB and lie at most $0.003$ above their targets ($0.353$ against $0.35$, $0.402$ against $0.40$). The two
+   responses share the data and the selector, so the comparison attributes the plug-in overshoot to the response.
+   A plausible reading is the **evaluation mismatch**, a dense-truth regression scored against a sparse truth,
+   rather than a failure of the selector.
+- **TPR is a non-issue except in the strict-target / low-SNR corner.** It is $\geq 0.968$ everywhere outside
+   the $\mathrm{tFDR} = 0.01$ and $0.05$ columns, and inside them it dips only at low SNR, where the selector keeps
+   too few variables ($0.600$ plug-in / $0.468$ oracle at $-10$ dB and $0.948$ oracle at $-7$ dB for
+   $\mathrm{tFDR} = 0.01$, $0.944$ oracle at $-10$ dB for $0.05$). Panel (d) runs at $0$ dB, where the PC1 TPR of
+   the T-Rex variants is $1.000$ even at $\mathrm{tFDR} = 0.01$, so its PEV dip at the strictest target does not
+   come from this corner.
 
 **Consequences.** At this suite's default $\mathrm{tFDR} = 0.10$ the realized PC1 FDR exceeds the target at several
-   SNR points, by up to about $0.06$ ($0.154$ in the heatmap and $0.158$ in the FDR rows of the SNR sweep, both at
-   the high-SNR end).
+   SNR points, by up to about $0.09$ in the heatmap ($0.194$ at $+7$ dB). The FDR rows of the SNR sweep, drawn on
+   other datasets, exceed it at five or six of the nine points per variant and reach $0.216\text{–}0.232$ at
+   $+3$ dB.
    Loosening the target is a poor trade under factor-model scoring, because from $0.10$ to $0.50$ it
-   buys about six PEV points (panel (d), `ACTIVE_SET`) while the realized factor-model FDR climbs roughly
-   linearly to $\approx 0.61\text{–}0.69$.
+   buys five to six PEV points (panel (d), `ACTIVE_SET`) while the realized factor-model FDR climbs roughly
+   linearly to $0.55\text{–}0.69$.
 The general lesson is that the FDR control the selector aims at is conditional.
 **T-Rex SPCA aims to control the FDR of the regression it is handed, and that transfers to the factor model
 only insofar as the plug-in PC is a faithful proxy for the factor** (see also demo 01's union-FDR

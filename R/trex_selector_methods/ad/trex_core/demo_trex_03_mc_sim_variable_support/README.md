@@ -50,6 +50,9 @@ MC trials run in parallel over `num_cores` workers (first command-line argument,
 Portable Document Format (PDF) files. This port has no interactive `.html` output. Only the `FDR` and `TPR`
 rows are plotted — the `AvgL` / `AvgT` rows stay in the `.txt` / `.csv` files.
 
+The recorded numbers come from a reduced run with 25 Monte Carlo trials on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 ### Overview (all 14 solvers)
 
 FDR and TPR versus SNR on a linear x-axis over the fine 21-point grid, every
@@ -57,17 +60,15 @@ solver on one pair of panels:
 
 ![FDR and TPR versus SNR for all 14 solvers](simulation_results/plots/demo_trex_03_mc_sim_variable_support_trex_results_n300_p1000_stagnation_window_5_fdr_tpr_vs_snr.png)
 
-*Left:* redrawing the support on every trial does not break FDR control — the
-maximum over the entire table is 0.0607 (TLASSO at SNR 0.7), well under the target
-`tFDR = 0.1` (black dotted line). The fine grid resolves a hump the coarse Demo 02
-grid only hints at. The four least-angle regression (LARS) path solvers rise to 0.055–0.061 at SNR 0.7 and
-then decay to 0.023–0.025 by SNR 5.0, while the greedy family stays flatter and
-lower at every SNR from 0.4 to 2.0 (per-solver maxima 0.026–0.033, six of the ten reached at the top
-of the fine grid at SNR 1.7–1.8 rather than at the hump). At SNR 5.0 both families meet at 0.020–0.025.
-*Right:* with `num_MC = 200` the power curves are smooth — TLARS climbs from 0.0035 at SNR 0.1 to
-0.9745 at SNR 2.0 and 1.0000 at SNR 5.0. The two families cross between SNR 0.7 and 0.8. The
-LARS path leads below it and the greedy solvers lead above it (at SNR 1.0, TSTEPWISE 0.8735
-against TLARS 0.7340).
+*Left:* redrawing the support on every trial does not push the FDR above the target. The maximum over the entire
+table is 0.0936 (TENET at SNR 0.7), below the target `tFDR = 0.1` (black dotted line). The fine grid resolves a
+hump the coarse Demo 02 grid only hints at. The four least-angle regression (LARS) path solvers rise to 0.090–0.094
+at SNR 0.7 and fall to 0.007–0.015 by SNR 5.0. The greedy family is lower on average at every SNR from 0.4 to 2.0,
+and six of its ten per-solver maxima (0.041–0.056) fall on the same SNR 0.7. At SNR 5.0 the order flips, with the
+greedy solvers at 0.018–0.035. *Right:* with 25 trials the power curves are jagged. TLARS climbs from 0.0040 at
+SNR 0.1 to 0.9880 at SNR 2.0 and 1.0000 at SNR 5.0. The two families cross between SNR 0.7 and 0.8. The LARS path
+leads below it from SNR 0.2 on and the greedy solvers lead above it (at SNR 1.0, TSTEPWISE 0.8440 against TLARS
+0.6920).
 
 ### Grouped 2x2 view (de-cluttered)
 

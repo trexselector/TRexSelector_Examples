@@ -27,15 +27,18 @@ R port of the C++ demo
 with the same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file
 naming. Indices are 1-based (R convention). The numbers below are this R run's own results. R draws its own random
 numbers, so they differ from the C++ and Python runs within MC noise, not exactly. A cell-by-cell comparison
-with the C++ run, with $z$ the difference divided by the combined MC standard error of the two 200-trial
-means, finds $5$ cells with $|z| > 3$ among the 2,160 cells of this demo (FDR and true positive rate (TPR) of every
-solver at every grid point). Over the whole DA-TRex suite 29 of 9,344 cells (0.31 %) exceed $|z| > 3$, about the
-rate that noise alone produces.
+with the C++ run, with $z$ the difference divided by the combined MC standard error of the two 25-trial
+means, finds $2$ cells with $|z| > 3$ among the 2,160 cells of this demo (FDR and true positive rate (TPR) of every
+solver at every grid point), no more than noise alone produces, and the mean gap $|R - C|$ is $0.044$.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
 TLARS and TLARS_STAG) in every part, as in C++. TAFS runs with its adaptive forward stepwise (AFS) shrinkage
 parameter `rho_afs = 0.3` throughout (`0` for TLARS, TLARS_STAG and TOMP), which is why the figures label it
 `TAFS (rho = 0.3)`.
+
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit `f4424a5f` (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. Ranges below run over the six cells of both noise
+scenarios and the three linkages unless they name a scenario or linkage, and "six-cell mean" is their mean.
 
 ---
 
@@ -174,8 +177,8 @@ Rscript "$demo" 8    # 8 worker cores
 - The script also sources [`../trex_da_dgps.R`](../trex_da_dgps.R), [`../da_sim_common.R`](../da_sim_common.R), and
   [`../../../support_generators.R`](../../../support_generators.R).
 
-The recorded run (5 sweeps × 2 scenarios × 3 linkages plus the linkage sweep, library commit `09debc6`, 8 workers)
-took about 47 minutes.
+The reduced run with 25 MC trials (5 sweeps × 2 scenarios × 3 linkages plus the linkage sweep, 8 workers) took
+about 7 minutes.
 
 Afterwards, regenerate the figures from the comma-separated values (CSV) files with
 [`generate_plots.sh`](generate_plots.sh), which drives the suite's ggplot2 plotting module
@@ -204,18 +207,18 @@ stated otherwise.
 
 ## Part 1 — SNR sweep ($\mathrm{SNR} \in \lbrace0.1, 0.2, 0.5, 0.6, 1, 2, 5\rbrace$)
 
-- **TOMP is the clear winner from $\mathrm{SNR}=1$ on**. Its FDR falls to $0.012\text{–}0.034$ at
-  $\mathrm{SNR}=2\text{–}5$ while its TPR climbs to $0.90\text{–}0.97$. TAFS peaks at $\mathrm{SNR}=2$ (TPR $0.795$
-  / $0.767$, FDR $0.078$ / $0.083$) and then *declines* toward $\mathrm{SNR}=5$ ($0.720$ / $0.676$), the
-  same non-monotonicity as in Demo 03.
+- **TOMP is the clear winner from $\mathrm{SNR}=1$ on**. Its FDR falls to $0.000\text{–}0.039$ at
+  $\mathrm{SNR}=2\text{–}5$ while its TPR climbs to $0.90\text{–}0.99$. At Average linkage TAFS peaks at
+  $\mathrm{SNR}=2$ (TPR $0.768$ / $0.784$ under Gaussian / heavy noise, FDR $0.086$ / $0.077$) and then *declines*
+  toward $\mathrm{SNR}=5$ ($0.704$ / $0.656$), the same non-monotonicity as in Demo 03.
 - **TLARS and TLARS_STAG carry the highest FDR from $\mathrm{SNR}=0.2$ on and come closest to the
-  $\mathrm{tFDR}=0.2$ target at $\mathrm{SNR}=0.5\text{–}0.6$** (TLARS $0.173$ under Gaussian noise / $0.177$ under
-  heavy noise, TLARS_STAG $0.193$ / $0.165$) without crossing it, and they stay at $0.13\text{–}0.18$ for higher SNR.
-  No cell of the sweep crosses the target under any linkage. Their power is the lowest from $\mathrm{SNR}=0.5$ to
-  $2$, and at $\mathrm{SNR}=5$ TAFS falls below them ($0.68\text{–}0.72$ against $0.73\text{–}0.74$).
-- **The two noise laws track each other closely from $\mathrm{SNR}=1$ on** (TPR within $0.05$ for every solver and
-  linkage). At $\mathrm{SNR}=0.5\text{–}0.6$ the heavy-tailed noise gives every solver under every linkage the higher
-  TPR, by $0.04\text{–}0.09$.
+  $\mathrm{tFDR}=0.2$ target at $\mathrm{SNR}=0.5$** (six-cell means $0.197$ and $0.206$, at Average linkage TLARS
+  $0.241$ / $0.193$ and TLARS_STAG $0.281$ / $0.253$), and they stay at $0.10\text{–}0.17$ (six-cell means) for
+  higher SNR. Nine cells of the sweep end above the target, none by more than two standard errors. Their power is
+  the lowest from $\mathrm{SNR}=0.5$ to $2$, and at $\mathrm{SNR}=5$ TAFS falls below them (Average linkage
+  $0.66\text{–}0.70$ against $0.73\text{–}0.77$).
+- **The two noise laws track each other closely** (mean absolute gap $0.04$ in TPR and FDR, single cells up to
+  $0.15$ apart at 25 trials), without a systematic shift in either direction.
 
 ![SNR sweep, Gaussian vs heavy-tailed noise](simulation_results/plots/da_trex_mc_da_ht_blocks_snr_scenario_grid.png)
 
@@ -223,16 +226,17 @@ stated otherwise.
 
 ## Part 2 — $\rho$ sweep ($\rho \in \lbrace0.0, 0.1, \ldots, 0.9\rbrace$)
 
-- **FDR rises with $\rho$ and TLARS breaks the target at $\rho = 0.9$** ($0.210$ under Gaussian noise and
-  $0.239$ under heavy noise, $0.231$ / $0.242$ under Complete linkage, TLARS_STAG $0.218$ / $0.243$). Under Single
-  linkage it stays below ($0.163$ / $0.175$). TAFS stays controlled ($0.136$ / $0.131$) and **TOMP comfortably so**
-  ($0.085$ / $0.077$). The block shadows of the signal variables get harder to deflate as the within-block
+- **FDR rises with $\rho$ and at $\rho = 0.9$ TLARS does not keep the FDR at the target under any linkage**
+  ($0.255$ under Gaussian and $0.202$ under heavy noise at Average linkage, $0.278$ / $0.209$ under Complete and
+  $0.265$ / $0.237$ under Single linkage, TLARS_STAG $0.298$ / $0.219$ at Average linkage), although no cell lies
+  more than two standard errors above it. TAFS stays below it ($0.165$ / $0.136$) and **TOMP lower still**
+  ($0.101$ / $0.090$). The block shadows of the signal variables get harder to deflate as the within-block
   correlation grows.
-- TPR peaks at $\rho = 0.3\text{–}0.7$ and falls at $\rho=0.9$, where TOMP keeps $0.77$ / $0.74$ (peak $0.96$ /
-  $0.95$), TAFS $0.69$ / $0.67$ (peak $0.876$ / $0.877$), and TLARS $0.64$ / $0.62$ (peak $0.85$ / $0.85$). TLARS
-  and TLARS_STAG have the lowest TPR at almost every $\rho$. At $\rho \le 0.2$ Single linkage costs power (TPR
-  $0.51\text{–}0.63$ against $0.77\text{–}0.89$ for Complete/Average), as in Demo 03.
-- Again the two noise scenarios track each other closely (mean absolute change $0.016$ in TPR and $0.009$ in FDR).
+- TPR peaks at $\rho = 0.5\text{–}0.7$ and falls at $\rho=0.9$, where at Average linkage TOMP keeps $0.74$ / $0.62$
+  (peak $0.98$ / $0.96$), TAFS $0.65$ / $0.58$ (peak $0.96$ / $0.86$), and TLARS $0.58$ / $0.62$ (peak $0.90$ /
+  $0.86$). TLARS and TLARS_STAG have the lowest TPR from $\rho = 0.4$ on. At $\rho \le 0.2$ Single linkage costs
+  power (four-solver mean TPR $0.49\text{–}0.61$ against $0.76\text{–}0.94$ for Complete/Average), as in Demo 03.
+- Again the two noise scenarios track each other closely (mean absolute change $0.048$ in TPR and $0.022$ in FDR).
 
 ![rho sweep, Gaussian vs heavy-tailed noise](simulation_results/plots/da_trex_mc_da_ht_blocks_rho_scenario_grid.png)
 
@@ -241,13 +245,13 @@ stated otherwise.
 ## Part 3 — Block-size $Q$ sweep ($Q \in \lbrace5, 10, \ldots, 50\rbrace$, $p = 5Q$ grows to $250 > n$)
 
 - Performance is **remarkably flat across the whole sweep**, even as the design crosses well into the
-  high-dimensional regime ($p = 250 > n = 150$ at $Q=50$). TOMP holds TPR $0.85\text{–}0.91$ with
-  FDR $\leq 0.055$, and TAFS reaches $0.73\text{–}0.82$ TPR at FDR $0.065\text{–}0.101$.
-- **TLARS and TLARS_STAG are the FDR-loosest solvers at every $Q$** ($0.13\text{–}0.18$, still under the
-  $0.2$ target, and at most $0.183$ under any linkage) with TPR $0.66\text{–}0.75$. That is looser than the fully
-  Gaussian Demo 03, whose $Q$-sweep TLARS FDR stays at $0.06\text{–}0.10$, but Demo 03 runs at $\rho = 0.7$ against
-  $\rho = 0.8$ here (see the Interpretation).
-- Single linkage trails Complete/Average by $0.05\text{–}0.17$ TPR from $Q = 10$ on (TOMP $0.76\text{–}0.84$), as in
+  high-dimensional regime ($p = 250 > n = 150$ at $Q=50$). TOMP holds a six-cell mean TPR of $0.80\text{–}0.89$
+  with FDR $\leq 0.064$, and TAFS reaches $0.67\text{–}0.80$ TPR at FDR $0.062\text{–}0.093$.
+- **TLARS and TLARS_STAG are the FDR-loosest solvers at every $Q$** (six-cell means $0.10\text{–}0.19$, under the
+  $0.2$ target, single cells up to $0.246$) with TPR $0.59\text{–}0.73$. That is looser than the fully Gaussian
+  Demo 03, whose $Q$-sweep TLARS FDR (mean over its linkages) stays at $0.06\text{–}0.11$, but Demo 03 runs at
+  $\rho = 0.7$ against $\rho = 0.8$ here (see the Interpretation).
+- Single linkage trails Complete/Average by up to $0.31$ TPR from $Q = 10$ on (its TOMP $0.66\text{–}0.89$), as in
   Demo 03.
 
 ![Q sweep, Gaussian vs heavy-tailed noise](simulation_results/plots/da_trex_mc_da_ht_blocks_Q_scenario_grid.png)
@@ -257,15 +261,17 @@ stated otherwise.
 ## Part 4 — Number-of-blocks $M$ sweep ($M \in \lbrace1, 3, 5, 10, 15, 20, 30\rbrace$, $s = M$, $p = 5M$)
 
 - This is the stress dimension. Here $s = M$ grows while $n=150$ and the amplitude stay fixed. **TPR collapses for
-  $M \gtrsim 15\text{–}20$** ($0.324\text{–}0.412$ at $M=15$, $0.145\text{–}0.208$ at $M=20$, at most $0.065$ at
-  $M=30$, where $p = n$). At $M = 15\text{–}20$ TLARS and TLARS_STAG run above the target ($0.215\text{–}0.241$),
-  and TLARS exceeds it by more than two standard errors in six of the scenario × linkage cells there. At $M = 30$
-  they sit around it ($0.193\text{–}0.210$). TAFS and TOMP stay below it ($0.14\text{–}0.18$).
+  $M \gtrsim 15\text{–}20$** ($0.26\text{–}0.41$ at $M=15$, $0.10\text{–}0.20$ at $M=20$, at most $0.080$ at
+  $M=30$, where $p = n$). TLARS and TLARS_STAG run above the target in every cell at $M = 15$
+  ($0.21\text{–}0.30$) and $M = 30$ ($0.21\text{–}0.29$), and at $M = 20$ in five of the six Gaussian-noise cells
+  (up to $0.29$, while the heavy-noise cells stay at $0.07\text{–}0.15$). Only one TLARS cell lies more than two
+  standard errors above it ($M = 15$, Gaussian noise, Complete linkage). TAFS and TOMP stay below it in most cells at
+  $M = 15\text{–}20$ (above it in 3 and 4 of 12, up to $0.29$ and $0.24$).
 - The $M=1$ corner is degenerate ($p=5$, a single active variable). TAFS almost never selects the active variable
-  (TPR $0.000$ / $0.005$, FDR $0.010\text{–}0.035$ over all linkages), while TOMP finds it in about $30\,\%$ of the
-  runs (TPR $0.290\text{–}0.300$) and TLARS in about a quarter ($0.240\text{–}0.265$).
-- The best cell is $M = 5$, where TOMP holds $0.92$ TPR at FDR $0.03\text{–}0.04$. Its TPR drops on both sides
-  ($0.76\text{–}0.77$ at $M = 3$, $0.74\text{–}0.75$ at $M = 10$).
+  (TPR $0.00\text{–}0.04$, FDR $0.00\text{–}0.04$ over all linkages), while TOMP finds it in $16\text{–}20\,\%$ of
+  the runs and TLARS in $16\text{–}24\,\%$.
+- The best cell is $M = 5$, where TOMP holds $0.93\text{–}0.98$ TPR at FDR $0.01\text{–}0.02$. Its TPR drops on
+  both sides ($0.79\text{–}0.87$ at $M = 3$, $0.72\text{–}0.83$ at $M = 10$).
 
 ![M sweep, Gaussian vs heavy-tailed noise](simulation_results/plots/da_trex_mc_da_ht_blocks_M_scenario_grid.png)
 
@@ -275,26 +281,19 @@ stated otherwise.
 
 Unique to Demos 04–05, this part sweeps the *target* FDR to check calibration of the realized FDR.
 
-- **Realized FDR increases with the target**, as it should, with TLARS and TLARS_STAG flat from
-  $\mathrm{tFDR}=0.40$ on, and from $\mathrm{tFDR}=0.15$ on every solver runs
-  *below* the identity line under every linkage. Only TLARS and TLARS_STAG clearly overshoot the strictest target
-  ($0.075\text{–}0.085$ at $\mathrm{tFDR}=0.05$, TLARS by more than two standard errors in four of the six
-  scenario × linkage cells) and sit at the target for $\mathrm{tFDR}=0.1$ ($0.093\text{–}0.098$), so they cannot
-  deliver very low FDR. TAFS stays below the strictest target ($0.045$ / $0.039$).
-  **TLARS is the least conservative** ($0.14\text{–}0.15$ at $\mathrm{tFDR}=0.2$, $0.17\text{–}0.20$
-  at $\mathrm{tFDR}=0.5$), **TAFS** sits in between ($0.07\text{–}0.10$ at $\mathrm{tFDR}=0.2$, $0.12$ at $0.5$),
-  and **TOMP is markedly conservative** ($0.027\text{–}0.031$ at $\mathrm{tFDR}=0.2$, still only
-  $0.048\text{–}0.050$ at $\mathrm{tFDR}=0.5$).
-- Power rises with the target and levels off from $\mathrm{tFDR} \approx 0.25\text{–}0.35$, and TOMP stays high
-  throughout ($0.79\text{–}0.95$).
-
-Against the previous run on library commit `44cf1ab` this sweep holds the one systematic move, and it comes from the
-corrected false discovery proportion (FDP) estimate. Library commit `415484d` removed the lower clamp $\Phi' \geq 0$,
-so the realized FDR falls from a target of about $0.30$ upward, while targets up to $0.20$ and the other sweeps at
-$\mathrm{tFDR}=0.2$ move only by noise. Averaged over the six scenario × linkage cells at $\mathrm{tFDR}=0.5$ the FDR
-falls from $0.223$ to $0.176$ for TLARS, from $0.198$ to $0.177$ for TLARS_STAG, from $0.142$ to $0.114$ for TAFS and
-from $0.077$ to $0.047$ for TOMP. The TPR of the same cells does not pay for it, because it moves only within noise
-($0.758$ to $0.773$, $0.765$ to $0.767$, $0.845$ to $0.852$ and $0.937$ to $0.936$).
+- **Realized FDR increases with the target**, as it should, although not strictly at 25 trials, and from
+  $\mathrm{tFDR}=0.2$ on every solver runs *below* the identity line under every linkage. Only TLARS and TLARS_STAG
+  overshoot the strictest target (six-cell means $0.074$ and $0.070$ at $\mathrm{tFDR}=0.05$, single cells up to
+  $0.10$, none by more than two standard errors) and sit at the target for $\mathrm{tFDR}=0.15$ ($0.153$ and
+  $0.148$, above it in four of the six cells each), so they cannot deliver very low FDR. TAFS stays near the
+  strictest target (six-cell mean $0.037$, single cells up to $0.058$).
+  **TLARS is the least conservative** ($0.07\text{–}0.16$ at $\mathrm{tFDR}=0.2$, $0.19\text{–}0.23$
+  at $\mathrm{tFDR}=0.5$), **TAFS** sits in between ($0.04\text{–}0.13$ at $\mathrm{tFDR}=0.2$,
+  $0.08\text{–}0.19$ at $0.5$), and **TOMP is markedly conservative** ($0.02\text{–}0.06$ at $\mathrm{tFDR}=0.2$,
+  still only $0.02\text{–}0.08$ at $\mathrm{tFDR}=0.5$).
+- Power rises with the target and levels off from $\mathrm{tFDR} \approx 0.30\text{–}0.35$ (the six-cell mean of
+  TLARS drops back from $0.79$ to $0.70$ at $\mathrm{tFDR}=0.5$), and TOMP stays high throughout
+  ($0.71\text{–}0.98$, at least $0.74$ from $\mathrm{tFDR}=0.1$ on).
 
 ![tFDR sweep, Gaussian vs heavy-tailed noise](simulation_results/plots/da_trex_mc_da_ht_blocks_tFDR_scenario_grid.png)
 
@@ -302,12 +301,12 @@ from $0.077$ to $0.047$ for TOMP. The TPR of the same cells does not pay for it,
 
 ## Part 6 — HAC linkage sweep (Single / Complete / Average, base parameters)
 
-At the well-correlated base point ($\rho=0.8$) **linkage choice barely matters for TOMP** (FDR $0.026\text{–}0.041$,
-TPR $0.89\text{–}0.92$ under both noise scenarios). TAFS lands at FDR $0.063\text{–}0.093$ / TPR $0.742\text{–}0.801$,
-TLARS at FDR $0.110\text{–}0.159$ / TPR $0.65\text{–}0.73$, and TLARS_STAG at FDR $0.108\text{–}0.154$ / TPR
-$0.66\text{–}0.73$. Single linkage gives TLARS both the lowest FDR ($0.110$ / $0.116$) and the lowest TPR
-($0.672$ / $0.654$). Linkage differences open up mainly at *low* $\rho$ and *large* $Q$, in this demo as in Demo 03,
-where Single trails by $0.21\text{–}0.35$ TPR at $\rho \le 0.2$ and by up to $0.17$ at large $Q$.
+At the well-correlated base point ($\rho=0.8$) **linkage choice matters little for TOMP** (FDR $0.008\text{–}0.026$,
+TPR $0.86\text{–}0.98$ under both noise scenarios). TAFS lands at FDR $0.051\text{–}0.083$ / TPR $0.712\text{–}0.848$,
+TLARS at FDR $0.085\text{–}0.223$ / TPR $0.59\text{–}0.76$, and TLARS_STAG at FDR $0.101\text{–}0.230$ / TPR
+$0.61\text{–}0.77$. Single linkage gives TLARS the lowest TPR ($0.696$ / $0.592$), while Average linkage gives it the
+highest FDR ($0.223$ / $0.211$). Linkage differences open up mainly at *low* $\rho$ and *large* $Q$, in this demo as
+in Demo 03, where Single trails by $0.20\text{–}0.31$ TPR at $\rho \le 0.2$ and by up to $0.31$ at large $Q$.
 
 ![linkage sweep, heavy-tailed noise](simulation_results/plots/da_trex_mc_da_ht_blocks_linkage_s2_Heavy_fdr_tpr.png)
 
@@ -315,45 +314,45 @@ where Single trails by $0.21\text{–}0.35$ TPR at $\rho \le 0.2$ and by up to $
 
 ## TLARS_STAG
 
-TLARS_STAG (TLARS with the T-loop stagnation stop) matches TLARS in every sweep. Averaged over a sweep's cells, TPR
-changes by at most $0.004$ and FDR by at most $0.002$, and no single cell loses more than $0.026$ TPR. The two also
-agree at the loosest targets of the tFDR sweep. At $\mathrm{tFDR} = 0.4\text{–}0.5$ under Complete and Average linkage
-TLARS_STAG differs from TLARS by at most $0.015$ in both FDR and TPR. Its mean T-loop length is at most $7.2$ steps,
-while TLARS runs to a median of $32$ and up to $45$ steps. It exceeds the target by more than two standard errors in
-$12$ cells, against $13$ for TLARS, all in the same regions ($\rho = 0.9$, $M = 15\text{–}20$ and
-$\mathrm{tFDR} = 0.05$). TAFS and TOMP never exceed it by that margin. The figures draw TLARS_STAG dashed in the TLARS
-colour.
+TLARS_STAG (TLARS with the T-loop stagnation stop) matches TLARS within MC noise in every sweep. Averaged over a
+sweep's cells, TPR changes by at most $0.013$ and FDR by at most $0.009$, while single cells move by up to $0.11$
+TPR. The two also agree at the loosest targets of the tFDR sweep. At $\mathrm{tFDR} = 0.4\text{–}0.5$ under Complete
+and Average linkage TLARS_STAG differs from TLARS by at most $0.039$ in FDR and $0.024$ in TPR. Its mean T-loop length
+is at most $7.6$ steps, while TLARS runs to a median of $21$ and up to $37$ steps. It never exceeds the target by more
+than two standard errors, and TLARS does so in one cell ($M = 15$). TAFS and TOMP never exceed it by that margin.
+The figures draw TLARS_STAG dashed in the TLARS colour.
 
 ---
 
 ## Interpretation
 
 - **The noise law matters little.** Since $X$ is $t(3)$ in both scenarios, adding a variance-matched $t(3)$ noise on
-  top changes the results only slightly. Per sweep the mean absolute change is $0.016\text{–}0.030$ in TPR and at
-  most $0.015$ in FDR. The one systematic shift sits at $\mathrm{SNR}=0.5\text{–}0.6$, where the heavy-tailed noise
-  gives every solver $0.04\text{–}0.09$ more TPR.
+  top changes the results only slightly. Per sweep the mean absolute change is $0.04\text{–}0.06$ in TPR and
+  $0.02\text{–}0.05$ in FDR, the size of the MC noise of 25 trials, without a systematic shift.
 - **Heavy-tailed predictors cost power more than FDR control.** The $\rho$ sweeps of Demo 03 and of this demo share
   $n$, $p$, $M$, $Q$, $s$, SNR, tFDR, the support placement, the seeds and the solver pool, and differ only in the
   $t(3)$ mixing of $X$ (plus the $t(3)$ noise of the heavy-noise scenario). From $\rho = 0.4$ on the TPR here is
-  $0.01\text{–}0.12$ lower than in Demo 03 (Average linkage, every solver and both noise laws), while at
-  $\rho \le 0.2$ it is up to $0.12$ higher. TLARS's FDR is not systematically looser at the same $\rho$ ($0.114$
-  with Gaussian and $0.157$ with heavy noise against $0.144$ at $\rho = 0.8$, $0.210$ / $0.239$ against $0.244$ at
-  $\rho = 0.9$). The C++ and Python runs show the same pattern. The looser TLARS FDR on this demo's $Q$ sweep
-  ($0.13\text{–}0.18$ against $0.06\text{–}0.10$ in Demo 03) is consistent with the higher base correlation,
-  $\rho = 0.8$ against $0.7$ (Demo 03 gives $0.144$ at $\rho = 0.8$, inside this range), while its further rise at
-  large $Q$ has no Gaussian counterpart in the data.
+  lower than in Demo 03 in $45$ of the $48$ cells (Average linkage, every solver and both noise laws, by $0.08$ on
+  average and up to $0.21$), while at $\rho \le 0.2$ it ranges from $0.03$ lower to $0.14$ higher. TLARS's FDR is
+  on either side of Demo 03 at $\rho = 0.8$ ($0.148$ with Gaussian and $0.225$ with heavy noise against $0.171$) and
+  higher at $\rho = 0.9$ ($0.255$ / $0.202$ against $0.152$), while over the whole grid it is about equal
+  ($0.082$ / $0.080$ against $0.076$). The C++ and Python runs point the same way, less clearly (TPR lower in $30$
+  and $31$ of the $48$ cells). The looser TLARS FDR on this demo's $Q$ sweep ($0.10\text{–}0.19$ against
+  $0.06\text{–}0.11$ in Demo 03) is consistent with the higher base correlation, $\rho = 0.8$ against $0.7$ (Demo 03
+  gives $0.171$ at $\rho = 0.8$, inside this range), while its mild further rise at large $Q$ ($0.138$ / $0.151$ at
+  $Q \le 25$ against $0.166$ / $0.164$ at $Q \ge 30$) has no Gaussian counterpart in the data.
 - **Solver ranking is consistent** with the other block demos. **TOMP is the most robust**, with the highest TPR
-  *and* the lowest FDR in $233$ of the $270$ grid cells (the exceptions lie at $\mathrm{SNR} \le 0.6$,
-  $\rho \le 0.3$ and $M \ge 15$). TAFS sits in between with its high-SNR power decline, and **TLARS is the most
-  FDR-fragile**. It exceeds the target by more than two standard errors at $\rho = 0.9$, at $M = 15\text{–}20$ and
-  at $\mathrm{tFDR} = 0.05$, and it is the least conservative on the tFDR sweep. TLARS_STAG behaves like TLARS
-  throughout.
+  *and* the lowest FDR in $200$ of the $270$ grid cells (the exceptions lie mostly at $\mathrm{SNR} \le 1$,
+  $\rho \le 0.3$, $M = 1$ and $M \ge 15$). TAFS sits in between with its high-SNR power decline, and **TLARS is the
+  most FDR-fragile**. It ends above the target at $\rho = 0.9$, at $M = 15\text{–}30$ and at
+  $\mathrm{tFDR} = 0.05\text{–}0.15$, and it is the least conservative on the tFDR sweep. TLARS_STAG behaves like
+  TLARS throughout.
 - The failure modes are *safe*. Where the problem becomes too hard ($M \to 30$, $p \to n$), power
-  collapses toward zero (TPR at most $0.070$ at $M = 30$) while FDR stays at $0.15\text{–}0.22$ instead of
+  collapses toward zero (TPR at most $0.080$ at $M = 30$) while FDR stays at $0.12\text{–}0.29$ instead of
   exploding.
-- **Linkage** is a minor knob for TOMP at this correlation level, while Single linkage costs TLARS and TAFS up to
-  $0.07$ TPR at the base point and much more at low $\rho$ and large $Q$. Complete or Average remain the safe
-  defaults.
+- **Linkage** is a minor knob for TOMP at this correlation level, while Single linkage costs TLARS and TLARS_STAG up
+  to $0.10\text{–}0.12$ TPR at the base point and much more at low $\rho$ and large $Q$. Complete or Average remain
+  the safe defaults.
 
 ---
 

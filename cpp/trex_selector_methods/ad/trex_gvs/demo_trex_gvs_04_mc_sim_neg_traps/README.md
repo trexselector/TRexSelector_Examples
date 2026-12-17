@@ -105,9 +105,14 @@ For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_S
 
 ## Simulation Results
 
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 - **TENET** and **TENET_AUG** are essentially identical. Both recover the active sign-flipped group almost
-   completely (true positive rate (TPR) $\approx 1$ except at the lowest SNR $= 0.2$) while holding the false discovery
-   rate (FDR) at or just below target, so the two inactive traps do not push the FDR over target.
+   completely (true positive rate (TPR) $\approx 1$ except at the lowest SNR $= 0.2$ with $\rho \le 0.5$) and keep
+   the false discovery rate (FDR) at or below the target in 29 of the 30 cells ($0.055\text{–}0.098$). In the
+   $\rho = 0.99$ cell at $\mathrm{SNR} = 2$ they do not keep the FDR at the target ($0.104$, outlined in cyan),
+   less than a quarter of an MC standard error ($0.017$) above it.
 - HAC clusters on the **unsigned** dissimilarity $1 - |\mathrm{corr}|$, so the two sign-flipped halves sit as close
    as two members of one half, and at $\rho = 0.99$ the cut can return the active group as a *single* group rather
    than split it into its positive and negative halves. This does not explain the recovery. For $\rho \le 0.95$ the
@@ -115,17 +120,17 @@ For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_S
    cluster, yet at $\rho = 0.9$ and $0.95$ TENET already finds every active variable in every run at every SNR
    (TPR $1$). A plausible reading is that the near-complete recovery does not hinge on the grouping. The data do not
    record the groups.
-- **TIENET_AUG** is far more conservative (FDR at most $0.051$, below TENET in all 30 cells) and its TPR collapses to
-   $0.027\text{–}0.081$ in the extreme $\rho = 0.99$ column. Otherwise it behaves as in the
+- **TIENET_AUG** is far more conservative (FDR at most $0.044$, below TENET in all 30 cells) and its TPR collapses to
+   $0.027\text{–}0.078$ in the extreme $\rho = 0.99$ column. Otherwise it behaves as in the
    uniformly-positive-correlation scenarios of Demos 01–03 — the sign-flipped halves do not by themselves trigger
    different IEN behavior.
 - The two spatially separated traps are a stronger test of false-group exclusion than a single trap. In this run
-   TENET's FDR creeps up with SNR only slightly and only for $\rho \ge 0.9$, most at $\rho = 0.99$, where it rises
-   from $0.085$ to $0.098$ and stays below the target. From $\mathrm{SNR} = 0.2$ to $5$ each of these rises stays
-   below $1.5$ combined MC standard errors, and the
+   TENET's FDR does not creep up with SNR. Below $\rho = 0.99$ it falls or stays flat from $\mathrm{SNR} = 0.2$ to
+   $5$, and in the $\rho = 0.99$ column it rises from $0.082$ to $0.104$ at $\mathrm{SNR} = 2$ and falls back to
+   $0.089$ at $\mathrm{SNR} = 5$. This column has the highest FDR in all three languages, and the
    [R run](../../../../../R/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_04_mc_sim_neg_traps/README.md#simulation-results)
-   shows no such trend, so this is an observation of this run. Whether one of the traps starts to be selected is not
-   measured, because the data do not record which variables are false discoveries.
+   also has one cell there just above the target. Whether one of the traps starts to be selected is not measured,
+   because the data do not record which variables are false discoveries.
 
 TPR (top) and FDR (bottom) heatmaps over the SNR $\times$ $\rho$ grid, one column per solver.
 FDR cells above the $\mathrm{tFDR} = 0.1$ target are outlined in cyan.

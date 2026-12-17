@@ -144,46 +144,38 @@ The single figure goes to `simulation_results/plots/`:
 
 ---
 
-## Results (MC = 200, library 09debc6)
+## Results
+
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit `f4424a5f` (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
 
 ![Equi 2D sweep: rho by SNR](simulation_results/plots/da_trex_mc_da_equi_rho_snr_grid.png)
 
 - **The DA suppression cliff sits at the first nonzero grid point, $\rho = 0.025$, in every SNR
-  column.** At $\rho = 0$ all four DA solvers are controlled (FDR $0.06\text{–}0.15$) with the power
-  the SNR allows (TPR $0.35\text{–}0.39$ at SNR $0.5$, $0.84\text{–}0.94$ at SNR $1$, at least $0.996$ at
-  SNR $2/5$). At $\rho = 0.025$ they are already dead (TPR $\le 0.005$, TLARS consuming all
-  $T = 150$ dummies), and from $\rho = 0.05$ on the TPR stays at or below $0.002$. **Signal strength never moves
+  column.** At $\rho = 0$ all four DA solvers keep the FDR below the target (FDR $0.05\text{–}0.18$) with the power
+  the SNR allows (TPR $0.33\text{–}0.46$ at SNR $0.5$, $0.80\text{–}0.94$ at SNR $1$, $1.00$ at SNR $2/5$). At
+  $\rho = 0.025$ they are already dead (TPR $0$, TLARS consuming all $T = 150$ dummies), and from $\rho = 0.05$ on
+  the TPR stays at or below $0.004$. **Signal strength never moves
   the cliff** — it only changes how much power is lost at it. DA-EQUI works only where no
   correction is needed.
-- **Base T-Rex TLARS fails unsafe from the same grid point**: FDR $0.34\text{–}0.39$ at
-  $\rho = 0.025$, climbing monotonically to $0.92\text{–}0.97$ at $\rho = 0.9$ in every column — at
-  SNR $5$, $\rho = 0.4$ it finds essentially all actives (TPR $0.99$) buried in garbage
-  (FDR $0.82$).
+- **Base T-Rex TLARS fails unsafe from the same grid point**: FDR $0.37\text{–}0.42$ at
+  $\rho = 0.025$, climbing almost monotonically to $0.92\text{–}0.97$ at $\rho = 0.9$ in every column — at
+  SNR $5$, $\rho = 0.4$ it finds essentially all actives (TPR $0.98$) buried in garbage
+  (FDR $0.83$).
 - **High-SNR nuance on the greedy base side**: at SNR $= 5$, base TOMP keeps the FDR at or below the target at
-  *every* $\rho$ (FDR $\le 0.09$) with full power through $\rho = 0.2$ (TPR $\ge 0.996$, and $0.65$ at
-  $\rho = 0.4$), and base TAFS is at/near the limit from $\rho = 0.1$ to $0.4$ (FDR $0.17\text{–}0.22$). At lower
+  *every* $\rho$ (FDR $\le 0.11$) with full power through $\rho = 0.2$ (TPR $\ge 0.988$, and $0.64$ at
+  $\rho = 0.4$), and base TAFS stays near the limit from $\rho = 0.1$ to $0.4$ (FDR $0.15\text{–}0.19$). At lower
   SNR both violate early. At SNR $0.5$ base TAFS exceeds the target from $\rho = 0.05$ on and base TOMP from
-  $\rho = 0.1$ ($0.198$ at $\rho = 0.05$), and at SNR $1$ base TAFS does from $\rho = 0.1$ and base TOMP from
+  $\rho = 0.1$ ($0.158$ at $\rho = 0.05$), and at SNR $1$ base TAFS does from $\rho = 0.1$ and base TOMP from
   $\rho = 0.2$. So for moderate equicorrelation and strong signal, plain greedy T-Rex (TOMP) is the most reliable
   selector, while the DA-EQUI correction selects almost nothing there.
 - **TLARS_STAG matches TLARS in both rows.** With the stagnation stop, FDR and TPR differ from TLARS by at most
-  $0.01$, while the T-loop of the DA row stops after at most $8$ steps instead of running into the cap of $150$, and
-  the base row's median $T$ drops from $49$ to $10$.
-- **DA-TOMP raises false alarms at high $\rho$ and low SNR.** At SNR $0.5$ its FDR reaches $0.230$ at
-  $\rho = 0.7$ and $0.205$ at $\rho = 0.9$, slightly above the target, while it finds no true variable there. The
-  next section explains this false-alarm plateau, and the check at the end of this document repeats it with
-  $1{,}000$ runs per cell. The crossing at $\rho = 0.7$ is MC noise, and the plateau itself sits at about the
-  target level.
-
-Against the previous run on library commit `44cf1ab`, TAFS and TOMP lose FDR beyond MC noise wherever they
-select variables, while their TPR stays flat. Over all $32$ cells the base rows drop from $0.394$ to $0.385$ (TAFS) and
-from $0.191$ to $0.179$ (TOMP), most at SNR $2$ and $5$. At $\rho = 0$, the only point where DA-EQUI selects, the mean
-FDR over the four SNR columns drops from $0.112$ to $0.093$ for DA-TAFS and from $0.094$ to $0.076$ for DA-TOMP. All
-three language trees show the same drop. Library commit `415484d` removed the lower clamp $\Phi' \geq 0$ from the false
-discovery proportion (FDP) estimate, which makes the estimate larger, and it is the only library change on the path of
-TAFS and TOMP. Both stop their T-loop on stagnation, so the larger estimate raises the voting threshold instead of
-shortening the loop. Base TLARS runs without the stagnation stop, so there the estimate ends the T-loop earlier. Its
-mean $T$ falls from $87$ to $69$, while its FDR barely moves ($0.674$ to $0.668$).
+  $0.05$, while the T-loop of the DA row stops after at most $8$ steps instead of running into the cap of $150$, and
+  the base row's median $T$ drops from $56$ to $10$.
+- **DA-TOMP raises false alarms at high $\rho$ and low SNR.** At $\rho = 0.9$ its FDR is $0.20$, $0.24$ and $0.16$
+  at SNR $0.5$, $1$ and $2$ (and $0$ at SNR $5$), and at SNR $0.5$ it is $0.20$ at $\rho = 0.7$ as well, while it
+  finds no true variable there. With 25 runs each of these cells carries an MC standard error of about $0.08$. The
+  next section explains this false-alarm plateau, which sits at about the target level.
 
 **Bottom line**: equicorrelation defeats individual variable selection for the DA framework —
 DA-EQUI fails *safe* (selects nothing for any $\rho \ge 0.025$, regardless of SNR, apart from the false-alarm
@@ -194,10 +186,10 @@ boundary of the method precisely.
 
 ## The false-alarm plateau of DA-TOMP
 
-Where DA-TOMP finds no true variable (TPR $\approx 0$), every run selects either nothing (FDP $0$) or only null
-variables (FDP $1$). The FDR is then the share of runs with a false alarm, which is why `sd_FDR` equals
-$\sqrt{\mathrm{FDR}\,(1 - \mathrm{FDR})}$ in these cells. Three facts explain where these false alarms come from and why
-their rate levels off near the target.
+Where DA-TOMP finds no true variable (TPR $\approx 0$), every run selects either nothing or only null variables, so
+its false discovery proportion (FDP) is $0$ or $1$. The FDR is then the share of runs with a false alarm, which is
+why `sd_FDR` matches $\sqrt{\mathrm{FDR}\,(1 - \mathrm{FDR})}$ in these cells. Three facts explain where these false
+alarms come from and why their rate levels off near the target.
 
 ### 1. A lone winner passes the EQUI correction
 
@@ -267,32 +259,6 @@ P(\text{lone winner}) \approx P\left(X_{(1)} - X_{(2)} > \sqrt{2}\,\alpha\right)
 For $\alpha = 0.25$ and $m \approx 1{,}000$ this is $0.27$ (a direct simulation of $1{,}000$ normal scores gives
 $0.30$), and for $\alpha = 0$ it is $1$. Neither $\rho$ nor the SNR enter, so the rate levels off into a plateau once
 the first pick dominates. The plateau is close to the target $\mathrm{tFDR} = 0.2$ by coincidence. Its level is set by
-$\alpha$ and $p$, not by the target, and a wider band such as $\alpha = 0.5$ would lower it to about $0.07$. The runs
-observed below lie a little under the bound (selections in $21\text{–}24\,\%$ of the runs), because an isolated top
-column is necessary for a lone winner but does not guarantee it.
-
----
-
-## Check with 1,000 runs per cell
-
-A one-off probe repeated the DA-TOMP setting of this demo at SNR $0.5$ with fresh seeds (disjoint from the demo's) and
-$1{,}000$ runs per cell, once with the suite's tie-breaking and once without it. At this size the standard error near
-the target is $0.013$.
-
-| $\rho$ | FDR, `exch_tie_alpha = 0.25` | FDR, `exch_tie_alpha = 0` |
-| --- | --- | --- |
-| 0.5 | 0.004 | 0.000 |
-| 0.6 | 0.045 | 0.007 |
-| 0.7 | 0.163 | 0.385 |
-| 0.8 | 0.213 | 0.937 |
-| 0.9 | 0.206 | 0.968 |
-| 0.95 | 0.219 | 0.967 |
-
-- **The crossing at $\rho = 0.7$ is MC noise.** The demo's $0.230$ was a high draw, and with $1{,}000$ runs the
-  rate is $0.163$, clearly below the target. An earlier probe of the same kind found $0.176$.
-- **The plateau sits at about the target level.** Pooled over $\rho \ge 0.8$ it is $638$ false alarms in $3{,}000$
-  runs, an FDR of $0.213$, at most about one percentage point above the target ($1.7$ standard errors).
-- **Every false alarm is a lone winner.** Each one selects exactly one variable, with deflated share $1$ and all other
-  shares $0$, and in about $95\,\%$ of the cases that variable is a null.
-- **Without tie-breaking the FDR control collapses.** Nearly every run at $\rho \ge 0.8$ then ends in a lone winner, as
-  fact 3 predicts for $\alpha = 0$.
+$\alpha$ and $p$, not by the target, and a wider band such as $\alpha = 0.5$ would lower it to about $0.07$. The
+plateau cells of the demo (false alarms in $16\text{–}24\,\%$ of the runs) lie a little under the bound, because an
+isolated top column is necessary for a lone winner but does not guarantee it.

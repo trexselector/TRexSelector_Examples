@@ -135,29 +135,35 @@ produced by `./generate_plots.sh`.
 
 ## Simulation Results
 
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. Each SNR level thus holds 25 screenings in Part 1
+and 125 in Part 2, and the case counts below follow from them.
+
 ### Part 1 — Single Phenotype ($s = 10$)
 
 - **Routing follows the same pattern as in the in-memory run.** At $\mathrm{SNR} = 0.1$ all phenotypes
    ($100.0\%$) go to the classical T-Rex fallback, with neither screening estimate in the window and both far above
-   it on average ($0.460$ Ordinary, $0.382$ Bootstrap-CI). At $\mathrm{SNR} = 1$ the split is $58.0\%$ Ordinary /
-   $35.0\%$ Bootstrap-CI / $7.0\%$ fallback, and at $\mathrm{SNR} = 5$ Bootstrap-CI handles $89.0\%$ of all
-   screenings with the fallback never invoked. The largest Usage gap to Demo 04 is Ordinary at $\mathrm{SNR} = 1$
-   ($58.0\%$ against $50.5\%$), an approximate binomial $z$ of $1.51$ that treats the two runs as independent.
-- **Conditional error control on the screening routes is good once signal is present.** For
-   $\mathrm{SNR} \ge 1$ the realized FDR is $0.052\text{–}0.070$ for Ordinary and $0.057 \to 0.050$ for
+   it on average ($0.933$ Ordinary, $0.933$ Bootstrap-CI). At $\mathrm{SNR} = 1$ the split is $56.0\%$ Ordinary /
+   $40.0\%$ Bootstrap-CI / $4.0\%$ fallback, and at $\mathrm{SNR} = 5$ Bootstrap-CI handles $92.0\%$ of all
+   screenings with the fallback never invoked from $\mathrm{SNR} = 2$ on. The largest Usage gaps to Demo 04 are
+   16 points (Ordinary and Bootstrap-CI at $\mathrm{SNR} = 2$, Ordinary $16.0\%$ against $32.0\%$), an approximate
+   binomial $z$ of $1.32$ that treats the two runs as independent.
+- **The screening routes keep the FDR low once signal is present.** For
+   $\mathrm{SNR} \ge 1$ the realized FDR is $0.100 \to 0.046$ for Ordinary and $0.041\text{–}0.077$ for
    Bootstrap-CI, with TPR reaching $1.000$ for both at $\mathrm{SNR} = 5$. The Ordinary value at
-   $\mathrm{SNR} = 5$ rests on 22 cases (usage $11.0\%$). As in demo 04, $\mathrm{SNR} = 0.5$ is the weak point,
-   where the accepted screenings realize an FDR of $0.208$ (Ordinary, 21 cases) and $0.177$ (Bootstrap-CI,
-   20 cases), both small-sample averages.
+   $\mathrm{SNR} = 5$ rests on 2 cases (usage $8.0\%$). As in demo 04, $\mathrm{SNR} = 0.5$ is the weak point,
+   where the accepted screenings realize an FDR of $0.114$ (Ordinary, 3 cases) and $0.220$ (Bootstrap-CI,
+   3 cases), both small-sample averages.
 - **The fallback's TPR of $0.000$ at $\mathrm{SNR} = 2$ and $5$ is not a failure.** Its usage is $0.0\%$ at
    those points. Nothing is routed to it, so the conditional average is over an empty set and prints as
-   zero. Where it is used it is the conservative option. At $\mathrm{SNR} = 1$ (14 cases) its realized FDR is
-   $0.012$ against a target of $0.10$, with a TPR of $0.486$.
-- **The estimates mostly err on the safe side.** The Est. FDR row averages over all cases while the realized FDR
-   covers only the routed ones, so the comparison is indicative. Ordinary's estimate settles at
-   $0.095\text{–}0.118$ against a realized $0.052\text{–}0.070$ for $\mathrm{SNR} \ge 1$, and Bootstrap-CI's at
-   $0.043\text{–}0.085$ against a realized $0.050\text{–}0.057$, below the realized value only at
-   $\mathrm{SNR} = 1$.
+   zero. Where it is used it is the conservative option. At $\mathrm{SNR} = 0.5$ (19 cases) its realized FDR is
+   $0.040$ against a target of $0.10$, with a TPR of $0.163$.
+- **The estimates lie above the realized FDR.** The Est. FDR row averages over all cases while the realized FDR covers
+   only the routed ones, so the comparison is indicative. For $\mathrm{SNR} \ge 1$ Ordinary's estimate settles at
+   $0.095\text{–}0.112$ against a realized $0.046\text{–}0.100$, and Bootstrap-CI's at $0.167\text{–}0.644$ lies far
+   above its realized $0.041\text{–}0.077$. An empty selection has an estimated FDR of $1$ (the estimator $1/\max(1, R)$
+   of the screening paper, with $R$ selected variables), so the mean estimate approaches $1$ where most trials select
+   nothing, at low SNR and for the Bootstrap-CI selection.
 
 TPR (conditional on routing), FDR (solid = realized, dashed = the rule's own estimate averaged over all cases, with
 the fallback's dashed line at its target $0.10$ and the $\lbrack 0.05, 0.15\rbrack$ routing window shaded), and
@@ -168,26 +174,26 @@ per-method Usage % vs. SNR.
 ### Part 2 — Five Phenotypes Sharing One Design ($q = 5$, $s = 5$)
 
 - **The fallback dominates, and more signal does not change that.** The classical T-Rex selector handles
-   $84.7\%\text{–}100.0\%$ of all screenings ($100.0\%$ at $\mathrm{SNR} = 0.1$, $86.6\%$ at $\mathrm{SNR} = 5$),
-   with Ordinary at $1.7\%\text{–}3.3\%$ and Bootstrap-CI at $7.6\%\text{–}13.2\%$ for $\mathrm{SNR} \ge 0.5$.
+   $82.4\%\text{–}100.0\%$ of all screenings ($100.0\%$ at $\mathrm{SNR} = 0.1$, $88.0\%$ at $\mathrm{SNR} = 5$),
+   with Ordinary at $2.4\%\text{–}5.6\%$ and Bootstrap-CI at $6.4\%\text{–}13.6\%$ for $\mathrm{SNR} \ge 0.5$.
 - **The rarely used screening routes are poorly calibrated.** For $\mathrm{SNR} \ge 0.5$ the realized FDR of
-   the accepted screening results is $0.306\text{–}0.343$ (Ordinary, 17 to 33 cases per level) and
-   $0.305\text{–}0.315$ (Bootstrap-CI), roughly twice the upper edge of the routing window, although every accepted
-   case had an estimate inside it. Averaged over all cases the estimates are $0.179\text{–}0.194$ (Ordinary) and
-   $0.144\text{–}0.160$ (Bootstrap-CI), at the upper edge of the window or above it. TPR is $1.000$ for both rules
+   the accepted screening results is $0.286\text{–}0.334$ (Ordinary, 3 to 7 cases per level) and
+   $0.301\text{–}0.338$ (Bootstrap-CI), roughly twice the upper edge of the routing window, although every accepted
+   case had an estimate inside it. Averaged over all cases the estimates are $0.179\text{–}0.189$ (Ordinary) and
+   $0.282\text{–}0.430$ (Bootstrap-CI), above the upper edge of the window. TPR is $1.000$ for both rules
    from $\mathrm{SNR} = 1$ on. With all five true variables found, one false selection gives a false discovery
-   proportion (FDP) of $1/6 \approx 0.17$, so a realized FDR near $0.31$ cannot come from single false selections
+   proportion (FDP) of $1/6 \approx 0.17$, so a realized FDR near $0.3$ cannot come from single false selections
    alone.
-- **The fallback remains reliable on the bulk of the traffic.** Its realized FDR is $0.012\text{–}0.019$ against
-   a target of $0.10$, with TPR rising $0.013 \to 1.000$ across the sweep.
+- **The fallback remains reliable on the bulk of the traffic.** Its realized FDR is $0.000\text{–}0.025$ against
+   a target of $0.10$, with TPR rising $0.011 \to 1.000$ across the sweep.
 - **Memory mapping changes the footprint, and the tables show no systematic change in the statistics.** The Part 2
-   Ordinary route here reads Usage $0.0/3.3/3.1/1.7/2.7\%$, FDR $0.000/0.343/0.306/0.325/0.319$ and estimate
-   $0.524/0.194/0.179/0.180/0.181$, against demo 04's $0.0/3.3/2.9/3.4/2.2\%$,
-   $0.000/0.338/0.307/0.306/0.316$ and $0.531/0.192/0.180/0.180/0.181$. In Part 2 the estimate rows of the two
-   demos differ by at most $0.009$ and the routing shares by at most $1.7$ percentage points. That largest gap,
-   Ordinary at $\mathrm{SNR} = 2$ (34 against 17 of 1,000 cases), gives an approximate binomial $z$ of $2.4$ that
-   treats the runs as independent and ignores the shared design within a trial. It is the only Usage cell of
-   either part above $2$. The tables carry no standard deviations, so the FDR differences of the small Ordinary
+   Ordinary route here reads Usage $0.0/5.6/4.0/2.4/2.4\%$, FDR $0.000/0.334/0.304/0.286/0.316$ and estimate
+   $0.811/0.189/0.179/0.183/0.181$, against demo 04's $0.0/2.4/4.0/4.8/2.4\%$,
+   $0.000/0.286/0.286/0.316/0.339$ and $0.818/0.188/0.179/0.181/0.181$. In Part 2 the estimate rows of the two
+   demos differ by at most $0.027$ and the routing shares by at most $4.8$ percentage points. The largest
+   approximate binomial $z$ of a Usage cell, treating the runs as independent and ignoring the shared design within
+   a trial, is $1.29$ (Ordinary at $\mathrm{SNR} = 0.5$, 7 against 3 of 125 cases), and no Usage cell of either part
+   reaches $2$. The tables carry no standard deviations, so the FDR differences of the small Ordinary
    route cannot be tested. Exact equality is not expected, because the selector is constructed with `seed = -1`,
    which the library resolves via `std::random_device`, so the two runs use different random experiments.
 

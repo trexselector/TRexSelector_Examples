@@ -135,8 +135,8 @@ variables accumulates variance the denominator does not contain, so its PEV clim
 [[1]](#references) puts it, exceeding $100\%$ "indicates an inferior performance of the respective method".
 Ordinary PCA, using all $p$ loadings, overshoots hardest. The T-Rex variants stay below $100\%$ in every sweep
 of demos 01 and 02. The gap to $100\%$ is variance on the active columns that the $M$ sparse components do not
-capture, and at high SNR it is larger for `ACTIVE_SET` than for `THRESHOLDED` (demo 01, $80.6\text{–}80.8\%$ vs.
-$95.7\%$ at $+10$ dB).
+capture, and at high SNR it is larger for `ACTIVE_SET` than for `THRESHOLDED` (demo 01, $83.8\text{–}83.9\%$ vs.
+$95.1\%$ at $+10$ dB).
 
 A third reading, the metric `PEVsigmix`, reports a method's *own* Signal + Mixed part — its raw EV
 minus the Null EV of its loadings, split by variable — over the same shared denominator. Read for ordinary

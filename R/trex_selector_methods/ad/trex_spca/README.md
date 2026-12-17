@@ -178,16 +178,19 @@ the Python suite.
 
 ## Recorded results
 
-The committed results are the first R run of demos 01 and 02 on library commit 44cf1ab (200 trials per grid point,
-8 workers, 84 minutes in total, 9 for demo 01 and 76 for demo 02). Each demo README shows its R numbers and figures.
+The recorded results of demos 01 and 02 come from a reduced run with 25 Monte Carlo trials per grid point on library
+commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demos is 200. The run took
+13 minutes on 8 workers, 1 for demo 01 and 11 for demo 02. Each demo README shows its R numbers and figures.
 R's generator draws other data from the same seeds, and the per-trial dummies use hardware entropy (selector
 `seed = -1L`), as required for a valid Monte Carlo FDR estimate. The R cells therefore agree with C++ and Python up
 to Monte Carlo noise, not exactly.
 
 The result tables carry no standard deviations, so the comparison with C++ measures the size of the gaps and sets it
 against the gaps between Python and C++. Over the 951 FDR and TPR cells of demos 01 and 02, the mean gap per table is
-0.002–0.010 between R and C++ and 0.003–0.011 between Python and C++. The explained-variance cells differ by
-0.002–0.003 on average in both comparisons, and the signed bias of R against C++ stays below 0.003 in every table.
+0.010–0.045 between R and C++ and 0.006–0.036 between Python and C++, the largest in demo 01's union-FDR table. The
+explained-variance cells differ by 0.005–0.007 on average between R and C++ and by 0.004–0.009 between Python and
+C++. The signed bias of R against C++ stays within 0.004 in every table except demo 01's union-FDR table (0.017 over
+27 cells).
 
 ---
 
@@ -208,11 +211,11 @@ to run (default `"12"` in demo 01 and `"12345"` in demo 02), as in the C++ and P
 is stored in the demo's cell cache (`simulation_results/cache/`, gitignored), so a restarted demo resumes where it
 stopped. `TREX_FRESH=1` starts from scratch, and a finished demo removes its cache.
 
-Runtimes of the committed run at 8 workers:
+Runtimes of the recorded run (25 trials per grid point) at 8 workers:
 
 | Demo | 01 | 02 | total |
 | :--- | :--- | :--- | :--- |
-| Runtime | 9 min | 76 min | 84 min |
+| Runtime | 1 min | 11 min | 13 min |
 
 Demos 01 and 02 have a `generate_plots.sh` that renders its figures from the saved CSVs into
 `simulation_results/plots/`, and `generate_corr_plots.sh` renders the design-correlation heatmap of the factor model

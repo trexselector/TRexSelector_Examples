@@ -123,45 +123,44 @@ python demo_trex_gvs_07_mc_sim_arma_blocks.py 8     # with 8 worker processes
 
 MC trials are parallelized with `ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker processes (default 8,
 and `0` uses every usable core, see `resolve_workers()` in [`../gvs_sim_common.py`](../gvs_sim_common.py)). The
-optional first command-line interface (CLI) argument overrides this count. A full run takes about 2.1 hours on
-8 workers. For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
-selects the methods.
+optional first command-line interface (CLI) argument overrides this count. For a shorter run, set `TREX_NUM_MC`
+(for example `TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the methods. The recorded reduced run with 25 MC trials
+took about 20 minutes on 8 workers.
 
 ---
 
 ## Simulation Results
 
-The numbers and figure below are this Python run's own results (200 MC trials per cell). They agree with the
+The numbers and figure below are this Python run's own results. They come from a reduced run with 25 MC trials per
+grid point on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+They agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_07_mc_sim_arma_blocks/README.md#simulation-results)
-up to MC noise — the two ports draw from independent random number generator (RNG) streams.
+up to MC noise — the two ports draw from independent random number generator (RNG) streams. Over the 180 cells of the
+grid the largest gap to C++ is $2.2$ combined MC standard errors.
 
 - **TENET** and **TENET_AUG** return identical numbers in every cell (means and standard deviations alike) and keep
-   the false discovery rate (FDR) below the $\mathrm{tFDR} = 0.1$ target everywhere (at most $0.078$, no cyan
-   outlines). Their FDR grows with `ar_coef`, from at most $0.041$ at `ar_coef` $= 0.3$ to $0.060\text{–}0.077$ at
+   the false discovery rate (FDR) below the $\mathrm{tFDR} = 0.1$ target everywhere (at most $0.087$, no cyan
+   outlines). Their FDR grows with `ar_coef`, from at most $0.051$ at `ar_coef` $= 0.3$ to $0.061\text{–}0.087$ at
    $0.95$. The trap block (AR(1), same `ar_coef` as the active AR(1) block) is structurally similar to an active
    block and is the main test of false-group exclusion here. The FDR stays below the target despite it, although the
    demo does not record which false discoveries fall into the trap.
-- Their true positive rate (TPR) rises with both SNR and `ar_coef`. At $\mathrm{SNR} = 5$ it climbs from $0.083$ at
-   `ar_coef` $= 0.3$ to $0.663$ at $0.9$ and $0.665$ at $0.95$, and at $\mathrm{SNR} = 0.2$ from $0.000$ to $0.455$.
+- Their true positive rate (TPR) rises with both SNR and `ar_coef`. At $\mathrm{SNR} = 5$ it climbs from $0.095$ at
+   `ar_coef` $= 0.3$ to $0.658$ at $0.9$ and $0.657$ at $0.95$, and at $\mathrm{SNR} = 0.2$ from $0.000$ to $0.444$.
    The ceiling of about two thirds matches 100 of the 150 active variables, the size of the AR(1) and ARMA(2,1) blocks
    together. A plausible reading is that the MA(3) block, whose correlation vanishes beyond lag 3 and does not follow
    the sweep, stays mostly unselected, but the demo records no per-block rates.
-- **TIENET_AUG** is more conservative, with an FDR of at most $0.054$, and at `ar_coef` $\ge 0.9$ and
-   $\mathrm{SNR} = 5$ it matches the TPR of TENET ($0.658\text{–}0.672$ against $0.663\text{–}0.665$). From
+- **TIENET_AUG** is more conservative, with an FDR of at most $0.053$, and at `ar_coef` $\ge 0.9$ and
+   $\mathrm{SNR} = 5$ it matches the TPR of TENET ($0.657\text{–}0.668$ against $0.657\text{–}0.658$). From
    $\mathrm{SNR} = 0.5$ on its FDR peaks at `ar_coef` $= 0.7\text{–}0.8$ and falls again toward $0.95$ (at most
-   $0.043$ at `ar_coef` $\ge 0.9$ and $\mathrm{SNR} \ge 2$), while the FDR of TENET is highest there
-   ($0.068\text{–}0.078$ at `ar_coef` $\ge 0.9$ and $\mathrm{SNR} \ge 0.5$).
+   $0.041$ at `ar_coef` $\ge 0.9$ and $\mathrm{SNR} \ge 2$), while the FDR of TENET is highest there
+   ($0.072\text{–}0.087$ at `ar_coef` $\ge 0.9$ and $\mathrm{SNR} \ge 0.5$).
 - Against Demo 06 (AR(1) in every block, with $\rho$ in the role of `ar_coef`), the ARMA design has the higher TPR at
-   low coefficients and the lower ceiling. Up to a coefficient of $0.7$ it gives the higher TENET TPR at all 15
-   shared grid points ($0.238$ against $0.124$ at $0.5$ and $\mathrm{SNR} = 5$, for example). Its ARMA(2,1) block is
-   more strongly correlated at short lags than an AR(1) block with the same coefficient (lag-1 autocorrelation
-   $0.59$, $0.71$ and $0.83$ against $0.3$, $0.5$ and $0.7$), because its MA term adds correlation. At $0.9$ and
-   $\mathrm{SNR} \ge 0.5$, in contrast, Demo 06 reaches $0.60\text{–}0.95$ against $0.53\text{–}0.66$ here, and its
-   top TENET TPR is $0.958$ against $0.665$.
-- With the former explosive ARMA(2,1) block (see the data generation section), the TENET TPR leveled off near $0.6$
-   from `ar_coef` $= 0.7$ on, and TIENET_AUG collapsed to a TPR below $0.01$ at `ar_coef` $\ge 0.9$ with 2,638
-   `collinear; dropped` console messages. Both effects came from the nearly collinear block, and the stationary block
-   shows neither (no such message in this run).
+   low coefficients and the lower ceiling. Up to a coefficient of $0.7$ it gives the higher TENET TPR at 14 of the
+   15 shared grid points and the same at the 15th ($0.254$ against $0.123$ at $0.5$ and $\mathrm{SNR} = 5$, for
+   example). Its ARMA(2,1) block is more strongly correlated at short lags than an AR(1) block with the same
+   coefficient (lag-1 autocorrelation $0.59$, $0.71$ and $0.83$ against $0.3$, $0.5$ and $0.7$), because its MA term
+   adds correlation. At $0.9$ and $\mathrm{SNR} \ge 0.5$, in contrast, Demo 06 reaches $0.64\text{–}0.95$ against
+   $0.53\text{–}0.66$ here, and its top TENET TPR is $0.955$ against $0.658$.
 
 TPR (top) and FDR (bottom) heatmaps over the SNR $\times$ `ar_coef` grid, one column per solver
 (row axis = SNR, column axis = AR coefficient). FDR cells above the $\mathrm{tFDR} = 0.1$ target

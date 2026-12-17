@@ -43,9 +43,14 @@ suppressMessages({
 
 DEFAULT_TFDR <- 0.1
 
-# matplotlib "tab10" — the colour convention shared by every suite's figures.
+# matplotlib "tab10" — the colour convention shared by every suite's figures,
+# with the olive swapped for dark indigo (no yellow).
 TAB10 <- c("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd",
-           "#8c564b", "#e377c2", "#7f7f7f", "#bcbd22", "#17becf")
+           "#8c564b", "#e377c2", "#7f7f7f", "#393b79", "#17becf")
+
+# ColorBrewer colours of matplotlib's "Blues", the scale of the TPR heatmaps.
+BLUES <- c("#f7fbff", "#deebf7", "#c6dbef", "#9ecae1", "#6baed6",
+           "#4292c6", "#2171b5", "#08519c", "#08306b")
 
 # Hollow per-method markers (o, s, ^, D, v, P) — overlapping curves stay
 # distinguishable. ggplot2 shapes 21-25 honour fill; 3 is the plus.
@@ -392,12 +397,22 @@ plot_spca_pev_panels <- function(frames, metric, title, ylabel, ref_100) {
 # Figure: demo 02 realized FDR / TPR heatmaps over (target FDR x SNR)
 # ------------------------------------------------------------------------------
 
+#' Black or white cell text by the luminance of the cell colour, the values
+#' mapped over `lims` onto a gradient of `colours` as scale_fill_gradientn()
+#' does (mirrors the Python plotter's luminance rule).
+.cell_text_colour <- function(values, lims, colours) {
+  fill <- scales::gradient_n_pal(colours)(scales::rescale(values, from = lims))
+  rgb <- grDevices::col2rgb(fill) / 255
+  lum <- 0.299 * rgb[1, ] + 0.587 * rgb[2, ] + 0.114 * rgb[3, ]
+  ifelse(lum > 0.5, "black", "white")
+}
+
 #' 2x2 heatmap figure from the Part-5 CSV (response,metric,tfdr,snr_db,value).
 #'
 #' Rows: selector response, "plugin" (y = X v1, what T-Rex SPCA regresses on)
 #' and "oracle" (y = z1, the true factor scores). Columns: realized FDR and TPR
-#' of PC1's support. FDR on a sequential red scale from 0, TPR on viridis, the
-#' values printed into the cells.
+#' of PC1's support. FDR on a sequential red scale from 0, TPR on a blue scale,
+#' the values printed into the cells.
 plot_fdr_tpr_heatmaps <- function(df, title) {
   responses <- c(plugin = "plug-in response y = X v1",
                  oracle = "oracle response y = z1 (true factor)")
@@ -411,13 +426,13 @@ plot_fdr_tpr_heatmaps <- function(df, title) {
     if (metric == "FDR") {
       lims <- c(0, max(0.10, max(sub$value)))
       fill <- scale_fill_distiller(palette = "Reds", direction = 1, limits = lims, name = "FDR")
-      dark <- (sub$value - lims[1L]) / diff(lims) > 0.6
+      # the seven Brewer colours scale_fill_distiller() interpolates
+      sub$txt_col <- .cell_text_colour(sub$value, lims, scales::brewer_pal(palette = "Reds")(7))
     } else {
       lims <- c(min(0.5, min(sub$value)), 1)
-      fill <- scale_fill_viridis_c(limits = lims, name = "TPR")
-      dark <- (sub$value - lims[1L]) / diff(lims) < 0.55
+      fill <- scale_fill_gradientn(colours = BLUES, limits = lims, name = "TPR")
+      sub$txt_col <- .cell_text_colour(sub$value, lims, BLUES)
     }
-    sub$txt_col <- ifelse(dark, "white", "black")
     ggplot(sub, aes(x = xf, y = yf, fill = value)) +
       geom_tile() +
       geom_text(aes(label = sprintf("%.2f", value), color = txt_col), size = 2.2) +

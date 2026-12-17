@@ -55,4 +55,5 @@ Each run writes a `.txt` result block (dual console + file, with the sparse `Phi
 per-variable selection **comma-separated values (CSV)** file to the `simulation_results/data/` folder of this demo.
 The CSV header is `variable_index,phi_prime,selected,true_positive`, and the stems are
 `d02_trex_mmap_demo_a_n{n}_p{p}` and `d02_trex_mmap_demo_b_n{n}_p{p}`. The script sources `../../../simulation_utils.R`
-and `../trex_sim_utils.R`.
+and `../trex_sim_utils.R`. The recorded files come from a single run on library commit f4424a5f (C++ 1.1.0, R 2.1.0,
+Python 1.1.0).

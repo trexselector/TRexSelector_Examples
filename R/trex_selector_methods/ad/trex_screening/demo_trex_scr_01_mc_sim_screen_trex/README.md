@@ -152,7 +152,7 @@ MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R work
 `TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell is appended to a cache in
 `simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the cache. The
 script also sources [`../trex_scr_sim_utils.R`](../trex_scr_sim_utils.R). For a quick smoke test, reduce `NUM_MC` and
-`SNR_GRID` at the top of the script. The recorded run (library commit `44cf1ab`, 8 workers) took about 2 minutes.
+`SNR_GRID` at the top of the script. The recorded reduced run with 25 MC trials took 17 s with 8 workers.
 
 Afterwards, regenerate the figure from the CSV file with [`generate_plots.sh`](generate_plots.sh), which drives the
 suite's ggplot2 plotting module [`../trex_scr_plt_utils.R`](../trex_scr_plt_utils.R) through `Rscript` (set `RSCRIPT`
@@ -162,35 +162,37 @@ to use another R installation).
 
 ## Simulation Results
 
-The numbers and figure below are this R run's own results (200 MC trials per grid point). R draws its own random
-numbers, so they agree with the
+The numbers and figure below are this R run's own results. They come from a reduced run with 25 MC trials per grid
+point on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. R
+draws its own random numbers, so they agree with the
 [C++
-reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_01_mc_sim_screen_trex/README.md#simulation-results) up to MC noise, not exactly. The screening tables store only the 200-trial means, without standard
-deviations, so agreement is judged by size. The mean absolute difference from the C++ run is $0.023$ in the FDR,
-$0.009$ in the TPR and $0.013$ in the estimated FDR, against $0.022$, $0.015$ and $0.012$ between the Python and C++
-runs. Both rules screen the same 200 datasets per SNR point, so a deviation at one point repeats in both series and
+reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_01_mc_sim_screen_trex/README.md#simulation-results) up to MC noise, not exactly. The screening tables store only the 25-trial means, without standard
+deviations, so agreement is judged by size. The mean absolute difference from the C++ run is $0.043$ in the FDR,
+$0.034$ in the TPR and $0.037$ in the estimated FDR, against $0.037$, $0.034$ and $0.046$ between the Python and C++
+runs. Both rules screen the same 25 datasets per SNR point, so a deviation at one point repeats in both series and
 stems from one dataset realization.
 
 - **Screening does not keep the FDR at the target at low SNR.** At $\mathrm{SNR} \le 0.2$ the realized FDR runs between
-  $0.24$ and $0.48$ for both rules, while the TPR stays at or below $0.115$. Screening has no target level that would
-  hold the FDR down when almost no signal can be recovered. At $\mathrm{SNR} = 0.1$ the FDR of both rules lies above the
-  C++ run, by $0.118$ for Ordinary ($0.447$ against $0.328$) and $0.068$ for Bootstrap-CI. Rerunning the Ordinary
-  rule on the same datasets with fresh dummies reproduces the excess ($0.464$ and $0.458$), while three fresh seed
-  bands give $0.367$, $0.404$ and $0.434$, against $0.328$ in C++ and $0.396$ in Python. The datasets of one band
-  thus move the FDR by about $0.1$, so the excess is no evidence of a method difference.
-- **Both rules become reliable once signal is present.** From $\mathrm{SNR} = 0.5$ the Ordinary rule's FDR drops to
-  $0.112$ and settles at $0.056\text{–}0.066$ for $\mathrm{SNR} \ge 1$, while its TPR climbs from $0.445$ to $1.000$.
-  At $\mathrm{SNR} = 5$ every trial recovers all ten active variables.
-- **Bootstrap-CI is the conservative rule, with lower FDR and clearly less power.** Its FDR stays at or below $0.048$
-  for $\mathrm{SNR} \ge 0.5$, less than half the Ordinary rule's up to $\mathrm{SNR} = 1$ ($0.033$ against $0.066$
-  at $\mathrm{SNR} = 1$). The price is a TPR of $0.850$ against $1.000$ at $\mathrm{SNR} = 5$ and a much wider gap
-  mid-sweep ($0.420$ against $0.815$ at $\mathrm{SNR} = 1$). Choose it when false discoveries are costlier than
-  missed ones. It also runs 1,000 bootstrap replicates per trial on top of the voting step.
-- **The internal FDR estimate is conservative here.** For $\mathrm{SNR} \ge 0.5$ it sits *above* the realized FDR for
-  both rules (for example $0.118$ against $0.066$ for Ordinary at $\mathrm{SNR} = 1$), so it over-states the error
-  rate rather than hiding it. At the lowest SNR points it is unreliable in both directions. At $\mathrm{SNR} = 0.01$
-  it lies below the realized FDR for both rules ($0.415$ against $0.478$ for Ordinary), and at
-  $\mathrm{SNR} = 0.2$ well above it ($0.463$ against $0.286$). Demo 03 shows this same estimate failing far more
+  $0.15$ and $0.50$ for both rules, while the TPR stays at or below $0.128$. Screening has no target level that would
+  hold the FDR down when almost no signal can be recovered. At $\mathrm{SNR} \le 0.1$ both rules lie up to $0.12$
+  above the C++ run. With almost no true selections the false discovery proportion of a trial is close to $0$ or $1$,
+  so a mean over 25 trials moves by about $0.1$ from one set of datasets to the next, and the gap is MC noise.
+- **Both rules become reliable once signal is present.** At $\mathrm{SNR} = 0.5$ and $0.6$ the Ordinary rule's FDR
+  drops to about $0.10$ and lies at $0.041\text{–}0.097$ for $\mathrm{SNR} \ge 1$, while its TPR climbs from $0.444$
+  to $1.000$. At $\mathrm{SNR} = 5$ every trial recovers all ten active variables.
+- **Bootstrap-CI is the conservative rule, with lower FDR and clearly less power.** Its FDR stays at or below $0.092$
+  for $\mathrm{SNR} \ge 0.5$, about half the Ordinary rule's or less up to $\mathrm{SNR} = 1$ ($0.016$ against
+  $0.050$ at $\mathrm{SNR} = 1$), while at $\mathrm{SNR} = 2$ both rules reach about $0.09$. The price is a TPR of
+  $0.880$ against $1.000$ at $\mathrm{SNR} = 5$ and a much wider gap mid-sweep ($0.332$ against $0.784$ at
+  $\mathrm{SNR} = 1$). Choose it when false discoveries are costlier than missed ones. It also runs 1,000 bootstrap
+  replicates per trial on top of the voting step.
+- **The internal FDR estimate lies above the realized FDR here.** It does so for both rules at every SNR point
+  except for the Ordinary rule at $\mathrm{SNR} = 2$ ($0.091$ against $0.097$), for example $0.126$ against $0.050$
+  for Ordinary at $\mathrm{SNR} = 1$. The gap is widest at the lowest SNR points ($0.863$ against $0.480$ for
+  Ordinary at $\mathrm{SNR} = 0.01$) and for the Bootstrap-CI rule mid-sweep ($0.677$ against $0.016$ at
+  $\mathrm{SNR} = 1$). An empty selection has an estimated FDR of $1$ (the estimator $1/\max(1, R)$ of the
+  screening paper, with $R$ selected variables), so the mean estimate approaches $1$ where most trials select
+  nothing, at low SNR and for the Bootstrap-CI selection. Demo 03 shows this same estimate failing far more
   dramatically under correlation.
 
 TPR (left) and FDR (right) against SNR, one line per thresholding rule. On the FDR panel the solid line is the

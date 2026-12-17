@@ -171,8 +171,8 @@ MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R work
 ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
 `TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell (one series at one SNR level) is appended
 to a cache in `simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the
-cache. The script also sources [`../trex_scr_sim_utils.R`](../trex_scr_sim_utils.R). The recorded run (library commit
-`44cf1ab`, 8 workers) took about 8 minutes.
+cache. The script also sources [`../trex_scr_sim_utils.R`](../trex_scr_sim_utils.R). The recorded reduced run with
+25 MC trials took 1 min 16 s with 8 workers.
 
 Afterwards, regenerate the figures from the CSV files with [`generate_plots.sh`](generate_plots.sh), which drives the
 suite's ggplot2 plotting module [`../trex_scr_plt_utils.R`](../trex_scr_plt_utils.R) through `Rscript` (set `RSCRIPT`
@@ -182,36 +182,40 @@ to use another R installation).
 
 ## Simulation Results
 
-The numbers and figures below are this R run's own results (200 MC trials per grid point). R draws its own random
-numbers, so they are not expected to match the
+The numbers and figures below are this R run's own results. They come from a reduced run with 25 MC trials per grid
+point on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. R
+draws its own random numbers, so they are not expected to match the
 [C++
 reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_06_mc_sim_solvers/README.md#simulation-results) or the Python run exactly. The tables carry no standard errors, so the agreement is described by size. The mean
-absolute difference to C++ is $0.023$ for the FDR and $0.006$ for the TPR in Part 1 (Python $0.019$ and $0.006$), and
-$0.021$ and $0.010$ in Part 2 (Python $0.012$ and $0.015$). From $\mathrm{SNR} = 0.5$ on the largest difference is the
-Bootstrap-CI TAFS-0.3 TPR at $\mathrm{SNR} = 1$ (R $0.540$, C++ $0.635$), a cell where Python ($0.509$) lies even
-further from C++.
+absolute difference to C++ is $0.051$ for the FDR and $0.012$ for the TPR in Part 1 (Python $0.044$ and $0.011$), and
+$0.051$ and $0.039$ in Part 2 (Python $0.039$ and $0.038$). From $\mathrm{SNR} = 0.5$ on the largest differences are
+the Bootstrap-CI TAFS-0.3 TPR values at $\mathrm{SNR} = 2$ and $5$ (R $0.640$, C++ $0.880$), cells where Python
+($0.560$ and $0.640$) lies as far or further from C++.
 
 ### Part 1, Three Solvers, Ordinary Screening
 
 - **The solver is not a pure speed knob.** At mid SNR the greedier backends are markedly more powerful than TLARS at
-  comparable FDR. At $\mathrm{SNR} = 1$ the TPR is $0.93$ (TAFS-0.3) and $0.95$ (TOMP) against $0.81$ (TLARS), while
-  the realized FDR is $0.063$, $0.059$ and $0.069$. The gap already shows at $\mathrm{SNR} = 0.5\text{–}0.6$, where
-  TAFS-0.3 and TOMP reach $0.50\text{–}0.63$ against $0.45\text{–}0.53$ for TLARS. All three see the same datasets,
+  comparable FDR. At $\mathrm{SNR} = 1$ the TPR is $0.94$ (TAFS-0.3) and $0.95$ (TOMP) against $0.81$ (TLARS), while
+  the realized FDR is $0.056$, $0.045$ and $0.044$. The gap already shows at $\mathrm{SNR} = 0.5\text{–}0.6$, where
+  TAFS-0.3 and TOMP reach $0.48\text{–}0.62$ against $0.44\text{–}0.51$ for TLARS. All three see the same datasets,
   so the gap is not a data effect.
-- **All three converge at high SNR.** At $\mathrm{SNR} = 2$ TAFS-0.3 and TOMP reach TPR $1.000$ and TLARS $0.991$, and
-  at $\mathrm{SNR} = 5$ all three recover every active variable at FDR $0.053\text{–}0.061$. The choice of backend
+- **All three converge at high SNR.** At $\mathrm{SNR} = 2$ TAFS-0.3 and TOMP reach TPR $1.000$ and TLARS $0.996$, and
+  at $\mathrm{SNR} = 5$ all three recover every active variable at FDR $0.035\text{–}0.062$. The choice of backend
   therefore only matters where the signal is neither absent nor obvious.
-- **At very low SNR the backends are indistinguishable, and all uncontrolled.** For $\mathrm{SNR} \le 0.2$ the
-  realized FDR runs $0.290\text{–}0.490$ for all three with TPR $\le 0.110$, reproducing the Demo 01 finding that
-  screening does not keep the FDR at the target when there is no recoverable signal. At $\mathrm{SNR} = 0.1$ R's FDR
-  lies $0.06\text{–}0.16$ above C++ in every series of both parts (TOMP $0.490$ against $0.335$). Demo 01 traces this to
-  the draw of the 200 datasets of that SNR point, because fresh seeds bring its R value close to C++. Every series
-  shares these datasets, so the offset repeats in every row and counts as one observation, not many. Repeating the
-  Ordinary series on the same datasets with new random experiments (Part 2) moves the FDR at $\mathrm{SNR} \le 0.2$
-  by at most $0.027$. Python sits low at $\mathrm{SNR} = 0.2$ in every series in the same way.
-- **The internal FDR estimate behaves the same way for every backend.** It peaks at $\mathrm{SNR} = 0.1$
-  ($0.508\text{–}0.546$) and then settles at $0.094\text{–}0.095$ for all three at $\mathrm{SNR} = 5$, sitting
-  *above* the realized FDR from $\mathrm{SNR} = 0.5$ on.
+- **At very low SNR the backends are indistinguishable, and none keeps the FDR low.** For $\mathrm{SNR} \le 0.2$ the
+  realized FDR runs $0.250\text{–}0.563$ for all three with TPR $\le 0.136$, reproducing the Demo 01 finding that
+  screening does not keep the FDR at the target when there is no recoverable signal. At $\mathrm{SNR} \le 0.1$ R's FDR
+  lies above C++ in most series of both parts, by up to $0.28$ (TLARS at $\mathrm{SNR} = 0.01$, $0.520$ against
+  $0.240$). With almost no true selections the false discovery proportion of a trial is close to $0$ or $1$, so a
+  mean over 25 trials moves by about $0.1$ from one set of datasets to the next. Every series shares the datasets of
+  an SNR point, so the offset repeats in every row and counts as one observation, not many. Repeating the Ordinary
+  series on the same datasets with new random experiments (Part 2) moves the FDR at $\mathrm{SNR} \le 0.2$ by up to
+  $0.11$. Python sits low at $\mathrm{SNR} = 0.2$ in eight of the nine series in the same way.
+- **The internal FDR estimate behaves the same way for every backend.** It is highest at $\mathrm{SNR} = 0.01$
+  ($0.89\text{–}0.91$), falls with the SNR and settles at $0.094\text{–}0.097$ for all three at $\mathrm{SNR} = 5$,
+  sitting *above* the realized FDR at every SNR point. An empty selection has an estimated FDR of $1$ (the estimator
+  $1/\max(1, R)$ of the screening paper, with $R$ selected variables), so the mean estimate approaches $1$ where most
+  trials select nothing, at low SNR.
 
 TPR (left) and FDR (right) vs. SNR, one line per solver backend. On the FDR panel the solid line is the realized FDR
 and the dashed line the procedure's own estimated FDR.
@@ -221,22 +225,22 @@ and the dashed line the procedure's own estimated FDR.
 ### Part 2, Three Solvers × Two Thresholding Rules
 
 - **Under Bootstrap-CI the backend matters far more than under the Ordinary rule.** At $\mathrm{SNR} = 1$ the
-  Bootstrap-CI TPR spans $0.378$ (TLARS), $0.540$ (TAFS-0.3) and $0.874$ (TOMP), a spread of $0.496$, against
-  $0.82$, $0.93$ and $0.95$ (a spread of $0.130$) for the same three backends under the Ordinary rule.
-- **TLARS and TAFS-0.3 are the conservative backends under Bootstrap-CI.** Both keep the FDR at or below $0.055$ from
-  $\mathrm{SNR} = 0.5$ on, TAFS-0.3 at or below $0.045$. TLARS gives up the most power around $\mathrm{SNR} = 1$ (TPR
-  $0.378$ against $0.540$ for TAFS-0.3) but recovers at high SNR, where its TPR reaches $0.875$ at
+  Bootstrap-CI TPR spans $0.376$ (TLARS), $0.528$ (TAFS-0.3) and $0.916$ (TOMP), a spread of $0.540$, against
+  $0.78$, $0.93$ and $0.95$ (a spread of $0.176$) for the same three backends under the Ordinary rule.
+- **TLARS and TAFS-0.3 are the conservative backends under Bootstrap-CI.** Both keep the FDR at or below $0.064$ from
+  $\mathrm{SNR} = 0.5$ on, TAFS-0.3 at or below $0.056$. TLARS gives up the most power around $\mathrm{SNR} = 1$ (TPR
+  $0.376$ against $0.528$ for TAFS-0.3) but recovers at high SNR, where its TPR reaches $0.960$ at
   $\mathrm{SNR} = 5$. TOMP under Bootstrap-CI, in contrast, behaves almost like Ordinary screening. At
-  $\mathrm{SNR} = 1$ its TPR is $0.874$ against $0.95$ under Ordinary, at FDR $0.061$ and $0.062$.
-- **Bootstrap-CI stops short of full power.** From $\mathrm{SNR} = 2$ on TAFS-0.3 levels off at TPR
-  $0.690\text{–}0.720$ and TOMP at $0.925\text{–}0.955$, and TLARS reaches $0.777\text{–}0.875$, while every
-  Ordinary series reaches $1.000$ at $\mathrm{SNR} = 5$.
+  $\mathrm{SNR} = 1$ its TPR is $0.916$ against $0.95$ under Ordinary, at FDR $0.051$ and $0.042$.
+- **Bootstrap-CI stops short of full power.** From $\mathrm{SNR} = 2$ on TAFS-0.3 levels off at TPR $0.640$ and TOMP
+  at $0.880\text{–}0.960$, and TLARS reaches $0.800\text{–}0.960$, while every Ordinary series reaches $1.000$ at
+  $\mathrm{SNR} = 5$.
 - **The low-SNR regime is unaffected by either choice.** For $\mathrm{SNR} \le 0.2$ all six series have TPR
-  $\le 0.114$ and FDR between $0.148$ and $0.481$. Neither the backend nor the thresholding rule rescues screening
+  $\le 0.140$ and FDR between $0.080$ and $0.547$. Neither the backend nor the thresholding rule rescues screening
   when there is nothing to find.
 - **Practical takeaway.** Under the Ordinary rule TOMP and TAFS-0.3 buy power over TLARS at mid SNR at a comparable
-  FDR. Under Bootstrap-CI the backend moves the TPR at $\mathrm{SNR} = 1$ by $0.496$, about as much as switching
-  TLARS from Ordinary to Bootstrap-CI ($0.44$). TAFS-0.3 and TLARS then keep the lowest FDR, while TOMP keeps most of
+  FDR. Under Bootstrap-CI the backend moves the TPR at $\mathrm{SNR} = 1$ by $0.540$, more than switching
+  TLARS from Ordinary to Bootstrap-CI ($0.40$). TAFS-0.3 and TLARS then keep the lowest FDR, while TOMP keeps most of
   the power.
 
 TPR (left) and FDR (right) vs. SNR, one line per solver × rule combination. On the FDR panel the solid line is the

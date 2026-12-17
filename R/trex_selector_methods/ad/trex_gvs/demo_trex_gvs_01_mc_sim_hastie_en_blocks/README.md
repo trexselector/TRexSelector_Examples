@@ -20,9 +20,9 @@ with the same data-generating process (DGP), control parameters, sweep grids and
 The numbers below are this R run's own results. R draws its own random numbers, so they differ from the C++ and
 [Python](../../../../../Python/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md)
 runs within Monte Carlo (MC) noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference
-divided by the combined MC standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the
-216 cells of this demo (FDR and true positive rate (TPR) of every method at every grid point of the four parts). Over
-the whole T-Rex+GVS suite no cell of 1,710 has $|z| > 3$.
+divided by the combined MC standard error of the two 25-trial means, finds no cell with $|z| > 3$ among the
+216 cells of this demo (FDR and true positive rate (TPR) of every method at every grid point of the four parts), and
+the largest is $|z| = 2.53$. Over Demos 01–07 of the T-Rex+GVS suite no cell of 1,326 has $|z| > 3$.
 
 ---
 
@@ -209,9 +209,7 @@ Rscript "$dir/demo_trex_gvs_01_mc_sim_hastie_en_blocks.R" 8    # 8 worker cores
   [`../../../simulation_utils.R`](../../../simulation_utils.R) (the `.run_mc_hastie()` and `.run_mc_hastie_cut()`
   runners and the `.gvs_select()` adapter) and [`../../../support_generators.R`](../../../support_generators.R).
 
-Parts 1–3 of the recorded run (library commit
-`44cf1ab`, 8 workers) took about 3.2 hours, and Part 4 (library commit `61fd84c`) took 8 minutes. The TIENET_AUG rows of
-all four parts come from a rerun of that solver alone on library commit `09debc6`, with the same trial seeds.
+The recorded reduced run with 25 MC trials took about 29 minutes on 8 workers.
 
 Afterwards, regenerate the figures from the CSV files with [`generate_plots.sh`](generate_plots.sh), which drives the
 suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_utils.R) through `Rscript` (set
@@ -221,31 +219,33 @@ suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_util
 
 ## Simulation Results
 
-The numbers and figures below are this R run's own results (200 MC trials per grid point). They agree with the
+The numbers and figures below are this R run's own results. They come from a reduced run with 25 MC trials per grid
+point on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. They
+agree with the
 [C++
 reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md#simulation-results) up to MC noise (see [Purpose](#purpose)).
 
 ### Part 1 — 2-D SNR $\times$ $\rho$ sweep
 
 - FDR stays below the $\mathrm{tFDR} = 0.1$ target in every cell (no cyan violation outlines). **TENET** and
-  **TENET_AUG**, identical in every cell, realize $0.054\text{–}0.090$, and **TIENET_AUG** never exceeds $0.049$
+  **TENET_AUG**, identical in every cell, realize $0.051\text{–}0.093$, and **TIENET_AUG** never exceeds $0.043$
   (both maxima sit in the $\rho = 0.3$ column).
-- **TENET / TENET_AUG** reach a TPR of at least $0.986$ once $\mathrm{SNR} \ge 1$ for $\rho \ge 0.5$. The weakest
-  column, $\rho = 0.30$, still climbs $0.87 \to 0.96 \to 0.99$ over $\mathrm{SNR} \in \lbrace1, 2, 5\rbrace$.
+- **TENET / TENET_AUG** reach a TPR of at least $0.981$ once $\mathrm{SNR} \ge 1$ for $\rho \ge 0.5$. The weakest
+  column, $\rho = 0.30$, still climbs $0.88 \to 0.95 \to 0.99$ over $\mathrm{SNR} \in \lbrace1, 2, 5\rbrace$.
 - **TIENET_AUG** is more conservative. Its FDR lies below the TENET value in all 30 cells, and it has less power,
-  most of all at low $\rho$, for example $0.535$ at $\mathrm{SNR}=1$, $\rho = 0.3$ against $0.87$ for TENET. From
-  $\mathrm{SNR} = 1$ on it reaches a TPR of $0.970\text{–}0.999$ for $\rho = 0.9\text{–}0.95$, against
-  $0.845\text{–}0.954$ at $\rho = 0.7$ and $0.535\text{–}0.796$ at $\rho = 0.3$. The same pattern recurs in the
-  other block demos of this folder, where the R runs of Demos 03–07 give TIENET_AUG the lower FDR in 142 of their
+  most of all at low $\rho$, for example $0.540$ at $\mathrm{SNR}=1$, $\rho = 0.3$ against $0.88$ for TENET. From
+  $\mathrm{SNR} = 1$ on it reaches a TPR of $0.974\text{–}0.998$ for $\rho = 0.9\text{–}0.95$, against
+  $0.858\text{–}0.954$ at $\rho = 0.7$ and $0.540\text{–}0.804$ at $\rho = 0.3$. The same pattern recurs in the
+  other block demos of this folder, where the R runs of Demos 03–07 give TIENET_AUG the lower FDR in 139 of their
   155 cells.
-- The power of TIENET_AUG **collapses in the extreme $\rho = 0.99$ column** (TPR $0.007\text{–}0.064$), where the
+- The power of TIENET_AUG **collapses in the extreme $\rho = 0.99$ column** (TPR $0.008\text{–}0.063$), where the
   within-group columns become nearly collinear, while TENET keeps a TPR of $0.80\text{–}1.00$ there. This is also the
   only column whose within-group correlation lies above `corr_max = 0.98`. A plausible reading is that only there
   HAC merges each active group into one cluster and TIENET_AUG then keeps very few members per cluster. Its TPR
-  there rises from $0.007$ at $\mathrm{SNR} = 0.2$ to $0.064$ at $\mathrm{SNR} = 5$, about 1 to 10 of the 150 active
+  there rises from $0.008$ at $\mathrm{SNR} = 0.2$ to $0.063$ at $\mathrm{SNR} = 5$, about 1 to 9 of the 150 active
   variables, so at most about three per group.
 - Below $\rho = 0.99$ a stronger within-group correlation helps both families at low SNR. At $\mathrm{SNR} = 0.2$
-  the TPR rises from $0.155$ at $\rho = 0.3$ to $0.805$ at $\rho = 0.95$ for TENET and from $0.094$ to $0.607$ for
+  the TPR rises from $0.198$ at $\rho = 0.3$ to $0.830$ at $\rho = 0.95$ for TENET and from $0.122$ to $0.637$ for
   TIENET_AUG.
 
 TPR (top) and FDR (bottom) heatmaps, one column per solver. FDR cells above the
@@ -257,16 +257,15 @@ $\mathrm{tFDR} = 0.1$ target would be outlined in cyan.
 
 ### Part 2 — $\lambda_2$ selection method
 
-- For TENET, `CV_1SE_SVD` and `CV_1SE_CCD` give essentially the same result (FDR $0.068$ vs. $0.067$, TPR $1.000$
+- For TENET, `CV_1SE_SVD` and `CV_1SE_CCD` give essentially the same result (FDR $0.074$ vs. $0.072$, TPR $1.000$
   for both), so the pipeline is insensitive to the ridge-shaped penalty-selection backend at this point.
-- For TIENET_AUG, the two IEN-geometry rules differ. `CV_1SE_TIK_SVD` reaches FDR $0.009$ and TPR $0.982$, and
-  `CV_1SE_IEN_CCD` FDR $0.026$ and TPR $0.907$. The EN rules are not compared on this track, because an EN tuner
+- For TIENET_AUG, the two IEN-geometry rules differ. `CV_1SE_TIK_SVD` reaches FDR $0.007$ and TPR $0.979$, and
+  `CV_1SE_IEN_CCD` FDR $0.021$ and TPR $0.911$. The EN rules are not compared on this track, because an EN tuner
   would fit the wrong objective there (the library maps `CV_1SE_CCD` to `CV_1SE_IEN_CCD` on the IEN track).
 - `CV_1SE_IEN_CCD` cross-validates $\lambda_2$ jointly with $\lambda_1$, and its $\lambda_1$ path stops at
   `cv_dfmax_ratio` $\cdot\, n_{\mathrm{train}}$ selected variables. The library default $0.8$ gives $144$, below the
   $s = 150$ true variables of this design, so Demos 01–07 set `cv_dfmax_ratio = 1.0` ($180$ variables). The R run
-  does not record the picked penalties, while all $200$ picks in the C++ run are still boundary picks at this cap.
-  With the default cap the previous R run gave FDR $0.041$ and TPR $0.833$.
+  does not record the picked penalties, while all $25$ picks in the C++ run are still boundary picks at this cap.
 - `CV_1SE_TIK_SVD` has no such cap, but it needs fewer within-group contrasts than training samples
   ($p - M < n_{\mathrm{train}}$, with $M$ the number of clusters). This holds here, where no groups form, and the
   library refuses the rule otherwise, for example on the trap blocks of Demo 04 at $\rho = 0.99$. The sweeps of
@@ -284,8 +283,8 @@ $\pm 1$ MC standard deviation.
 
 ### Part 3 — HAC linkage
 
-- Single / Complete / Average / WPGMA linkage produce **numerically identical** results (FDR $0.067$ and TPR
-  $1.000$ for TENET, FDR $0.026$ and TPR $0.907$ for TIENET_AUG), equal to the Part 1 cell at this operating point.
+- Single / Complete / Average / WPGMA linkage produce **numerically identical** results (FDR $0.072$ and TPR
+  $1.000$ for TENET, FDR $0.021$ and TPR $0.911$ for TIENET_AUG), equal to the Part 1 cell at this operating point.
 - At $\rho = 0.7$ the within-group correlation lies far below `corr_max = 0.98`, so the dendrogram cut leaves every
   variable in its own cluster under any linkage, and this point cannot show a linkage effect. The linkage choice would
   matter only where the cut merges variables, as in the $\rho = 0.99$ column of Part 1, which this comparison does not
@@ -303,21 +302,19 @@ Grouped bar charts at the same fixed operating point as Part 2. Error bars show 
 ### Part 4 — Clustering cut
 
 - With the fixed cut `corr_max = 0.98` the selector forms no group at this operating point, and both solvers
-  reproduce the Part 3 single-linkage numbers exactly (FDR $0.067$ and TPR $1.000$ for TENET, FDR
-  $0.026$ and TPR $0.907$ for TIENET_AUG). The noise floor forms $3.025$ clusters with at
-  least two members on average, against 3 for the oracle groups, and gives nearly the same rates as the oracle groups
-  for both solvers.
-- **TENET** keeps its TPR of $1.000$ under real groups, and its FDR drops slightly, from $0.067$ to
-  $0.053$. The C++ and Python runs show the same drop ($0.068$ to $0.056$ and $0.070$ to $0.058$). Its group FDR of
-  $0.66\text{–}0.70$ next to a variable-level FDR below $0.1$ is the effect described under
+  reproduce the Part 3 single-linkage numbers exactly (FDR $0.072$ and TPR $1.000$ for TENET, FDR
+  $0.021$ and TPR $0.911$ for TIENET_AUG). The noise floor forms exactly 3 clusters with at least two members in
+  every trial, like the oracle groups, and gives the same rates as the oracle groups for both solvers.
+- **TENET** keeps its TPR of $1.000$ under real groups, and its FDR drops from $0.072$ to
+  $0.057$. The C++ and Python runs show the same drop ($0.082$ to $0.061$ and $0.078$ to $0.061$). Its group FDR of
+  $0.69\text{–}0.73$ next to a variable-level FDR below $0.1$ is the effect described under
   [Four Parts](#four-parts). The few falsely selected background variables are singleton groups, and next to the three
-  active groups they make up about two thirds of the selected groups. The selector does not control this rate.
+  active groups they make up about seven in ten of the selected groups. The selector does not control this rate.
 - **TIENET_AUG** keeps only a few variables per active group once the groups are real. Its TPR falls from
-  $0.907$ to $0.141$, about 21 of the 150 active variables or 7 per group, while it hits every active group
-  (group hit $1.00$). Its group FDR falls from $0.45$ to $0.14$ and its full-group recovery from $0.08$ to $0$.
-  Its variable FDR stays near $0.03$ ($0.026$ to $0.029$), while the C++ run drops from $0.026$ to $0.020$ and the
-  Python run stays at $0.022\text{–}0.023$. The gap to C++ is $|z| = 2.42$, below the bound of the cell-by-cell
-  comparison in [Purpose](#purpose). A plausible reading is that the IEN penalty acts on the sum of the coefficients
+  $0.911$ to $0.143$, about 22 of the 150 active variables or 7 per group, while it hits every active group
+  (group hit $1.00$). Its group FDR falls from $0.39$ to $0.09$ and its full-group recovery from $0.05$ to $0$.
+  Its variable FDR falls from $0.021$ to $0.018$, like the C++ run ($0.030$ to $0.021$), while the Python run stays at
+  $0.025\text{–}0.026$. A plausible reading is that the IEN penalty acts on the sum of the coefficients
   within each group, so a few members already carry the signal of their group. This matches the TIENET_AUG collapse
   in the $\rho = 0.99$ column of Part 1, the only column where the fixed cut forms groups, and supports the reading
   given there.

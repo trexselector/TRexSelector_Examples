@@ -108,32 +108,33 @@ For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_S
 
 ## Simulation Results
 
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit f4424a5f (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 - **TENET** and **TENET_AUG** return identical numbers in every cell (means and standard deviations alike) and keep
-   the false discovery rate (FDR) below the $\mathrm{tFDR} = 0.1$ target everywhere (at most $0.079$, no cyan
-   outlines). Their FDR grows with `ar_coef` at every SNR, from at most $0.039$ at `ar_coef` $= 0.3$ to
-   $0.066\text{–}0.079$ at $0.95$. The trap block (AR(1), same `ar_coef` as the active AR(1) block) is structurally
-   similar to an active block and is the main test of false-group exclusion here. The FDR stays below the target
-   despite it, although the demo does not record which false discoveries fall into the trap.
-- Their true positive rate (TPR) rises with both SNR and `ar_coef`. At $\mathrm{SNR} = 5$ it climbs from $0.077$ at
-   `ar_coef` $= 0.3$ to $0.664$ at $0.9$ and $0.666$ at $0.95$, and at $\mathrm{SNR} = 0.2$ from $0.000$ to $0.465$.
+   the false discovery rate (FDR) below the $\mathrm{tFDR} = 0.1$ target everywhere (at most $0.067$, no cyan
+   outlines). Their FDR reaches $0.061\text{–}0.067$ at `ar_coef` $= 0.95$. At `ar_coef` $= 0.3$ it is $0$ for
+   $\mathrm{SNR} \le 0.5$ but already $0.063$ at $\mathrm{SNR} = 2$, so it does not rise with `ar_coef` at every SNR.
+   The trap block (AR(1), same `ar_coef` as the active AR(1) block) is structurally similar to an active block and is
+   the main test of false-group exclusion here. The FDR stays below the target despite it, although the demo does not
+   record which false discoveries fall into the trap.
+- Their true positive rate (TPR) rises with both SNR and `ar_coef`. At $\mathrm{SNR} = 5$ it climbs from $0.070$ at
+   `ar_coef` $= 0.3$ to $0.654$ at $0.9$ and $0.662$ at $0.95$, and at $\mathrm{SNR} = 0.2$ from $0.000$ to $0.463$.
    The ceiling of about two thirds matches 100 of the 150 active variables, the size of the AR(1) and ARMA(2,1) blocks
    together. A plausible reading is that the MA(3) block, whose correlation vanishes beyond lag 3 and does not follow
    the sweep, stays mostly unselected, but the demo records no per-block rates.
-- **TIENET_AUG** is more conservative, with an FDR of at most $0.055$, and at `ar_coef` $\ge 0.9$ and
-   $\mathrm{SNR} = 5$ it matches the TPR of TENET ($0.657\text{–}0.672$ against $0.664\text{–}0.666$). From
-   $\mathrm{SNR} = 0.5$ on its FDR peaks at `ar_coef` $= 0.7\text{–}0.8$ and falls again toward $0.95$ (at most
-   $0.042$ at `ar_coef` $\ge 0.9$ and $\mathrm{SNR} \ge 2$), while the FDR of TENET keeps rising there.
+- **TIENET_AUG** has an FDR of at most $0.063$. It is more conservative than TENET from `ar_coef` $= 0.8$ on, while
+   at smaller coefficients the two are close (TIENET_AUG slightly higher in five cells at $\mathrm{SNR} = 1\text{–}2$).
+   At `ar_coef` $\ge 0.9$ and $\mathrm{SNR} = 5$ it matches the TPR of TENET ($0.656\text{–}0.673$ against
+   $0.654\text{–}0.662$). Its FDR falls from its peak toward `ar_coef` $= 0.95$ (at most $0.038$ at `ar_coef`
+   $\ge 0.9$ and $\mathrm{SNR} \ge 2$), while the FDR of TENET stays at $0.060\text{–}0.067$ there.
 - Against Demo 06 (AR(1) in every block, with $\rho$ in the role of `ar_coef`), the ARMA design has the higher TPR at
-   low coefficients and the lower ceiling. Up to a coefficient of $0.7$ it gives the higher TENET TPR at 14 of the 15
-   shared grid points ($0.230$ against $0.134$ at $0.5$ and $\mathrm{SNR} = 5$, for example). Its ARMA(2,1) block is
-   more strongly correlated at short lags than an AR(1) block with the same coefficient (lag-1 autocorrelation
-   $0.59$, $0.71$ and $0.83$ against $0.3$, $0.5$ and $0.7$), because its MA term adds correlation. At $0.9$ and
-   $\mathrm{SNR} \ge 0.5$, in contrast, Demo 06 reaches $0.62\text{–}0.95$ against $0.53\text{–}0.66$ here, and its
-   top TENET TPR is $0.959$ against $0.666$.
-- With the former explosive ARMA(2,1) block (see the data generation section), the TENET TPR leveled off at
-   $0.55\text{–}0.62$ from `ar_coef` $= 0.7\text{–}0.8$ on, and TIENET_AUG collapsed to a TPR of about $0.01$ at
-   `ar_coef` $\ge 0.9$ with many `collinear; dropped` console messages. Both effects came from the nearly collinear
-   block, and the stationary block shows neither.
+   low coefficients and the lower ceiling. Up to a coefficient of $0.7$ it gives the higher TENET TPR at 11 of the 15
+   shared grid points and the same at a 12th ($0.229$ against $0.119$ at $0.5$ and $\mathrm{SNR} = 5$, for example).
+   Its ARMA(2,1) block is more strongly correlated at short lags than an AR(1) block with the same coefficient (lag-1
+   autocorrelation $0.59$, $0.71$ and $0.83$ against $0.3$, $0.5$ and $0.7$), because its MA term adds correlation.
+   At $0.9$ and $\mathrm{SNR} \ge 0.5$, in contrast, Demo 06 reaches $0.63\text{–}0.95$ against $0.51\text{–}0.65$
+   here, and its top TENET TPR is $0.973$ against $0.662$.
 
 TPR (top) and FDR (bottom) heatmaps over the SNR $\times$ `ar_coef` grid, one column per solver
 (row axis = SNR, column axis = AR coefficient). FDR cells above the $\mathrm{tFDR} = 0.1$ target

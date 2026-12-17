@@ -13,15 +13,22 @@ Python port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1/README.md),
 with the same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file
 naming. The numbers below are this Python run's own results. They agree with the C++ reference up to MC
-noise, because the random number generator (RNG) streams are independent.
+noise, because the random number generator (RNG) streams are independent. Over the 1,152 FDR and true positive rate
+(TPR) cells of the demo the mean gap $|P - C|$ to the C++ run is $0.019$, and 5 cells differ by more than three
+combined MC standard errors.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for TLARS and
 TLARS_STAG), which the [suite README](../README.md#da-trex-specific-concepts) explains.
 TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS, TLARS_STAG and TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
-With this tie-breaking, **all four DA solvers keep the FDR at or below the target across the entire $\rho$ grid and both
-support placements**. This includes the greedy-solver cells at $\rho = 0.9$ with power (for gap=100: TAFS $0.16$, TOMP
-$0.15$, and for Random support: TAFS $0.16$, TOMP $0.12$), where TAFS/TOMP also retain more power than DA-TLARS.
+With this tie-breaking, **the four DA solvers keep the FDR at or below the target in all but three cells of the three
+parts**. The three exceptions sit at $\rho = 0.9$ in Part 3 and lie within the MC noise of 25 trials, TAFS at gap=50
+($0.210$) and TAFS and TOMP in the Random-support column ($0.232$ and $0.279$, while Part 2 measures $0.15$ and $0.09$
+for the same setting). At gap=100 and $\rho = 0.9$, where the greedy solvers keep power, TAFS and TOMP stay below the
+target ($0.13$ each) and retain more power than DA-TLARS (TPR $0.68$ and $0.72$ vs. $0.48$).
+
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit `f4424a5f` (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
 
 ---
 
@@ -126,14 +133,14 @@ support:
 
 ![SNR sweep by support placement](simulation_results/plots/da_trex_mc_da_ar1_snr_support_grid.png)
 
-All four DA solvers stay below $\mathrm{tFDR}=0.2$ at every SNR (worst cells $0.100$, DA-TLARS and TLARS_STAG at
-$\mathrm{SNR}=0.5$), while base T-Rex TLARS violates from $\mathrm{SNR}=0.5$ on (FDR $\approx 0.25$ CappedSpread /
-$0.27$ Random, rising to $\approx 0.29\text{–}0.30$). The DA cost in true positive rate (TPR) appears from
-$\mathrm{SNR}=0.5$ on and is largest for TLARS, peaking at $\mathrm{SNR}=1$ (DA $0.57$ vs. base $0.86$ CappedSpread,
-$0.46$ vs. $0.87$ Random). At $\mathrm{SNR}=2$ it is still $0.81$ vs. $1.00$ (CappedSpread) and $0.64$ vs. $0.99$ under
-Random support, where the active variables are not kept apart by construction. The greedy solvers pay less (TOMP
-$0.96$ vs. $0.98$ CappedSpread and $0.78$ vs. $0.95$ Random at $\mathrm{SNR}=2$). TLARS_STAG gives the same FDR and TPR
-as TLARS within MC noise, in the DA rows and in the base rows.
+All four DA solvers keep the FDR at or below $\mathrm{tFDR}=0.2$ at every SNR (worst cell $0.18$, DA-TOMP at
+$\mathrm{SNR}=0.2$ under CappedSpread support), while base T-Rex TLARS does not keep the FDR at the target from
+$\mathrm{SNR}=0.5$ on (FDR $0.23\text{–}0.31$). The DA cost in TPR appears from $\mathrm{SNR}=0.5$ on and is largest
+for TLARS at $\mathrm{SNR}=1$ and $2$. At $\mathrm{SNR}=1$ DA-TLARS reaches $0.54$ vs. base $0.86$ (CappedSpread) and
+$0.50$ vs. $0.86$ (Random), and at $\mathrm{SNR}=2$ it is still $0.83$ vs. $1.00$ (CappedSpread) and $0.62$ vs.
+$1.00$ under Random support, where the active variables are not kept apart by construction. The greedy solvers pay
+less (TOMP $0.97$ vs. $0.99$ CappedSpread and $0.76$ vs. $0.97$ Random at $\mathrm{SNR}=2$). TLARS_STAG gives the same
+FDR and TPR as TLARS within MC noise, in the DA rows and in the base rows.
 
 ---
 
@@ -144,29 +151,14 @@ DA-TRex+AR1 vs. base T-Rex over $\rho \in \lbrace0.0, 0.1, \dots, 0.9\rbrace$.
 ![rho sweep by support placement](simulation_results/plots/da_trex_mc_da_ar1_rho_support_grid.png)
 
 - **CappedSpread (max_gap = 20), left column:** the $\rho = 0.9$ point is the **collapse regime** for this support
-  gap $20 < \kappa = 38$, so all active variables fall inside each other's correction windows, DA suppresses
-  everything (TPR $\approx 0$), and the tiny residual FDR values are rare lone-survivor events (binary per-trial
-  false discovery proportion (FDP) — hence the large standard deviation (sd) in the tables, with DA-TLARS at
-  $0.100 \pm 0.301$, TLARS_STAG at $0.005 \pm 0.071$ and the greedy solvers at $0.005$ or below).
+  gap $20 < \kappa = 38$, so all active variables fall inside each other's correction windows and DA suppresses
+  everything (TPR $= 0$). A residual FDR there would come from rare lone-survivor runs with a binary per-trial false
+  discovery proportion (FDP), and in this run none of the four DA solvers raises one.
 - **Random support, right column:** most actives stay isolated, so power persists to $\rho = 0.9$
-  (TPR $\approx 0.31\text{–}0.33$ for the greedy DA solvers) while FDR stays controlled ($0.12\text{–}0.16$). Base
-  T-Rex TLARS climbs to $\approx 0.55$.
-- **TLARS_STAG:** same power as DA-TLARS, while its T-loop stops after at most $6.3$ steps on average, where DA-TLARS
-  averages up to $T \approx 40$ at $\rho = 0.9$. Its FDR is at most $0.08$ over both $\rho$ sweeps.
-
-Against the previous run on library commit `44cf1ab`, DA-TAFS and DA-TOMP lose FDR in all three parts while their
-TPR stays flat, and all three language trees show the same drop. Over the $112$ DA cells of the five tables, the mean
-FDR falls from $0.081$ to $0.057$ for TAFS and from $0.070$ to $0.046$ for TOMP, and $68$ and $71$ of these cells move
-by more than three standard errors, the largest by $8.9$. The mean TPR goes from $0.684$ to $0.687$ for TAFS and stays
-at $0.692$ for TOMP. The drop is largest in this $\rho$ sweep, where the CappedSpread means fall from $0.089$ to
-$0.054$ (TAFS) and from $0.076$ to $0.043$ (TOMP). The base TAFS and TOMP rows lose about $0.02$ as well ($0.141$ to
-$0.123$ and $0.116$ to $0.095$), while DA-TLARS and TLARS_STAG move much less ($0.064$ to $0.055$ and $0.058$ to
-$0.050$). Base TLARS instead shortens its T-loop, from a mean $T$ of $8.5$ to $6.9$ over the SNR and $\rho$ sweeps and
-from $40.2$ to $16.7$ at $\rho = 0.9$ with CappedSpread support, while its FDR barely moves ($0.236$ to $0.230$).
-Library commit `415484d` removed the lower clamp $\Phi' \geq 0$ from the FDP estimate, which makes the estimate
-larger. It is the only library change on the path of TAFS and TOMP, and both stop their T-loop on stagnation, so the
-larger estimate raises the voting threshold instead of shortening the loop. TLARS runs without the stagnation stop, so
-there the estimate can end the T-loop earlier.
+  (TPR $0.32\text{–}0.35$ for the greedy DA solvers) while the FDR stays below the target ($0.09\text{–}0.15$). Base
+  T-Rex TLARS climbs to $0.50$.
+- **TLARS_STAG:** same power as DA-TLARS, while its T-loop stops after at most $5.9$ steps on average, where DA-TLARS
+  averages up to $T \approx 42$ at $\rho = 0.9$. Its FDR is at most $0.10$ over both $\rho$ sweeps.
 
 ---
 
@@ -182,20 +174,19 @@ by construction.
 - **Heatmaps (top row)** show the **mean over the four DA solvers** per (gap, $\rho$) cell, and the dashed
   $\kappa$-boundary is the DA correction-window threshold gap $= \lceil \log 0.02 / \log \rho \rceil$
   ($\varepsilon = 0.02$ = `rho_thresh_da`) — a property of the correction itself, identical for all four solvers.
-- **Random-support baseline (bottom row)** shows one line per method. There the TAFS FDR ends at $0.20$ at
-  $\rho = 0.9$, within one MC standard error ($\approx 0.02$) of the target, while Part 2 measures $0.16$ for
-  the same setting.
+- **Random-support baseline (bottom row)** shows one line per method. There TAFS and TOMP end at $0.23$ and $0.28$ at
+  $\rho = 0.9$, above the target but within about 1.5 MC standard errors ($0.05$ at 25 trials), while Part 2
+  measures $0.15$ and $0.09$ for the same setting with other random draws.
 - **TPR heatmap** — the sharp $\kappa$-boundary cliff (gap $< \kappa \Rightarrow$ TPR $\approx 0$) is a structural
   property of the AR1 correction window, not a solver artifact. At $\rho = 0.9$ the mean true positive proportion
-  (TPP) drops from $\approx 0.55$ (gap $= 50/100$, above the boundary) to below $0.001$ at gap $= 20$.
+  (TPP) drops from $0.52$ and $0.60$ (gap $= 50/100$, above the boundary) to $0$ at gap $= 20$.
 - **FDR heatmap** — with the exchangeable-tie band, the wide-gap / $\text{high-}\rho$ corner
-  (gap $= 100/50$, $\rho = 0.9$) stays controlled for TAFS ($0.16/0.18$) and TOMP ($0.15/0.16$). Without the band,
-  collinear shadows (distance-1 neighbors of true actives) pass the DA deflation under greedy winner-take-all
+  (gap $= 100/50$, $\rho = 0.9$) stays near the target for TAFS ($0.13/0.21$) and TOMP ($0.13/0.19$). Without the
+  band, collinear shadows (distance-1 neighbors of true actives) pass the DA deflation under greedy winner-take-all
   selection.
-- **TLARS_STAG below the boundary** — where the support gap is smaller than $\kappa$ and no true variable survives
-  (gap $\le 20$ at $\rho = 0.9$), DA-TLARS still raises false alarms in $6\text{–}10.5\,\%$ of the runs, while
-  TLARS_STAG stays at or below $1.5\,\%$. The long T-loop of DA-TLARS most likely gives null variables more chances
-  to collect votes, which the stagnation stop cuts short.
+- **Below the boundary** — where the support gap is smaller than $\kappa$, no true variable survives, and the four DA
+  solvers raise false alarms in at most $4\,\%$ of the runs (one run in 25). At $\rho = 0.9$ (gap $\le 20$) only TAFS
+  raises one, in one run at gap $= 20$.
 
 ---
 

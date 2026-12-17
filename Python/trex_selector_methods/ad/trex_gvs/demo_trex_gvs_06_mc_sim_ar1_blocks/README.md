@@ -122,34 +122,38 @@ python demo_trex_gvs_06_mc_sim_ar1_blocks.py 8     # with 8 worker processes
 
 MC trials are parallelized with `ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker processes (default 8,
 and `0` uses every usable core, see `resolve_workers()` in [`../gvs_sim_common.py`](../gvs_sim_common.py)). The
-optional first command-line interface (CLI) argument overrides this count. A full run takes about 2.2 hours on
-8 workers. For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
-selects the methods.
+optional first command-line interface (CLI) argument overrides this count. For a shorter run, set `TREX_NUM_MC`
+(for example `TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the methods. The recorded reduced run with 25 MC trials
+took about 23 minutes on 8 workers.
 
 ---
 
 ## Simulation Results
 
-The numbers and figure below are this Python run's own results (200 MC trials per cell). They agree with the
+The numbers and figure below are this Python run's own results. They come from a reduced run with 25 MC trials per
+grid point on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+They agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_06_mc_sim_ar1_blocks/README.md#simulation-results)
-up to MC noise — the two ports draw from independent random number generator (RNG) streams.
+up to MC noise — the two ports draw from independent random number generator (RNG) streams. Over the 180 cells of the
+grid the largest gap to C++ is $2.3$ combined MC standard errors.
 
-- The false discovery rate (FDR) stays under control everywhere (no cyan cells). **TENET** and **TENET_AUG** are
-   numerically identical and peak at $0.087$, just below the $\mathrm{tFDR} = 0.1$ target, while **TIENET_AUG** is
-   markedly more conservative (FDR $\le 0.054$).
+- **TENET** and **TENET_AUG** keep the false discovery rate (FDR) below the $\mathrm{tFDR} = 0.1$ target in every
+   cell (no cyan cells). They are numerically identical and peak at $0.090$, while **TIENET_AUG** is markedly more
+   conservative (FDR $\le 0.063$). The C++ run has one TENET cell just above the target ($0.105$ at
+   $\mathrm{SNR} = 5$, $\rho = 0.9$).
 - **The true positive rate (TPR) recovers much more slowly with SNR than in the equicorrelated Hastie/Mixed-Blocks
-   demos.** At $\mathrm{SNR} = 5$, TENET's TPR runs $0.02 / 0.12 / 0.51 / 0.88 / 0.95 / 0.96$ across
+   demos.** At $\mathrm{SNR} = 5$, TENET's TPR runs $0.025 / 0.12 / 0.51 / 0.90 / 0.95 / 0.96$ across
    $\rho \in \lbrace0.3, 0.5, 0.7, 0.85, 0.9, 0.99\rbrace$, so the $\text{low-}\rho$ columns barely lift off zero.
-   At $\rho = 0.5$ and $\mathrm{SNR} = 5$ it reaches $0.12$ here, against $0.93$ in the equicorrelated
+   At $\rho = 0.5$ and $\mathrm{SNR} = 5$ it reaches $0.12$ here, against $0.94$ in the equicorrelated
    [Demo 03](../demo_trex_gvs_03_mc_sim_mixed_blocks/README.md). The HAC grouping is not the cause, because below
    $\rho = 0.99$ the fixed cut at `corr_max = 0.98` lies above the correlation of even neighboring columns and
    leaves every variable in its own cluster, here as in Demo 03. A plausible reading is that the AR(1) decay keeps
    only nearby columns of a block strongly correlated, so the active columns share no common factor and each carries
    too little of the signal on its own at $n = 200$. Full recovery needs both a high $\rho$ and a high SNR.
 - **TIENET_AUG** again has less power than the TENET-based methods, as in most cells of the other block demos. Its
-   TPR rises with SNR in every column (to $0.86$ at $\rho = 0.9$, $\mathrm{SNR} = 5$, against $0.95$ for TENET). In
-   the $\rho = 0.99$ column, where neighboring columns are nearly collinear, it rises too, from $0.010$ to $0.104$,
-   but stays far below TENET's $0.754\text{–}0.958$.
+   TPR rises with SNR in every column (to $0.84$ at $\rho = 0.9$, $\mathrm{SNR} = 5$, against $0.95$ for TENET). In
+   the $\rho = 0.99$ column, where neighboring columns are nearly collinear, it rises too, from $0.012$ to $0.109$,
+   but stays far below TENET's $0.790\text{–}0.955$.
 - The $\rho$ axis is the most informative view of this demo. Recovery degrades sharply as $\rho$ decreases and the
    AR(1) decay becomes steeper (correlation vanishing faster with column distance).
 

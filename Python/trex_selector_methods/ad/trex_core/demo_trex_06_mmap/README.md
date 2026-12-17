@@ -80,18 +80,17 @@ selection `.csv` (`variable_index,phi_prime,selected,true_positive`), in
 
 ## Recorded Results
 
-The committed recordings (seed $= 58$) show that the mmap pipeline recovers the
-support cleanly in both regimes, and the selected set is exactly the true support
-$\lbrace4, 27, 149, 398, 420\rbrace$ in all four cases (storage medium does not
-change the selection). The table counts true positives (TP) and false positives
-(FP):
+The recordings come from a single run on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0). With
+seed $= 58$ the mmap pipeline recovers the support cleanly in both regimes, and the selected set is exactly the true
+support $\lbrace4, 27, 149, 398, 420\rbrace$ in all four cases (storage medium does not change the selection). The
+table counts true positives (TP) and false positives (FP).
 
 | Part | Config | Selected | TP | FP | FDP | TPP | Calibration |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| A (D-mmap) | $n{=}5{,}000$, $p{=}1{,}000$ | 5 | 5 | 0 | 0.000 | 1.000 | $T_{\text{stop}}{=}3$, $L{=}2$ |
-| A (D-mmap) | $n{=}1{,}000$, $p{=}5{,}000$ | 5 | 5 | 0 | 0.000 | 1.000 | $T_{\text{stop}}{=}4$, $L{=}2$ |
-| B (full mmap) | $n{=}5{,}000$, $p{=}1{,}000$ | 5 | 5 | 0 | 0.000 | 1.000 | $T_{\text{stop}}{=}3$, $L{=}2$ |
-| B (full mmap) | $n{=}1{,}000$, $p{=}5{,}000$ | 5 | 5 | 0 | 0.000 | 1.000 | $T_{\text{stop}}{=}4$, $L{=}2$ |
+| A (D-mmap) | $n{=}5{,}000$, $p{=}1{,}000$ | 5 | 5 | 0 | 0.000 | 1.000 | $T_{\text{stop}}{=}4$, $L{=}2$ |
+| A (D-mmap) | $n{=}1{,}000$, $p{=}5{,}000$ | 5 | 5 | 0 | 0.000 | 1.000 | $T_{\text{stop}}{=}6$, $L{=}2$ |
+| B (full mmap) | $n{=}5{,}000$, $p{=}1{,}000$ | 5 | 5 | 0 | 0.000 | 1.000 | $T_{\text{stop}}{=}4$, $L{=}2$ |
+| B (full mmap) | $n{=}1{,}000$, $p{=}5{,}000$ | 5 | 5 | 0 | 0.000 | 1.000 | $T_{\text{stop}}{=}6$, $L{=}2$ |
 
 - **Selection quality** matches an in-memory run — all five actives recovered
   with no false positive in all four cases.

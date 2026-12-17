@@ -81,7 +81,7 @@ matplotlib.use("Agg")  # headless / batch-safe: no display required
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.colors import ListedColormap
+from matplotlib.colors import ListedColormap, to_hex, to_rgb
 from matplotlib.ticker import AutoMinorLocator, MaxNLocator, ScalarFormatter
 
 # ---------------------------------------------------------------------
@@ -106,6 +106,9 @@ METRIC_LABELS = {
 
 # Black is reserved for the tFDR reference line, so no data row uses it.
 TFDR_COLOR = "black"
+
+# No yellow in figures: tab10 olive -> dark indigo, Dark2 mustard -> dark red-brown
+YELLOW_SWAPS = {"#bcbd22": "#393b79", "#e6ab02": "#843c39"}
 
 # Markers cycle independently of colour so many rows stay distinguishable.
 MARKERS = [
@@ -213,7 +216,8 @@ def qualitative_colors(name: str) -> list:
     only exists on ``ListedColormap`` -- which is what the qualitative maps
     (``tab10``, ``Dark2``) actually are. Narrowing here keeps the read type-safe
     and fails loudly on a colormap that carries no discrete colour list at all
-    (a ``LinearSegmentedColormap`` such as jet).
+    (a ``LinearSegmentedColormap`` such as jet). Yellow tones are swapped for
+    the dark colours of ``YELLOW_SWAPS``.
     """
     cmap = plt.get_cmap(name)
     if not isinstance(cmap, ListedColormap):
@@ -223,7 +227,8 @@ def qualitative_colors(name: str) -> list:
         )
     # `.colors` is declared as the broad ArrayLike (which admits scalars); on a
     # ListedColormap it is concretely the sequence of RGB tuples.
-    return list(cast(Sequence[Any], cmap.colors))
+    colors = cast(Sequence[Any], cmap.colors)
+    return [to_rgb(YELLOW_SWAPS.get(to_hex(color), color)) for color in colors]
 
 
 def row_colors(rows: list[str]) -> dict[str, tuple]:
@@ -952,17 +957,21 @@ def scal_pivot(df: pd.DataFrame) -> pd.DataFrame:
     return w.sort_values(["solver", "n", "p"])
 
 
-SCAL_ORANGE = "#ff7f0e"  # replaces the yellow end of viridis (hard to read on white)
+SCAL_ORANGE = "#ff7f0e"  # the last value takes orange, not the yellow end of viridis
+SCAL_VIRIDIS_END = 0.7   # viridis stops before its yellow-green part
 
 
 def _scal_n_colors(n_values):
-    """Stable colour per sample size n: viridis over the sorted n grid, with
-    orange instead of its yellow end."""
+    """Stable colour per sample size n (or line value): viridis between 0 and
+    0.7 over the sorted grid, orange for the last value."""
     import matplotlib.cm as cm
-    import matplotlib.colors as mcolors
-    norm = mcolors.Normalize(vmin=0, vmax=max(len(n_values) - 1, 1))
-    return {n: (SCAL_ORANGE if norm(i) > 0.85 else cm.viridis(norm(i)))
-            for i, n in enumerate(sorted(n_values))}
+    values = sorted(n_values)
+    steps = max(len(values) - 2, 1)
+    colors = {v: cm.viridis(SCAL_VIRIDIS_END * i / steps)
+              for i, v in enumerate(values[:-1])}
+    if values:
+        colors[values[-1]] = SCAL_ORANGE
+    return colors
 
 
 def _scal_p_axis(ax, p_values, xscale: str = SCAL_XSCALE) -> None:

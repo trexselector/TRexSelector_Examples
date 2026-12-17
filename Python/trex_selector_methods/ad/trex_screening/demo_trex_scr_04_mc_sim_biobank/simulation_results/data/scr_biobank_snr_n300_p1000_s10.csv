@@ -2,60 +2,60 @@ method,metric,snr,value
 Screen-TRex Ordinary: TLARS,Usage,0.1,0.0
 Screen-TRex Ordinary: TLARS,FDR,0.1,0.0
 Screen-TRex Ordinary: TLARS,TPR,0.1,0.0
-Screen-TRex Ordinary: TLARS,Est. FDR,0.1,0.4941666666666665
-Screen-TRex Ordinary: TLARS,Usage,0.5,0.075
-Screen-TRex Ordinary: TLARS,FDR,0.5,0.1772486772486772
-Screen-TRex Ordinary: TLARS,TPR,0.5,0.6199999999999999
-Screen-TRex Ordinary: TLARS,Est. FDR,0.5,0.2418769841269844
-Screen-TRex Ordinary: TLARS,Usage,1.0,0.495
-Screen-TRex Ordinary: TLARS,FDR,1.0,0.06485052545658604
-Screen-TRex Ordinary: TLARS,TPR,1.0,0.8080808080808081
-Screen-TRex Ordinary: TLARS,Est. FDR,1.0,0.11840451215451207
-Screen-TRex Ordinary: TLARS,Usage,2.0,0.205
-Screen-TRex Ordinary: TLARS,FDR,2.0,0.06963443061004036
-Screen-TRex Ordinary: TLARS,TPR,2.0,0.9780487804878047
-Screen-TRex Ordinary: TLARS,Est. FDR,2.0,0.09489879564879572
-Screen-TRex Ordinary: TLARS,Usage,5.0,0.17
-Screen-TRex Ordinary: TLARS,FDR,5.0,0.05128694834577187
+Screen-TRex Ordinary: TLARS,Est. FDR,0.1,0.8333333333333333
+Screen-TRex Ordinary: TLARS,Usage,0.5,0.12
+Screen-TRex Ordinary: TLARS,FDR,0.5,0.12169312169312169
+Screen-TRex Ordinary: TLARS,TPR,0.5,0.6666666666666666
+Screen-TRex Ordinary: TLARS,Est. FDR,0.5,0.23298412698412702
+Screen-TRex Ordinary: TLARS,Usage,1.0,0.56
+Screen-TRex Ordinary: TLARS,FDR,1.0,0.07797619047619046
+Screen-TRex Ordinary: TLARS,TPR,1.0,0.8285714285714288
+Screen-TRex Ordinary: TLARS,Est. FDR,1.0,0.11250549450549453
+Screen-TRex Ordinary: TLARS,Usage,2.0,0.32
+Screen-TRex Ordinary: TLARS,FDR,2.0,0.07689393939393939
+Screen-TRex Ordinary: TLARS,TPR,2.0,0.9875
+Screen-TRex Ordinary: TLARS,Est. FDR,2.0,0.09380419580419583
+Screen-TRex Ordinary: TLARS,Usage,5.0,0.2
+Screen-TRex Ordinary: TLARS,FDR,5.0,0.09766899766899768
 Screen-TRex Ordinary: TLARS,TPR,5.0,1.0
-Screen-TRex Ordinary: TLARS,Est. FDR,5.0,0.09477547452547458
+Screen-TRex Ordinary: TLARS,Est. FDR,5.0,0.09489510489510491
 Screen-TRex Bootstrap-CI: TLARS,Usage,0.1,0.0
 Screen-TRex Bootstrap-CI: TLARS,FDR,0.1,0.0
 Screen-TRex Bootstrap-CI: TLARS,TPR,0.1,0.0
-Screen-TRex Bootstrap-CI: TLARS,Est. FDR,0.1,0.4074999999999999
-Screen-TRex Bootstrap-CI: TLARS,Usage,0.5,0.08
-Screen-TRex Bootstrap-CI: TLARS,FDR,0.5,0.17261904761904762
-Screen-TRex Bootstrap-CI: TLARS,TPR,0.5,0.6187499999999999
-Screen-TRex Bootstrap-CI: TLARS,Est. FDR,0.5,0.11975396825396821
-Screen-TRex Bootstrap-CI: TLARS,Usage,1.0,0.435
-Screen-TRex Bootstrap-CI: TLARS,FDR,1.0,0.060622295967123534
-Screen-TRex Bootstrap-CI: TLARS,TPR,1.0,0.8770114942528734
-Screen-TRex Bootstrap-CI: TLARS,Est. FDR,1.0,0.050965118215118156
-Screen-TRex Bootstrap-CI: TLARS,Usage,2.0,0.795
-Screen-TRex Bootstrap-CI: TLARS,FDR,2.0,0.05598070692410315
-Screen-TRex Bootstrap-CI: TLARS,TPR,2.0,0.9955974842767297
-Screen-TRex Bootstrap-CI: TLARS,Est. FDR,2.0,0.07542832167832172
-Screen-TRex Bootstrap-CI: TLARS,Usage,5.0,0.83
-Screen-TRex Bootstrap-CI: TLARS,FDR,5.0,0.05134624411732847
+Screen-TRex Bootstrap-CI: TLARS,Est. FDR,0.1,0.8533333333333333
+Screen-TRex Bootstrap-CI: TLARS,Usage,0.5,0.04
+Screen-TRex Bootstrap-CI: TLARS,FDR,0.5,0.0
+Screen-TRex Bootstrap-CI: TLARS,TPR,0.5,0.9
+Screen-TRex Bootstrap-CI: TLARS,Est. FDR,0.5,0.673111111111111
+Screen-TRex Bootstrap-CI: TLARS,Usage,1.0,0.4
+Screen-TRex Bootstrap-CI: TLARS,FDR,1.0,0.07854700854700854
+Screen-TRex Bootstrap-CI: TLARS,TPR,1.0,0.8700000000000001
+Screen-TRex Bootstrap-CI: TLARS,Est. FDR,1.0,0.6429023199023197
+Screen-TRex Bootstrap-CI: TLARS,Usage,2.0,0.68
+Screen-TRex Bootstrap-CI: TLARS,FDR,2.0,0.06081173728232552
+Screen-TRex Bootstrap-CI: TLARS,TPR,2.0,1.0
+Screen-TRex Bootstrap-CI: TLARS,Est. FDR,2.0,0.38386480186480193
+Screen-TRex Bootstrap-CI: TLARS,Usage,5.0,0.8
+Screen-TRex Bootstrap-CI: TLARS,FDR,5.0,0.0393939393939394
 Screen-TRex Bootstrap-CI: TLARS,TPR,5.0,1.0
-Screen-TRex Bootstrap-CI: TLARS,Est. FDR,5.0,0.07873826173826173
+Screen-TRex Bootstrap-CI: TLARS,Est. FDR,5.0,0.2768484848484848
 T-Rex fallback: TLARS,Usage,0.1,1.0
 T-Rex fallback: TLARS,FDR,0.1,0.0
-T-Rex fallback: TLARS,TPR,0.1,0.0015000000000000002
-T-Rex fallback: TLARS,Est. FDR,0.1,0.10000000000000007
-T-Rex fallback: TLARS,Usage,0.5,0.845
-T-Rex fallback: TLARS,FDR,0.5,0.01834319526627219
-T-Rex fallback: TLARS,TPR,0.5,0.18875739644970418
-T-Rex fallback: TLARS,Est. FDR,0.5,0.10000000000000007
-T-Rex fallback: TLARS,Usage,1.0,0.07
+T-Rex fallback: TLARS,TPR,0.1,0.0
+T-Rex fallback: TLARS,Est. FDR,0.1,0.10000000000000003
+T-Rex fallback: TLARS,Usage,0.5,0.84
+T-Rex fallback: TLARS,FDR,0.5,0.0373015873015873
+T-Rex fallback: TLARS,TPR,0.5,0.16666666666666666
+T-Rex fallback: TLARS,Est. FDR,0.5,0.10000000000000003
+T-Rex fallback: TLARS,Usage,1.0,0.04
 T-Rex fallback: TLARS,FDR,1.0,0.0
-T-Rex fallback: TLARS,TPR,1.0,0.48571428571428565
-T-Rex fallback: TLARS,Est. FDR,1.0,0.10000000000000007
+T-Rex fallback: TLARS,TPR,1.0,0.5
+T-Rex fallback: TLARS,Est. FDR,1.0,0.10000000000000003
 T-Rex fallback: TLARS,Usage,2.0,0.0
 T-Rex fallback: TLARS,FDR,2.0,0.0
 T-Rex fallback: TLARS,TPR,2.0,0.0
-T-Rex fallback: TLARS,Est. FDR,2.0,0.10000000000000007
+T-Rex fallback: TLARS,Est. FDR,2.0,0.10000000000000003
 T-Rex fallback: TLARS,Usage,5.0,0.0
 T-Rex fallback: TLARS,FDR,5.0,0.0
 T-Rex fallback: TLARS,TPR,5.0,0.0
-T-Rex fallback: TLARS,Est. FDR,5.0,0.10000000000000007
+T-Rex fallback: TLARS,Est. FDR,5.0,0.10000000000000003

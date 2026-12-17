@@ -17,12 +17,16 @@ Python port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_da/demo_trex_da_06_mc_sim_groups](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_06_mc_sim_groups/README.md),
 with the same DGP, control parameters, sweep axis, console summaries, and result-file naming. The numbers below are
 this Python run's own results. They agree with the C++ reference up to MC noise, because the random number
-generator (RNG) streams are independent.
+generator (RNG) streams are independent. Over the 48 FDR and true positive rate (TPR) cells of the demo the mean gap
+$|P - C|$ to the C++ run is $0.045$, and 1 cell differs by more than three combined MC standard errors.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
 TLARS), which the [C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md#da-trex-specific-concepts)
 explains. TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
+
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit `f4424a5f` (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
 
 ---
 
@@ -56,10 +60,8 @@ shadow/active ranking is left invariant.
 
 **Relation to BT.** The method is exactly "BT, tightened by prior knowledge". It uses the same
 machinery, but the tree can never merge across known group boundaries, so actives are never deflated against
-unrelated variables. The BT reference run in the C++ README shows that the constraints buy power, not a different
-failure mode. The figures label the
-method `TREX-DA+AKG: <solver>` (applied at plot time via the plotter's `--relabel` flag, so the CSVs
-keep the raw `TREX-DA:` labels the demo writes).
+unrelated variables. The figures label the method `TREX-DA+AKG: <solver>` (applied at plot time via the plotter's
+`--relabel` flag, so the CSVs keep the raw `TREX-DA:` labels the demo writes).
 
 ## Setup — data generating process (`dgp_groups_toeplitz_leaf`)
 
@@ -130,31 +132,24 @@ The figure (Portable Network Graphics (PNG) and Portable Document Format (PDF), 
 
 ## Results — SNR sweep
 
-- **The greedy solvers win on power once the signal is clear and are controlled wherever the signal is
-  resolvable**. TOMP reaches true positive rate (TPR) $0.945$ with FDR down to $\approx 0.03$ at high SNR, and TAFS
-  reaches TPR $0.941$ with FDR $\approx 0.07\text{–}0.12$ from $\mathrm{SNR}=1$ on. TAFS overtakes TLARS in TPR at
-  $\mathrm{SNR}=1$ ($0.727$ against $0.688$) and TOMP at $\mathrm{SNR}=2$ ($0.935$ against $0.820$). Below that TLARS
-  has the higher TPR ($0.414$ against $0.344$ for TAFS and $0.258$ for TOMP at $\mathrm{SNR}=0.5$), bought with an
-  FDR of $0.382$.
+- **The greedy solvers win on power once the signal is clear and keep the FDR below the target wherever the signal
+  is resolvable**. TOMP reaches a TPR of $0.952$ with FDR down to $0.02\text{–}0.04$ at $\mathrm{SNR}=2\text{–}5$, and
+  TAFS reaches a TPR of $0.936$ with FDR $0.07\text{–}0.13$ from $\mathrm{SNR}=1$ on. TAFS overtakes TLARS in TPR at
+  $\mathrm{SNR}=1$ ($0.732$ against $0.708$) and TOMP at $\mathrm{SNR}=2$ ($0.924$ against $0.840$). Below that TLARS
+  has the higher TPR ($0.456$ against $0.388$ for TAFS and $0.276$ for TOMP at $\mathrm{SNR}=0.5$), bought with an
+  FDR of $0.402$.
 - Both greedy solvers have a **high-variance excursion in the low-SNR transition region**. At
-  $\mathrm{SNR}=0.5$ TAFS realizes $0.217$ (above the $\mathrm{tFDR}=0.2$ target, standard deviation (sd) $0.213$)
-  and TOMP $0.162$, with TPR still only $0.26\text{–}0.34$ there. With so few selections per trial the false
-  discovery proportion (FDP) takes coarse values, although it is not near-binary (sd $0.213$ / $0.234$ against
-  $0.41$ / $0.37$ for a 0/1 FDP with the same mean). These cells carry an MC standard error of
-  $0.015\text{–}0.017$, several times that at $\mathrm{SNR} \geq 2$ (the C++ reference run lands at $0.185$ /
-  $0.138$ in the same cells).
-- **TLARS remains the outlier of the suite**: FDR $\approx 0.36\text{–}0.38$ from $\mathrm{SNR}=0.5$ on
-  (vs. the $\mathrm{tFDR}=0.2$ target) and **flat in SNR**, with TPR $\approx 0.83$ at
-  $\mathrm{SNR}=5$.
-- **TLARS_STAG shows the same violation** ($0.36\text{–}0.37$ from $\mathrm{SNR}=0.5$ on) with the same power,
-  although its T-loop stops after $4\text{–}5$ steps instead of TLARS' $6\text{–}8$. The leak therefore does not
-  come from a long T-loop, which supports the structural explanation below.
-
-Against the previous run on library commit `44cf1ab`, TAFS and TOMP lose $0.011\text{–}0.019$ of FDR at
-$\mathrm{SNR}=2$ and $5$ while their TPR stays flat. All three language trees show the same drop, so it is more than
-MC noise. The corrected FDP estimate of library commit `415484d` causes it, because it is the only library
-change on the path of the two solvers. Both stop their T-loop on stagnation, so the larger estimate raises the voting
-threshold instead of shortening the loop.
+  $\mathrm{SNR}=0.5$ TAFS realizes $0.236$ and TOMP $0.209$, both above the $\mathrm{tFDR}=0.2$ target (standard
+  deviation (sd) $0.199$ and $0.206$), with TPR still only $0.28\text{–}0.39$ there. With so few selections per
+  trial the false discovery proportion (FDP) takes coarse values, although it is not near-binary (sd $0.199$ /
+  $0.206$ against $0.42$ / $0.41$ for a 0/1 FDP with the same mean). These cells carry an MC standard error of
+  $0.04$ at 25 trials, two to five times the error at $\mathrm{SNR} \geq 2$, so both lie within one standard error
+  of the target (the C++ run lands at $0.182$ / $0.107$ in the same cells).
+- **TLARS remains the outlier of the suite**: FDR $0.34\text{–}0.40$ from $\mathrm{SNR}=0.5$ on
+  (vs. the $\mathrm{tFDR}=0.2$ target) and **flat in SNR**, with TPR $0.82$ at $\mathrm{SNR}=5$.
+- **TLARS_STAG shows the same violation** ($0.30\text{–}0.39$ from $\mathrm{SNR}=0.5$ on) with the same power,
+  although its T-loop stops after $3.8\text{–}5.2$ steps instead of TLARS' $5.2\text{–}12$. The leak therefore does
+  not come from a long T-loop, which supports the structural explanation below.
 
 ![SNR sweep on multi-level prior-groups data](simulation_results/plots/da_trex_mc_da_groups_toeplitz_leaf_fdr_tpr.png)
 
@@ -189,8 +184,7 @@ occurrence profile:
   near-collinear regime (where LARS naturally produces ties, and the greedy solvers need the exchangeable
   tie-breaking), while *winner-take-all* handles the moderate-correlation regime (where
   LARS's graded credit-sharing defeats the deflation). TLARS on moderate multi-level correlation
-  falls into the gap between the two mechanisms, with or without prior knowledge. The run without prior groups
-  is the BT reference run in the C++ README, since the Python port has none.
+  falls into the gap between the two mechanisms.
 
 **Follow-ups worth running**:
 

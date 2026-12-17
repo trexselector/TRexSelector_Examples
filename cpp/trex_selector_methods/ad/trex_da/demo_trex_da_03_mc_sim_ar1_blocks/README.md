@@ -22,6 +22,9 @@ TLARS), which the [suite README](../README.md#da-trex-specific-concepts) explain
 TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit `f4424a5f` (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+
 ---
 
 ## Setup — the DA-TRex+BT selector
@@ -118,14 +121,13 @@ Figures go to `simulation_results/plots/`: one overview of the FDR and the true 
 
 ## Part 1 — SNR sweep ($\mathrm{SNR} \in \lbrace0.1, 0.2, 0.5, 0.6, 1, 2, 5\rbrace$)
 
-- **FDR stays under the $\mathrm{tFDR}=0.2$ target at every SNR** (worst cell $0.130$, TLARS at
-  $\mathrm{SNR}=0.5$ under Average linkage) — but visibly higher than the white-noise-diluted Demo 02
-  ($\leq 0.032$ over its SNR sweep, at its stricter target of $0.1$ and twice the sample size, so the gap reflects the
-  target and $n$ as well as the null structure). In an all-block design every false discovery candidate is a
-  correlated shadow.
-- TPR: TOMP is the strongest from $\mathrm{SNR}=0.6$ on ($0.97\text{–}0.99$ from $\mathrm{SNR}=2$), while TLARS reaches
-  $0.78\text{–}0.86$. TAFS peaks at $\mathrm{SNR}=1\text{–}2$ ($0.87\text{–}0.91$) and then *declines* to
-  $\approx 0.71\text{–}0.77$ at $\mathrm{SNR}=5$ — the same non-monotonicity seen in Demo 02.
+- **FDR stays under the $\mathrm{tFDR}=0.2$ target at every SNR** (worst cell $0.161$, TAFS at
+  $\mathrm{SNR}=5$ under Complete linkage) — but visibly higher than in the white-noise-diluted Demo 02, which runs
+  at its stricter target of $0.1$ and twice the sample size, so the gap reflects the target and $n$ as well as the
+  null structure. In an all-block design every false discovery candidate is a correlated shadow.
+- TPR: TOMP is the strongest from $\mathrm{SNR}=1$ on ($0.96\text{–}1.00$ from $\mathrm{SNR}=2$), while TLARS reaches
+  $0.81\text{–}0.86$ at $\mathrm{SNR}=5$. TAFS peaks at $\mathrm{SNR}=1\text{–}2$ ($0.82\text{–}0.93$) and then
+  *declines* to $0.71\text{–}0.78$ at $\mathrm{SNR}=5$ — the same non-monotonicity seen in Demo 02.
 - Linkage has only a mild effect here, and Complete/Average buy a few TPR points over Single.
 
 ![SNR sweep across HAC linkage](simulation_results/plots/da_trex_mc_da_ar1_blocks_snr_linkage_grid.png)
@@ -134,18 +136,19 @@ Figures go to `simulation_results/plots/`: one overview of the FDR and the true 
 
 ## Part 2 — $\rho$ sweep ($\rho \in \lbrace0.0, 0.1, \ldots, 0.9\rbrace$)
 
-- **FDR rises steadily with $\rho$ and TLARS breaks the target at $\rho=0.9$** under Complete and Average
-  linkage ($0.253$ / $0.247$), and reaches $0.179$ under Single linkage, while TAFS stays below it
-  ($0.11\text{–}0.15$) and TOMP stays controlled ($0.07$). TLARS_STAG shows nearly the same values, so the
-  stagnation stop does not cure this violation. Strong within-block correlation makes the block shadows
-  progressively harder to deflate — the block-design counterpart of the $\text{high-}\rho$ corner seen in
-  Demos 01 and 07.
-- **Single linkage again loses power at low $\rho$**: TPR $0.41\text{–}0.44$ at $\rho \leq 0.1$ vs.
-  $0.71\text{–}0.79$ for Complete/Average — with weak within-block correlation the Single-linkage cut
-  groups variables by noise. From $\rho \approx 0.4$ to $\rho = 0.7$ the linkages stay within about $0.06$ of each
-  other, before Single falls behind again at $\rho \geq 0.8$ (up to $0.14$ at $\rho = 0.9$, TLARS).
-- TPR peaks $\text{mid-}\rho$ and falls toward $\rho=0.9$ (TOMP $0.73\text{–}0.77$, TAFS $0.63\text{–}0.71$,
-  TLARS $0.58\text{–}0.72$).
+- **FDR rises with $\rho$, most from $\rho = 0.7$ on, and TLARS ends above the target at $\rho=0.9$** under
+  Complete and Average linkage ($0.226$ / $0.220$, within the MC noise of 25 trials with a standard deviation of
+  $0.22$), and at $0.175$ under Single linkage, while TAFS stays below it ($0.09\text{–}0.12$) and TOMP lower still
+  ($0.05\text{–}0.10$). TLARS_STAG shows nearly the same values ($0.238$ / $0.215$ / $0.182$), so the stagnation
+  stop does not lower them. Strong within-block correlation makes the block shadows progressively harder to deflate
+  — the block-design counterpart of the $\text{high-}\rho$ corner seen in Demos 01 and 07.
+- **Single linkage again loses power at low $\rho$**: TPR $0.41\text{–}0.50$ at $\rho \leq 0.1$ vs.
+  $0.75\text{–}0.84$ for Complete/Average — with weak within-block correlation the Single-linkage cut
+  groups variables by noise. At $\rho = 0.4\text{–}0.5$ the linkages come close (Single even leads at
+  $\rho = 0.4$), and from $\rho = 0.6$ on Single falls behind again, most at $\rho = 0.9$ ($0.10\text{–}0.19$ below
+  the Complete/Average mean, TAFS the most).
+- TPR peaks $\text{mid-}\rho$ and falls toward $\rho=0.9$ (TOMP $0.66\text{–}0.82$, TAFS $0.54\text{–}0.74$,
+  TLARS $0.62\text{–}0.76$).
 
 ![rho sweep across HAC linkage](simulation_results/plots/da_trex_mc_da_ar1_blocks_rho_linkage_grid.png)
 
@@ -153,12 +156,12 @@ Figures go to `simulation_results/plots/`: one overview of the FDR and the true 
 
 ## Part 3 — Block-size $Q$ sweep ($Q \in \lbrace5, 10, \ldots, 50\rbrace$, $p = 5Q$ grows to $250 > n$)
 
-- FDR is comfortably controlled over the whole sweep (max $0.104$, TLARS) even as the design crosses
-  into the high-dimensional regime ($p = 250 > n = 150$ at $Q=50$).
-- Complete/Average linkage handle growing blocks gracefully (TOMP $0.97\text{–}0.99$, TAFS $0.87\text{–}0.93$
-  throughout), while **Single linkage bleeds power as $Q$ grows** (TOMP down to $0.83$, TLARS $0.70$ at
-  $Q \ge 45$) — the same fragility as in Demo 02's $Q$ sweep, though milder (Single trails Complete/Average by up to
-  $0.16$ TPR here against $0.20$ there), plausibly because there is no white pool to merge into.
+- The FDR stays well below the target over the whole sweep (max $0.138$, TLARS_STAG at $Q=40$ under Complete
+  linkage) even as the design crosses into the high-dimensional regime ($p = 250 > n = 150$ at $Q=50$).
+- Complete/Average linkage handle growing blocks gracefully (TOMP $0.95\text{–}1.00$, TAFS $0.87\text{–}0.99$
+  throughout), while **Single linkage loses power once blocks grow**. From $Q = 10$ on it trails them by
+  $0.05\text{–}0.15$ TPR in the four-solver mean and by up to $0.26$ in a single cell (TAFS at $Q = 35$), and its
+  TOMP falls to $0.83$ at $Q = 50$ — the same fragility as in Demo 02's $Q$ sweep.
 
 ![Q sweep across HAC linkage](simulation_results/plots/da_trex_mc_da_ar1_blocks_Q_linkage_grid.png)
 
@@ -167,14 +170,14 @@ Figures go to `simulation_results/plots/`: one overview of the FDR and the true 
 ## Part 4 — Number-of-blocks $M$ sweep ($M \in \lbrace1, 3, 5, 10, 15, 20, 30\rbrace$, $s = M$, $p = 5M$)
 
 - This is the stress dimension. Here $s = M$ grows while $n = 150$ and the amplitude stay fixed. **TPR collapses
-  for $M \gtrsim 20$** ($\approx 0.14\text{–}0.21$ at $M=20$, $\leq 0.06$ at $M=30$, where $p = n$),
-  while FDR stays below target throughout (max $0.159$) — the selector fails *safe*.
+  for $M \gtrsim 20$** ($0.12\text{–}0.21$ at $M=20$, $\leq 0.06$ at $M=30$, where $p = n$),
+  while FDR stays below target throughout (max $0.178$) — the selector fails *safe*.
 - The $M=1$ corner is degenerate ($p=5$, one active variable), so all solvers are weak
-  (TPR $\leq 0.31$) and TAFS never finds the active variable (TPR $0$). In $4\text{–}5.5\,\%$ of the runs it selects
-  a null variable instead (FDR $0.040\text{–}0.055$) — with a single signal there is no occurrence spread for the
-  DA deflation to work with.
-- The sweet spot sits at $M \approx 5\text{–}10$, where TOMP holds $0.83\text{–}0.97$ TPR with FDR
-  $\le 0.06$.
+  (TPR $\leq 0.44$) and TAFS never finds the active variable (TPR $0$). In $4\,\%$ of the runs (one in 25) it
+  selects a null variable instead (FDR $0.040$) — with a single signal there is no occurrence spread for the DA
+  deflation to work with.
+- The sweet spot sits at $M \approx 5\text{–}10$, where TOMP holds $0.80\text{–}0.98$ TPR with FDR
+  $\le 0.05$.
 
 ![M sweep across HAC linkage](simulation_results/plots/da_trex_mc_da_ar1_blocks_M_linkage_grid.png)
 
@@ -182,23 +185,22 @@ Figures go to `simulation_results/plots/`: one overview of the FDR and the true 
 
 ## TLARS_STAG
 
-TLARS_STAG (TLARS with the T-loop stagnation stop) matches TLARS in every sweep, with mean FDR and TPR changes below
-$0.001$ and at most $0.022$ less TPR in a single cell. Its T-loop stops after at most $7$ steps, where TLARS runs to
-a median of $32$ and up to $42$ steps. It also inherits TLARS' violation at $\rho = 0.9$, so that violation does not
-come from the long T-loop.
+TLARS_STAG (TLARS with the T-loop stagnation stop) matches TLARS within MC noise in every sweep. Over the $102$
+cells its mean FDR and TPR changes stay below $0.003$, while single cells move by up to $0.09$ TPR in either
+direction. Its T-loop stops after at most $7.3$ steps on average, where TLARS runs to a median of $18$ and up to $41$
+steps. It also inherits TLARS' high FDR at $\rho = 0.9$, so that value does not come from the long T-loop.
 
 ---
 
 ## Interpretation
 
 - Read this demo against **Demo 02** (same block AR(1) core plus $975$ white-noise columns,
-  $n=300$, and the stricter target $\mathrm{tFDR}=0.1$). The pure block design at half the sample size shows higher
-  realized FDR in $396$ of the $408$ shared cells — culminating in TLARS's $\rho=0.9$ violation — and lower TPR in
-  $337$. It is the harder problem, although the two demos differ in $n$ and the target as well as in the white
-  padding.
-- The linkage story is consistent across both demos. Linkage matters little at the well-correlated base point,
+  $n=300$, and the stricter target $\mathrm{tFDR}=0.1$). The pure block design at half the sample size shows a
+  higher realized FDR, culminating in TLARS's value at $\rho=0.9$. It is the harder problem, although the two demos
+  differ in $n$ and the target as well as in the white padding.
+- The linkage story is consistent across both demos. Linkage matters less at the well-correlated base point,
   but **Single linkage is the fragile choice** at low $\rho$ and large $Q$, so Complete or Average are
   the safer defaults.
-- Solver ranking on block designs: **TOMP is the most robust** (best TPR in $80$ and lowest FDR in $90$ of
+- Solver ranking on block designs: **TOMP is the most robust** (best TPR in $81$ and lowest FDR in $81$ of
   the $102$ cells), TAFS in between with its high-SNR power decline, TLARS the most FDR-fragile at strong
   within-block correlation.

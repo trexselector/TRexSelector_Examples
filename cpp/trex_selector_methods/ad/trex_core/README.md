@@ -298,16 +298,17 @@ trex_core/
 ## Example results
 
 The following comes from **Demo 02**, which evaluates performance across several SNR levels for multiple base
-solvers within the T-Rex framework. The table quotes the committed TLARS results (200 Monte Carlo trials per SNR
-level), and the demo's `simulation_results/` files hold all 14 solvers.
+solvers within the T-Rex framework. The table quotes the TLARS results, and the demo's `simulation_results/` files
+hold all 14 solvers. The recorded numbers come from a reduced run with 25 Monte Carlo trials per SNR level on library
+commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
 
 | SNR | FDR (TLARS) | TPR (TLARS) |
 | ----- | ------------- | ------------- |
-| 0.1 | 0.0200      | 0.0035      |
-| 0.5 | 0.0342      | 0.2730      |
-| 1.0 | 0.0367      | 0.7220      |
-| 2.0 | 0.0317      | 0.9820      |
-| 5.0 | 0.0317      | 1.0000      |
+| 0.1 | 0.0400      | 0.0000      |
+| 0.5 | 0.0000      | 0.1840      |
+| 1.0 | 0.0319      | 0.7400      |
+| 2.0 | 0.0382      | 0.9800      |
+| 5.0 | 0.0109      | 1.0000      |
 
 ### Interpretation
 
@@ -316,8 +317,8 @@ level), and the demo's `simulation_results/` files hold all 14 solvers.
 - At very low SNR, recovery is difficult.
 - At moderate to high SNR, the procedure recovers most or all active variables.
 
-This is the expected pattern for a method that prioritizes controlled false discoveries
-while gaining power as signal strength increases.
+This is the expected pattern for a method that aims to control the FDR while gaining power as signal strength
+increases.
 
 ---
 

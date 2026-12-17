@@ -113,7 +113,7 @@ produced by `./generate_plots.sh`.
 ## Running the Demo
 
 ```bash
-python demo_trex_gvs_04_mc_sim_neg_traps.py       # full run (about 2.1 h on 8 workers)
+python demo_trex_gvs_04_mc_sim_neg_traps.py       # full run, 200 MC trials per grid point
 python demo_trex_gvs_04_mc_sim_neg_traps.py 8     # with 8 worker processes
 ./generate_plots.sh                               # render the figure below from the saved CSV
 ```
@@ -121,43 +121,45 @@ python demo_trex_gvs_04_mc_sim_neg_traps.py 8     # with 8 worker processes
 MC trials are parallelized with `ProcessPoolExecutor`, and the optional first command-line interface (CLI)
 argument sets the number of worker processes. Without it the demo uses `TREX_NUM_WORKERS` workers (default 8, and `0`
 uses every usable core). For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
-selects the methods.
+selects the methods. The recorded reduced run with 25 MC trials took about 20 minutes on 8 workers.
 
 ---
 
 ## Simulation Results
 
-The numbers and figure below are this Python run's own results (200 MC trials per cell). They agree with the
+The numbers and figure below are this Python run's own results. They come from a reduced run with 25 MC trials per
+grid point on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+They agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_04_mc_sim_neg_traps/README.md#simulation-results)
-up to MC noise — the two ports draw from independent random number generator (RNG) streams.
+up to MC noise — the two ports draw from independent random number generator (RNG) streams. Over the 180 cells of the
+grid the largest gap to C++ is $2.8$ combined MC standard errors.
 
 - **TENET** and **TENET_AUG** are numerically identical here. Both recover the active sign-flipped group almost
-   completely (true positive rate (TPR) $\ge 0.97$ everywhere except the $\mathrm{SNR}=0.2$, $\rho=0.3$ cell at
-   $0.80$). Neither inactive trap is selected as a whole, since that would push the false discovery rate (FDR) far
-   above the levels below, but the saved data do not record which variables are false discoveries.
-- The FDR sits just below the $\mathrm{tFDR} = 0.1$ target across the grid
-   ($0.077\text{–}0.099$), with **two cells marginally above it**. The $\rho = 0.99$ cells at $\mathrm{SNR} = 2$
-   and $5$ realize $0.107$ and $0.112$ (outlined cyan in the figure). The MC standard error of those cells
-   is $\approx 0.009$, so both sit within $\approx 1.3$ standard errors of the target. The C++ reference peaks at
-   $0.098$ in the same near-collinear column. This is MC-scale jitter in the hardest corner of the grid, not a
-   systematic loss of control.
+   completely (true positive rate (TPR) $\ge 0.99$ from $\mathrm{SNR} = 0.5$ on, and $0.74$ at $\rho = 0.3$ and
+   $0.92\text{–}0.96$ at $\rho \ge 0.5$ for $\mathrm{SNR} = 0.2$). Neither inactive trap is selected as a whole,
+   since that would push the false discovery rate (FDR) far above the levels below, but the saved data do not record
+   which variables are false discoveries.
+- The FDR stays below the $\mathrm{tFDR} = 0.1$ target in every cell ($0.031\text{–}0.082$, no cyan violation
+   outlines) and is highest in the near-collinear $\rho = 0.99$ column ($0.060\text{–}0.082$). In that column the
+   C++ and R runs do not keep the FDR at the target in one cell each ($0.104$), less than a quarter of an MC
+   standard error above it, so the column runs close to the target in all three languages.
 - HAC clusters on **unsigned** correlation, the dissimilarity $1 - |\mathrm{corr}|$, so the dendrogram merges the two
    halves of a group at the same distance as two members of one half, and at $\rho = 0.99$ the cut keeps the
    sign-flipped active group as a *single* group rather than splitting it into its positive and negative halves.
    This does not explain the recovery at $\rho \le 0.95$. There the fixed cut at `corr_max = 0.98` lies above the
-   within-group correlation and leaves every variable in its own cluster, yet the TPR is already at least $0.994$ at
-   $\rho = 0.9\text{–}0.95$ for every SNR. A plausible reading is that the near-complete recovery does not hinge on
-   the grouping.
-- **TIENET_AUG** is far more conservative (FDR $\le 0.045$, below TENET in all 30 cells) and its TPR collapses to
-   $0.026\text{–}0.082$ in the extreme $\rho = 0.99$ column. Elsewhere its TPR is at least $0.985$ from
-   $\mathrm{SNR} = 0.5$ on at $\rho \ge 0.7$ and lower at weaker correlation ($0.874\text{–}0.974$ at $\rho = 0.3$
+   within-group correlation and leaves every variable in its own cluster, yet at $\rho = 0.9\text{–}0.95$ the TPR
+   is already $1$ from $\mathrm{SNR} = 0.5$ on and $0.96$ at $\mathrm{SNR} = 0.2$. A plausible reading is that the
+   near-complete recovery does not hinge on the grouping.
+- **TIENET_AUG** is far more conservative (FDR $\le 0.029$, below TENET in all 30 cells) and its TPR collapses to
+   $0.026\text{–}0.084$ in the extreme $\rho = 0.99$ column. Elsewhere its TPR is at least $0.990$ from
+   $\mathrm{SNR} = 0.5$ on at $\rho \ge 0.7$ and lower at weaker correlation ($0.885\text{–}0.975$ at $\rho = 0.3$
    from $\mathrm{SNR} = 1$ on), as in the uniformly-positive-correlation scenarios of Demos 01–03, so the
    sign-flipped halves do not by themselves trigger different informed elastic net behavior.
-- The two spatially separated traps are a stronger test of false-group exclusion than a single trap. FDR does not
-   creep up with SNR outside the $\rho = 0.99$ column, so neither trap starts being selected as the signal
-   strengthens. Inside that column the FDR of this run rises steadily with SNR, from $0.094$ to $0.112$. This is an
-   observation of this run only. The C++ reference rises less ($0.085$ to $0.098$), and the R run shows no trend
-   ($0.087\text{–}0.095$).
+- The two spatially separated traps are a stronger test of false-group exclusion than a single trap. At
+   $\rho \ge 0.9$ the FDR is highest at $\mathrm{SNR} = 5$ ($0.058\text{–}0.082$, against $0.031\text{–}0.061$ at
+   $\mathrm{SNR} = 0.2$), but it does not climb steadily in between, and each of these rises stays below $1.4$
+   combined MC standard errors. This is an observation of the reduced runs, not a clear trend. The C++ run shows no
+   such rise, and the R run a similar one at $\rho = 0.9\text{–}0.95$ ($0.048$ to $0.077$).
 
 TPR (top) and FDR (bottom) heatmaps over the SNR $\times$ $\rho$ grid, one column per solver.
 FDR cells above the $\mathrm{tFDR} = 0.1$ target are outlined in cyan.

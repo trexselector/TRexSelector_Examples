@@ -119,11 +119,11 @@ $\mathrm{SNR} = \mathrm{Var}(\boldsymbol{X}\boldsymbol{\beta})/\mathrm{Var}(\bol
 - **TLARS_STAG, TLARS with the stagnation stop**: `default_solvers()` runs TLARS without the T-loop stagnation stop,
   because its monotone path needs none, and in correlated designs its T-loop then often runs far, up to the cap of
   $T = 150$. The fourth pool entry TLARS_STAG is the same TLARS with the stop on (window 7), on the same data and seeds.
-  In every demo it matches TLARS within Monte Carlo noise (mean TPR change at most $0.002$, mean FDR change at most
-  $+0.007$). It breaks the target about as often, e.g. in demo 04 in $27$ against $26$ DA cells above the target and
-  in $8$ against $11$ cells more than two standard errors above it. Its T-loop stops after at most $8$ steps in the DA
-  rows. The figures draw it dashed in TLARS' colour. Its numbers were computed in a separate run with
-  `TREX_SOLVERS=TLARS_STAG` and merged into the tables by [merge_result_files.py](merge_result_files.py).
+  In every demo it matches TLARS within Monte Carlo (MC) noise (mean TPR change at most $0.002$, mean FDR change at most
+  $+0.007$). It breaks the target about as often, e.g. in demo 04 in $33$ cells above the target for both and in $3$
+  cells more than two standard errors above it for both. Its T-loop stops after at most $8$ steps in the DA rows. The
+  figures draw it dashed in TLARS' colour. A single solver can be rerun with `TREX_SOLVERS=TLARS_STAG` and merged into
+  the tables with [merge_result_files.py](merge_result_files.py).
 
 ---
 
@@ -206,20 +206,23 @@ from those CSV files. Demo 09 has no `generate_plots.sh` and no `plots/`.
 
 ## What to expect
 
-Demos 01–08 ship with committed results, and a consistent pattern emerges.
+Demos 01–08 ship with committed results, and a consistent pattern emerges. The numbers below come from a reduced run
+of demos 01, 03–06 and 08 with 25 MC trials per grid point on library commit `f4424a5f` (C++ 1.1.0, R 2.1.0,
+Python 1.1.0), while the full setting of these demos is 200.
 
 - DA-TRex keeps the FDR much closer to the target than the classical (no-DA) T-Rex selector on the same correlated
-  data. In Demo 01 at $\mathrm{SNR}=2.0$, for example, DA-TRex achieves $\mathrm{FDR}\approx0.04$ against
-  $\mathrm{FDR}\approx0.29$ for base T-Rex in the same TPR range.
+  data. In Demo 01 at $\mathrm{SNR}=2.0$, for example, DA-TRex achieves $\mathrm{FDR}\approx0.03\text{–}0.06$ against
+  $\mathrm{FDR}\approx0.28$ for base T-Rex TLARS.
 - The correction costs some TPR, most around $\mathrm{SNR} = 1$ and under `Random` support.
 - With exchangeable tie-breaking (see *DA-TRex specific concepts* above), Demo 01's DA rows keep the FDR at or below the
-  target for **all four solvers across the full $\rho$ grid and both support placements**. This includes the
-  greedy-solver cells at $\rho=0.9$ with power, where the greedy DA solvers also retain *more* power than DA-TLARS.
-- Heavy-tailed predictors cost power more than FDR control (Demo 04 against the Gaussian Demo 03 at the same $\rho$).
-- Heavy-tailed noise raises the FDR in Demo 05 (mean over the DA cells $0.118$ against $0.074$ with Gaussian noise)
-  without costing power, while in Demo 04 the two noise models give the same averages ($0.094$ / $0.096$).
+  target for **all four solvers across the full $\rho$ sweep and both support placements** (the gap × $\rho$ study has
+  two cells just above it, within MC noise). This includes the greedy-solver cells at $\rho=0.9$ with power, where
+  the greedy DA solvers also retain *more* power than DA-TLARS.
+- Heavy-tailed predictors cost some power (Demo 04 against the Gaussian Demo 03 at the same $\rho$).
+- Heavy-tailed noise raises the FDR in Demo 05 (mean over the DA cells $0.120$ against $0.079$ with Gaussian noise)
+  without costing power, while in Demo 04 the two noise models give the same averages ($0.092$ / $0.093$).
 - The multi-level grouped design of Demo 06 pushes DA-TLARS above the $\mathrm{tFDR}$ target (FDR
-  $0.33\text{–}0.38$ from $\mathrm{SNR}=0.5$ on), while TAFS and TOMP stay below it.
+  $0.27\text{–}0.43$ from $\mathrm{SNR}=0.5$ on), while TAFS and TOMP stay below it.
 
 ---
 

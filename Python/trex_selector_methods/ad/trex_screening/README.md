@@ -144,8 +144,10 @@ with $\sigma_{\varepsilon}$ calibrated to hit a target SNR for a fixed $(\boldsy
 >
 > Screen-TRex additionally reports an **estimated FDR** — its own internal assessment of the selection's
 > error rate. Every figure in this folder plots it (dashed) against the realized FDR (solid), because the
-> two can diverge severely. The estimate is conservative on i.i.d. designs, except at the weakest signal, but
-> wildly optimistic under equicorrelation (Demo 03).
+> two can diverge severely. The estimate lies above the realized FDR on i.i.d. designs but is wildly optimistic
+> under equicorrelation (Demo 03). An empty selection has an estimated FDR of $1$ (the estimator $1/\max(1, R)$ of
+> the screening paper, with $R$ selected variables), so the mean estimate approaches $1$ where most trials select
+> nothing, at low SNR and for the Bootstrap-CI selection.
 >
 > In the biobank demos, the FDR and the true positive rate (TPR) are accumulated **conditionally** on which
 > method a phenotype was routed to, alongside the unconditional **Usage %**. A conditional rate over a route
@@ -310,9 +312,10 @@ phenotype in the same shape.
 ## Monte Carlo counts
 
 Demos 01–06 use the **C++ reference counts**: `num_MC = 200` per grid point
-(biobank `num_MC_multi = 200`) and `R_boot = 1000` bootstrap replicates, so the
-recorded results reproduce the C++ suite's fidelity rather than a downscaled
-approximation. Results are statistically comparable to the C++/R reference,
+(biobank `num_MC_multi = 200`) and `R_boot = 1000` bootstrap replicates. The
+recorded results come from a reduced run with 25 trials per grid point on library
+commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), in all three ports alike, so
+they are noisier than a full run. Results are statistically comparable to the C++/R reference,
 **not** bit-identical, because the three ports use different random number
 generator (RNG) streams. The mirrored seeds are therefore labels only, and each
 trial's selector is additionally constructed with `seed = -1`.
@@ -361,12 +364,12 @@ To regenerate the whole suite as an unattended job, use
 `_overnight_logs/`, stray-worker reaping) and then renders the DGP correlation
 heatmaps. `SKIP_HEAVY=1` skips the two biobank demos.
 
-Approximate wall-clock times for the committed results, at the default eight
+Wall-clock times of the recorded reduced run (25 trials per grid point) at the default eight
 workers:
 
 | Demo | 01 | 02 | 03 | 04 | 05 | 06 | total |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Runtime | ~1.7 min | ~2 min | ~20 min | ~20 min | ~23 min | ~7 min | ~1.2 h |
+| Runtime | 16 s | 17 s | 3 min 14 s | 2 min 59 s | 3 min 26 s | 1 min 10 s | 11 min 22 s |
 
 Each demo writes into its own `simulation_results/` subfolder:
 
