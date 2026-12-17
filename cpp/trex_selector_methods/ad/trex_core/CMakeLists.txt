@@ -52,3 +52,8 @@ add_demo_target(demo_trex_10_mc_sim_dt_ratio
     demo_trex_10_mc_sim_dt_ratio/demo_trex_10_mc_sim_dt_ratio.cpp
     T_REX_SELECTOR_LIBS
 )
+
+add_demo_target(demo_trex_11_thread_speedup
+    demo_trex_11_thread_speedup/demo_trex_11_thread_speedup.cpp
+    T_REX_SELECTOR_LIBS
+)

@@ -35,3 +35,8 @@ add_demo_target(demo_trex_da_08_mc_sim_equi_and_bt
     demo_trex_da_08_mc_sim_equi_and_bt/demo_trex_da_08_mc_sim_equi_and_bt.cpp
     T_REX_SELECTOR_LIBS
 )
+
+add_demo_target(demo_trex_da_09_thread_speedup
+    demo_trex_da_09_thread_speedup/demo_trex_da_09_thread_speedup.cpp
+    T_REX_SELECTOR_LIBS
+)

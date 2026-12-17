@@ -164,6 +164,7 @@ trials.
 | **06** | Prior groups (AKG) | `PRIOR_GROUPS` (a priori known groups) | `dgp_groups_toeplitz_leaf` | $n=300,p=1{,}000,s=10$, with 3-level groups $\lbrace10,50,250\rbrace$, $\rho=\lbrace0.55,0.25,0.10\rbrace$, $\phi=0.5$ | Real data |
 | **07** | NN + mismatch test | `NN` | `dgp_nn`, `dgp_ar1` | $n=300,p=1{,}000,\kappa=3,\rho=0.7$, with SNR sweep + 2D $\kappa\times\rho$ + 2D SNR × $\rho$ on AR(1) data (NN misspecified) | Real data |
 | **08** | Equi | `EQUI` | `dgp_equi` | $n=300,p=1{,}000,s=10$, with $\rho$ sweep × SNR $\in\lbrace0.5,1,2,5\rbrace$ | Real data |
+| **09** | Thread speed-up | `BT` | `dgp_ar1_block_white` | $n=300,p_{\text{total}}=1{,}000,M=5,Q=5,\rho=0.7$, SNR = 2, one selection serially and with each thread option at 4 and 8 threads, 24 trials on 1, 4 and 8 workers | Timing pending |
 
 ---
 
@@ -184,13 +185,14 @@ trex_da/
   ├── demo_trex_da_05_mc_sim_ht_blocks_plus_white/
   ├── demo_trex_da_06_mc_sim_groups/
   ├── demo_trex_da_07_mc_sim_nn/
-  └── demo_trex_da_08_mc_sim_equi_and_bt/
+  ├── demo_trex_da_08_mc_sim_equi_and_bt/
+  └── demo_trex_da_09_thread_speedup/
 ```
 
 (Each demo subfolder above also contains its own `.cpp` file, `README.md`, a
 `generate_plots.sh`, and `simulation_results/` split into `data/` — the `.txt` /
 `.csv` written by the demo binary — and `plots/` — the figures rendered from
-those CSVs.)
+those CSVs. Demo 09 has no `generate_plots.sh` and no `plots/`.)
 
 ---
 
@@ -237,7 +239,7 @@ naming pattern `da_trex_mc_{scenario_tag}.{txt,csv}`.
 
 ## Plotting the results
 
-Each demo has a `generate_plots.sh` that renders its figures from the committed
+Demos 01–08 have a `generate_plots.sh` that renders its figures from the committed
 `simulation_results/data/*.csv` into `simulation_results/plots/` (as
 `png` / `pdf`, plus interactive `html` with `--plotly`), via the suite-level plotting module
 [trex_da_plt_utils.py](trex_da_plt_utils.py). The scripts use the repo-root

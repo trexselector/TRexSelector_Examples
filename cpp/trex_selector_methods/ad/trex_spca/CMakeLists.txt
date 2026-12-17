@@ -12,3 +12,8 @@ add_demo_target(demo_trex_spca_02_mc_sim_pev
     demo_trex_spca_02_mc_sim_pev/demo_trex_spca_02_mc_sim_pev.cpp
     T_REX_SELECTOR_LIBS
 )
+
+add_demo_target(demo_trex_spca_03_thread_speedup
+    demo_trex_spca_03_thread_speedup/demo_trex_spca_03_thread_speedup.cpp
+    T_REX_SELECTOR_LIBS
+)

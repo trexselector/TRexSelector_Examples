@@ -183,13 +183,19 @@ trex_gvs/
   │
   │   ... demos 02–08 follow the same layout ...
   │
-  └── demo_trex_gvs_08_mc_sim_block_bench/
-      ├── demo_trex_gvs_08_mc_sim_block_bench.cpp
+  ├── demo_trex_gvs_08_mc_sim_block_bench/
+  │   ├── demo_trex_gvs_08_mc_sim_block_bench.cpp
+  │   ├── README.md
+  │   ├── generate_plots.sh
+  │   └── simulation_results/
+  │       ├── data/
+  │       └── plots/
+  │
+  └── demo_trex_gvs_09_thread_speedup/
+      ├── demo_trex_gvs_09_thread_speedup.cpp
       ├── README.md
-      ├── generate_plots.sh
       └── simulation_results/
-          ├── data/
-          └── plots/
+          └── data/
 ```
 
 ---
@@ -222,13 +228,13 @@ For example, to run Demo 01:
 ```
 
 Every demo writes a human-readable `.txt` summary and a tidy `.csv` table into its local
-`simulation_results/data/` folder. To run all eight back to back as an unattended job, use the family runner
+`simulation_results/data/` folder. To run demos 01–08 back to back as an unattended job, use the family runner
 [../../run_all_overnight.sh](../../run_all_overnight.sh) with `trex_gvs` as its argument (`--build` rebuilds the
 targets first). It logs each demo, keeps the machine awake, and resumes a stopped batch at the demo it was in.
 
 ### Figures
 
-Each demo folder has a `generate_plots.sh` that renders its figures from the saved comma-separated values (CSV) files
+Demos 01–08 have a `generate_plots.sh` that renders its figures from the saved comma-separated values (CSV) files
 into `simulation_results/plots/` using the shared `trex_gvs_plt_utils.py` and the repo-root `.venv`
 (matplotlib + pandas + numpy):
 

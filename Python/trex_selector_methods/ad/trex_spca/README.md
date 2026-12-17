@@ -132,7 +132,7 @@ The consequence is the whole point of the metric. It is **not capped**. A method
  variables accumulates variance the denominator does not contain, so its PEV climbs past $100\%$ — and, as
  [[1]](#references) puts it, exceeding $100\%$ "indicates an inferior performance of the respective method".
  Ordinary PCA, using all $p$ loadings, overshoots hardest. The T-Rex variants stay below $100\%$ in every sweep
- of both demos. The gap to $100\%$ is variance on the active columns that the $M$ sparse components do not
+ of demos 01 and 02. The gap to $100\%$ is variance on the active columns that the $M$ sparse components do not
  capture, and at high SNR it is larger for `ACTIVE_SET` than for `THRESHOLDED` (demo 01, $81.4\text{–}81.6\%$ vs.
  $95.9\%$ at $+10$ dB).
 
@@ -183,7 +183,7 @@ trex_spca/
   │                                    #   identical to the cpp suite's module)
   ├── generate_corr_plots.sh           # renders dgp_corr_plots/ (one figure per DGP)
   ├── dgp_corr_plots/                  # design-correlation heatmap of the factor DGP
-  ├── run_overnight.sh                 # batch runner: both demos, then the heatmap
+  ├── run_overnight.sh                 # batch runner: demos 01 and 02, then the heatmap
   │
   ├── demo_trex_spca_01_mc_sim/
   │   ├── demo_trex_spca_01_mc_sim.py  # the demo source
@@ -193,13 +193,19 @@ trex_spca/
   │       ├── data/                    # .txt summary + .csv tables
   │       └── plots/                   # .png + .pdf figures
   │
-  └── demo_trex_spca_02_mc_sim_pev/
-      ├── demo_trex_spca_02_mc_sim_pev.py
+  ├── demo_trex_spca_02_mc_sim_pev/
+  │   ├── demo_trex_spca_02_mc_sim_pev.py
+  │   ├── README.md
+  │   ├── generate_plots.sh            # combines the four sweep CSVs into panels
+  │   └── simulation_results/
+  │       ├── data/                    # one .txt + .csv pair per sweep
+  │       └── plots/                   # .png + .pdf figures
+  │
+  └── demo_trex_spca_03_thread_speedup/
+      ├── demo_trex_spca_03_thread_speedup.py
       ├── README.md
-      ├── generate_plots.sh            # combines the four sweep CSVs into panels
       └── simulation_results/
-          ├── data/                    # one .txt + .csv pair per sweep
-          └── plots/                   # .png + .pdf figures
+          └── data/                    # .txt summary + .csv table
 ```
 
 The layout mirrors the C++ suite one-to-one.
@@ -213,7 +219,7 @@ The layout mirrors the C++ suite one-to-one.
  [generate_corr_plots.sh](generate_corr_plots.sh) renders the design-correlation heatmap of the factor DGP
  into [dgp_corr_plots/](dgp_corr_plots/) via the category-level plotter
  [../../corr_plt_utils.py](../../corr_plt_utils.py). The heatmap is embedded in the demo-01 README alongside the
- DGP description. [run_overnight.sh](run_overnight.sh) runs both demos back to back and then the heatmap,
+ DGP description. [run_overnight.sh](run_overnight.sh) runs demos 01 and 02 back to back and then the heatmap,
  logging into `_overnight_logs/`.
 
 Correctness probes for the individual pipeline stages — TENET vs. TENET_AUG equivalence, scaling
@@ -232,6 +238,7 @@ Correctness probes for the individual pipeline stages — TENET vs. TENET_AUG eq
 |---|------|---------|---------|-----------------|
 | **01** | MC Sim | Compare T-Rex SPCA (2 solvers × 2 modes) against OrdPCA/OraclePCA, plus union-support FDR per PC | Sparse 3-factor model, $n=50$, $p=100$ | $p_1=5$, `overlap_pool_size=30`, tFDR=0.10, SNR sweep in dB ($-10 \ldots +10$) |
 | **02** | MC Sim PEV | Fig.-3-style cumulative-PEV sweeps (Definition 1 vs. total variance) + FDR/TPR heatmap study | Sparse 3-factor model, $n=50$, $p=100$ | $p_1=10$, sweeps over #PCs / SNR / $p_1$ / tFDR, and a (tFDR × SNR) grid in part 5 |
+| **03** | Thread Speed-up | Time one selection serially and with each thread option at 4 and 8 threads, and 24 MC trials on 1, 4 and 8 workers | Sparse 3-factor model, $n=50$, $p=100$ | $p_1=5$, `overlap_pool_size=30`, tFDR=0.10, SNR = 0 dB, $M=3$ components |
 
 ---
 
@@ -251,7 +258,7 @@ other Python suites. The demos use `TREX_NUM_WORKERS` worker processes (default 
 core, see `resolve_workers()` in [trex_spca_sim_utils.py](trex_spca_sim_utils.py)). The optional first
 command-line interface (CLI) argument overrides that count and goes through the same `resolve_workers()`.
 
-Both demos honour the same environment switches as their cpp counterparts: `TREX_SPCA_NUM_MC=<k>` overrides
+Demos 01 and 02 honour the same environment switches as their cpp counterparts: `TREX_SPCA_NUM_MC=<k>` overrides
 the Monte Carlo count for quick pilot runs, and `TREX_SPCA_PARTS` selects the sections/parts to run.
 
 The demos write a human-readable `.txt` summary and tidy `.csv` tables into their local
@@ -263,7 +270,7 @@ Indices are **0-based** (Python convention), while the R counterpart is 1-based.
 
 ### Figures
 
-Each demo folder has a `generate_plots.sh` that renders its figures from the saved CSVs into
+Demos 01 and 02 have a `generate_plots.sh` that renders its figures from the saved CSVs into
 `simulation_results/plots/` using the shared `trex_spca_plt_utils.py` and the repo-root `.venv`
 (matplotlib + pandas + numpy):
 

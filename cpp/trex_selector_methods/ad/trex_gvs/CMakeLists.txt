@@ -44,3 +44,8 @@ add_demo_target(demo_trex_gvs_08_mc_sim_block_bench
 )
 
 
+
+add_demo_target(demo_trex_gvs_09_thread_speedup
+    demo_trex_gvs_09_thread_speedup/demo_trex_gvs_09_thread_speedup.cpp
+    T_REX_SELECTOR_LIBS
+)

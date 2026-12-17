@@ -133,7 +133,7 @@ The consequence is the whole point of the metric. It is **not capped**. A method
  variables accumulates variance the denominator does not contain, so its PEV climbs past $100\%$ — and, as
  [[1]](#references) puts it, exceeding $100\%$ "indicates an inferior performance of the respective method".
  Ordinary PCA, using all $p$ loadings, overshoots hardest. The T-Rex variants stay below $100\%$ in every sweep
- of both demos. The gap to $100\%$ is variance on the active columns that the $M$ sparse components do not
+ of demos 01 and 02. The gap to $100\%$ is variance on the active columns that the $M$ sparse components do not
  capture, and at high SNR it is larger for `ACTIVE_SET` than for `THRESHOLDED` (demo 01, $80.6\text{–}80.8\%$ vs.
  $95.7\%$ at $+10$ dB).
 
@@ -188,13 +188,19 @@ trex_spca/
   │       ├── data/                    # .txt summary + .csv table
   │       └── plots/                   # .png + .pdf figures
   │
-  └── demo_trex_spca_02_mc_sim_pev/
-      ├── demo_trex_spca_02_mc_sim_pev.cpp
+  ├── demo_trex_spca_02_mc_sim_pev/
+  │   ├── demo_trex_spca_02_mc_sim_pev.cpp
+  │   ├── README.md
+  │   ├── generate_plots.sh            # combines the four sweep CSVs into panels
+  │   └── simulation_results/
+  │       ├── data/                    # one .txt + .csv pair per sweep
+  │       └── plots/                   # .png + .pdf figures
+  │
+  └── demo_trex_spca_03_thread_speedup/
+      ├── demo_trex_spca_03_thread_speedup.cpp
       ├── README.md
-      ├── generate_plots.sh            # combines the four sweep CSVs into panels
       └── simulation_results/
-          ├── data/                    # one .txt + .csv pair per sweep
-          └── plots/                   # .png + .pdf figures
+          └── data/                    # .txt summary + .csv table
 ```
 
 Correctness probes for the individual pipeline stages — TENET vs. TENET_AUG equivalence, scaling

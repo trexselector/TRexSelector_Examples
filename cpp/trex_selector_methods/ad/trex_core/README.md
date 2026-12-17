@@ -176,6 +176,7 @@ each demo self-contained and easier to inspect independently.
 | **08** | MC: Scalability | Measures runtime and memory as $n$ and $p$ grow, up to designs larger than RAM (TLARS/TOMP/TAFS) | Fully memory-mapped pipeline, out-of-core | Base block $n \in \lbrace300, \ldots, 5{,}000\rbrace$, $p \in \lbrace1{,}000, \ldots, 150{,}000\rbrace$ (dummy cap 10) and large-p block $n = 300$, $p \in \lbrace100{,}000, 1{,}000{,}000\rbrace$ (dummy cap 5), $s = 10$, SNR = 1, tFDR = 0.1, MC = 10 sequential trials per grid point |
 | **09** | MC: Target FDR | Measures the achieved FDR and TPR as the target FDR is swept (TLARS/TOMP/TAFS) | Moderate dimension, variable support indices, paired data along tFDR | $n = 300$, $p = 1{,}000$, $s = 10$, SNR $\in \lbrace0.5, 1, 2, 5\rbrace$, tFDR $\in \lbrace0.01, \ldots, 0.5\rbrace$ (11 values), MC = 200 |
 | **10** | MC: Sample-Size Ratio | Measures FDR and TPR against $n / (s \ln p)$ at tFDR = 0.1 (TLARS/TOMP/TAFS) | Varying $n$ for two $p$, variable support indices | $p \in \lbrace1{,}000, 10{,}000\rbrace$, $n = \operatorname{round}(c \, s \ln p)$ with $c \in \lbrace1, \ldots, 10\rbrace$ (10 values), $s = 10$, SNR $\in \lbrace0.5, 1, 2\rbrace$, MC = 200 |
+| **11** | Thread Speed-up | Times one selection serially and with each thread option at 4 and 8 threads, and 24 MC trials on 1, 4 and 8 workers (TLARS) | Moderate dimension, fixed random support | $n = 300$, $p = 1{,}000$, $s = 10$ (fixed, random indices, seed 24), SNR = 0.5, tFDR = 0.1, MC = 24 |
 
 ---
 
@@ -249,11 +250,16 @@ trex_core/
   │   ├── generate_plots.sh
   │   └── simulation_results/          <- data/ + plots/
   │
-  └── demo_trex_10_mc_sim_dt_ratio/
-      ├── demo_trex_10_mc_sim_dt_ratio.cpp
+  ├── demo_trex_10_mc_sim_dt_ratio/
+  │   ├── demo_trex_10_mc_sim_dt_ratio.cpp
+  │   ├── README.md
+  │   ├── generate_plots.sh
+  │   └── simulation_results/          <- data/ + plots/
+  │
+  └── demo_trex_11_thread_speedup/
+      ├── demo_trex_11_thread_speedup.cpp
       ├── README.md
-      ├── generate_plots.sh
-      └── simulation_results/          <- data/ + plots/
+      └── simulation_results/          <- data/
 ```
 
 ---

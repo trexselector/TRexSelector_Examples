@@ -27,3 +27,13 @@ add_demo_target(demo_trex_scr_06_mc_sim_solvers
     demo_trex_scr_06_mc_sim_solvers/demo_trex_scr_06_mc_sim_solvers.cpp
     T_REX_SELECTOR_LIBS
 )
+
+add_demo_target(demo_trex_scr_07_thread_speedup
+    demo_trex_scr_07_thread_speedup/demo_trex_scr_07_thread_speedup.cpp
+    T_REX_SELECTOR_LIBS
+)
+
+add_demo_target(demo_trex_scr_08_biobank_thread_speedup
+    demo_trex_scr_08_biobank_thread_speedup/demo_trex_scr_08_biobank_thread_speedup.cpp
+    T_REX_SELECTOR_LIBS
+)

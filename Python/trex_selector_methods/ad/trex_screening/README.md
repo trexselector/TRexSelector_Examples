@@ -16,10 +16,11 @@ false discovery rate (FDR)**. It reports its own *estimated FDR* alongside the
 selection, and whether that self-estimate can be trusted depends sharply on the
 correlation structure (see Demos 01 and 03).
 
-All six demos are **Monte Carlo (MC) studies** (200 repetitions per grid point) that
+Demos 01–06 are **Monte Carlo (MC) studies** (200 repetitions per grid point) that
 parallelize their trials with `concurrent.futures.ProcessPoolExecutor` and write
 per-method sweep tables (`.txt` + tidy `.csv`) into each demo's own
 `simulation_results/data/` folder, with figures in `simulation_results/plots/`.
+Demos 07 and 08 measure the thread speed-up of one selection and of 24 MC trials.
 
 ```python
 import trexselector as tsn
@@ -197,13 +198,25 @@ trex_screening/
   │
   │   ... demos 02–06 follow the same layout ...
   │
-  └── demo_trex_scr_06_mc_sim_solvers/
-      ├── demo_trex_scr_06_mc_sim_solvers.py
+  ├── demo_trex_scr_06_mc_sim_solvers/
+  │   ├── demo_trex_scr_06_mc_sim_solvers.py
+  │   ├── README.md
+  │   ├── generate_plots.sh
+  │   └── simulation_results/
+  │       ├── data/
+  │       └── plots/
+  │
+  ├── demo_trex_scr_07_thread_speedup/
+  │   ├── demo_trex_scr_07_thread_speedup.py
+  │   ├── README.md
+  │   └── simulation_results/
+  │       └── data/
+  │
+  └── demo_trex_scr_08_biobank_thread_speedup/
+      ├── demo_trex_scr_08_biobank_thread_speedup.py
       ├── README.md
-      ├── generate_plots.sh
       └── simulation_results/
-          ├── data/
-          └── plots/
+          └── data/
 ```
 
 ---
@@ -221,6 +234,8 @@ results and figures.
 | 04 | [demo_trex_scr_04_mc_sim_biobank/](demo_trex_scr_04_mc_sim_biobank/) | Biobank "Algorithm 1" (in-memory): MC SNR sweeps (single and multi-phenotype) reporting per-method Usage % / FDR / TPR / Est. FDR | [demo_trex_scr_04_mc_sim_biobank/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_04_mc_sim_biobank/) | `TRexBiobankScreeningSelector`, `TRexBiobankScreeningControl` |
 | 05 | [demo_trex_scr_05_mc_sim_biobank_mmap/](demo_trex_scr_05_mc_sim_biobank_mmap/) | The same biobank MC sweeps with `use_memory_mapping=True` | [demo_trex_scr_05_mc_sim_biobank_mmap/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_05_mc_sim_biobank_mmap/) | `TRexBiobankScreeningSelector` + D-mmap |
 | 06 | [demo_trex_scr_06_mc_sim_solvers/](demo_trex_scr_06_mc_sim_solvers/) | Solver-backend comparison under screening: SNR sweep for TLARS / TAFS(rho_afs=0.3) / TOMP, Part 1 Ordinary only (3 series), Part 2 x {Ordinary, Bootstrap-CI} (6 series) | [demo_trex_scr_06_mc_sim_solvers/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_06_mc_sim_solvers/) | `TRexScreeningControl.solver_type`, `solver_params.rho_afs` |
+| 07 | [demo_trex_scr_07_thread_speedup/](demo_trex_scr_07_thread_speedup/) | Thread speed-up of Ordinary screening on the Demo 01 design at SNR 1, one selection serially and with each thread option at 4 and 8 threads, and 24 MC trials on 1, 4 and 8 workers | [demo_trex_scr_07_thread_speedup/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_07_thread_speedup/) | `TRexScreeningControl.max_inner_threads`, `parallel_rnd_experiments`, `max_outer_threads` |
+| 08 | [demo_trex_scr_08_biobank_thread_speedup/](demo_trex_scr_08_biobank_thread_speedup/) | Thread speed-up of biobank "Algorithm 1" on 5 phenotypes sharing one design at SNR 1, one selection serially and with each thread option at 4 and 8 threads, and 24 MC trials on 1, 4 and 8 workers | [demo_trex_scr_08_biobank_thread_speedup/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_08_biobank_thread_speedup/) | `TRexBiobankScreeningControl.max_inner_threads`, `parallel_rnd_experiments`, `max_outer_threads` |
 
 ---
 
@@ -290,7 +305,7 @@ phenotype in the same shape.
 
 ## Monte Carlo counts
 
-Every demo uses the **C++ reference counts**: `num_MC = 200` per grid point
+Demos 01–06 use the **C++ reference counts**: `num_MC = 200` per grid point
 (biobank `num_MC_multi = 200`) and `R_boot = 1000` bootstrap replicates, so the
 recorded results reproduce the C++ suite's fidelity rather than a downscaled
 approximation. Results are statistically comparable to the C++/R reference,
@@ -332,10 +347,12 @@ python demo_trex_scr_03_mc_sim_correlated/demo_trex_scr_03_mc_sim_correlated.py
 python demo_trex_scr_04_mc_sim_biobank/demo_trex_scr_04_mc_sim_biobank.py
 python demo_trex_scr_05_mc_sim_biobank_mmap/demo_trex_scr_05_mc_sim_biobank_mmap.py
 python demo_trex_scr_06_mc_sim_solvers/demo_trex_scr_06_mc_sim_solvers.py
+python demo_trex_scr_07_thread_speedup/demo_trex_scr_07_thread_speedup.py
+python demo_trex_scr_08_biobank_thread_speedup/demo_trex_scr_08_biobank_thread_speedup.py
 ```
 
 To regenerate the whole suite as an unattended job, use
-[run_overnight.sh](run_overnight.sh), which runs all six demos end to end
+[run_overnight.sh](run_overnight.sh), which runs demos 01–06 end to end
 (continue-on-error, per-demo timestamped logs and a run summary under
 `_overnight_logs/`, stray-worker reaping) and then renders the DGP correlation
 heatmaps. `SKIP_HEAVY=1` skips the two biobank demos.
@@ -360,7 +377,7 @@ re-running a demo reproduces the reported behaviour but not the exact digits.
 
 ### Figures
 
-Each demo folder has a `generate_plots.sh` that renders its figures from the
+Demos 01–06 have a `generate_plots.sh` that renders its figures from the
 saved CSVs into `simulation_results/plots/` using the shared
 `trex_scr_plt_utils.py` and the repo-root `.venv` (matplotlib + pandas + numpy):
 

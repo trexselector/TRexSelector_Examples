@@ -28,7 +28,8 @@ trex_da/
   │       └── plots/                   <- *.{png,pdf}
   ├── demo_trex_da_02_mc_sim_ar1_blocks_plus_white/
   │   └── ...
-  └── demo_trex_da_08_mc_sim_equi_and_bt/
+  ├── demo_trex_da_08_mc_sim_equi_and_bt/
+  └── demo_trex_da_09_thread_speedup/
 ```
 
 Dependencies: `TRexSelector`, `parallel` (MC loops). Each demo sources the
@@ -53,6 +54,7 @@ runners, parameter sweeps, and the `.txt`/`.csv` result writers, mirroring the P
 | [demo_trex_da_06_mc_sim_groups](demo_trex_da_06_mc_sim_groups/) | Prior-groups method: 3-level hierarchy (groups of 10 / 50 / 250) over a multi-level latent-factor DGP with Toeplitz leaf blocks, SNR sweep. The method is selected by supplying a non-empty `prior_groups` to `trex_da_control()` | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_06_mc_sim_groups` |
 | [demo_trex_da_07_mc_sim_nn](demo_trex_da_07_mc_sim_nn/) | Nearest-Neighbours / MA(kappa) banded DGP: SNR sweep (DA + base T-Rex rows), a 2D kappa x rho sweep, plus TREX+DA+NN applied to AR(1) data (method-mismatch test) as a 2D SNR x rho sweep | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn` |
 | [demo_trex_da_08_mc_sim_equi_and_bt](demo_trex_da_08_mc_sim_equi_and_bt/) | Equicorrelated DGP (single latent factor): one 2D SNR x rho sweep with a rho grid dense near 0, one `.txt`/`.csv` pair per SNR column, DA + base T-Rex rows | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt` |
+| [demo_trex_da_09_thread_speedup](demo_trex_da_09_thread_speedup/) | Thread speed-up of DA-TRex with the binary tree (BT) method on the demo 02 design at SNR 2, one selection serially and with each thread option at 4 and 8 threads, and 24 trials on 1, 4 and 8 worker processes | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_09_thread_speedup` |
 
 Notes:
 
@@ -99,7 +101,7 @@ Each demo writes its result tables to its own `simulation_results/data/` folder 
 `./generate_plots.sh` renders the figures from these tables into `simulation_results/plots/` via the shared
 [trex_da_plt_utils.R](trex_da_plt_utils.R), with the same file names as the Python suite.
 
-The committed results are the R run of all eight demos on library commit `09debc6` (200 Monte Carlo trials per cell,
+The committed results are the R run of demos 01–08 on library commit `09debc6` (200 Monte Carlo trials per cell,
 8 workers, about 25 h in total). R draws its own random numbers, so its cells agree with C++ and Python up to Monte
 Carlo noise, not exactly. Of 9,344 cells compared with C++, 29 (0.31 %) lie more than three Monte Carlo standard
 errors away, the rate noise alone produces. The largest single differences are 0.120 in the false discovery rate

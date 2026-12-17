@@ -90,6 +90,7 @@ ratio (SNR) and, in Demos 04–05, over the target FDR (tFDR):
 | **06** | [Prior groups (AKG)](demo_trex_da_06_mc_sim_groups/) | `PRIOR_GROUPS` (a priori known groups) | `dgp_groups_toeplitz_leaf` | n=300, p=1,000, s=10, with 3-level groups {10, 50, 250}, rho={0.55, 0.25, 0.10}, phi=0.5 |
 | **07** | [NN + mismatch test](demo_trex_da_07_mc_sim_nn/) | `NN` | `dgp_nn_snr`, `dgp_ar1_snr` | n=300, p=1,000, kappa=3, rho=0.7, with SNR sweep + 2D kappa x rho + 2D SNR x rho on AR(1) data (NN misspecified) |
 | **08** | [Equi](demo_trex_da_08_mc_sim_equi_and_bt/) | `EQUI` | `dgp_equi_snr` | n=300, p=1,000, s=10, with rho sweep x SNR in {0.5, 1, 2, 5} |
+| **09** | [Thread speed-up](demo_trex_da_09_thread_speedup/) | `BT` | `dgp_ar1_block_white_snr` | n=300, p_total=1,000, M=5, Q=5, rho=0.7, SNR=2, one selection serially and with each thread option at 4 and 8 threads, 24 trials on 1, 4 and 8 workers |
 
 ---
 
@@ -110,14 +111,15 @@ trex_da/
   ├── demo_trex_da_05_mc_sim_ht_blocks_plus_white/
   ├── demo_trex_da_06_mc_sim_groups/
   ├── demo_trex_da_07_mc_sim_nn/
-  └── demo_trex_da_08_mc_sim_equi_and_bt/
+  ├── demo_trex_da_08_mc_sim_equi_and_bt/
+  └── demo_trex_da_09_thread_speedup/
 ```
 
 Each demo subfolder contains its `.py` script (named after the folder), a `README.md`, a `generate_plots.sh`, and a
 `simulation_results/` folder split exactly like the cpp suite into `data/` — the `.txt` (pretty-printed tables) and
 `.csv` (tidy long format) files written by the demo, following the cpp naming pattern
 `da_trex_mc_{scenario_tag}.{txt,csv}` — and `plots/`, the figures rendered from those comma-separated values (CSV)
-files.
+files. Demo 09 has no `generate_plots.sh` and no `plots/`.
 
 Shared infrastructure:
 
@@ -144,7 +146,7 @@ Shared infrastructure:
 python Python/trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1/demo_trex_da_01_mc_sim_ar1.py
 ```
 
-Each demo exposes `RUN_PART_*` flags at the top. All parts are enabled by default (mirroring the cpp `if (true)`
+Demos 01–08 expose `RUN_PART_*` flags at the top. All parts are enabled by default (mirroring the cpp `if (true)`
 toggles), and each runs `NUM_MC = 200` Monte Carlo trials per grid point. Reduce `NUM_MC` to preview. Each demo inserts
 both its own directory and its parent suite directory onto `sys.path`, so the shared `dgp_generators` /
 `da_sim_common` modules resolve from the nested location and are importable by the spawned workers. The demos must
@@ -162,7 +164,7 @@ Indices are **0-based** (Python convention), while the R counterparts are 1-base
 
 ## Plotting the results
 
-Each demo has a `generate_plots.sh` that renders its figures from the committed
+Demos 01–08 have a `generate_plots.sh` that renders its figures from the committed
 `simulation_results/data/*.csv` into `simulation_results/plots/` (as `png` /
 `pdf`, plus interactive `html` with `--plotly`), via the suite-level plotting module
 [trex_da_plt_utils.py](trex_da_plt_utils.py). The scripts use the repo-root
@@ -204,7 +206,7 @@ matching x-axis. It offers four figure patterns:
 ## What to expect
 
 Every demo ships with real committed data and figures, and the pattern matches the C++ reference throughout
-(independent random number generator (RNG) streams, so cells agree up to Monte-Carlo noise). All eight demos run on
+(independent random number generator (RNG) streams, so cells agree up to Monte-Carlo noise). Demos 01–08 run on
 library commit `09debc6` (200 Monte Carlo trials per cell, 8 workers, about 23.5 h in total). Of the 9,344 FDR and TPR
 cells, 29 (0.31 %) lie more than three Monte Carlo standard errors from C++ and 17 (0.18 %) from R, the rate noise
 alone produces. DA-TRex's FDR stays far closer to controlled than the classical (no-DA) T-Rex selector on the same

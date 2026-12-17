@@ -21,7 +21,8 @@ trex_gvs/
   │   └── simulation_results/
   ├── demo_trex_gvs_02_mc_sim_scattered_blocks/
   │   └── ...
-  └── demo_trex_gvs_08_mc_sim_block_bench/
+  ├── demo_trex_gvs_08_mc_sim_block_bench/
+  └── demo_trex_gvs_09_thread_speedup/
 ```
 
 Demos 01–07 each run a single Monte Carlo **2-D signal-to-noise ratio (SNR) × correlation sweep** comparing the three
@@ -64,6 +65,7 @@ result tables to `simulation_results/data/` as `.txt` + `.csv`.
 | [06](demo_trex_gvs_06_mc_sim_ar1_blocks/) | First-order autoregressive (AR(1)) blocks: demo-03 geometry with within-block Cor = rho^\|j−k\| | 2-D SNR × rho | `dgp_ar1_blocks_snr` | `demo_trex_gvs_06_mc_sim_ar1_blocks` |
 | [07](demo_trex_gvs_07_mc_sim_arma_blocks/) | Autoregressive moving-average (ARMA) blocks: AR(1) / moving-average (MA(3)) / ARMA(2,1) active blocks + AR(1) trap | 2-D SNR × **ar_coef** | `dgp_arma_blocks_snr` | `demo_trex_gvs_07_mc_sim_arma_blocks` |
 | [08](demo_trex_gvs_08_mc_sim_block_bench/) | Block benchmark: 100 blocks × 5 with 10 active, groups discovered by hierarchical agglomerative clustering (HAC) vs oracle groups | 4 methods (M1–M4) × 2 truth scenarios over a (rho × snr) grid | `dgp_block_equicorr` | `demo_trex_gvs_08_mc_sim_block_bench` |
+| [09](demo_trex_gvs_09_thread_speedup/) | Thread speed-up on the Hastie design of demo 01 at SNR 2 and rho 0.99 | One selection serially and with each thread option at 4 and 8 threads, 24 trials on 1, 4 and 8 workers | `dgp_hastie_snr` | `demo_trex_gvs_09_thread_speedup` |
 
 Each demo folder has its own `README.md`. Demo 01 runs its four parts by default, and the environment variable
 `TREX_GVS_PARTS` selects a subset (`TREX_GVS_PARTS=4` runs only the clustering-cut comparison).
@@ -111,7 +113,7 @@ same stems and comma-separated values (CSV) schemas as the C++ and Python suites
 renders the figures from these tables into `simulation_results/plots/` via the shared
 [trex_gvs_plt_utils.R](trex_gvs_plt_utils.R), with the same file names as the Python suite.
 
-The committed results are the first R run of all eight demos (200 MC trials per cell, 8 workers, 30.0 h in total),
+The committed results are the first R run of demos 01–08 (200 MC trials per cell, 8 workers, 30.0 h in total),
 except demo 07 (stationary ARMA(2,1) block) and demo 01 Part 4, which come from a later run on library commit
 `61fd84c`. The TIENET_AUG rows of demos 01–07 come from a rerun of that solver alone on library commit `09debc6`,
 with the same trial seeds. R draws its own random numbers, so its cells agree with C++ and Python up to Monte Carlo

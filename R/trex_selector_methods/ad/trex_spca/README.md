@@ -8,7 +8,7 @@ for grouped variable selection (GVS). Instead of selecting sparse *variables* in
 sparse *loadings* for each principal component (PC), applying the T-Rex+GVS elastic-net machinery per component to
 control the false discovery rate (FDR) of the estimated loading support.
 
-The two demos in this folder compare T-Rex SPCA against two principal component analysis (PCA) baselines on a
+Demos 01 and 02 in this folder compare T-Rex SPCA against two principal component analysis (PCA) baselines on a
 synthetic sparse-factor-model dataset. They are the R counterparts of the C++ demos `demo_trex_spca_01_mc_sim.cpp` and
 `demo_trex_spca_02_mc_sim_pev.cpp` and mirror that suite's folder structure one-to-one.
 
@@ -122,6 +122,7 @@ the full parameter breakdown.
 | --- | --- | --- | --- | --- |
 | **01** | MC Sim | Compare T-Rex SPCA (2 solvers × 2 modes) against OrdPCA/OraclePCA, plus the union-support FDR per PC | Sparse 3-factor model, $n=50$, $p=100$ | $p_1=5$, `overlap_pool_size=30`, target FDR $\mathrm{tFDR}=0.10$, SNR $\in \lbrace-10, \ldots, 10\rbrace$ dB (9 points), MC = 200 |
 | **02** | MC Sim PEV | Cumulative PEV under four sweeps (Fig. 3) and FDR/TPR heatmaps over target FDR $\times$ SNR | Sparse 3-factor model, $n=50$, $p=100$ | $p_1=10$, sweeps over the number of components, SNR, $p_1$ and target FDR, $11 \times 9$ heatmap grid, MC = 200 |
+| **03** | Thread Speed-up | Time one selection serially and with each thread option at 4 and 8 threads, and 24 MC trials on 1, 4 and 8 workers | Sparse 3-factor model, $n=50$, $p=100$ | $p_1=5$, `overlap_pool_size=30`, $\mathrm{tFDR}=0.10$, SNR = 0 dB, $M=3$ components, MC = 24 |
 
 ---
 
@@ -145,13 +146,18 @@ trex_spca/
   │       │   ├── demo_trex_spca_01_mc_sim.csv
   │       │   └── demo_trex_spca_01_mc_sim_union_fdr.csv
   │       └── plots/
-  └── demo_trex_spca_02_mc_sim_pev/
-      ├── demo_trex_spca_02_mc_sim_pev.R
-      ├── generate_plots.sh
+  ├── demo_trex_spca_02_mc_sim_pev/
+  │   ├── demo_trex_spca_02_mc_sim_pev.R
+  │   ├── generate_plots.sh
+  │   ├── README.md
+  │   └── simulation_results/
+  │       ├── data/          (pcs / snr / loadings / tfdr .txt + .csv, fdr_heatmap.csv)
+  │       └── plots/
+  └── demo_trex_spca_03_thread_speedup/
+      ├── demo_trex_spca_03_thread_speedup.R
       ├── README.md
       └── simulation_results/
-          ├── data/          (pcs / snr / loadings / tfdr .txt + .csv, fdr_heatmap.csv)
-          └── plots/
+          └── data/
 ```
 
 The suite-level [trex_spca_sim_utils.R](trex_spca_sim_utils.R) mirrors the C++ `trex_spca_sim_utils.hpp`:
@@ -160,23 +166,23 @@ normalizations), the Monte Carlo runners `run_mc_trials_pca()` / `run_mc_trials_
 `run_mc_trials_trex_spca()`, and the writers `save_and_print_spca_sweep_results()` /
 `save_and_print_spca_mc_results()` (console + `.txt` table plus a tidy comma-separated values (CSV) file
 `method,metric,<sweep>,value`). The trials run on spawned R worker processes, a parallel socket (PSOCK) cluster via
-`mc_map()` in the family-level [../../mc_runtime.R](../../mc_runtime.R), and both demos are resumable through its cell
-cache. Figures are rendered by [trex_spca_plt_utils.R](trex_spca_plt_utils.R) with ggplot2 as Portable Network Graphics
-(PNG) and Portable Document Format (PDF) files via each demo's `generate_plots.sh`, with the same file names as the
-Python suite.
+`mc_map()` in the family-level [../../mc_runtime.R](../../mc_runtime.R), and demos 01 and 02 are resumable through its
+cell cache. Figures are rendered by [trex_spca_plt_utils.R](trex_spca_plt_utils.R) with ggplot2 as Portable Network
+Graphics (PNG) and Portable Document Format (PDF) files via each demo's `generate_plots.sh`, with the same file names as
+the Python suite.
 
 ---
 
 ## Recorded results
 
-The committed results are the first R run of both demos on library commit 44cf1ab (200 trials per grid point,
+The committed results are the first R run of demos 01 and 02 on library commit 44cf1ab (200 trials per grid point,
 8 workers, 84 minutes in total, 9 for demo 01 and 76 for demo 02). Each demo README shows its R numbers and figures.
 R's generator draws other data from the same seeds, and the per-trial dummies use hardware entropy (selector
 `seed = -1L`), as required for a valid Monte Carlo FDR estimate. The R cells therefore agree with C++ and Python up
 to Monte Carlo noise, not exactly.
 
 The result tables carry no standard deviations, so the comparison with C++ measures the size of the gaps and sets it
-against the gaps between Python and C++. Over the 951 FDR and TPR cells of both demos, the mean gap per table is
+against the gaps between Python and C++. Over the 951 FDR and TPR cells of demos 01 and 02, the mean gap per table is
 0.002–0.010 between R and C++ and 0.003–0.011 between Python and C++. The explained-variance cells differ by
 0.002–0.003 on average in both comparisons, and the signed bias of R against C++ stays below 0.003 in every table.
 
@@ -189,7 +195,8 @@ against the gaps between Python and C++. Over the 951 FDR and TPR cells of both 
 Rscript R/trex_selector_methods/ad/trex_spca/demo_trex_spca_01_mc_sim/demo_trex_spca_01_mc_sim.R
 Rscript R/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/demo_trex_spca_02_mc_sim_pev.R 8
 TREX_SPCA_NUM_MC=10 Rscript R/trex_selector_methods/ad/trex_spca/demo_trex_spca_01_mc_sim/demo_trex_spca_01_mc_sim.R
-R/trex_selector_methods/ad/trex_spca/run_overnight.sh                  # both demos
+Rscript R/trex_selector_methods/ad/trex_spca/demo_trex_spca_03_thread_speedup/demo_trex_spca_03_thread_speedup.R
+R/trex_selector_methods/ad/trex_spca/run_overnight.sh                  # demos 01 and 02
 SKIP_HEAVY=1 R/trex_selector_methods/ad/trex_spca/run_overnight.sh     # demo 01 only
 ```
 
@@ -204,7 +211,7 @@ Runtimes of the committed run at 8 workers:
 | :--- | :--- | :--- | :--- |
 | Runtime | 9 min | 76 min | 84 min |
 
-Each demo folder has a `generate_plots.sh` that renders its figures from the saved CSVs into
+Demos 01 and 02 have a `generate_plots.sh` that renders its figures from the saved CSVs into
 `simulation_results/plots/`, and `generate_corr_plots.sh` renders the design-correlation heatmap of the factor model
 into `dgp_corr_plots/`:
 

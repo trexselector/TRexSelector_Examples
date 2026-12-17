@@ -11,5 +11,6 @@ Install:        cpp    -> in <library>/cpp: cmake --preset local-install && cmak
                 Python -> at the repository root: python3 -m venv .venv
                           && .venv/bin/pip install <library>/Python/trexselector pandas matplotlib plotly
 Pending:        the reduced reruns of every Monte Carlo demo (25 trials where a demo has 200) in C++, Python and
-                R, trex_core 08, demo_ts_01-12 Parts 1, 2 and 4, C++ scaler_01 Demo 4 and C++ hac_01
+                R, the timing runs of the six thread speed-up demos, trex_core 08, demo_ts_01-12 Parts 1, 2 and
+                4, C++ scaler_01 Demo 4 and C++ hac_01
 History:        HISTORY.md of the library lists the changes per library version

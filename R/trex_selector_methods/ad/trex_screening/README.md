@@ -11,9 +11,10 @@ thresholds a dummy-based voting statistic `Phi_j` to screen down to a small cand
 screening has no target for the false discovery rate (FDR). It reports its own *estimated FDR* alongside the
 selection.
 
-All six demos are **Monte Carlo (MC) studies** with 200 repetitions per grid point. They run their trials on spawned
+Demos 01–06 are **Monte Carlo (MC) studies** with 200 repetitions per grid point. They run their trials on spawned
 R worker processes and write per-method tables (`.txt` + tidy `.csv`) into each demo's own
-`simulation_results/data/` folder, with figures in `simulation_results/plots/`.
+`simulation_results/data/` folder, with figures in `simulation_results/plots/`. Demos 07 and 08 measure the thread
+speed-up of one selection and of 24 MC trials.
 
 ```r
 library(TRexSelector)
@@ -85,7 +86,9 @@ trex_screening/
   │
   │   ... demos 02–06 follow the same layout ...
   │
-  └── demo_trex_scr_06_mc_sim_solvers/
+  ├── demo_trex_scr_06_mc_sim_solvers/
+  ├── demo_trex_scr_07_thread_speedup/
+  └── demo_trex_scr_08_biobank_thread_speedup/
 ```
 
 ---
@@ -102,6 +105,8 @@ Each demo folder has its own `README.md` with its DGP, control parameters, recor
 | 04 | [demo_trex_scr_04_mc_sim_biobank/](demo_trex_scr_04_mc_sim_biobank/) | Biobank Algorithm 1 in memory, SNR sweeps for one phenotype and for 5 phenotypes sharing one design, reporting Usage, FDR, TPR and estimated FDR per rule | `trex_biobank_screening_selector()`, `trex_biobank_screening_control()` |
 | 05 | [demo_trex_scr_05_mc_sim_biobank_mmap/](demo_trex_scr_05_mc_sim_biobank_mmap/) | The same biobank sweeps with `use_memory_mapping = TRUE` | `trex_biobank_screening_selector()` + memory mapping |
 | 06 | [demo_trex_scr_06_mc_sim_solvers/](demo_trex_scr_06_mc_sim_solvers/) | Solver backends under screening, an SNR sweep for terminating least-angle regression (TLARS), terminating adaptive forward stepwise (TAFS, shrinkage step `rho_afs = 0.3`) and terminating orthogonal matching pursuit (TOMP), Part 1 Ordinary only (3 series), Part 2 Ordinary and Bootstrap-CI (6 series) | `trex_screening_control(solver_type = , rho_afs = )` |
+| 07 | [demo_trex_scr_07_thread_speedup/](demo_trex_scr_07_thread_speedup/) | Thread speed-up of Ordinary screening on the demo 01 design at SNR 1, one selection serially and with each thread option at 4 and 8 threads, and 24 MC trials on 1, 4 and 8 workers | `trex_screening_control(max_inner_threads = , parallel_rnd_experiments = , max_outer_threads = )` |
+| 08 | [demo_trex_scr_08_biobank_thread_speedup/](demo_trex_scr_08_biobank_thread_speedup/) | Thread speed-up of biobank Algorithm 1 on 5 phenotypes sharing one design at SNR 1, one selection serially and with each thread option at 4 and 8 threads, and 24 MC trials on 1, 4 and 8 workers | `trex_biobank_screening_control(max_inner_threads = , parallel_rnd_experiments = , max_outer_threads = )` |
 
 The C++ counterpart of each demo lives in the folder of the same name under
 [cpp/trex_selector_methods/ad/trex_screening/](../../../../cpp/trex_selector_methods/ad/trex_screening/).
@@ -163,7 +168,7 @@ do.call(rbind, lapply(res, function(r) {
 
 ## Monte Carlo counts
 
-Every demo uses `num_MC = 200`, matching the C++ and Python references, and the biobank demos 04 and 05 add
+Demos 01–06 use `num_MC = 200`, matching the C++ and Python references, and the biobank demos 04 and 05 add
 `num_MC_multi = 200` and `R_boot = 1000`. Each trial builds its selector with `seed = -1L`, so the dummies come from
 hardware entropy, as a valid Monte Carlo FDR estimate requires. The three ports use different random number
 generator (RNG) streams and mirror the seeds as labels only, so results are statistically comparable but not
@@ -173,7 +178,7 @@ bit-identical.
 
 ## Recorded results
 
-The committed results are the first R run of all six demos on library commit 44cf1ab (200 trials per grid point,
+The committed results are the first R run of demos 01–06 on library commit 44cf1ab (200 trials per grid point,
 8 workers, 77 minutes in total). R draws its own data from the mirrored seeds, so its cells agree with C++ and Python
 up to Monte Carlo noise, not exactly.
 
@@ -202,7 +207,9 @@ Rscript R/trex_selector_methods/ad/trex_screening/demo_trex_scr_03_mc_sim_correl
 Rscript R/trex_selector_methods/ad/trex_screening/demo_trex_scr_04_mc_sim_biobank/demo_trex_scr_04_mc_sim_biobank.R
 Rscript R/trex_selector_methods/ad/trex_screening/demo_trex_scr_05_mc_sim_biobank_mmap/demo_trex_scr_05_mc_sim_biobank_mmap.R
 Rscript R/trex_selector_methods/ad/trex_screening/demo_trex_scr_06_mc_sim_solvers/demo_trex_scr_06_mc_sim_solvers.R 8
-R/trex_selector_methods/ad/trex_screening/run_overnight.sh               # all six demos
+Rscript R/trex_selector_methods/ad/trex_screening/demo_trex_scr_07_thread_speedup/demo_trex_scr_07_thread_speedup.R
+Rscript R/trex_selector_methods/ad/trex_screening/demo_trex_scr_08_biobank_thread_speedup/demo_trex_scr_08_biobank_thread_speedup.R
+R/trex_selector_methods/ad/trex_screening/run_overnight.sh               # demos 01–06
 SKIP_HEAVY=1 R/trex_selector_methods/ad/trex_screening/run_overnight.sh  # without the biobank demos 04 and 05
 ```
 
@@ -225,7 +232,7 @@ Each demo writes into its own `simulation_results/` subfolder:
 
 ### Figures
 
-Each demo folder has a `generate_plots.sh` that renders its figures from the saved CSVs into
+Demos 01–06 have a `generate_plots.sh` that renders its figures from the saved CSVs into
 `simulation_results/plots/` via the shared [trex_scr_plt_utils.R](trex_scr_plt_utils.R). Sweep results render as a
 TPR panel and an FDR panel (realized solid, estimated dashed), while the biobank results add a Usage panel and shade
 the routing window. The design-correlation heatmaps are suite-wide:

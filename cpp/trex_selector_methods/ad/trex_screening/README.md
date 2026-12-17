@@ -153,17 +153,29 @@ trex_screening/
   │
   │   ... demos 02–06 follow the same layout ...
   │
-  └── demo_trex_scr_06_mc_sim_solvers/
-      ├── demo_trex_scr_06_mc_sim_solvers.cpp
+  ├── demo_trex_scr_06_mc_sim_solvers/
+  │   ├── demo_trex_scr_06_mc_sim_solvers.cpp
+  │   ├── README.md
+  │   ├── generate_plots.sh
+  │   └── simulation_results/
+  │       ├── data/
+  │       └── plots/
+  │
+  ├── demo_trex_scr_07_thread_speedup/
+  │   ├── demo_trex_scr_07_thread_speedup.cpp
+  │   ├── README.md
+  │   └── simulation_results/
+  │       └── data/
+  │
+  └── demo_trex_scr_08_biobank_thread_speedup/
+      ├── demo_trex_scr_08_biobank_thread_speedup.cpp
       ├── README.md
-      ├── generate_plots.sh
       └── simulation_results/
-          ├── data/
-          └── plots/
+          └── data/
 ```
 
-All six demos are Monte Carlo studies (200 repetitions per grid point), and every result in this folder was
- produced by the committed sources.
+Demos 01–06 are Monte Carlo studies (200 repetitions per grid point), demos 07 and 08 measure the thread speed-up,
+ and every result in this folder was produced by the committed sources.
 
 ---
 
@@ -195,7 +207,7 @@ For example, to run Demo 01:
 ```
 
 Every demo writes a human-readable `.txt` summary and a tidy `.csv` table into its local
-`simulation_results/data/` folder. To run all six back to back as an unattended job, use the family runner
+`simulation_results/data/` folder. To run demos 01–06 back to back as an unattended job, use the family runner
 [../../run_all_overnight.sh](../../run_all_overnight.sh) with `trex_screening` as its argument (`--build` rebuilds the
 targets first). It logs each demo with its exit code and wall-clock time, keeps the machine awake, and resumes a
 stopped batch at the demo it was in.
@@ -205,7 +217,7 @@ Note that the selector draws its dummies from a nondeterministic seed, so re-run
 
 ### Figures
 
-Each demo folder has a `generate_plots.sh` that renders its figures from the saved comma-separated values (CSV) files
+Demos 01–06 have a `generate_plots.sh` that renders its figures from the saved comma-separated values (CSV) files
 into `simulation_results/plots/` using the shared `trex_scr_plt_utils.py` and the repo-root `.venv`
 (matplotlib + pandas + numpy):
 

@@ -55,6 +55,7 @@ All demos study sparse variable selection in a Gaussian (or near-Gaussian) linea
 | 06 | [demo_trex_gvs_06_mc_sim_ar1_blocks](demo_trex_gvs_06_mc_sim_ar1_blocks/) | Demo-03 geometry with within-block Cor = rho^\|j−k\| | `gvs_ar1_blocks_2d` | [cpp demo 06](../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_06_mc_sim_ar1_blocks/README.md) |
 | 07 | [demo_trex_gvs_07_mc_sim_arma_blocks](demo_trex_gvs_07_mc_sim_arma_blocks/) | AR(1) / moving-average (MA(3)) / ARMA(2,1) active blocks + AR(1) trap, ar_coef axis | `gvs_arma_blocks_2d` | [cpp demo 07](../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_07_mc_sim_arma_blocks/README.md) |
 | 08 | [demo_trex_gvs_08_mc_sim_block_bench](demo_trex_gvs_08_mc_sim_block_bench/) | 100 blocks × 5, 10 active, HAC vs oracle groups (M1–M4), WHOLE + INDIVIDUAL truths | `gvs_block_bench_*` | [cpp demo 08](../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/README.md) |
+| 09 | [demo_trex_gvs_09_thread_speedup](demo_trex_gvs_09_thread_speedup/) | Thread speed-up on one grid point of the Hastie design of demo 01, one selection serially and with each thread option at 4 and 8 threads, 24 trials on 1, 4 and 8 workers | `gvs_thread_speedup` | [cpp demo 09](../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_09_thread_speedup/README.md) |
 
 Demos 01–07 compare the three solver variants **TENET** (elastic net (EN)), **TENET_AUG** (EN, row-augmented
 solver), and **TIENET_AUG** (informed elastic net (IEN)) on a 2-D signal-to-noise ratio (SNR) × correlation grid
@@ -143,7 +144,7 @@ trex_gvs/
   ├── trex_gvs_plt_utils.py           # shared plotting module (heatmaps / bars / line plots)
   ├── generate_corr_plots.sh          # renders dgp_corr_plots/ (one figure per DGP)
   ├── dgp_corr_plots/                 # design-correlation heatmaps per DGP
-  ├── run_overnight.sh                # batch runner: all 8 demos, then the correlation heatmaps
+  ├── run_overnight.sh                # batch runner: demos 01–08, then the correlation heatmaps
   │
   ├── demo_trex_gvs_01_mc_sim_hastie_en_blocks/
   │   ├── demo_trex_gvs_01_mc_sim_hastie_en_blocks.py   # the demo script
@@ -155,13 +156,19 @@ trex_gvs/
   │
   │   ... demos 02–08 follow the same layout ...
   │
-  └── demo_trex_gvs_08_mc_sim_block_bench/
-      ├── demo_trex_gvs_08_mc_sim_block_bench.py
+  ├── demo_trex_gvs_08_mc_sim_block_bench/
+  │   ├── demo_trex_gvs_08_mc_sim_block_bench.py
+  │   ├── README.md
+  │   ├── generate_plots.sh
+  │   └── simulation_results/
+  │       ├── data/
+  │       └── plots/
+  │
+  └── demo_trex_gvs_09_thread_speedup/
+      ├── demo_trex_gvs_09_thread_speedup.py
       ├── README.md
-      ├── generate_plots.sh
       └── simulation_results/
-          ├── data/
-          └── plots/
+          └── data/
 ```
 
 Shared infrastructure:
@@ -216,7 +223,7 @@ Notes:
 
 ### Figures
 
-Each demo folder has a `generate_plots.sh` that renders its figures from the saved CSVs into
+Demos 01–08 have a `generate_plots.sh` that renders its figures from the saved CSVs into
 `simulation_results/plots/` using the shared [trex_gvs_plt_utils.py](trex_gvs_plt_utils.py) and the
 repo-root `.venv` (matplotlib + pandas + numpy):
 
