@@ -1,0 +1,107 @@
+# Demo 14: Monte Carlo Simulation on Ten Fixed Designs
+
+## Purpose
+
+The Terminating Random Experiments (T-Rex) selector controls the false discovery rate (FDR), the expected share of
+false selections among all selections. [Demo 02](../demo_trex_02_mc_sim_fixed_support/README.md) draws a new design
+matrix $\boldsymbol{X}$ in every Monte Carlo (MC) trial, so its FDR averages over designs and noise.
+[Demo 13](../demo_trex_13_mc_sim_fixed_design/README.md) keeps one design. This demo keeps ten designs
+$d = 1, \ldots, 10$ and runs many noise draws on each of them, so every design gets its own FDR and true positive rate
+(TPR).
+
+The ten designs are independent draws of the random design of demo 02, so their mean FDR estimates the random-design
+FDR of demo 02. The minimum and maximum over the designs show whether every single design keeps the FDR at the
+target, which an average over designs cannot show.
+
+---
+
+## Data-Generating Process and Setup
+
+- $n = 300$ observations and $p = 1{,}000$ predictors with independent standard normal entries. `SyntheticData` draws
+  $\boldsymbol{X}$ of design $d$ from the seed $700{,}023 + d$ in every trial, so all trials of a design see the same
+  matrix. Design 1 uses `X_seed = 700024` and is the design of demo 13.
+- The true support of demo 02, $s = 10$ indices drawn once with `std::mt19937(24)`, with unit coefficients
+  $\beta_j = 1$, the same for all designs.
+- The response is $\boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon}$ with Normal noise. For
+  a signal-to-noise ratio (SNR) its variance is
+  $\sigma^2 = \mathrm{var}(\boldsymbol{X}\boldsymbol{\beta}) / \mathrm{SNR}$. Because $\boldsymbol{X}$ and
+  $\boldsymbol{\beta}$ are fixed, the noise level of an SNR is the same in every draw of a design. The console prints
+  the noise standard deviation at SNR 1 per design, and at SNR $r$ it is that value divided by $\sqrt{r}$.
+- $\mathrm{SNR} \in \lbrace0.1, 0.5, 1, 2, 5\rbrace$ and a target FDR of $0.1$, as in demo 02.
+
+The three languages draw their data with their own generators, so each of them studies ten designs of its own.
+
+The selector runs with the control of demo 02.
+
+```text
+K                        = 20         # random experiments
+max_dummy_multiplier     = 10         # cap on L
+dummy_distribution       = normal()
+lloop_strategy           = STANDARD   # fresh dummies in every L-loop iteration
+use_max_T_stop           = true
+tloop_stagnation_stop    = true       # stop after 7 unchanged T-loop iterations
+tloop_max_stagnant_steps = 7
+opt_thresh               = 0.75
+tFDR                     = 0.1
+```
+
+The base solvers are terminating least-angle regression (TLARS), terminating orthogonal matching pursuit (TOMP) and
+terminating adaptive forward selection (TAFS) with $\rho = 0.3$. They carry the row names of demo 02, `TLARS`, `TOMP`
+and `TAFS_rho_0.3`.
+
+Draw $m = 0, \ldots, M - 1$ of design $d$ at SNR index $i = 0, \ldots, 4$ draws its noise with the data seed
+$24 + 10{,}000\,(d - 1) + 1{,}000\,i + m$, and the selector is seeded with the same number, so every cell is
+reproducible. Design 1 therefore uses the seeds of demo 13 and repeats its first $M$ trials. Every finished cell (one
+solver, SNR and design) is cached in `simulation_results/cache/`, and a stopped run resumes at the first missing cell.
+A completed run removes the cache.
+
+---
+
+## Why This Size
+
+`TREX_NUM_MC` sets the number $M$ of noise draws per design, 100 by default, and the ten designs always run. One cell
+(solver, SNR, design) holds $M$ trials, and a smoke run with `TREX_NUM_MC=2` still writes all ten designs. The full
+run has 150 cells and 15,000 selector runs, five times demo 13.
+
+In the C++ and Python runs of [demo 09](../demo_trex_09_mc_sim_target_fdr/README.md) at a target FDR of $0.1$ the
+standard deviation of the false discovery proportion (FDP) over the trials lies between $0.03$ and $0.11$ for these
+solvers. The FDR of one design, the mean FDP over its $M = 100$ draws, then carries a standard error of $0.003$ to
+$0.011$. Ten designs with the same FDR would still spread over about three such standard errors, the expected range of
+ten normal draws, so a min-max band of that width is MC noise and not a difference between the designs. The mean over
+the designs rests on 1,000 trials per solver and SNR.
+
+---
+
+## Running the Demo
+
+```bash
+cd TRexSelector_Examples/cpp
+cmake --build build/release --target demo_trex_14_mc_sim_fixed_designs
+
+d=demo_trex_14_mc_sim_fixed_designs
+bin=build/release/bin/trex_selector_methods/ad/trex_core/$d/$d
+"$bin"                         # full run, 100 noise draws per design
+TREX_NUM_MC=2 "$bin"           # smoke run, 2 noise draws on each of the ten designs
+TREX_SOLVERS=TLARS,TOMP "$bin" # a subset of the solvers
+```
+
+The draws of a cell run in parallel on `TREX_NUM_WORKERS` Open Multi-Processing (OpenMP) threads (default 8). A
+`TREX_SOLVERS` selection writes its tables to files with the suffix of the selected names, for example `_tlars`.
+
+---
+
+## Output Files
+
+Written to `simulation_results/data/`:
+
+- `demo_trex_14_mc_sim_fixed_designs_trex_results_n300_p1000_stagnation_window_7.txt` with the console table. Per
+  solver it holds the mean, the minimum and the maximum over the designs of the FDR and of the TPR, one column per SNR.
+- `demo_trex_14_mc_sim_fixed_designs_trex_results_n300_p1000_stagnation_window_7.csv`, a tidy long table with the
+  columns `solver,design,metric,snr,value`, the designs 1 to 10 and the metrics `FDR` and `TPR` per design. The mean
+  and the min-max band follow from these rows.
+
+---
+
+## Simulation Results
+
+The numbers follow from a full run that is still to come.

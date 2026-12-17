@@ -30,4 +30,8 @@ run_suite "$here" \
   demo_trex_06_mmap \
   demo_trex_07_mc_sim_mmap \
   demo_trex_09_mc_sim_target_fdr \
-  demo_trex_10_mc_sim_dt_ratio
+  demo_trex_10_mc_sim_dt_ratio \
+  demo_trex_12_mc_sim_global_null \
+  demo_trex_13_mc_sim_fixed_design \
+  demo_trex_14_mc_sim_fixed_designs \
+  demo_trex_15_mc_sim_noise_types

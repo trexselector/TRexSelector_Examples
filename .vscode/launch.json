@@ -93,6 +93,10 @@
             {"label": "demo_trex_09_mc_sim_target_fdr", "value": "trex_selector_methods/ad/trex_core/demo_trex_09_mc_sim_target_fdr/demo_trex_09_mc_sim_target_fdr"},
             {"label": "demo_trex_10_mc_sim_dt_ratio", "value": "trex_selector_methods/ad/trex_core/demo_trex_10_mc_sim_dt_ratio/demo_trex_10_mc_sim_dt_ratio"},
             {"label": "demo_trex_11_thread_speedup", "value": "trex_selector_methods/ad/trex_core/demo_trex_11_thread_speedup/demo_trex_11_thread_speedup"},
+            {"label": "demo_trex_12_mc_sim_global_null", "value": "trex_selector_methods/ad/trex_core/demo_trex_12_mc_sim_global_null/demo_trex_12_mc_sim_global_null"},
+            {"label": "demo_trex_13_mc_sim_fixed_design", "value": "trex_selector_methods/ad/trex_core/demo_trex_13_mc_sim_fixed_design/demo_trex_13_mc_sim_fixed_design"},
+            {"label": "demo_trex_14_mc_sim_fixed_designs", "value": "trex_selector_methods/ad/trex_core/demo_trex_14_mc_sim_fixed_designs/demo_trex_14_mc_sim_fixed_designs"},
+            {"label": "demo_trex_15_mc_sim_noise_types", "value": "trex_selector_methods/ad/trex_core/demo_trex_15_mc_sim_noise_types/demo_trex_15_mc_sim_noise_types"},
             // trex_selector_methods - dependency aware
             {"label": "demo_trex_da_01_mc_sim_ar1", "value": "trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1/demo_trex_da_01_mc_sim_ar1"},
             {"label": "demo_trex_da_02_mc_sim_ar1_blocks_plus_white", "value": "trex_selector_methods/ad/trex_da/demo_trex_da_02_mc_sim_ar1_blocks_plus_white/demo_trex_da_02_mc_sim_ar1_blocks_plus_white"},

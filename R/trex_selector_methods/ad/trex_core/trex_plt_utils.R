@@ -19,6 +19,13 @@
 # scenarios in demo 07's overlay, ...). Extra metrics (AvgL, AvgT) are noted
 # and skipped; only FDR and TPR are plotted.
 #
+# The default mode also detects two extra columns from the header:
+#     design  (demo 14)  solver,design,metric,snr,value — the lines show the
+#                        mean over the designs, a shaded band their min-max.
+#     noise   (demo 15)  solver,noise,metric,snr,value — the figure becomes the
+#                        comparison grid, one column per solver and one line
+#                        per noise type.
+#
 # Plot patterns hosted here:
 #     plot_fdr_tpr_vs_snr()          — side-by-side FDR | TPR panels.
 #     plot_fdr_tpr_vs_snr_grouped()  — de-cluttered 2x2 grid, rows split in half.
@@ -34,6 +41,9 @@
 #                                      swept column (tfdr, c), one line per value
 #                                      of another (snr, p); long schema
 #                                      solver,<grid columns>,metric,mean,sd.
+#     plot_sweep_by_solver()         — demo 12: one panel per metric (FDR,
+#                                      NSEL) against the swept column, one line
+#                                      per solver (sweep mode, --lines solver).
 #
 # CLI modes (all typically driven from a demo's generate_plots.sh):
 #     # default — per-CSV overview + grouped figure
@@ -52,6 +62,9 @@
 #     # demo-09 / demo-10 sweep grid from one long CSV
 #     Rscript trex_plt_utils.R sweep <csv> --x tfdr --lines snr --diagonal \
 #         --stem my_sweep [--filter snr=1] [--outdir <plots>]
+#     # demo-12 FDR and NSEL against tFDR, one line per solver
+#     Rscript trex_plt_utils.R sweep <csv> --x tfdr --lines solver --diagonal \
+#         --stem my_null
 #
 # Flags: --title T, --legend-title T, --tfdr F, --xscale {linear,sqrt,log},
 #        --outdir DIR, --stem S, --formats png,pdf, --groups N, --no-grouped,
@@ -129,6 +142,9 @@ SCAL_XSCALE <- "log"
 #' Load and validate a tidy Monte Carlo-results CSV (solver,metric,snr,value).
 #' Rows are ordered by a natural sort of the 'solver' column (flowing straight
 #' into the legend and the colour assignment), and only FDR/TPR rows are kept.
+#' An optional 'noise' column (demo 15) is kept. An optional 'design' column
+#' (demo 14) is aggregated away: 'value' becomes the mean over the designs and
+#' the new columns 'lo' / 'hi' hold their min and max.
 read_mc_results <- function(path) {
   if (!file.exists(path))
     stop("Input file not found:\n  ", path,
@@ -143,7 +159,10 @@ read_mc_results <- function(path) {
     stop("CSV is missing required columns: ", paste(missing, collapse = ", "),
          "\nFound columns: ", paste(names(df), collapse = ", "), call. = FALSE)
 
-  df <- df[, required]
+  keys <- c("solver", "metric", "snr", if ("noise" %in% names(df)) "noise")
+  has_design <- "design" %in% names(df)
+  df <- df[, c(keys, if (has_design) "design", "value")]
+  if ("noise" %in% keys) df$noise <- trimws(as.character(df$noise))
   df$solver <- trimws(as.character(df$solver))
   df$metric <- toupper(trimws(as.character(df$metric)))
   df$snr <- as.numeric(df$snr)
@@ -163,6 +182,17 @@ read_mc_results <- function(path) {
     cat(sprintf("note: ignoring non-plotted metric(s): %s\n",
                 paste(sort(extra), collapse = ", ")))
   df <- df[df$metric %in% METRICS, ]
+
+  # Demo 14: the mean over the designs is the value, min and max span the band
+  if (has_design) {
+    agg <- function(fun, name) {
+      a <- stats::aggregate(df$value, by = df[keys], FUN = fun)
+      names(a)[ncol(a)] <- name
+      a
+    }
+    df <- Reduce(function(a, b) merge(a, b, by = keys),
+                 list(agg(mean, "value"), agg(min, "lo"), agg(max, "hi")))
+  }
 
   rows <- .natural_sort(unique(df$solver))
   df$solver <- factor(df$solver, levels = rows)
@@ -191,9 +221,11 @@ split_rows <- function(rows, n_groups = 2L) {
   split(rows, (seq_along(rows) - 1L) %/% size)
 }
 
-#' Upper FDR y-limit: the larger of the data max and the tFDR line, + headroom.
+#' Upper FDR y-limit: the larger of the data max (band top, if any) and the
+#' tFDR line, + headroom.
 fdr_axis_top <- function(df, tfdr) {
-  fdr_max <- max(df$value[df$metric == "FDR"], na.rm = TRUE)
+  top_col <- if ("hi" %in% names(df)) "hi" else "value"
+  fdr_max <- max(df[[top_col]][df$metric == "FDR"], na.rm = TRUE)
   max(fdr_max, if (tfdr > 0) tfdr else 0.0) * Y_HEADROOM
 }
 
@@ -346,6 +378,12 @@ save_figure <- function(plot, outdir, stem, formats = c("png", "pdf"),
 
   p <- ggplot(sub, aes(x = snr, y = value, color = solver, shape = solver))
   if (metric == "FDR" && tfdr > 0) p <- p + .tfdr_layers(tfdr)
+  # Min-max band over the designs (demo 14)
+  if ("lo" %in% names(sub))
+    p <- p +
+      geom_ribbon(aes(x = snr, ymin = lo, ymax = hi, fill = solver, group = solver),
+                  alpha = 0.15, colour = NA, inherit.aes = FALSE, show.legend = FALSE) +
+      scale_fill_manual(values = colors, guide = "none")
   p <- p +
     geom_line(linewidth = 0.8) +
     geom_point(data = .strided(sub, snr_values, mev),
@@ -419,9 +457,9 @@ plot_fdr_tpr_vs_snr_grouped <- function(df, title, tfdr = DEFAULT_TFDR,
       p <- .mc_panel(df, metric, groups[[gi]], colors[groups[[gi]]],
                      shapes[groups[[gi]]], tfdr, legend_title, xscale,
                      snr_values, fdr_top,
-                     panel_title = if (ri == 1L)
-                       sprintf("%s %d-%d", legend_title,
-                               starts[gi], ends[gi]) else NULL,
+                     panel_title = if (ri != 1L) NULL
+                     else if (length(groups[[gi]]) == 1L) groups[[gi]]
+                     else sprintf("%s %d-%d", legend_title, starts[gi], ends[gi]),
                      show_ylab = gi == 1L,
                      show_xlab = ri == length(METRICS))
       p <- p + if (metric == "FDR") .legend_inside(0.03, 0.97) else .legend_inside(0.97, 0.03)
@@ -489,6 +527,30 @@ plot_comparison_grid <- function(frames, title,
                     )))
 }
 
+# Demo 15 noise types: legend labels and order (unknown types follow, sorted).
+NOISE_LABELS <- c(gaussian = "Gaussian", t3 = "Student t(3)", ar1 = "AR(1)")
+
+#' Demo 15: one frame per solver (TLARS, TOMP, TAFS first) whose 'solver'
+#' column holds the noise label, so plot_comparison_grid() draws one column per
+#' solver and one line per noise type. Mirrors split_by_noise() in Python.
+split_by_noise <- function(df) {
+  present <- unique(df$noise)
+  noises <- c(intersect(names(NOISE_LABELS), present),
+              .natural_sort(setdiff(present, names(NOISE_LABELS))))
+  labels <- ifelse(noises %in% names(NOISE_LABELS), NOISE_LABELS[noises], noises)
+  # Base-solver order, also for names with a suffix such as TAFS_rho_0.3
+  solvers <- unique(as.character(df$solver))
+  base <- sub("_rho_.*$", "", solvers)
+  solvers <- solvers[order(match(base, SCAL_SOLVERS, nomatch = length(SCAL_SOLVERS) + 1L))]
+  frames <- list()
+  for (s in solvers) {
+    sub <- df[df$solver == s, ]
+    sub$solver <- factor(labels[match(sub$noise, noises)], levels = labels)
+    frames[[scal_solver_label(s)]] <- sub[order(sub$metric, as.integer(sub$solver), sub$snr), ]
+  }
+  frames
+}
+
 
 # ------------------------------------------------------------------------------
 # Pattern 5 — sweep grid (demos 09 and 10, long schema with a mean column)
@@ -499,6 +561,19 @@ plot_comparison_grid <- function(frames, title,
 
 SWEEP_X_LABELS <- c(tfdr = "Target FDR (tFDR)", c = "n / (s \u00b7 ln p)")
 SWEEP_LINE_LABELS <- c(snr = "SNR", p = "p", n = "n")
+
+#' The diagonal FDR = tFDR from 0 to x_max: black dotted segment + a linetype
+#' legend entry that leads the collected legend.
+.diagonal_layers <- function(x_max) {
+  ref <- data.frame(x0 = 0, y0 = 0, x1 = x_max, y1 = x_max, lbl = "FDR = tFDR")
+  list(
+    geom_segment(data = ref, inherit.aes = FALSE,
+                 aes(x = x0, y = y0, xend = x1, yend = y1, linetype = lbl),
+                 color = "black", linewidth = 0.8),
+    scale_linetype_manual(name = NULL, values = c("FDR = tFDR" = "dotted"),
+                          guide = guide_legend(order = 1))
+  )
+}
 
 #' Load a long sweep CSV (solver, <grid columns>, metric, mean, sd).
 read_sweep <- function(path) {
@@ -545,17 +620,7 @@ plot_sweep_grid <- function(df, x, lines, title, diagonal = FALSE,
       sub <- sub[order(sub$line_f, sub$x_val), ]
       p <- ggplot(sub, aes(x = x_val, y = mean, color = line_f, shape = line_f))
       if (metric == "FDR") {
-        if (diagonal) {
-          ref <- data.frame(x0 = 0, y0 = 0, x1 = max(x_vals), y1 = max(x_vals), lbl = "FDR = tFDR")
-          p <- p +
-            geom_segment(data = ref, inherit.aes = FALSE,
-                         aes(x = x0, y = y0, xend = x1, yend = y1, linetype = lbl),
-                         color = "black", linewidth = 0.8) +
-            scale_linetype_manual(name = NULL, values = c("FDR = tFDR" = "dotted"),
-                                  guide = guide_legend(order = 1))
-        } else {
-          p <- p + .tfdr_layers(tfdr)
-        }
+        p <- p + if (diagonal) .diagonal_layers(max(x_vals)) else .tfdr_layers(tfdr)
       }
       p <- p +
         geom_line(linewidth = 0.9) +
@@ -575,6 +640,61 @@ plot_sweep_grid <- function(df, x, lines, title, diagonal = FALSE,
   }
 
   wrap_plots(panels, nrow = length(METRICS), byrow = TRUE) +
+    plot_layout(guides = "collect") +
+    plot_annotation(title = title,
+                    theme = theme(plot.title = element_text(
+                      size = 14, face = "bold", hjust = 0.5
+                    )))
+}
+
+# Metrics of the by-solver sweep, in panel order; others in the CSV are skipped.
+SWEEP_METRIC_LABELS <- c(FDR = "FDR (false discovery rate)", TPR = "TPR (true positive rate)",
+                         NSEL = "NSEL (mean number of selected variables)")
+
+#' 1 x M panels against `x`, one per metric of SWEEP_METRIC_LABELS in the CSV
+#' (demo 12: FDR and NSEL), one line per solver (mean over the trials) with the
+#' colours and markers of the default mode. The FDR panel carries the diagonal
+#' FDR = tFDR when `diagonal` is set, else the target line at `tfdr`. Mirrors
+#' plot_sweep_by_solver() of the Python plotter.
+plot_sweep_by_solver <- function(df, x, title, diagonal = FALSE,
+                                 tfdr = DEFAULT_TFDR, xscale = DEFAULT_XSCALE) {
+  metrics <- intersect(names(SWEEP_METRIC_LABELS), unique(df$metric))
+  solvers <- .natural_sort(unique(df$solver))
+  labels <- unname(scal_solver_label(solvers))
+  cols <- setNames(unname(row_colors(solvers)), labels)
+  shapes <- setNames(unname(row_shapes(solvers)), labels)
+  x_vals <- sort(unique(df[[x]]))
+  x_label <- if (x %in% names(SWEEP_X_LABELS)) SWEEP_X_LABELS[[x]] else x
+  df$solver_f <- factor(labels[match(df$solver, solvers)], levels = labels)
+  df$x_val <- df[[x]]
+
+  panels <- lapply(metrics, function(metric) {
+    sub <- df[df$metric == metric, ]
+    sub <- sub[order(sub$solver_f, sub$x_val), ]
+    top <- max(sub$mean, na.rm = TRUE)
+    p <- ggplot(sub, aes(x = x_val, y = mean, color = solver_f, shape = solver_f))
+    if (metric == "FDR" && diagonal) {
+      p <- p + .diagonal_layers(max(x_vals))
+      top <- max(top, max(x_vals))
+    } else if (metric == "FDR" && tfdr > 0) {
+      p <- p + .tfdr_layers(tfdr)
+      top <- max(top, tfdr)
+    }
+    top <- (if (top > 0) top else 1.0) * 1.1
+    p +
+      geom_line(linewidth = 0.8) +
+      geom_point(size = 2.4, fill = NA, stroke = 0.9) +
+      scale_color_manual(name = DEFAULT_LEGEND_TITLE, values = cols, drop = FALSE) +
+      scale_shape_manual(name = DEFAULT_LEGEND_TITLE, values = shapes, drop = FALSE) +
+      guides(color = guide_legend(order = 2), shape = guide_legend(order = 2)) +
+      labs(title = metric, x = x_label, y = SWEEP_METRIC_LABELS[[metric]]) +
+      .sweep_x_scale(x_vals, xscale) +
+      (if (metric == "NSEL") scale_y_continuous() else .rate_y_scale(metric, top)) +
+      .panel_theme() +
+      coord_cartesian(ylim = c(0.0, top))
+  })
+
+  wrap_plots(panels, nrow = 1L) +
     plot_layout(guides = "collect") +
     plot_annotation(title = title,
                     theme = theme(plot.title = element_text(
@@ -605,7 +725,9 @@ SCAL_SOLVER_RHO_AFS <- c(TAFS = 0.3)
 
 scal_solver_label <- function(solver) {
   rho <- SCAL_SOLVER_RHO_AFS[solver]
-  ifelse(is.na(rho), solver, sprintf("%s (rho = %g)", solver, rho))
+  label <- ifelse(is.na(rho), solver, sprintf("%s (rho = %g)", solver, rho))
+  # Names in demo 02's style carry the value themselves: TAFS_rho_0.3 -> TAFS (rho = 0.3)
+  sub("^(.+)_rho_(.+)$", "\\1 (rho = \\2)", label)
 }
 
 # Column labels as they appear in the CSV's 'metric' field.
@@ -1038,6 +1160,16 @@ main_fdr_tpr <- function(argv) {
   outdir <- if (!is.null(args$outdir)) args$outdir else default_plots_dir(csv_path)
   stem <- if (!is.null(args$stem)) args$stem else paste0(csv_stem, STEM_SUFFIX)
 
+  # Demo 15 layout: comparison grid, one column per solver, one line per noise type.
+  if ("noise" %in% names(df)) {
+    frames <- split_by_noise(df)
+    fig <- plot_comparison_grid(frames, title, legend_title = args$legend_title,
+                                tfdr = args$tfdr, xscale = args$xscale)
+    save_figure(fig, outdir, stem, args$formats,
+                width = 4.9 * length(frames) + 2.4, height = 8.6)
+    return(invisible(0L))
+  }
+
   # 1. Combined overview (FDR | TPR).
   fig <- plot_fdr_tpr_vs_snr(df, title, tfdr = args$tfdr,
                              legend_title = args$legend_title,
@@ -1050,8 +1182,10 @@ main_fdr_tpr <- function(argv) {
       df, title, tfdr = args$tfdr, legend_title = args$legend_title,
       n_groups = args$groups, xscale = args$xscale
     )
+    # Width per group actually drawn (fewer rows than --groups give fewer groups)
+    n_cols <- length(split_rows(levels(df$solver), args$groups))
     save_figure(grouped, outdir, paste0(stem, "_grouped"), args$formats,
-                width = 6.8 * args$groups, height = 9.0)
+                width = 6.8 * n_cols, height = 9.0)
   }
   invisible(0L)
 }
@@ -1184,7 +1318,8 @@ main_scalability <- function(argv) {
   invisible(0L)
 }
 
-#' `sweep` mode: FDR / TPR grid of a long sweep CSV (demos 09 and 10).
+#' `sweep` mode: FDR / TPR grid of a long sweep CSV (demos 09 and 10), or with
+#' --lines solver one panel per metric and one line per solver (demo 12).
 main_sweep <- function(argv) {
   args <- list(csv = character(0), x = NULL, lines = NULL, diagonal = FALSE,
                filter = character(0), title = "T-Rex sweep", stem = NULL, outdir = NULL,
@@ -1245,9 +1380,17 @@ main_sweep <- function(argv) {
     kv <- strsplit(f, "=", fixed = TRUE)[[1L]]
     df <- df[abs(suppressWarnings(as.numeric(df[[kv[[1L]]]])) - as.numeric(kv[[2L]])) < 1e-9, ]
   }
+  outdir <- if (is.null(args$outdir)) default_plots_dir(csv) else args$outdir
+  # --lines solver: one panel per metric, one line per solver (demo 12)
+  if (args$lines == "solver") {
+    fig <- plot_sweep_by_solver(df, args$x, args$title, diagonal = args$diagonal,
+                                tfdr = args$tfdr, xscale = args$xscale)
+    n_panels <- length(intersect(names(SWEEP_METRIC_LABELS), unique(df$metric)))
+    save_figure(fig, outdir, args$stem, args$formats, width = 5.5 * n_panels + 2.4, height = 5.6)
+    return(invisible(0L))
+  }
   fig <- plot_sweep_grid(df, args$x, args$lines, args$title, diagonal = args$diagonal,
                          tfdr = args$tfdr, xscale = args$xscale)
-  outdir <- if (is.null(args$outdir)) default_plots_dir(csv) else args$outdir
   save_figure(fig, outdir, args$stem, args$formats,
               width = 5.0 * length(unique(df$solver)) + 2.4, height = 8.6)
   invisible(0L)

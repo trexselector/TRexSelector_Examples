@@ -48,7 +48,27 @@ trex_core/
   ├── demo_trex_08_mc_sim_scalability/
   ├── demo_trex_09_mc_sim_target_fdr/
   ├── demo_trex_10_mc_sim_dt_ratio/
-  └── demo_trex_11_thread_speedup/
+  ├── demo_trex_11_thread_speedup/
+  ├── demo_trex_12_mc_sim_global_null/
+  │   ├── demo_trex_12_mc_sim_global_null.py
+  │   ├── README.md
+  │   ├── generate_plots.sh
+  │   └── simulation_results/          <- data/ + plots/
+  ├── demo_trex_13_mc_sim_fixed_design/
+  │   ├── demo_trex_13_mc_sim_fixed_design.py
+  │   ├── README.md
+  │   ├── generate_plots.sh
+  │   └── simulation_results/          <- data/ + plots/
+  ├── demo_trex_14_mc_sim_fixed_designs/
+  │   ├── demo_trex_14_mc_sim_fixed_designs.py
+  │   ├── README.md
+  │   ├── generate_plots.sh
+  │   └── simulation_results/          <- data/ + plots/
+  └── demo_trex_15_mc_sim_noise_types/
+      ├── demo_trex_15_mc_sim_noise_types.py
+      ├── README.md
+      ├── generate_plots.sh
+      └── simulation_results/          <- data/ + plots/
 ```
 
 ---
@@ -68,6 +88,10 @@ trex_core/
 | 09 | [demo_trex_09_mc_sim_target_fdr](demo_trex_09_mc_sim_target_fdr/) | Achieved FDR and TPR vs. the target FDR for 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) on the demo-03 data (n = 300, p = 1,000, s = 10), SNR in {0.5, 1, 2, 5} x tFDR in {0.01, ..., 0.5} (11 levels), num_MC=200 and a seeded selector (`seeded_selector=True`). | [demo_trex_09_mc_sim_target_fdr](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_09_mc_sim_target_fdr/) |
 | 10 | [demo_trex_10_mc_sim_dt_ratio](demo_trex_10_mc_sim_dt_ratio/) | FDR and TPR at tFDR = 0.1 vs. the sample-size ratio c = n / (s ln p) for 3 base solvers, p in {1,000, 10,000} x c in {1, ..., 10} (10 values) x SNR in {0.5, 1, 2}, num_MC=200 and a seeded selector. | [demo_trex_10_mc_sim_dt_ratio](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_10_mc_sim_dt_ratio/) |
 | 11 | [demo_trex_11_thread_speedup](demo_trex_11_thread_speedup/) | Wall time of one selection, serially and with each thread option of `TRexControl` at 4 and 8 threads, and of 24 MC trials on 1, 4 and 8 worker processes (TLARS, n = 300, p = 1,000, s = 10, SNR = 0.5). | [demo_trex_11_thread_speedup](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_11_thread_speedup/) |
+| 12 | [demo_trex_12_mc_sim_global_null](demo_trex_12_mc_sim_global_null/) | FDR, here the share of trials with any selection, and the mean number of selected variables vs. the target FDR for 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) when y is pure noise independent of X (n = 300, p = 1,000, s = 0), tFDR in {0.01, ..., 0.5} (11 levels), num_MC=200 and a seeded selector. | [demo_trex_12_mc_sim_global_null](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_12_mc_sim_global_null/) |
+| 13 | [demo_trex_13_mc_sim_fixed_design](demo_trex_13_mc_sim_fixed_design/) | FDR and TPR on one fixed design (X drawn from seed 700024 in every trial, so only the noise varies) for 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) with the support and control of demo 02 (n = 300, p = 1,000, s = 10), SNR in {0.1, 0.5, 1, 2, 5}, num_MC=200 and a seeded selector. | [demo_trex_13_mc_sim_fixed_design](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_13_mc_sim_fixed_design/) |
+| 14 | [demo_trex_14_mc_sim_fixed_designs](demo_trex_14_mc_sim_fixed_designs/) | FDR and TPR on ten fixed designs (X seeds 700024 to 700033, num_MC=100 noise draws per design), reported as the mean and the min-max over the designs, for 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) with the support and control of demo 02 (n = 300, p = 1,000, s = 10), SNR in {0.1, 0.5, 1, 2, 5} and a seeded selector. | [demo_trex_14_mc_sim_fixed_designs](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_14_mc_sim_fixed_designs/) |
+| 15 | [demo_trex_15_mc_sim_noise_types](demo_trex_15_mc_sim_noise_types/) | FDR and TPR of 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) on the demo-02 data (n = 300, p = 1,000, s = 10) under Gaussian, Student t(3) and AR(1) noise (coefficient 0.5) of equal marginal variance, SNR in {0.1, 0.5, 1, 2, 5}, num_MC=200 and a seeded selector. | [demo_trex_15_mc_sim_noise_types](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_15_mc_sim_noise_types/) |
 
 ---
 
@@ -92,7 +116,7 @@ The MC demos keep four random number generator (RNG) streams disjoint (see the h
 | DGP (X and noise) | `trial_seed` | `dgp_gauss_snr(seed=trial_seed)` |
 | Support (variable-support demos) | `trial_seed + 500_000` | `make_support_random(seed=trial_seed)` adds the offset internally |
 | Coefficients (`rnd_coef=True`) | `trial_seed + 600_000` | `np.random.default_rng(trial_seed + 600_000)` |
-| TRexSelector dummies | `control.seed = -1` (hardware entropy), demos 09 and 10 the trial seed (`seeded_selector=True`) | Required for valid MC FDR estimates — a fixed integer seed would produce structurally correlated dummies across trials |
+| TRexSelector dummies | `control.seed = -1` (hardware entropy), demos 09, 10 and 12–15 the trial seed (`seeded_selector=True` or the demo's own worker) | Required for valid MC FDR estimates — a fixed integer seed would produce structurally correlated dummies across trials |
 
 Trial seeds are derived as `trial_seed = base_seed + mc - 1` for
 `mc = 1, ..., num_MC`, with `base_seed = 24 + snr_idx * 1000` per SNR grid
@@ -102,7 +126,7 @@ with `make_support_random(s, p, seed=24)`.
 The single-run demos (01 and 06) instead set fixed integer seeds for the DGP
 and in the control of `TRexSelector` for reproducibility. Demos 01 and 06 mirror C++ with data seed 58
 and selector seed 42. Fixed seeds are intentional for single runs, whereas the MC demos use `seed=-1`,
-except demos 09 and 10, which seed the selector with the trial seed so that every cell is reproducible.
+except demos 09, 10 and 12–15, which seed the selector with the trial seed so that every cell is reproducible.
 
 ---
 

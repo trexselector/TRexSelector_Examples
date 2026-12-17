@@ -57,3 +57,23 @@ add_demo_target(demo_trex_11_thread_speedup
     demo_trex_11_thread_speedup/demo_trex_11_thread_speedup.cpp
     T_REX_SELECTOR_LIBS
 )
+
+add_demo_target(demo_trex_12_mc_sim_global_null
+    demo_trex_12_mc_sim_global_null/demo_trex_12_mc_sim_global_null.cpp
+    T_REX_SELECTOR_LIBS
+)
+
+add_demo_target(demo_trex_13_mc_sim_fixed_design
+    demo_trex_13_mc_sim_fixed_design/demo_trex_13_mc_sim_fixed_design.cpp
+    T_REX_SELECTOR_LIBS
+)
+
+add_demo_target(demo_trex_14_mc_sim_fixed_designs
+    demo_trex_14_mc_sim_fixed_designs/demo_trex_14_mc_sim_fixed_designs.cpp
+    T_REX_SELECTOR_LIBS
+)
+
+add_demo_target(demo_trex_15_mc_sim_noise_types
+    demo_trex_15_mc_sim_noise_types/demo_trex_15_mc_sim_noise_types.cpp
+    T_REX_SELECTOR_LIBS
+)

@@ -51,7 +51,8 @@ We work with the classical Gaussian linear model
 - $\boldsymbol{y} \in \mathbb{R}^n$: Response vector.
 - $\boldsymbol{X} \in \mathbb{R}^{n \times p}$: Design matrix.
 - $\boldsymbol{\beta} \in \mathbb{R}^p$: Regression coefficient vector, $\beta_{j}$ denotes the $j$-th coefficient.
-- $\boldsymbol{\varepsilon} \in \mathbb{R}^n$: Gaussian noise vector.
+- $\boldsymbol{\varepsilon} \in \mathbb{R}^n$: Gaussian noise vector. Demo 15 also uses Student t(3) noise and
+  first-order autoregressive (AR(1)) noise of the same variance.
 - $s = |\mathcal{A}|$: Number of truly active variables.
 - $\mathcal{A} = \lbrace j : \beta_j \neq 0\rbrace$: True support set.
 - $\widehat{\mathcal{A}}$: Estimated support set returned by the selector.
@@ -150,7 +151,7 @@ Each demo subfolder typically contains:
 
 - **`demo_*.cpp`**: the source file for the demo.
 - **`README.md`**: a description of the scenario and the main interpretation.
-- **`generate_plots.sh`** (MC demos 02–05, 07, 08): thin wrapper that renders the
+- **`generate_plots.sh`** (MC demos 02–05, 07–10, 12–15): thin wrapper that renders the
   demo's figures via the suite-level [trex_plt_utils.py](trex_plt_utils.py).
 - **`simulation_results/`**: generated artifacts only, split into
   - **`data/`** — text summaries and comma-separated values (CSV) tables written by the demo binary,
@@ -177,6 +178,10 @@ each demo self-contained and easier to inspect independently.
 | **09** | MC: Target FDR | Measures the achieved FDR and TPR as the target FDR is swept (TLARS/TOMP/TAFS) | Moderate dimension, variable support indices, paired data along tFDR | $n = 300$, $p = 1{,}000$, $s = 10$, SNR $\in \lbrace0.5, 1, 2, 5\rbrace$, tFDR $\in \lbrace0.01, \ldots, 0.5\rbrace$ (11 values), MC = 200 |
 | **10** | MC: Sample-Size Ratio | Measures FDR and TPR against $n / (s \ln p)$ at tFDR = 0.1 (TLARS/TOMP/TAFS) | Varying $n$ for two $p$, variable support indices | $p \in \lbrace1{,}000, 10{,}000\rbrace$, $n = \operatorname{round}(c \, s \ln p)$ with $c \in \lbrace1, \ldots, 10\rbrace$ (10 values), $s = 10$, SNR $\in \lbrace0.5, 1, 2\rbrace$, MC = 200 |
 | **11** | Thread Speed-up | Times one selection serially and with each thread option at 4 and 8 threads, and 24 MC trials on 1, 4 and 8 workers (TLARS) | Moderate dimension, fixed random support | $n = 300$, $p = 1{,}000$, $s = 10$ (fixed, random indices, seed 24), SNR = 0.5, tFDR = 0.1, MC = 24 |
+| **12** | MC: Global Null | Measures the FDR, here the share of trials with any selection, and the mean number of selected variables when $\boldsymbol{y}$ is pure noise (TLARS/TOMP/TAFS) | Moderate dimension, no active variable, paired data along tFDR | $n = 300$, $p = 1{,}000$, $s = 0$, $\boldsymbol{y} \sim \mathcal{N}(0, I_n)$ independent of $\boldsymbol{X}$, tFDR $\in \lbrace0.01, \ldots, 0.5\rbrace$ (11 values), MC = 200 |
+| **13** | MC: Fixed Design | Studies FDR/TPR over an SNR range on one design matrix that stays fixed while only the noise varies (TLARS/TOMP/TAFS) | Moderate dimension, one fixed design, fixed random support | $n = 300$, $p = 1{,}000$, $s = 10$ (fixed, random indices, seed 24, as in demo 02), design seed 700024, SNR $\in \lbrace0.1, 0.5, 1, 2, 5\rbrace$, tFDR = 0.1, MC = 200 |
+| **14** | MC: Ten Fixed Designs | Studies FDR/TPR per design over an SNR range on ten fixed designs and reports the mean and the min-max over the designs (TLARS/TOMP/TAFS) | Moderate dimension, ten fixed designs, fixed random support | $n = 300$, $p = 1{,}000$, $s = 10$ (fixed, random indices, seed 24, as in demo 02), design seeds 700024 to 700033, SNR $\in \lbrace0.1, 0.5, 1, 2, 5\rbrace$, tFDR = 0.1, 10 designs × 100 noise draws |
+| **15** | MC: Noise Types | Studies FDR/TPR over an SNR range under Gaussian, Student t(3) and AR(1) noise of equal variance (TLARS/TOMP/TAFS) | Moderate dimension, fixed random support, new design per trial | $n = 300$, $p = 1{,}000$, $s = 10$ (fixed, random indices, seed 24, as in demo 02), SNR $\in \lbrace0.1, 0.5, 1, 2, 5\rbrace$, AR(1) coefficient 0.5, tFDR = 0.1, MC = 200 |
 
 ---
 
@@ -256,10 +261,34 @@ trex_core/
   │   ├── generate_plots.sh
   │   └── simulation_results/          <- data/ + plots/
   │
-  └── demo_trex_11_thread_speedup/
-      ├── demo_trex_11_thread_speedup.cpp
+  ├── demo_trex_11_thread_speedup/
+  │   ├── demo_trex_11_thread_speedup.cpp
+  │   ├── README.md
+  │   └── simulation_results/          <- data/
+  │
+  ├── demo_trex_12_mc_sim_global_null/
+  │   ├── demo_trex_12_mc_sim_global_null.cpp
+  │   ├── README.md
+  │   ├── generate_plots.sh
+  │   └── simulation_results/          <- data/ + plots/
+  │
+  ├── demo_trex_13_mc_sim_fixed_design/
+  │   ├── demo_trex_13_mc_sim_fixed_design.cpp
+  │   ├── README.md
+  │   ├── generate_plots.sh
+  │   └── simulation_results/          <- data/ + plots/
+  │
+  ├── demo_trex_14_mc_sim_fixed_designs/
+  │   ├── demo_trex_14_mc_sim_fixed_designs.cpp
+  │   ├── README.md
+  │   ├── generate_plots.sh
+  │   └── simulation_results/          <- data/ + plots/
+  │
+  └── demo_trex_15_mc_sim_noise_types/
+      ├── demo_trex_15_mc_sim_noise_types.cpp
       ├── README.md
-      └── simulation_results/          <- data/
+      ├── generate_plots.sh
+      └── simulation_results/          <- data/ + plots/
 ```
 
 ---

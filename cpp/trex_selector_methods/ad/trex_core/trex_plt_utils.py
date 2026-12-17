@@ -13,6 +13,13 @@ scenarios in demo 07, ...).
 Row colours are inferred from the data, so no per-demo configuration is
 required; each demo's generate_plots.sh supplies its CSV path and titles.
 
+The default mode also detects two extra columns from the header:
+    design  (demo 14)  solver,design,metric,snr,value -- the lines show the mean
+                       over the designs, a shaded band their min-max range.
+    noise   (demo 15)  solver,noise,metric,snr,value -- the figure becomes the
+                       comparison grid, one column per solver and one line per
+                       noise type.
+
 Plot patterns hosted here:
     plot_fdr_tpr_vs_snr()          — side-by-side FDR | TPR panels (static).
     plot_fdr_tpr_vs_snr_grouped()  — de-cluttered 2x2 grid, rows split in half.
@@ -29,6 +36,9 @@ Plot patterns hosted here:
                                      quantity (tFDR, n / (s ln p)), one column
                                      per solver, one line per SNR or p (long CSV
                                      solver,<grid>,metric,mean,sd via read_sweep()).
+    plot_sweep_by_solver()         — demo 12: one panel per metric (FDR, NSEL)
+                                     against the swept quantity, one line per
+                                     solver (sweep mode with --lines solver).
 
 Three CLI modes (all typically driven from a demo's generate_plots.sh):
     # default -- per-CSV overview + grouped (--plotly adds the interactive html)
@@ -42,6 +52,8 @@ Three CLI modes (all typically driven from a demo's generate_plots.sh):
         --stem my_dash --outdir <plots>
     # demos 09 / 10: FDR / TPR against a swept column, one line per SNR or p
     python trex_plt_utils.py sweep <csv> --x tfdr --lines snr --diagonal --stem my_sweep
+    # demo 12: FDR and NSEL against tFDR, one line per solver
+    python trex_plt_utils.py sweep <csv> --x tfdr --lines solver --diagonal --stem my_null
 
 Output location: figures default to the simulation_results/plots/ sibling when
 the CSV lives in simulation_results/data/ (the suite convention); otherwise
@@ -114,7 +126,12 @@ def natural_sort_key(name: str) -> list:
 
 
 def read_mc_results(path: Path) -> pd.DataFrame:
-    """Load and validate a tidy Monte Carlo-results CSV (solver,metric,snr,value)."""
+    """Load and validate a tidy Monte Carlo-results CSV (solver,metric,snr,value).
+
+    An optional ``noise`` column (demo 15) is kept. An optional ``design`` column
+    (demo 14) is aggregated away: ``value`` becomes the mean over the designs and
+    the new columns ``lo`` / ``hi`` hold their min and max.
+    """
     if not path.exists():
         raise FileNotFoundError(
             f"Input file not found:\n  {path}\n"
@@ -132,7 +149,11 @@ def read_mc_results(path: Path) -> pd.DataFrame:
             f"Found columns: {df.columns.tolist()}"
         )
 
-    df = df[["solver", "metric", "snr", "value"]].copy()
+    keys = ["solver", "metric", "snr"] + (["noise"] if "noise" in df.columns else [])
+    has_design = "design" in df.columns
+    df = df[keys + (["design"] if has_design else []) + ["value"]].copy()
+    if "noise" in keys:
+        df["noise"] = df["noise"].astype(str).str.strip()
     df["solver"] = df["solver"].astype(str).str.strip()
     df["metric"] = df["metric"].astype(str).str.strip().str.upper()
     df["snr"] = pd.to_numeric(df["snr"], errors="raise")
@@ -152,6 +173,11 @@ def read_mc_results(path: Path) -> pd.DataFrame:
     if extra:
         print(f"note: ignoring non-plotted metric(s): {sorted(extra)}")
     df = df.loc[df["metric"].isin(METRICS)]
+
+    # Demo 14: the mean over the designs is the value, min and max span the band
+    if has_design:
+        df = (df.groupby(keys, sort=False)["value"]
+              .agg(value="mean", lo="min", hi="max").reset_index())
 
     # Order rows by a *natural* sort of the 'solver' column so numbered rows
     # read numerically -- e.g. demo 04's SKIPL_5p < SKIPL_10p < SKIPL_20p, where
@@ -229,9 +255,17 @@ def split_rows(rows: list[str], n_groups: int = 2) -> list[list[str]]:
 
 
 def fdr_axis_top(df: pd.DataFrame, tfdr: float) -> float:
-    """Upper FDR y-limit: the larger of the data max and the tFDR line, +headroom."""
-    fdr_max = df.loc[df["metric"] == "FDR", "value"].max()
+    """Upper FDR y-limit: the larger of the data max (band top, if any) and the
+    tFDR line, +headroom."""
+    fdr_max = df.loc[df["metric"] == "FDR", "hi" if "hi" in df.columns else "value"].max()
     return max(fdr_max, tfdr if tfdr > 0 else 0.0) * Y_HEADROOM
+
+
+def draw_band(ax, row_df: pd.DataFrame, color) -> None:
+    """Shade a row's min-max band over the designs (demo 14); no-op without one."""
+    if "lo" in row_df.columns:
+        ax.fill_between(row_df["snr"], row_df["lo"], row_df["hi"], color=color,
+                        alpha=0.15, linewidth=0, zorder=1)
 
 
 def choose_ticks(values: list[float], max_ticks: int = MAX_XTICKS) -> list[float]:
@@ -377,6 +411,7 @@ def plot_fdr_tpr_vs_snr(
             if row_df.empty:
                 continue
 
+            draw_band(ax, row_df, colors[row])
             line, = ax.plot(
                 row_df["snr"],
                 row_df["value"],
@@ -493,6 +528,7 @@ def plot_fdr_tpr_vs_snr_grouped(
                 ].sort_values("snr")
                 if row_df.empty:
                     continue
+                draw_band(ax, row_df, colors[row])
                 ax.plot(
                     row_df["snr"], row_df["value"],
                     color=colors[row], marker=markers[row],
@@ -524,7 +560,8 @@ def plot_fdr_tpr_vs_snr_grouped(
                 ax.set_ylabel(METRIC_LABELS[metric], fontsize=12)
             if row_idx == 0:
                 ax.set_title(
-                    f"{legend_title} {bounds[col][0]}–{bounds[col][1]}",
+                    group[0] if len(group) == 1
+                    else f"{legend_title} {bounds[col][0]}–{bounds[col][1]}",
                     fontsize=13, fontweight="bold",
                 )
             if row_idx == len(METRICS) - 1:
@@ -775,6 +812,31 @@ def plot_comparison_grid(
     return fig
 
 
+# Demo 15 noise types: legend labels and order (unknown types follow, sorted).
+NOISE_LABELS = {"gaussian": "Gaussian", "t3": "Student t(3)", "ar1": "AR(1)"}
+
+
+def split_by_noise(df: pd.DataFrame) -> dict:
+    """Demo 15: one frame per solver (TLARS, TOMP, TAFS first) whose 'solver'
+    column holds the noise label, so plot_comparison_grid() draws one column per
+    solver and one line per noise type."""
+    present = set(df["noise"])
+    order = [n for n in NOISE_LABELS if n in present]
+    order += sorted(present - set(order), key=natural_sort_key)
+    noise_rank = {noise: i for i, noise in enumerate(order)}
+    # Base-solver order, also for names with a suffix such as TAFS_rho_0.3
+    solver_rank = {s: i for i, s in enumerate(SCAL_SOLVERS)}
+    solvers = sorted(dict.fromkeys(df["solver"]),
+                     key=lambda s: solver_rank.get(s.partition("_rho_")[0], len(solver_rank)))
+    frames = {}
+    for solver in solvers:
+        sub = df[df["solver"] == solver]
+        sub = sub.assign(_rank=sub["noise"].map(noise_rank)).sort_values(["metric", "_rank", "snr"])
+        sub = sub.assign(solver=sub["noise"].map(lambda n: NOISE_LABELS.get(n, n)))
+        frames[scal_solver_label(solver)] = sub.drop(columns=["_rank", "noise"])
+    return frames
+
+
 # ---------------------------------------------------------------------
 # Demo 08 — scalability dashboard (wider CSV schema than the rest)
 # ---------------------------------------------------------------------
@@ -802,10 +864,14 @@ SCAL_SOLVER_RHO_AFS = {"TAFS": 0.3}
 
 def scal_solver_label(solver: str) -> str:
     """Legend label for a scalability solver, annotated with its defining
-    hyper-parameter where it has one (``TAFS`` -> ``TAFS (rho = 0.3)``).
+    hyper-parameter where it has one (``TAFS`` -> ``TAFS (rho = 0.3)``). Names in
+    demo 02's style carry the value themselves (``TAFS_rho_0.3`` -> the same).
 
     Plain ASCII rather than mathtext, matching the DA suite's labels.
     """
+    base, _, rho_text = solver.partition("_rho_")
+    if rho_text:
+        return f"{base} (rho = {rho_text})"
     rho = SCAL_SOLVER_RHO_AFS.get(solver)
     return solver if rho is None else f"{solver} (rho = {rho:g})"
 
@@ -1206,6 +1272,75 @@ def plot_sweep_grid(
     return fig
 
 
+# Metrics of the by-solver sweep, in panel order; others in the CSV are skipped.
+SWEEP_METRIC_LABELS = {
+    "FDR": "FDR (false discovery rate)",
+    "TPR": "TPR (true positive rate)",
+    "NSEL": "NSEL (mean number of selected variables)",
+}
+
+
+def plot_sweep_by_solver(
+    df: pd.DataFrame,
+    x: str,
+    title: str,
+    diagonal: bool = False,
+    tfdr: float = DEFAULT_TFDR,
+    xscale: str = DEFAULT_XSCALE,
+) -> plt.Figure:
+    """1 x M panels against ``x``, one per metric of SWEEP_METRIC_LABELS in the
+    CSV (demo 12: FDR and NSEL), one line per solver (mean over the trials) with
+    the colours and markers of the default mode. The FDR panel carries the
+    diagonal FDR = tFDR when ``diagonal`` is set, else the target line at
+    ``tfdr``."""
+    metrics = [m for m in SWEEP_METRIC_LABELS if m in set(df["metric"])]
+    solvers = sorted(df["solver"].unique(), key=natural_sort_key)
+    colors = row_colors(solvers)
+    x_vals = sorted(df[x].unique())
+
+    fig, axes = plt.subplots(1, len(metrics), figsize=(6.5 * len(metrics) + 2.0, 6.0),
+                             squeeze=False)
+    handles: list = []
+    labels: list[str] = []
+    for ax, metric in zip(axes[0], metrics):
+        sub = df[df["metric"] == metric]
+        top = float(sub["mean"].max())
+        if metric == "FDR":
+            if diagonal:
+                ref, = ax.plot([0.0, max(x_vals)], [0.0, max(x_vals)], color=TFDR_COLOR,
+                               linestyle=":", linewidth=2.0)
+                handles.insert(0, ref)
+                labels.insert(0, "FDR = tFDR")
+                top = max(top, max(x_vals))
+            elif tfdr > 0:
+                handles.insert(0, ax.axhline(tfdr, color=TFDR_COLOR, linestyle=":", linewidth=2.0))
+                labels.insert(0, f"tFDR = {tfdr:g}")
+                top = max(top, tfdr)
+        for i, solver in enumerate(solvers):
+            d = sub[sub["solver"] == solver].sort_values(x)
+            line, = ax.plot(d[x], d["mean"], color=colors[solver],
+                            marker=MARKERS[i % len(MARKERS)], markersize=6.5,
+                            markeredgecolor="white", markeredgewidth=0.7, linewidth=2.0)
+            if metric == metrics[0]:
+                handles.append(line)
+                labels.append(scal_solver_label(solver))
+        ax.set_ylim(0.0, (top if top > 0 else 1.0) * 1.1)
+        apply_sweep_xaxis(ax, x_vals, xscale)
+        ax.grid(True, which="major", linestyle="--", linewidth=0.7, alpha=0.45)
+        ax.tick_params(axis="both", labelsize=11)
+        ax.set_xlabel(SWEEP_X_LABELS.get(x, x), fontsize=12)
+        ax.set_ylabel(SWEEP_METRIC_LABELS[metric], fontsize=12)
+        ax.set_title(metric, fontsize=14, fontweight="bold")
+
+    fig.suptitle(title, fontsize=15, fontweight="bold", y=0.98)
+    legend = fig.legend(handles, labels, title=DEFAULT_LEGEND_TITLE, loc="center left",
+                        bbox_to_anchor=(0.81, 0.5), frameon=True, framealpha=1.0,
+                        facecolor="white", edgecolor="0.7", fontsize=10, title_fontsize=11)
+    legend.get_frame().set_linewidth(0.8)
+    fig.subplots_adjust(left=0.08, right=0.80, bottom=0.12, top=0.86, wspace=0.28)
+    return fig
+
+
 def save_figure(
     fig: plt.Figure, outdir: Path, stem: str, formats: list[str]
 ) -> None:
@@ -1336,6 +1471,15 @@ def main_fdr_tpr() -> None:
 
     outdir = outdir.resolve()
 
+    # Demo 15 layout: comparison grid, one column per solver, one line per noise type.
+    if "noise" in df.columns:
+        fig = plot_comparison_grid(split_by_noise(df), title,
+                                   legend_title=args.legend_title, tfdr=args.tfdr,
+                                   xscale=args.xscale)
+        save_figure(fig, outdir, stem, args.formats)
+        plt.close(fig)
+        return
+
     # 1. Combined overview (FDR | TPR).
     fig = plot_fdr_tpr_vs_snr(df, title, tfdr=args.tfdr,
                               legend_title=args.legend_title,
@@ -1456,12 +1600,14 @@ def main_scalability(argv: list) -> None:
 
 
 def main_sweep(argv: list) -> None:
-    """`sweep` mode: FDR / TPR grid of a long sweep CSV (demos 09 and 10)."""
+    """`sweep` mode: FDR / TPR grid of a long sweep CSV (demos 09 and 10), or with
+    ``--lines solver`` one panel per metric and one line per solver (demo 12)."""
     parser = argparse.ArgumentParser(prog="trex_plt_utils.py sweep",
                                      description="FDR/TPR sweep grid.")
     parser.add_argument("csv", type=Path, help="Long sweep CSV.")
     parser.add_argument("--x", required=True, help="Swept column on the x-axis (tfdr, c, ...).")
-    parser.add_argument("--lines", required=True, help="Column with one line per value.")
+    parser.add_argument("--lines", required=True,
+                        help="Column with one line per value; 'solver' gives one panel per metric.")
     parser.add_argument("--diagonal", action="store_true",
                         help="Draw FDR = tFDR in the FDR panels (x = tfdr).")
     parser.add_argument("--filter", nargs="*", default=[],
@@ -1478,8 +1624,12 @@ def main_sweep(argv: list) -> None:
     for f in args.filter:
         col, _, val = f.partition("=")
         df = df[pd.to_numeric(df[col], errors="coerce").sub(float(val)).abs() < 1e-9]
-    fig = plot_sweep_grid(df, args.x, args.lines, args.title, diagonal=args.diagonal,
-                          tfdr=args.tfdr, xscale=args.xscale)
+    if args.lines == "solver":
+        fig = plot_sweep_by_solver(df, args.x, args.title, diagonal=args.diagonal,
+                                   tfdr=args.tfdr, xscale=args.xscale)
+    else:
+        fig = plot_sweep_grid(df, args.x, args.lines, args.title, diagonal=args.diagonal,
+                              tfdr=args.tfdr, xscale=args.xscale)
     outdir = (args.outdir or default_plots_dir(args.csv.resolve())).resolve()
     save_figure(fig, outdir, args.stem, args.formats)
     plt.close(fig)
