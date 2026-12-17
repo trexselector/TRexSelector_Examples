@@ -11,7 +11,7 @@
 #   num_mc() / out_stem() /
 #   skipped_point()            — method selection (TREX_SOLVERS) and the
 #                                smoke-run trial count (TREX_NUM_MC).
-#   build_gvs_selector()       — TRexGVSSelector adapter (EN / EN_AUG / IEN,
+#   build_gvs_selector()       — TRexGVSSelector adapter (TENET / TENET_AUG / TIENET_AUG,
 #                                HAC or oracle prior_groups).
 #   run_gvs_mc_trials()        — parallel MC loop at one parameter point
 #                                (ProcessPoolExecutor; mirrors the OpenMP loop).

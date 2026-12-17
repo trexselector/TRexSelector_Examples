@@ -78,7 +78,7 @@ run_part_b <- TRUE
 # ==============================================================================
 # Mirrors demo_TRexSelector_d_mmap_MonteCarlo() in C++.
 
-trex_06_part_a <- function(num_MC = NUM_MC, high_dim = TRUE) {
+trex_07_part_a <- function(num_MC = NUM_MC, high_dim = TRUE) {
 
   n <- if (high_dim) 300L else 1000L
   p <- if (high_dim) 1000L else 300L
@@ -160,7 +160,7 @@ trex_06_part_a <- function(num_MC = NUM_MC, high_dim = TRUE) {
 # NOTE: every PSOCK worker (mc_map) is its own R process with its own temp
 # folder, so tempfile() never collides across trials.
 
-trex_06_part_b <- function(num_MC = NUM_MC, high_dim = TRUE) {
+trex_07_part_b <- function(num_MC = NUM_MC, high_dim = TRUE) {
 
   n <- if (high_dim) 300L else 1000L
   p <- if (high_dim) 1000L else 300L
@@ -235,8 +235,8 @@ trex_06_part_b <- function(num_MC = NUM_MC, high_dim = TRUE) {
 # -------------
 # Run parts A and B
 # ==============================================================================
-if (run_part_a) trex_06_part_a(NUM_MC, high_dim = TRUE)
-if (run_part_b) trex_06_part_b(NUM_MC, high_dim = TRUE)
+if (run_part_a) trex_07_part_a(NUM_MC, high_dim = TRUE)
+if (run_part_b) trex_07_part_b(NUM_MC, high_dim = TRUE)
 cat("\ndemo_trex_07_mc_sim_mmap.R complete.\n")
 
 # All results are written: the cell cache of a stopped run is no longer needed.

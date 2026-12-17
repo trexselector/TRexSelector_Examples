@@ -112,7 +112,7 @@ DEMO_CFG <- list(
 # ==============================================================================
 # Mirrors demo_TRexSelector_d_mmap_solver_serial() in C++.
 
-trex_05_part_a <- function() {
+trex_06_part_a <- function() {
 
   run_single <- function(high_dim) {
     cfg       <- DEMO_CFG
@@ -163,7 +163,7 @@ trex_05_part_a <- function() {
 #         writing X to a temporary mmap file before passing it to the selector.
 #         use_memory_mapping = TRUE adds D-mmap + solver serialization on top.
 
-trex_05_part_b <- function() {
+trex_06_part_b <- function() {
 
   run_single <- function(high_dim) {
     cfg       <- DEMO_CFG
@@ -219,6 +219,6 @@ trex_05_part_b <- function() {
 # Run parts A and B
 # ==============================================================================
 
-if (run_part_a) trex_05_part_a()
-if (run_part_b) trex_05_part_b()
+if (run_part_a) trex_06_part_a()
+if (run_part_b) trex_06_part_b()
 cat("\ndemo_trex_06_mmap.R complete.\n")

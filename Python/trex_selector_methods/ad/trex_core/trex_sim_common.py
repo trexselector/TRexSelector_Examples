@@ -616,7 +616,7 @@ def print_solver_table(
     """
     # Row-label column grows to fit the longest name; 15 keeps the classic
     # layout for demos whose names all fit (mirrors trex_sim_utils.hpp).
-    sw = max(15, max(len(nm) for nm in row_names) + 2)
+    sw = max(15, max((len(nm) for nm in row_names), default=0) + 2)
     mw, nw, cw = 8, 5, 10
     n_snr = len(snr_values)
 
