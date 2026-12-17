@@ -2,20 +2,19 @@
 
 ## Purpose
 
-The following demo presents the Terminating Random Experiments (T-Rex) selector with Grouped Variable Selection
-(GVS), in short T-Rex+GVS, according to [[1]](#references) and [[2]](#references). We evaluate grouped-signal
-recovery under strong equicorrelation, using the classical three-group design of
- Zou & Hastie (2005) [[3]](#references).
- In our demos all variables within an active group are themselves active, so the task is recovering all
- of them, but on an individual-variable basis, rather than using a group-level selection method.
- See [What is actually measured](../README.md#what-is-actually-measured-in-these-demos).
- For details on grouped variable selection and false discovery rate (FDR) control see [[4]](#references).
+The demo presents the Terminating-Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in short
+T-Rex+GVS, according to [[1]](#references) and [[2]](#references). It evaluates grouped-signal recovery under strong
+equicorrelation on the classical three-group design of Zou & Hastie (2005) [[3]](#references).
+
+All variables within an active group are themselves active. The task is to recover all of them, on an
+individual-variable basis rather than with a group-level selection method (see
+[What is actually measured](../README.md#what-is-actually-measured-in-these-demos)). For details on GVS and false discovery rate (FDR) control see [[4]](#references).
 
 ---
 
 ## Data Generation Parameters (`make_hastie_dgp`)
 
-We consider the linear model:
+The demo uses the linear model:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},
@@ -63,12 +62,12 @@ MC = 200                     # Monte Carlo repetitions per grid point
 
 Three T-Rex+GVS solver variants:
 
-- **TENET** — terminating elastic net pathwise solver (`GVSType::EN`, `TSolverType::TENET`) derived on the idea of a
-  pathwise solver introduced in [[3]](#references).
-- **TENET_AUG** — terminating elastic net solver based on row-augmented data to solve via a terminating lasso
-   (`GVSType::EN`, `TSolverType::TENET_AUG`) as proposed in [[1]](#references).
-- **TIENET_AUG** — terminating elastic net solver based on row-augmented data to solve via a terminating lasso
-   the informed elastic net (`GVSType::IEN`) proposed in [[2]](#references).
+- **TENET** — terminating pathwise solver of the elastic net (EN), based on the idea of a pathwise solver introduced
+  in [[3]](#references) (`GVSType::EN`, `TSolverType::TENET`).
+- **TENET_AUG** — terminating EN solver based on row-augmented data to solve via a terminating lasso
+  (`GVSType::EN`, `TSolverType::TENET_AUG`), as proposed in [[1]](#references).
+- **TIENET_AUG** — terminating solver based on row-augmented data to solve the informed elastic net (IEN) proposed in
+  [[2]](#references) via a terminating lasso (`GVSType::IEN`).
 
 ---
 
@@ -79,17 +78,19 @@ Three T-Rex+GVS solver variants:
    $\rho \in \lbrace0.30, 0.50, 0.70, 0.90, 0.95, 0.99\rbrace$ (derived via
    $\sigma_x = \sqrt{(1-\rho)/\rho}$), 200 Monte Carlo (MC) trials per cell.
 2. $\lambda_2$**-method comparison** — `CV_1SE_SVD` vs. `CV_1SE_CCD` for TENET, and the two rules built for the
-   informed elastic net (IEN) geometry, `CV_1SE_TIK_SVD` vs. `CV_1SE_IEN_CCD`, for TIENET_AUG, at the fixed
+   IEN geometry, `CV_1SE_TIK_SVD` vs. `CV_1SE_IEN_CCD`, for TIENET_AUG, at the fixed
    operating point $\mathrm{SNR}=2$, $\rho=0.7$.
 3. **Hierarchical agglomerative clustering (HAC) linkage comparison** — Single / Complete / Average / weighted pair
    group method with arithmetic mean (WPGMA) linkage at the same fixed
    operating point (TENET and TIENET_AUG).
 4. **Clustering-cut comparison** — TENET and TIENET_AUG at the same fixed operating point (`CV_1SE_CCD` for TENET,
-   `CV_1SE_IEN_CCD` for TIENET_AUG, single linkage) under three groupings. These are the fixed cut
-   `corr_max = 0.98` of Parts 1–3, the Bonferroni noise floor (`corr_max` = 0.346 here, the absolute correlation
-   that independent columns exceed with probability at most $0.05$ over all $p(p-1)/2$ column pairs, via the
-   Fisher $z$ transform) and the oracle groups of the design. Besides the variable-level FDR and true positive rate
-   (TPR) it reports group-level rates.
+   `CV_1SE_IEN_CCD` for TIENET_AUG, single linkage) under three groupings:
+   - the fixed cut `corr_max = 0.98` of Parts 1–3,
+   - the Bonferroni noise floor (`corr_max` = 0.346 here), the absolute correlation that independent columns exceed
+     with probability at most $0.05$ over all $p(p-1)/2$ column pairs, via the Fisher $z$ transform,
+   - the oracle groups of the design.
+
+   Besides the variable-level FDR and true positive rate (TPR) it reports group-level rates.
 
 Parts 2–3 are supplementary robustness checks over the $\lambda_2$-selection and linkage implementation choices.
 Part 4 shows what real groups do to the two solver families, while Parts 1–3 keep the fixed cut.
@@ -174,7 +175,7 @@ $\mathrm{tFDR} = 0.1$ target would be outlined in cyan.
 - For TENET, `CV_1SE_SVD` and `CV_1SE_CCD` give essentially the same FDR/TPR ($0.068$ / $1.000$), so at this
   operating point the pipeline is insensitive to the ridge-shaped penalty-selection backend.
 - For TIENET_AUG, the two IEN-geometry rules differ. `CV_1SE_TIK_SVD` reaches FDR $0.010$ and TPR $0.983$, and
-  `CV_1SE_IEN_CCD` FDR $0.026$ and TPR $0.909$. The elastic net (EN) rules are not compared on this track, because
+  `CV_1SE_IEN_CCD` FDR $0.026$ and TPR $0.909$. The EN rules are not compared on this track, because
   an EN tuner would fit the wrong objective there (the library maps `CV_1SE_CCD` to `CV_1SE_IEN_CCD` on the IEN
   track).
 - `CV_1SE_IEN_CCD` cross-validates $\lambda_2$ jointly with $\lambda_1$, and its $\lambda_1$ path stops at
@@ -188,7 +189,7 @@ $\mathrm{tFDR} = 0.1$ target would be outlined in cyan.
   [Demo 08](../demo_trex_gvs_08_mc_sim_block_bench/README.md)).
 
 Grouped bar charts at the fixed operating point $\mathrm{SNR} = 2$, $\rho = 0.7$. Error bars show
-$\pm 1$ Monte Carlo standard deviation.
+$\pm 1$ MC standard deviation.
 
 ![lambda2 selection comparison](simulation_results/plots/gvs_Hastie_lambda2_method.png)
 
@@ -206,8 +207,7 @@ $\pm 1$ Monte Carlo standard deviation.
   the ridge-shaped $\lambda_2$-selection backend (`CV_1SE_SVD` or `CV_1SE_CCD`), and no result depends on the
   linkage rule. TIENET_AUG, in contrast, depends on its IEN rule.
 
-Grouped bar charts at the same fixed operating point as Part 2. Error bars show $\pm 1$ Monte
-Carlo standard deviation.
+Grouped bar charts at the same fixed operating point as Part 2. Error bars show $\pm 1$ MC standard deviation.
 
 ![HAC linkage comparison](simulation_results/plots/gvs_Hastie_hc_linkage.png)
 
@@ -238,7 +238,7 @@ Carlo standard deviation.
 
 Grouped bar charts at the same fixed operating point as Parts 2 and 3. The top row shows the variable-level TPR and
 FDR, and the bottom row shows the full-group recovery and the group FDR, which carries no target. Error bars show
-$\pm 1$ Monte Carlo standard deviation.
+$\pm 1$ MC standard deviation.
 
 ![Clustering-cut comparison](simulation_results/plots/gvs_Hastie_cut.png)
 
@@ -259,4 +259,4 @@ $\pm 1$ Monte Carlo standard deviation.
    [DOI-Link](https://doi.org/10.1111/j.1467-9868.2005.00503.x)
 4. Dai, R., & Barber, R. F., "The knockoff filter for FDR control in group-sparse and multitask regression."
    Proceedings of the 33rd International Conference on Machine Learning (ICML), vol. 48, pp. 1851–1859, 2016.
-   [DOI-Link](http://proceedings.mlr.press/v48/daia16.pdf)
+   [DOI-Link](https://proceedings.mlr.press/v48/daia16.pdf)

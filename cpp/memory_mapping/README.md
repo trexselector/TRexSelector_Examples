@@ -12,12 +12,17 @@ in a file on disk and exposes it through `Eigen::Map`:
 The data is used like an Eigen matrix while its storage is file-backed. Any fixed-size scalar type works, real
 (`float`, `double`) and complex (`std::complex<float>`, `std::complex<double>`). The demos use `double`.
 
-In TRexSelector this matters for design matrices and dummy matrices that exceed the available random-access memory
-(RAM) in solver and selector workflows, for intermediate data that should outlive a single object, and for handing
-mapped data to the solvers through their Eigen interfaces without a copy. The C++ side adds cleanup of the backing file
-by Resource Acquisition Is Initialization (RAII), zero-copy `Eigen::Map` access and Open Multi-Processing (OpenMP)
-parallel generation. The Python and R packages offer the same functionality (see
-`Python/memory_mapping/` and `R/memory_mapping/`).
+In TRexSelector this matters for
+
+- design matrices and dummy matrices that exceed the available random-access memory (RAM) in solver and selector
+  workflows,
+- intermediate data that should outlive a single object,
+- handing mapped data to the solvers through their Eigen interfaces without a copy.
+
+The C++ side adds cleanup of the backing file by Resource Acquisition Is Initialization (RAII), zero-copy `Eigen::Map`
+access and Open Multi-Processing (OpenMP) parallel generation. The Python and R packages offer the same functionality
+(see [Python/memory_mapping/](../../Python/memory_mapping/README.md) and
+[R/memory_mapping/](../../R/memory_mapping/README.md)).
 
 ---
 

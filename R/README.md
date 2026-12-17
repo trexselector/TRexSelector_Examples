@@ -2,56 +2,61 @@
 
 ## Overview
 
-This directory contains the standalone R examples for the **TRexSelector** project.
-It mirrors the sibling [cpp/](../cpp/README.md) examples tree and covers the same
-library stack from the R side, with memory-mapped (mmap) matrices, data-preprocessing
-building blocks (ml_methods) and Terminating Random Experiments (T-Rex) selector variants.
+This directory holds the standalone R examples of the **TRexSelector** project. It mirrors the sibling
+[cpp/](../cpp/README.md) examples tree and covers the same library stack from the R side:
 
-The demos use the **TRexSelector** R package (2.1.0), the Rcpp/R6 package from the main repo
-(`TRexSelector/R/TRexSelector`, requires R >= 4.3). Its application programming interface (API) builds each object
-with a function, such as `trex_selector(X, y, trex_control(tFDR = 0.1))$select()` for the selector,
-`tsolver_lars()` for a T-solver and `ml_ridge_cv()` for a building block. The package also has the metrics
-`metric_fdp()` and `metric_tpp()`, the memory-mapped matrices `mem_matrix()` and `mem_matrix_from()`, and
-`ml_agglomerative_cluster()`.
+- memory-mapped (mmap) matrices,
+- the data preprocessing and numerical building blocks (ml_methods),
+- the terminating solvers (tsolvers),
+- the variants of the Terminating-Random Experiments (T-Rex) selector.
+
+The demos use the **TRexSelector** R package (2.1.0), the Rcpp/R6 package in `R/TRexSelector` of the
+[TRexSelector](https://github.com/trexselector/TRexSelector) repository (requires R >= 4.3). Its application
+programming interface (API) builds each object with a function.
+
+- The selector: `trex_selector(X, y, trex_control(tFDR = 0.1))$select()`.
+- A T-solver: `tsolver_lars()`. A building block: `ml_ridge_cv()` or `ml_agglomerative_cluster()`.
+- The metrics `metric_fdp()` and `metric_tpp()`, and the memory-mapped matrices `mem_matrix()` and
+  `mem_matrix_from()`.
 
 ---
 
 ## Prerequisites
 
-Install **TRexSelector** from the main repository:
+Install **TRexSelector** from a checkout `<library>` of the TRexSelector repository at the commit pinned in
+[LIBRARY_TARGET.txt](../LIBRARY_TARGET.txt). Remove `src/*.o` and `src/TRexSelector.so` of an earlier build first, so
+no object file of an older build is linked in.
 
 ```bash
-R CMD INSTALL --preclean <path-to-TRexSelector>/R/TRexSelector
+R CMD INSTALL --preclean <library>/R/TRexSelector
 # or, from R:
-# devtools::install("<path-to-TRexSelector>/R/TRexSelector")
+# devtools::install("<library>/R/TRexSelector")
 ```
 
 Additional packages of the Comprehensive R Archive Network (CRAN), depending on which demos you run:
 
 | Package | Needed by |
 |---|---|
-| `ggplot2`, `patchwork` | the figures of the `generate_plots.sh` scripts |
-| `plotly` | Correlation-matrix heatmaps in the trex_da / trex_gvs Monte Carlo (MC) demos |
-| `parallel` | Monte Carlo runners (shipped with base R) |
+| `ggplot2`, `patchwork` | The figures of the `generate_plots.sh` scripts and the correlation heatmaps of `generate_corr_plots.sh` |
+| `plotly` | Optional, the interactive heatmap helper `plot_cormat()` of `trex_selector_methods/simulation_utils.R` |
+| `parallel` | The Monte Carlo (MC) runners (shipped with base R) |
 
 ---
 
 ## Running the demos
 
-Every demo is a standalone script and can be run from **any** working directory:
+Every demo is a standalone script and runs from **any** working directory.
 
 ```bash
 Rscript R/trex_selector_methods/ad/trex_core/demo_trex_01_single_run/demo_trex_01_single_run.R
 ```
 
-A script that sources helpers or writes results resolves its own location (via
-`sys.frame(1)$ofile` with a `--file=` fallback), so relative `source()` calls and
-output paths work under both `Rscript` and interactive `source()`. Monte Carlo demos write their
-results into a `simulation_results/` folder next to the demo file.
+A script that sources helpers or writes results resolves its own location through `sys.frame(1)$ofile`, with a
+`--file=` fallback. So relative `source()` calls and output paths work under both `Rscript` and an interactive
+`source()`. Monte Carlo demos write their results into a `simulation_results/` folder next to the demo file.
 
-All supports and selected variables are **1-based** in R, while
-the C++ and Python counterparts are 0-based. Demo headers state the conversion
-explicitly where fixed supports are mirrored from C++.
+All supports and selected variables are **1-based** in R, while the C++ and Python counterparts are 0-based. Demo
+headers state the conversion where fixed supports are mirrored from C++.
 
 ---
 
@@ -66,11 +71,11 @@ explicitly where fixed supports are mirrored from C++.
 | [ml_methods/svd/](ml_methods/svd/README.md) | Truncated singular value decomposition (SVD) via `ml_svd()` | [cpp/ml_methods/svd/](../cpp/ml_methods/svd/) |
 | [ml_methods/ridge_regression/](ml_methods/ridge_regression/README.md) | L2-penalized least squares via `ml_ridge()` | [cpp/ml_methods/ridge_regression/](../cpp/ml_methods/ridge_regression/) |
 | [ml_methods/model_selection/](ml_methods/model_selection/README.md) | K-fold cross-validation (CV) ridge via `ml_ridge_cv()` incl. a memory-mapped design matrix, plus elastic-net path fitting and CV via `ml_elastic_net()` / `ml_elastic_net_cv()` | [cpp/ml_methods/model_selection/](../cpp/ml_methods/model_selection/) |
-| [trex_selector_methods/ad/trex_core/](trex_selector_methods/ad/trex_core/README.md) | Classical T-Rex: single runs, MC studies, l-loop strategies, dummy distributions, mmap, scalability, target false discovery rate (FDR) and n/(s log p) sweeps (demos 01–10) | [cpp/trex_selector_methods/ad/trex_core/](../cpp/trex_selector_methods/ad/trex_core/) |
-| [trex_selector_methods/ad/trex_da/](trex_selector_methods/ad/trex_da/README.md) | Dependency-Aware (DA) T-Rex: first-order autoregressive (AR(1)), equi, nearest-neighbor (NN), Binary-Tree (BT) block, heavy-tailed data-generating processes (DGPs) (demos 01–08) | [cpp/trex_selector_methods/ad/trex_da/](../cpp/trex_selector_methods/ad/trex_da/) |
-| [trex_selector_methods/ad/trex_gvs/](trex_selector_methods/ad/trex_gvs/README.md) | Grouped Variable Selection T-Rex: the terminating elastic net (TENET), its augmented form TENET_AUG and the informed elastic net variant TIENET_AUG over grouped DGPs (demos 01–08) | [cpp/trex_selector_methods/ad/trex_gvs/](../cpp/trex_selector_methods/ad/trex_gvs/) |
-| [trex_selector_methods/ad/trex_spca/](trex_selector_methods/ad/trex_spca/README.md) | T-Rex sparse principal component analysis (PCA) MC comparison vs. ordinary/oracle PCA (`TRexSPCASelector`, demos 01–02, folder-per-demo) | [cpp/trex_selector_methods/ad/trex_spca/](../cpp/trex_selector_methods/ad/trex_spca/) |
-| [trex_selector_methods/ad/trex_screening/](trex_selector_methods/ad/trex_screening/README.md) | Screen-TRex: in-memory / mmap screening, correlated designs, biobank-scale, solver comparison (demos 01–06) | [cpp/trex_selector_methods/ad/trex_screening/](../cpp/trex_selector_methods/ad/trex_screening/) |
+| [trex_selector_methods/ad/trex_core/](trex_selector_methods/ad/trex_core/README.md) | Classical T-Rex: single runs, MC studies, l-loop strategies, dummy distributions, mmap, scalability, target false discovery rate (FDR) and $n/(s \log p)$ sweeps, thread speed-up, global null, fixed designs, noise types (demos 01–15) | [cpp/trex_selector_methods/ad/trex_core/](../cpp/trex_selector_methods/ad/trex_core/) |
+| [trex_selector_methods/ad/trex_da/](trex_selector_methods/ad/trex_da/README.md) | Dependency-Aware (DA) T-Rex: first-order autoregressive (AR(1)), equi, nearest-neighbor (NN), Binary-Tree (BT) block, heavy-tailed data-generating processes (DGPs), thread speed-up (demos 01–09) | [cpp/trex_selector_methods/ad/trex_da/](../cpp/trex_selector_methods/ad/trex_da/) |
+| [trex_selector_methods/ad/trex_gvs/](trex_selector_methods/ad/trex_gvs/README.md) | Grouped Variable Selection T-Rex: the terminating elastic net (TENET), its augmented form TENET_AUG and the informed elastic net variant TIENET_AUG over grouped DGPs, thread speed-up (demos 01–09) | [cpp/trex_selector_methods/ad/trex_gvs/](../cpp/trex_selector_methods/ad/trex_gvs/) |
+| [trex_selector_methods/ad/trex_spca/](trex_selector_methods/ad/trex_spca/README.md) | T-Rex sparse principal component analysis (PCA) MC comparison vs. ordinary/oracle PCA, sweeps of the proportion of explained variance, thread speed-up (`trex_spca_selector()`, demos 01–03) | [cpp/trex_selector_methods/ad/trex_spca/](../cpp/trex_selector_methods/ad/trex_spca/) |
+| [trex_selector_methods/ad/trex_screening/](trex_selector_methods/ad/trex_screening/README.md) | Screen-TRex: in-memory / mmap screening, correlated designs, biobank-scale, solver comparison, thread speed-up of Screen-TRex and of the biobank selector (demos 01–08) | [cpp/trex_selector_methods/ad/trex_screening/](../cpp/trex_selector_methods/ad/trex_screening/) |
 | [tsolvers/](tsolvers/README.md) | 12 standalone terminating-solver demos (`demo_ts_01` … `demo_ts_12`: early stopping, external normalization, serialization, mmap, terminated solution paths with ggplot2 figures) and five performance studies (`demo_ts_perf_01` … `demo_ts_perf_05`) | [cpp/tsolvers/](../cpp/tsolvers/) |
 
 Shared helpers for the selector demos live in
@@ -85,13 +90,10 @@ expose these methods.
 
 ## Coverage relative to the C++ tree
 
-The R tree mirrors the selector suites — `trex_core`, `trex_da`, `trex_gvs`,
-`trex_spca`, and `trex_screening` — on the R6 API of the package. The notes below
-detail the coverage of a few parts relative to [cpp/](../cpp/README.md):
+The R tree mirrors every suite of [cpp/](../cpp/README.md) under the same demo names, the selector suites
+`trex_core`, `trex_da`, `trex_gvs`, `trex_spca` and `trex_screening` on the R6 API of the package. The notes below
+detail a few parts.
 
-- **trex+DA+NN** — the R binding exposes `da_method = "NN"`, so the nearest-neighbor
-  demo `demo_trex_da_07_mc_sim_nn` runs the NN method like its C++ counterpart and
-  has committed results.
 - **tsolvers** — all 12 per-solver demos and the five performance demos are mirrored
   (`demo_ts_01` … `demo_ts_12`, `demo_ts_perf_01` … `demo_ts_perf_05`). The validation programs
   (`validation_ts_01_tenet_aug_comparison` and the CRAN tlars cross-comparison

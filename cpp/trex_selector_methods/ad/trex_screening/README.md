@@ -2,17 +2,17 @@
 
 ## Overview
 
-This folder contains C++ example programs for **Screen-TRex**, the Terminating Random Experiments (T-Rex) Selector
-extended with a
- variable-**screening** step for ultra-high-dimensional data, according to [[1]](#references).
+This folder contains C++ example programs for **Screen-TRex**, the Terminating-Random Experiments (T-Rex) selector
+extended with a variable-**screening** step for ultra-high-dimensional data, according to [[1]](#references).
 
 Screen-TRex targets settings where $p$ is so large that running the classical T-Rex selector directly is
- impractical — genome-wide or biobank-scale designs — by first thresholding a dummy-based voting statistic
- to reduce the candidate set.
- Unlike the classical T-Rex selector, **screening has no target parameter for the false discovery rate (FDR)**.
- It thresholds the voting statistic instead of calibrating to a user-specified level, and reports its own
- *estimated FDR* alongside the selection. Whether that self-estimate can be trusted is a central question of this
- suite, and the answer depends sharply on the correlation structure of the design (see Demos 01 and 03).
+impractical, such as genome-wide or biobank-scale designs. It first thresholds a dummy-based voting statistic to
+reduce the candidate set.
+
+Unlike the classical T-Rex selector, **screening has no target parameter for the false discovery rate (FDR)**.
+It thresholds the voting statistic instead of calibrating to a user-specified level, and reports its own
+*estimated FDR* alongside the selection. Whether that self-estimate can be trusted is a central question of this
+suite, and the answer depends sharply on the correlation structure of the design (see Demos 01 and 03).
 
 The demos in this folder are designed to help users understand:
 
@@ -23,25 +23,29 @@ The demos in this folder are designed to help users understand:
 3. how the **Biobank** workflow ("Algorithm 1") routes each of many phenotypes to the Ordinary or the
     Bootstrap-CI selection, or to a classical T-Rex fallback when neither estimate is acceptable,
 4. how the choice of underlying T-Rex **solver backend** (TLARS, TAFS, TOMP) shifts the power/FDR operating
-    point.
+    point,
+5. which **thread options** speed up one screening and one biobank selection, and what spreading the trials over
+    workers gains.
 
 If you are new to this folder, start with **Demo 01** for the baseline comparison, then **Demo 03** for the
- correlation results, then **Demo 04** for the biobank workflow.
+correlation results, then **Demo 04** for the biobank workflow.
 
 ---
 
 ## What this folder covers
 
 - **Baseline screening** (Demos 01–02): Ordinary vs. Bootstrap-CI on an independent and identically
-   distributed (i.i.d.) Gaussian design, in memory
-   and memory-mapped.
-- **Correlation robustness** (Demo 03): plain screening vs. the dependency-aware variants under first-order
-   autoregressive (AR(1)), equicorrelated, and block-equicorrelated designs, swept over both signal-to-noise ratio (SNR)
-   and correlation strength.
+  distributed (i.i.d.) Gaussian design, in memory and memory-mapped.
+- **Correlation robustness** (Demo 03): plain screening vs. the DA variants under first-order
+  autoregressive (AR(1)), equicorrelated, and block-equicorrelated designs, swept over both signal-to-noise ratio
+  (SNR) and correlation strength.
 - **Multi-phenotype biobank screening** (Demos 04–05): Algorithm 1's adaptive routing applied to several
-   phenotypes sharing one design matrix, in memory and memory-mapped.
+  phenotypes sharing one design matrix, in memory and memory-mapped.
 - **Solver sensitivity** (Demo 06): whether the T-Rex backend (TLARS, TAFS, TOMP) changes screening
-   performance.
+  performance.
+- **Thread speed-up** (Demos 07–08): the thread options of one Ordinary screening on the Demo 01 design (Demo 07)
+  and of one biobank selection over five phenotypes (Demo 08), each also with 24 Monte Carlo (MC) trials on 1, 4 and
+  8 workers.
 
 ---
 
@@ -63,7 +67,8 @@ All demos use the same Gaussian linear model as the classical T-Rex selector:
 - $\boldsymbol{X} \in \mathbb{R}^{n \times p}$: design matrix, $\boldsymbol{y} \in \mathbb{R}^n$: response.
 - $\mathcal{A} = \lbrace j : \beta_j \neq 0 \rbrace$: true active support, $\widehat{\mathcal{A}}$: selected set.
 - $\Phi_j$: dummy-based voting proportion for variable $j$ — the evidence T-Rex accumulates internally.
-- $\rho$: correlation strength (AR(1) lag-1, equicorrelation, or within-block equicorrelation).
+- $\rho$: correlation strength, the lag-1 correlation of AR(1), the equicorrelation, or the within-block
+  equicorrelation.
 - $\sigma_{\varepsilon}^2$: noise variance, calibrated to a target SNR.
 
 ### Correlation models
@@ -79,8 +84,8 @@ All demos use the same Gaussian linear model as the classical T-Rex selector:
 ### Signal-to-noise ratio
 
 As elsewhere in this project,
- $\mathrm{SNR} = \mathrm{Var}(\boldsymbol{X}\boldsymbol{\beta}) / \mathrm{Var}(\boldsymbol{\varepsilon})$,
- with $\sigma_{\varepsilon}$ calibrated to hit a target SNR for a fixed $(\boldsymbol{X}, \boldsymbol{\beta})$.
+$\mathrm{SNR} = \mathrm{Var}(\boldsymbol{X}\boldsymbol{\beta}) / \mathrm{Var}(\boldsymbol{\varepsilon})$,
+with $\sigma_{\varepsilon}$ calibrated to hit a target SNR for a fixed $(\boldsymbol{X}, \boldsymbol{\beta})$.
 
 ### False discovery rate and true positive rate
 
@@ -111,13 +116,13 @@ As elsewhere in this project,
 ## Screen-TRex specific concepts
 
 - **`ScreeningMethod`** — the screening variant: `TREX` (ordinary voting-based screening, with or without
-   the bootstrap rule) and the dependency-aware variants `TREX_DA_AR1`, `TREX_DA_EQUI`,
-   `TREX_DA_BLOCK_EQUI` (Demo 03).
+   the bootstrap rule) and the DA variants `TREX_DA_AR1`, `TREX_DA_EQUI`,
+   `TREX_DA_BLOCK_EQUI` (Demo 03) and `TREX_DA_NN`, which no demo uses.
 - **Ordinary vs. Bootstrap-CI** (`TRexScreeningControl::use_bootstrap_ci`) — the **Ordinary** rule
    thresholds at $\Phi_j > 0.5$, while the **Bootstrap-CI** rule builds a bootstrap confidence band
    (`R_boot = 1000` replicates, grid granularity `ci_grid_step = 0.001`) around the estimated FDR curve and
    picks its threshold from that band.
-- **Dependency-aware (DA) screening** (`rho_thresh_da`, `n_blocks`) — deflates each voting proportion by its
+- **DA screening** (`rho_thresh_da`, `n_blocks`) — deflates each voting proportion by its
    distance to the nearest one among its correlated neighbours (the AR(1) window, all variables, or the
    variables of the same block), so redundant correlated variables cannot pass the vote together. Screen-TRex
    runs a single step, so the proportions are coarse, and under (block-)equicorrelation many of them tie. A
@@ -174,8 +179,8 @@ trex_screening/
           └── data/
 ```
 
-Demos 01–06 are Monte Carlo studies (200 repetitions per grid point), demos 07 and 08 measure the thread speed-up,
- and every result in this folder was produced by the committed sources.
+Demos 01–06 are MC studies (200 repetitions per grid point), and demos 07 and 08 measure the thread
+speed-up. Every result in this folder was produced by the committed sources.
 
 ---
 
@@ -213,7 +218,7 @@ targets first). It logs each demo with its exit code and wall-clock time, keeps 
 stopped batch at the demo it was in.
 
 Note that the selector draws its dummies from a nondeterministic seed, so re-running a demo reproduces the
- reported behaviour but not the exact digits.
+reported behaviour but not the exact digits.
 
 ### Figures
 

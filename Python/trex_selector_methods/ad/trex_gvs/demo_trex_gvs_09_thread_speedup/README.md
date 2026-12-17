@@ -2,7 +2,7 @@
 
 ## What the Demo Shows
 
-The demo measures how threads speed up the Terminating Random Experiments (T-Rex) selector with Grouped Variable
+The demo measures how threads speed up the Terminating-Random Experiments (T-Rex) selector with Grouped Variable
 Selection (GVS), in short T-Rex+GVS. Part 1 times one selection serially and with each thread option of the selector at
 4 and 8 threads. Part 2 runs Monte Carlo trials on 1, 4 and 8 worker processes with a single-threaded selector in every
 worker. The demo follows the C++ demo
@@ -13,7 +13,7 @@ One selection spends its time in three places. The grouping by hierarchical aggl
 correlations takes about 10 ms at this size. The cross-validation (CV) of the ridge penalty $\lambda_2$ (rule
 `CV_1SE_CCD`, 10 folds and 100 penalty values) takes about half of a single-threaded run, and it runs its folds in
 sequence whatever the thread options say. The $K = 20$ random experiments take the other half. So the threads
-shorten only the experiments of one selection, and the serial cross-validation keeps its speed-up below 2 (Amdahl's
+shorten only the experiments of one selection, and the serial CV keeps its speed-up below 2 (Amdahl's
 law). The trials of Part 2 are independent of each other, so there the workers share the whole run.
 
 ---
@@ -49,7 +49,7 @@ data and means differ from the ones of the C++ demo.
 
 Every demo of the GVS suite runs at $n = 200$, $p = 500$ and $K = 20$, so the timings describe the ordinary runs of the
 suite. One selection takes less than a second on one thread, and a larger design would only hide the serial
-cross-validation that sets the limit of this selector.
+CV that sets the limit of this selector.
 
 ---
 

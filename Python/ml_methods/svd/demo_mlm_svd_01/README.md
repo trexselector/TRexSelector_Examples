@@ -17,7 +17,7 @@ Python version replaces the Eigen matrices with Fortran-ordered `float64` NumPy 
 
 ## Mathematical setup
 
-For a matrix $\mathbf{X} \in \mathbb{R}^{n \times p}$, the singular value decomposition is
+For a matrix $\mathbf{X} \in \mathbb{R}^{n \times p}$, the SVD is
 $\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ with singular values $s_1 \ge s_2 \ge \dots \ge 0$.
 Keeping the top $M$ of them gives the truncated decomposition
 
@@ -48,7 +48,7 @@ $\min(n, p)$. All other shapes go through a thin Jacobi SVD.
 
 ## Running the demo
 
-From the repository root, with TRexSelector 1.0.0 installed in the repository virtual environment `.venv`:
+From the repository root, with the `trexselector` package 1.1.0 installed in the repository virtual environment `.venv`:
 
 ```bash
 .venv/bin/python Python/ml_methods/svd/demo_mlm_svd_01/demo_mlm_svd_01.py

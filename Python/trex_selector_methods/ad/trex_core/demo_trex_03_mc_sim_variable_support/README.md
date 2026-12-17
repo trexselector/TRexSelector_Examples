@@ -2,15 +2,12 @@
 
 ## Purpose
 
-Investigate the Terminating Random Experiments (T-Rex) selector performance,
-measured by the false discovery rate (FDR), the true positive rate (TPR), the
-average dummy multiplier $L$ and the average stopping time $T$, when the
-**positions** of the active variables are redrawn on every Monte Carlo (MC) trial
-while the **number** of active variables stays fixed. This isolates the effect of
-support *location* (rather than support size) and complements the fixed-support
-study in Demo 02. Python port of
-[cpp/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support/),
-using `trexselector`.
+The demo studies the performance of the Terminating-Random Experiments (T-Rex) selector when the **positions** of the
+active variables are redrawn in every Monte Carlo (MC) trial, while their **number** stays fixed. The measures are the
+false discovery rate (FDR), the true positive rate (TPR), the average dummy multiplier $L$ and the average stopping
+time $T$. The demo isolates the effect of the support *location* (rather than the support size) and complements the
+fixed-support study of Demo 02. It is the Python port of
+[cpp/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support/README.md).
 
 ---
 
@@ -143,13 +140,12 @@ The wrapper picks up the repo's local `.venv` automatically (no manual path or
 ./generate_plots.sh --tfdr 0.05     # e.g. a different target-FDR line
 ```
 
-The shared [`../trex_plt_utils.py`](../trex_plt_utils.py) infers row colours from
-the data and is used by every demo in this suite with the tidy
-`solver,metric,snr,value` schema (demos 02/03/04/05).
+The shared [`../trex_plt_utils.py`](../trex_plt_utils.py) infers the row colours from the data and serves every demo
+of this suite.
 
 ---
 
-## Running
+## Running the Demo
 
 ```bash
 python Python/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support/demo_trex_03_mc_sim_variable_support.py

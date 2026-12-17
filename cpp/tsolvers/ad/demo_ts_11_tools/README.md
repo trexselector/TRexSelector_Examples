@@ -2,10 +2,10 @@
 
 ## Purpose
 
-This demo runs the terminating orthogonal least squares (T-OLS) solver on its own, outside the T-Rex selector.
-Orthogonal least squares selects the variable that lowers the residual sum of squares the most after the least-squares
-refit. It weighs each correlation by the part of the column that is orthogonal to the active variables, while orthogonal
-matching pursuit uses the plain correlation.
+This demo runs the terminating orthogonal least squares (T-OLS) solver on its own, outside the Terminating-Random
+Experiments (T-Rex) selector. Orthogonal least squares (OLS) selects the variable that lowers the residual sum of
+squares (RSS) the most after the least-squares refit. It weighs each correlation by the part of the column that is
+orthogonal to the active variables, while orthogonal matching pursuit uses the plain correlation.
 
 The demo has five parts:
 
@@ -221,9 +221,9 @@ R2 diff:    0
 ```
 
 The checkpoint holds the first 18 steps, up to $T = 7$. The reloaded solver continues to the same 33 steps as the
-reference, with differences of exactly 0 in the residual sum of squares (RSS) and in $R^2$ and the same actions. T-OMP
-needs 31 steps on the same data. Writers would not work here, because each of them centers and scales the buffers in
-place, and a second writer on a held buffer raises an error under the in-place contract of the library.
+reference, with differences of exactly 0 in the RSS and in $R^2$ and the same actions. T-OMP needs 31 steps on the same
+data. Writers would not work here, because each of them centers and scales the buffers in place, and a second writer on
+a held buffer raises an error under the in-place contract of the library.
 
 ### Part 4: memory-mapped data
 
@@ -264,12 +264,13 @@ Path data written to:
   .../cpp/tsolvers/ad/demo_ts_11_tools/simulation_results/data/tools_terminated_paths_actions.csv
 ```
 
-Orthogonal least squares (OLS) adds the variable that lowers the residual sum of squares most after the refit, while
-T-OMP adds the one most correlated with the residual. Both refit all active coefficients by least squares, so the five
-true coefficients reach 0.85 to 1.05 at $T = 1$. The two entry orders agree for the first twelve steps. Then T-OLS takes
-variable 203 before the third dummy, and the path ends at 19 steps instead of 20. The FDP is 0.286 at $T = 1$ and 0.643
-at $T = 5$, and the TPP stays at 1. The figure shows the three snapshots. Original variables are black, dummies red and
-dashed, a red vertical line marks each included dummy, and the top axis names the variable that enters at each step.
+OLS adds the variable that lowers the RSS most after the refit, while T-OMP adds the one most correlated with the
+residual. Both refit all active coefficients by least squares, so the five true coefficients reach 0.85 to 1.05 at
+$T = 1$. The two entry orders agree for the first twelve steps. Then T-OLS takes variable 203 before the third dummy,
+and the path ends at 19 steps instead of 20. The FDP is 0.286 at $T = 1$ and 0.643 at $T = 5$, and the TPP stays at 1.
+
+The figure shows the three snapshots. Original variables are black, dummies red and dashed, a red vertical line marks
+each included dummy, and the top axis names the variable that enters at each step.
 
 ![T-OLS terminated solution paths for T = 1, 2 and 5](simulation_results/plots/tools_terminated_paths.png)
 

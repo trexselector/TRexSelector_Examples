@@ -2,7 +2,7 @@
 
 ## Purpose
 
-R example programs for **Screen-TRex**, the Terminating Random Experiments (T-Rex) selector extended with a
+R example programs for **Screen-TRex**, the Terminating-Random Experiments (T-Rex) selector extended with a
 variable-**screening** step for ultra-high-dimensional data. Screen-TRex is built for the regime where `p` is so large
 that running the classical T-Rex selector directly is impractical (genome- or biobank-scale designs). It first
 thresholds a dummy-based voting statistic `Phi_j` to screen down to a small candidate set, using either the
@@ -42,12 +42,12 @@ res[[1]]$estimated_FDR
 
 The suite mirrors the C++ demos in
 [cpp/trex_selector_methods/ad/trex_screening/](../../../../cpp/trex_selector_methods/ad/trex_screening/README.md)
-one-to-one, with the same data-generating processes (DGPs), grids, Monte Carlo counts, output file names and
+one-to-one, with the same data-generating process (DGP) per demo, grids, MC counts, output file names and
 comma-separated values (CSV) schemas. That README explains the statistical model, the notation, `Phi_j`, DA screening
 and Algorithm 1. Support sets and selected indices are **1-based** in R, while the C++ and Python sources are 0-based.
 
 The `screening_method` strings accepted by `trex_screening_control()` are `"TREX"` (ordinary voting-based screening)
-and the dependency-aware variants `"TREX_DA_AR1"`, `"TREX_DA_EQUI"`, `"TREX_DA_BLOCK_EQUI"` and `"TREX_DA_NN"`. An
+and the DA variants `"TREX_DA_AR1"`, `"TREX_DA_EQUI"`, `"TREX_DA_BLOCK_EQUI"` and `"TREX_DA_NN"`. An
 unknown string stops `trex_screening_control()` with an error that lists the accepted values.
 
 ---
@@ -120,12 +120,12 @@ The C++ counterpart of each demo lives in the folder of the same name under
 `trex_screening_simulation_utils.hpp`. Every demo sources it after the family-level
 [../../mc_runtime.R](../../mc_runtime.R).
 
-- **Section 1, DGPs.** `dgp_iid_snr()` (independent and identically distributed (i.i.d.) Gaussian), `dgp_ar1()`,
-  `dgp_equi()`, `dgp_block_equi()` and `make_beta()` (evenly spaced sparse coefficients). All use SNR-calibrated
-  noise, `sigma = sqrt(||X beta||^2 / (n * SNR))`.
+- **Section 1, DGP functions.** `dgp_iid_snr()` (independent and identically distributed (i.i.d.) Gaussian),
+  `dgp_ar1()`, `dgp_equi()`, `dgp_block_equi()` and `make_beta()` (evenly spaced sparse coefficients). All use
+  SNR-calibrated noise, `sigma = sqrt(||X beta||^2 / (n * SNR))`.
 - **Section 2, control factories.** `make_scr_trex_args()` (the base settings TLARS, K = 20, `use_max_T_stop = TRUE`)
   and `default_scr_methods()`.
-- **Section 3, Monte Carlo.** `run_mc_screen()` runs the trials of one grid point on parallel socket (PSOCK) workers
+- **Section 3, MC.** `run_mc_screen()` runs the trials of one grid point on parallel socket (PSOCK) workers
   via `mc_map()` and is a resumable cell of the cell cache. `save_and_print_scr_mc()` writes the console table, the
   `.txt` and the tidy `.csv`.
 - **Section 4, biobank.** `biobank_single_trial()`, `biobank_multi_trial()`, `run_mc_biobank()`,
@@ -170,7 +170,7 @@ do.call(rbind, lapply(res, function(r) {
 
 Demos 01–06 use `num_MC = 200`, matching the C++ and Python references, and the biobank demos 04 and 05 add
 `num_MC_multi = 200` and `R_boot = 1000`. Each trial builds its selector with `seed = -1L`, so the dummies come from
-hardware entropy, as a valid Monte Carlo FDR estimate requires. The three ports use different random number
+hardware entropy, as a valid MC FDR estimate requires. The three ports use different random number
 generator (RNG) streams and mirror the seeds as labels only, so results are statistically comparable but not
 bit-identical.
 
@@ -180,7 +180,7 @@ bit-identical.
 
 The committed results are the first R run of demos 01–06 on library commit 44cf1ab (200 trials per grid point,
 8 workers, 77 minutes in total). R draws its own data from the mirrored seeds, so its cells agree with C++ and Python
-up to Monte Carlo noise, not exactly.
+up to MC noise, not exactly.
 
 The result tables carry no standard deviations, so the comparison with C++ measures the size of the gaps and sets it
 against the gaps between Python and C++. Over the 552 FDR and TPR cells of demos 01–03 and 06, the mean gap is 0.012

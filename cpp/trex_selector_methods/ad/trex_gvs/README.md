@@ -2,24 +2,24 @@
 
 ## Overview
 
-This folder contains C++ example programs for the **Terminating Random Experiments (T-Rex) Selector with Grouped
+This folder contains C++ example programs for the **Terminating-Random Experiments (T-Rex) Selector with Grouped
 Variable Selection (GVS)**, in short T-Rex+GVS, according to [[1,2]](#references).
 
 T-Rex+GVS extends the classical T-Rex selector (see [../trex_core/](../trex_core/README.md)) to settings where
-predictors form known or discoverable **groups** of correlated variables.
- Examples are genes in the same pathway, or sensor channels driven by a shared latent signal.
- The selector aggregates the evidence of the random experiments at the group level while it runs, so that correlated
- variables reinforce each other instead of splitting the vote. However, the selection is based on individual variables,
- and that is also the level at which false discovery rate (FDR) and true positive rate (TPR) are evaluated
- (see [What is actually measured](#what-is-actually-measured-in-these-demos)).
+predictors form known or discoverable **groups** of correlated variables, such as genes in the same pathway or sensor
+channels driven by a shared latent signal. The selector aggregates the evidence of the random experiments at the group
+level while it runs, so that correlated variables reinforce each other instead of splitting the vote. The selection
+itself is a set of individual variables, and that is also the level at which false discovery rate (FDR) and true
+positive rate (TPR) are evaluated (see [What is actually measured](#what-is-actually-measured-in-these-demos)).
 
-The demos in this folder are designed to help users understand:
+The demos in this folder show:
 
 1. how grouped-signal recovery behaves under different within-group correlation structures (equicorrelated, first-order
-    autoregressive (AR(1)), autoregressive moving-average (ARMA), heavy-tailed),
+   autoregressive (AR(1)), autoregressive moving-average (ARMA), heavy-tailed),
 2. how group *discovery* via hierarchical agglomerative clustering (HAC) compares to using known ("oracle") groups,
-3. how the elastic-net-based (`EN`) and informed-elastic-net-based (`IEN`) group solvers behave under scattered
-    layouts, correlation traps, and negative correlation structure.
+3. how the elastic net (EN) and informed elastic net (IEN) group solvers behave under scattered
+   layouts, correlation traps, and negative correlation structure,
+4. how far threads speed up one selection and a Monte Carlo (MC) run (Demo 09).
 
 If you are new to this folder, start with **Demo 01** for the canonical equicorrelated-blocks scenario.
 
@@ -28,7 +28,7 @@ If you are new to this folder, start with **Demo 01** for the canonical equicorr
 ## What this folder covers
 
 All demos study sparse variable selection in a Gaussian (or near-Gaussian) linear model where the active variables
- cluster into groups:
+cluster into groups:
 
 - **equicorrelated blocks** (Demos 01–04, 08): variables within a group share a common latent factor,
 - **scattered groups** (Demo 02): group members are permuted across the column space instead of being contiguous,
@@ -39,7 +39,27 @@ All demos study sparse variable selection in a Gaussian (or near-Gaussian) linea
    and heterogeneous ARMA processes per block,
 - **value of prior group information** (Demo 08): a larger 100-block benchmark comparing HAC-discovered groups
    against known ("oracle") group labels, sweeping the within-block correlation across the HAC discoverability
-   boundary.
+   boundary,
+- **thread speed-up** (Demo 09): one selection on 1, 4 and 8 threads and MC trials on 1, 4 and 8 workers,
+   on one grid point of the Demo 01 design.
+
+| # | Demo | Scenario | Output stem |
+| --- | --- | --- | --- |
+| 01 | [demo_trex_gvs_01_mc_sim_hastie_en_blocks](demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md) | Hastie: 3 equicorrelated active groups of 50 (s = 150), 2-D grid + lambda2/linkage/cut studies | `gvs_Hastie_*` |
+| 02 | [demo_trex_gvs_02_mc_sim_scattered_blocks](demo_trex_gvs_02_mc_sim_scattered_blocks/README.md) | Same 3 groups, members permuted across columns | `gvs_scattered_grouped_2d` |
+| 03 | [demo_trex_gvs_03_mc_sim_mixed_blocks](demo_trex_gvs_03_mc_sim_mixed_blocks/README.md) | 3 active blocks (20/50/80) + 1 trap (65), random order, noise gaps | `gvs_mixed_blocks_2d` |
+| 04 | [demo_trex_gvs_04_mc_sim_neg_traps](demo_trex_gvs_04_mc_sim_neg_traps/README.md) | Active +Z/−Z group + two inactive +Z/−Z traps (s = 100) | `gvs_Neg-Traps_2d` |
+| 05 | [demo_trex_gvs_05_mc_sim_t3_blocks](demo_trex_gvs_05_mc_sim_t3_blocks/README.md) | Demo-03 geometry with Student-t(3) factors/noise | `gvs_t3_blocks_2d` |
+| 06 | [demo_trex_gvs_06_mc_sim_ar1_blocks](demo_trex_gvs_06_mc_sim_ar1_blocks/README.md) | Demo-03 geometry with within-block Cor = rho^\|j−k\| | `gvs_ar1_blocks_2d` |
+| 07 | [demo_trex_gvs_07_mc_sim_arma_blocks](demo_trex_gvs_07_mc_sim_arma_blocks/README.md) | AR(1) / MA(3) / ARMA(2,1) active blocks + AR(1) trap, ar_coef axis | `gvs_arma_blocks_2d` |
+| 08 | [demo_trex_gvs_08_mc_sim_block_bench](demo_trex_gvs_08_mc_sim_block_bench/README.md) | 100 blocks × 5, 10 active, HAC vs oracle groups (M1–M4), WHOLE + INDIVIDUAL truths | `gvs_block_bench_*` |
+| 09 | [demo_trex_gvs_09_thread_speedup](demo_trex_gvs_09_thread_speedup/README.md) | Thread speed-up on one grid point of the Hastie design of demo 01, one selection serially and with each thread option at 4 and 8 threads, 24 trials on 1, 4 and 8 workers | `gvs_thread_speedup` |
+
+Demos 01–07 compare the three solver variants **TENET** (EN), **TENET_AUG** (EN, row-augmented
+solver), and **TIENET_AUG** (IEN) on a 2-D signal-to-noise ratio (SNR) × correlation grid
+(fixed settings: `n = 200`, `p = 500`, `tFDR = 0.1`, `K = 20`, `corr_max = 0.98`, 200 MC trials per
+grid point). Demo 01 adds `lambda2_method` and `hc_linkage` robustness checks and a clustering-cut comparison
+(Part 4). Demo 08 compares EN/IEN × HAC/oracle (M1–M4) at `corr_max = 0.5`.
 
 ---
 
@@ -47,8 +67,8 @@ All demos study sparse variable selection in a Gaussian (or near-Gaussian) linea
 
 ### The linear model
 
-We work with the same Gaussian linear model as the classical T-Rex selector, but with predictors organized into
- groups:
+The demos use the same Gaussian linear model as the classical T-Rex selector, with predictors organized into
+groups:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\varepsilon},
@@ -66,7 +86,7 @@ We work with the same Gaussian linear model as the classical T-Rex selector, but
 - $G$ (or $M$): Number of groups.
 - $\mathcal{A} = \lbrace j : \beta_j \neq 0 \rbrace$: True active-variable support, and the corresponding set of
   **active groups** is $\lbrace g(j) : j \in \mathcal{A} \rbrace$.
-- $\rho$: Within-group correlation in equicorrelated data-generating processes (DGPs), induced through a shared latent
+- $\rho$: Within-group correlation of an equicorrelated data-generating process (DGP), induced through a shared latent
   factor per group.
 - $Z_{\cdot,k}$: Latent factor shared by group $k$, $\xi_{ij}$: idiosyncratic per-entry term of the design matrix.
 - $\sigma_x$: Idiosyncratic scale in the latent-factor design, $\sigma_{\varepsilon}^2$: noise variance.
@@ -89,14 +109,14 @@ We work with the same Gaussian linear model as the classical T-Rex selector, but
 
 ### Signal-to-noise ratio
 
-As in the classical T-Rex demos, the signal-to-noise ratio (SNR) is
- $\mathrm{SNR} = \mathrm{Var}(\boldsymbol{X}\boldsymbol{\beta}) / \mathrm{Var}(\boldsymbol{\varepsilon})$,
- with $\sigma_{\varepsilon}^2$ calibrated to hit a target SNR for a fixed $(\boldsymbol{X}, \boldsymbol{\beta})$.
+As in the classical T-Rex demos, the SNR is
+$\mathrm{SNR} = \mathrm{Var}(\boldsymbol{X}\boldsymbol{\beta}) / \mathrm{Var}(\boldsymbol{\varepsilon})$,
+with $\sigma_{\varepsilon}^2$ calibrated to hit a target SNR for a fixed $(\boldsymbol{X}, \boldsymbol{\beta})$.
 
 ### False discovery rate and true positive rate
 
 The same FDR and TPR definitions from the classical T-Rex demos apply here, with $\widehat{\mathcal{A}}$ the
- selected support:
+selected support:
 
 ```math
 \mathrm{FDR} = \mathbb{E}\left[\frac{|\widehat{\mathcal{A}} \setminus \mathcal{A}|}{\max\{1, |\widehat{\mathcal{A}}|\}}\right],
@@ -119,11 +139,14 @@ The same FDR and TPR definitions from the classical T-Rex demos apply here, with
 > *not* obtainable by reinterpreting the coordinate-level numbers.
 
 Demo 01 Part 4 and Demo 08 additionally report group-level rates. Demo 01 Part 4 compares clustering cuts and
- gives the share of active groups hit, the share recovered in full, the group FDR (share of selected groups without
- an active variable) and the number of groups formed. Demo 08 gives the **block hit rate** (share of active blocks
- with at least one selected variable — a block-level TPR), **block FDR** (share of hit blocks that are actually
- null), **full-block rate** (share of active blocks recovered in their entirety), and a **block-purity** diagnostic
- (how consistently a true block maps to a single discovered group — always $1.0$ for oracle groups).
+gives the share of active groups hit, the share recovered in full, the group FDR (share of selected groups without
+an active variable) and the number of groups formed. Demo 08 gives:
+
+- the **block hit rate**, the share of active blocks with at least one selected variable (a block-level TPR),
+- the **block FDR**, the share of hit blocks that are actually null,
+- the **full-block rate**, the share of active blocks recovered in their entirety,
+- the **block purity**, a diagnostic of how consistently a true block maps to a single discovered group (always
+  $1.0$ for oracle groups).
 
 > **T-Rex+GVS as implemented is not designed to control a group-level FDR.** It controls the FDR of the selected
 > variables, and $\mathrm{tFDR}$ bounds that rate only. The group- and block-level rates are descriptive, carry no
@@ -136,28 +159,30 @@ Demo 01 Part 4 and Demo 08 additionally report group-level rates. Demo 01 Part 4
 ## T-Rex+GVS specific concepts
 
 Grouped selection introduces a few additional control parameters and types beyond the classical T-Rex selector
- (from `trex_gvs_simulation_utils.hpp` / `TRexGVSControl`):
+(from `trex_gvs_simulation_utils.hpp` / `TRexGVSControl`):
 
 - **`GVSType`** — the group-level base method:
-  - `EN`: elastic-net-based grouped selection [[1]](#references),
-  - `IEN`: informed (iterative) elastic-net-based grouped selection [[2]](#references).
-- **`solver_type`** (a `TSolverType`, on the `GVSType::EN` track) — which elastic-net solver drives the random
+  - `EN`: EN-based grouped selection [[1]](#references),
+  - `IEN`: IEN-based (iterative) grouped selection [[2]](#references).
+- **`solver_type`** (a `TSolverType`, on the `GVSType::EN` track) — which EN solver drives the random
   experiments:
-  - `TENET`: the base Gram-based elastic-net solver,
+  - `TENET`: the base Gram-based EN solver,
   - `TENET_AUG`: the augmented least absolute shrinkage and selection operator (LASSO) formulation of the
-    elastic net.
-- **`GVSLambda2Method`** — how the elastic-net penalty $\lambda_2$ is chosen: `CV_1SE_CCD` (cross-validation,
-   the one-standard-error rule, via coordinate descent) or `CV_1SE_SVD` (via singular value decomposition (SVD)).
-   The rules `CV_1SE_IEN_CCD` and `CV_1SE_TIK_SVD`, built for the informed elastic net (IEN) geometry, select
-   $\lambda_2$ on the group structure and apply to `GVSType::IEN` only (on the IEN track the library maps
-   `CV_1SE_CCD` to `CV_1SE_IEN_CCD`). All IEN rows use `CV_1SE_IEN_CCD`, which cross-validates $\lambda_2$ jointly
-   with $\lambda_1$. Demos 01–07 raise its $\lambda_1$ support cap to `cv_dfmax_ratio = 1.0`
-   ($n_{\mathrm{train}} = 180$ variables), because six of them have a true support of $s = 150$, above the default
-   cap of $0.8\, n_{\mathrm{train}} = 144$. Demo 08 keeps the default. `CV_1SE_TIK_SVD` appears only in the Demo 01
-   Part 2 comparison, because the library refuses it once the groups hold $n_{\mathrm{train}}$ or more within-group
-   contrasts.
+    EN.
+- **`GVSLambda2Method`** — how the EN penalty $\lambda_2$ is chosen:
+  - `CV_1SE_CCD`: cross-validation with the one-standard-error rule, via coordinate descent,
+  - `CV_1SE_SVD`: the same rule via singular value decomposition (SVD),
+  - `CV_1SE_IEN_CCD` and `CV_1SE_TIK_SVD`: rules built for the IEN geometry, which select
+    $\lambda_2$ on the group structure and apply to `GVSType::IEN` only. On the IEN track the library maps
+    `CV_1SE_CCD` to `CV_1SE_IEN_CCD`.
+
+  All IEN rows use `CV_1SE_IEN_CCD`, which cross-validates $\lambda_2$ jointly with $\lambda_1$. Demos 01–07 raise
+  its $\lambda_1$ support cap to `cv_dfmax_ratio = 1.0` ($n_{\mathrm{train}} = 180$ variables), because six of them
+  have a true support of $s = 150$, above the default cap of $0.8\, n_{\mathrm{train}} = 144$. Demo 08 keeps the
+  default. `CV_1SE_TIK_SVD` appears only in the Demo 01 Part 2 comparison, because the library refuses it once the
+  groups hold $n_{\mathrm{train}}$ or more within-group contrasts.
 - **`prior_groups`** — the 0-based per-column group-ID vector. When groups are known in advance (an "oracle" run),
-   this vector is taken directly from the data-generating process. When groups must be discovered from the data,
+   this vector is taken directly from the DGP. When groups must be discovered from the data,
    HAC clustering (with a `corr_max` correlation threshold and a chosen linkage method) is used to build
    `prior_groups` automatically — this is what Demo 08 compares directly against oracle groups.
 
@@ -172,6 +197,7 @@ trex_gvs/
   ├── trex_gvs_dgps.hpp
   ├── trex_gvs_simulation_utils.hpp
   ├── trex_gvs_plt_utils.py           # shared plotting module (heatmaps / bars / line plots)
+  ├── merge_result_files.py           # adds a TREX_SOLVERS selection run to the full tables
   │
   ├── demo_trex_gvs_01_mc_sim_hastie_en_blocks/
   │   ├── demo_trex_gvs_01_mc_sim_hastie_en_blocks.cpp   # the demo source
@@ -228,15 +254,26 @@ For example, to run Demo 01:
 ```
 
 Every demo writes a human-readable `.txt` summary and a tidy `.csv` table into its local
-`simulation_results/data/` folder. To run demos 01–08 back to back as an unattended job, use the family runner
+`simulation_results/data/` folder. Environment variables adjust a run:
+
+- `TREX_NUM_WORKERS` sets the number of Open Multi-Processing (OpenMP) threads of the MC loops (default 8,
+  `0` uses every processor).
+- `TREX_NUM_MC` sets the number of MC trials (200 per grid point in Demos 01–08, 24 in Demo 09), for example
+  `TREX_NUM_MC=25` for a shorter run.
+- `TREX_SOLVERS` selects the methods (for example `TREX_SOLVERS=TIENET_AUG`). Such a run writes its tables with a
+  suffix, and [merge_result_files.py](merge_result_files.py) fills the other rows from the full tables.
+- `TREX_GVS_PARTS` selects the parts of Demo 01 (default `1234`, `TREX_GVS_PARTS=4` runs only the clustering-cut
+  comparison).
+
+To run demos 01–08 back to back as an unattended job, use the family runner
 [../../run_all_overnight.sh](../../run_all_overnight.sh) with `trex_gvs` as its argument (`--build` rebuilds the
 targets first). It logs each demo, keeps the machine awake, and resumes a stopped batch at the demo it was in.
 
 ### Figures
 
-Demos 01–08 have a `generate_plots.sh` that renders its figures from the saved comma-separated values (CSV) files
-into `simulation_results/plots/` using the shared `trex_gvs_plt_utils.py` and the repo-root `.venv`
-(matplotlib + pandas + numpy):
+Demos 01–08 each have a `generate_plots.sh` that renders the figures of the demo from the saved comma-separated values
+(CSV) files into `simulation_results/plots/` using the shared `trex_gvs_plt_utils.py` and the repo-root `.venv`
+(matplotlib + pandas + numpy). Demo 09 writes tables only.
 
 ```bash
 cd demo_trex_gvs_01_mc_sim_hastie_en_blocks
@@ -261,4 +298,4 @@ benchmark as TPR/FDR line plots (vs. SNR or, via `--vs rho`, vs. the within-bloc
     [DOI-Link](https://doi.org/10.1109/CAMSAP58249.2023.10403489)
 3. Dai, R., & Barber, R. F., "The knockoff filter for FDR control in group-sparse and multitask regression."
    Proceedings of the 33rd International Conference on Machine Learning (ICML), vol. 48, pp. 1851–1859, 2016.
-   [DOI-Link](http://proceedings.mlr.press/v48/daia16.pdf)
+   [DOI-Link](https://proceedings.mlr.press/v48/daia16.pdf)

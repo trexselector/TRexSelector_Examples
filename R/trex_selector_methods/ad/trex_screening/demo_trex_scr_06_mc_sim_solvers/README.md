@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The demo asks whether the **choice of Terminating Random Experiments (T-Rex) solver backend** changes screening
+The demo asks whether the **choice of Terminating-Random Experiments (T-Rex) solver backend** changes screening
 performance, or whether it is merely a speed knob.
 The same independent and identically distributed (i.i.d.) Gaussian design as
 [Demo 01](../demo_trex_scr_01_mc_sim_screen_trex/README.md) is used, so the numbers here are directly comparable to
@@ -107,7 +107,7 @@ Each backend is combined with the Screen-TRex thresholding rules:
 - **Bootstrap-CI** builds a bootstrap confidence band around the estimated FDR curve (`R_boot = 1000` replicates)
   and picks its threshold from that band.
 
-Each Monte Carlo trial builds the selector with `trex_screening_selector()`, here for TAFS-0.3 under the
+Each MC trial builds the selector with `trex_screening_selector()`, here for TAFS-0.3 under the
 Bootstrap-CI rule:
 
 ```r
@@ -166,7 +166,7 @@ Rscript "$demo"      # full run, TREX_NUM_WORKERS workers (default 8)
 Rscript "$demo" 8    # 8 worker cores
 ```
 
-Monte Carlo trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
+MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
 ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
 `TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell (one series at one SNR level) is appended
 to a cache in `simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the

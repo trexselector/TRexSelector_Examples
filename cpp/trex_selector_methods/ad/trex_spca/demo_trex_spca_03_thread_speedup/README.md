@@ -2,7 +2,7 @@
 
 ## What the Demo Shows
 
-The demo measures how much faster the Terminating Random Experiments (T-Rex) selector for sparse principal component
+The demo measures how much faster the Terminating-Random Experiments (T-Rex) selector for sparse principal component
 analysis (SPCA), `TRexSPCASelector`, runs on several threads, and which of its thread options brings the gain.
 
 - **Part 1, one selection.** One data set with one seed is selected with each thread option at 1, 4 and 8

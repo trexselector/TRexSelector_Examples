@@ -1,28 +1,32 @@
 # Demo 02: DA-TRex+BT (Binary-Tree Dependency-Aware T-Rex) on Block AR(1) + White-Noise Data
 
-Monte Carlo (MC) results for **DA-TRex+BT**, the dependency-aware (DA) Terminating Random Experiments (T-Rex)
-selector (DA-TRex) with the binary-tree (BT) group design (`da_method = "BT"`). The design is block-diagonal, made of
-autoregressive (AR) blocks of order one, AR(1), and diluted by a large block of independent and identically
-distributed (i.i.d.) white-noise columns. The demo sweeps the signal-to-noise ratio (SNR), $\rho$, the block size $Q$
-and the number of blocks $M$, each across the three hierarchical agglomerative clustering (HAC) linkage methods
-(Single / Complete / Average). Common setup: $n=300$, $p_{\text{total}}=1{,}000$, amplitude $1.0$, target false
-discovery rate (FDR) $\mathrm{tFDR}=0.1$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point, and solvers
-TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7, see the
-[C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md)).
+Monte Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the binary tree (BT) group design, **DA-TRex+BT** (`da_method = "BT"`). The design is block-diagonal, made of
+first-order autoregressive (AR(1)) blocks, and diluted by a large block of independent and identically distributed
+(i.i.d.) white-noise columns. The demo sweeps the signal-to-noise ratio (SNR), $\rho$, the block size $Q$ and the
+number of blocks $M$, each across the three hierarchical agglomerative clustering (HAC) linkage methods
+(Single / Complete / Average).
+
+Common setup:
+
+- $n=300$, $p_{\text{total}}=1{,}000$, amplitude $1.0$,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.1$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7, see the
+  [C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md)).
 
 R port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_da/demo_trex_da_02_mc_sim_ar1_blocks_plus_white](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_02_mc_sim_ar1_blocks_plus_white/README.md)
 with the same data-generating process (DGP), control parameters, sweep axes, console summaries and result-file
 naming. The numbers below are this R run's own results. R uses its own random number streams, so they differ from the
-C++ and Python numbers within Monte Carlo noise, not exactly. A cell-by-cell comparison with the C++ run (200 trials
-per cell on both sides, $z$ = difference divided by the combined Monte Carlo standard error) finds $|z| > 3$ in 3 of
+C++ and Python numbers within MC noise, not exactly. A cell-by-cell comparison with the C++ run (200 trials
+per cell on both sides, $z$ = difference divided by the combined MC standard error) finds $|z| > 3$ in 3 of
 the 816 FDR and true positive rate (TPR) cells of this demo. Over the whole DA-TRex suite it is 29 of 9,344 cells
 (0.31 %), the rate that noise alone produces. Against the previous run on library commit `44cf1ab` every cell moves
-within Monte Carlo noise, and none moves by more than two combined standard errors.
+within MC noise, and none moves by more than two combined standard errors.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
-TLARS/TLARS_STAG). See `Exchangeable_Tie_Breaking_DA_TRex.md` in the TRex_Research documentation.
-TAFS additionally runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3`
+TLARS/TLARS_STAG), which the [C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md#da-trex-specific-concepts)
+explains. TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS/TLARS_STAG/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
 ---
@@ -141,13 +145,17 @@ Rscript R/trex_selector_methods/ad/trex_da/demo_trex_da_02_mc_sim_ar1_blocks_plu
 Rscript R/trex_selector_methods/ad/trex_da/demo_trex_da_02_mc_sim_ar1_blocks_plus_white/demo_trex_da_02_mc_sim_ar1_blocks_plus_white.R 8    # 8 workers
 ```
 
-The four parts are toggled by the `RUN_PART_*` flags at the top of the file (all `TRUE`, mirroring the C++
-`if (true)` toggles). Reduce `NUM_MC` to preview. Monte Carlo trials run in parallel over `num_cores` spawned R
-worker processes (first command-line argument, else `TREX_NUM_WORKERS`, else 8, and `0` uses every core). Each
-finished grid cell is appended to a cache in `simulation_results/cache/`, so a stopped run picks up where it stopped,
-and a finished run removes the cache. The script sources [`../trex_da_dgps.R`](../trex_da_dgps.R),
-[`../da_sim_common.R`](../da_sim_common.R), `../../../support_generators.R` and `../../../mc_runtime.R`. With 8
-workers the full run took about 7.1 hours on library commit `09debc6`.
+- The four parts are toggled by the `RUN_PART_*` flags at the top of the file (all `TRUE`, mirroring the C++
+  `if (true)` toggles). Reduce `NUM_MC` to preview.
+- MC trials run in parallel over `num_cores` spawned R worker processes (first command-line argument, else
+  `TREX_NUM_WORKERS`, else 8, and `0` uses every core).
+- Each finished grid cell is appended to a cache in `simulation_results/cache/`, so a stopped run picks up where it
+  stopped, and a finished run removes the cache.
+- The script sources [`../trex_da_dgps.R`](../trex_da_dgps.R), [`../da_sim_common.R`](../da_sim_common.R),
+  [`../../../support_generators.R`](../../../support_generators.R) and
+  [`../../../mc_runtime.R`](../../../mc_runtime.R).
+
+With 8 workers the full run took about 7.1 hours on library commit `09debc6`.
 
 Afterwards, regenerate the figures from the comma-separated values (CSV) files with
 [`generate_plots.sh`](generate_plots.sh), which drives the suite's ggplot2 plotter
@@ -234,7 +242,7 @@ Here $p_{\text{ar}} = 5Q$ and $p_{\text{white}} = 1{,}000 - 5Q$, while $s = M = 
   TLARS/TLARS_STAG $0.59\text{–}0.64$).
 - FDR stays at the target level throughout the collapse, so the selector fails *safe* (it selects little rather than
   selecting wrongly). The largest cell is TLARS at $0.105$ ($M=20$, Complete linkage), where TLARS_STAG reaches
-  $0.103$. Both lie within one Monte Carlo standard error (both $0.009$) of the target, and every other cell
+  $0.103$. Both lie within one MC standard error (both $0.009$) of the target, and every other cell
   stays at or below $0.094$.
 - The $M=1$ column shows the TAFS edge case of the C++ and Python runs. TAFS finds the single active variable in at
   most $0.5\,\%$ of the runs (TPR $0.005$ under Complete linkage, $0$ under the other two), where TLARS and TLARS_STAG

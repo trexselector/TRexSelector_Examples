@@ -2,9 +2,10 @@
 
 ## Purpose
 
-This demo runs the terminating adaptive forward stepwise (T-AFS) solver on its own, outside the T-Rex selector. Its
-shrinkage parameter $\rho \in (0, 1]$ sets how far each step goes. With $\rho = 1$ T-AFS equals T-OMP step for step, and
-small values of $\rho$ bring it close to T-LARS. Parts 1 to 4 use $\rho = 1$, and Part 5 draws four values.
+This demo runs the terminating adaptive forward stepwise (T-AFS) solver on its own, outside the Terminating-Random
+Experiments (T-Rex) selector. Its shrinkage parameter $\rho \in (0, 1]$ sets how far each step goes. With $\rho = 1$
+T-AFS equals T-OMP step for step, and small values of $\rho$ bring it close to T-LARS. Parts 1 to 4 use $\rho = 1$, and
+Part 5 draws four values.
 
 The demo has five parts:
 
@@ -350,11 +351,12 @@ $\rho = 1$ and approaches least angle regression (LAR) and the lasso as $\rho \t
 grow gradually over many steps as in T-LARS, the first five variables enter in the T-LARS order 0, 4, 1, 2, 3, and the
 five true coefficients end at 0.57 to 0.80, close to the 0.57 to 0.83 of T-LARS. At $\rho = 1$ every entering variable
 jumps to its least-squares size, and the path equals the T-OMP path of [demo_ts_06_tomp](../demo_ts_06_tomp/README.md)
-to the last digit, with true coefficients of 0.67 to 1.01. The values 0.3 and 0.5 lie in between. The true positive
-proportion (TPP) is 1 in all runs, while the FDP at $T = 5$ ranges from 0.545 at $\rho = 0.5$ to 0.667 at $\rho = 0.3$
-and $\rho = 1$. The figure shows each path at $T = 5$, where the red lines also mark where the runs to $T = 1$ and
-$T = 2$ ended. Original variables are black, dummies red and dashed, a red vertical line marks each included dummy, and
-the top axis names the variable that enters at each step.
+to the last digit, with true coefficients of 0.67 to 1.01. The values 0.3 and 0.5 lie in between. The TPP is 1 in all
+runs, while the FDP at $T = 5$ ranges from 0.545 at $\rho = 0.5$ to 0.667 at $\rho = 0.3$ and $\rho = 1$.
+
+The figure shows each path at $T = 5$, where the red lines also mark where the runs to $T = 1$ and $T = 2$ ended.
+Original variables are black, dummies red and dashed, a red vertical line marks each included dummy, and the top axis
+names the variable that enters at each step.
 
 ![T-AFS paths at T = 5 for four values of rho](simulation_results/plots/tafs_terminated_paths_rho.png)
 

@@ -2,26 +2,32 @@
 
 ## Overview
 
-This directory contains the standalone C++ examples project. It consumes the
-installed **TRexSelector** library via CMake's `find_package()` and covers the
-full library stack: data-preprocessing utilities, T-Algorithm solvers, and T-Rex
-selector variants. Demos that produce output files write them to a
-`simulation_results/` folder next to their source, while the `ml_methods` and
-`memory_mapping` demos print to the console.
+This directory is the standalone C++ examples project. It uses the installed **TRexSelector** library through CMake's
+`find_package()` and covers the whole library stack:
+
+- the numerical building blocks (`ml_methods/`) and memory-mapped matrices (`memory_mapping/`),
+- the terminating solvers (T-solvers, `tsolvers/`),
+- the variants of the Terminating-Random Experiments (T-Rex) selector (`trex_selector_methods/`).
+
+Demos that produce output files write them to a `simulation_results/` folder next to their source, the tables to
+`data/` and the figures to `plots/`. The `ml_methods` and `memory_mapping` demos print to the console only.
 
 ---
 
 ## Prerequisites
 
-Install the TRexSelector library before configuring this project:
+Build and install the TRexSelector library first. In `<library>/cpp`, a checkout of
+[TRexSelector](https://github.com/trexselector/TRexSelector) at the commit pinned in
+[LIBRARY_TARGET.txt](../LIBRARY_TARGET.txt), run
 
 ```bash
-cmake --build <TRexSelector-build-dir> --target install
+cmake --preset local-install && cmake --build --preset local-install-build
+cmake --install build/release-portable
 ```
 
-The CMake presets in this directory expect the install tree at
-`../../TRexSelector-beyond/cpp/install`. Adjust `CMAKE_PREFIX_PATH` in
-`CMakePresets.json` if your TRexSelector installation is elsewhere.
+Move an old `cpp/install` of the library away first. The CMake presets in this directory expect the install tree at
+`../../TRexSelector-beyond/cpp/install`, seen from this `cpp/` directory. Adjust `CMAKE_PREFIX_PATH` in
+`CMakePresets.json` if the library is installed elsewhere.
 
 ---
 
@@ -31,10 +37,10 @@ The CMake presets in this directory expect the install tree at
 
 | Configure preset | Build preset | Build type | Binary output directory |
 | --- | --- | --- | --- |
-| `debug` | `debug-build` | Debug (`-g -O0`) | `build/debug/bin/` |
-| `release` | `release-build` | Release (`-O3 -march=native`) | `build/release/bin/` |
+| `debug` | `debug-build` | Debug (`-g -O0 -Wall -Wextra`) | `build/debug/bin/` |
+| `release` | `release-build` | Release (`-O3 -DNDEBUG -march=native -funroll-loops`) | `build/release/bin/` |
 
-Quick start (run from this `cpp/` directory):
+Quick start, run from this `cpp/` directory:
 
 ```bash
 # Full debug build
@@ -46,28 +52,31 @@ cmake --preset release
 cmake --build --preset release-build
 ```
 
-The VS Code tasks **CMake Full Build (Debug/Release)** in
-`.vscode/tasks.json` run the same two-step configure-then-build sequence.
+The VS Code tasks **CMake Full Build (Debug/Release)** in `.vscode/tasks.json` at the repository root run the same
+two-step configure-then-build sequence.
 
 ### `add_demo_target` macro
 
-All demo executables are registered through the
-`add_demo_target(target_name source_file library_set)` macro in
-[CMakeLists.txt](CMakeLists.txt). It:
+All demo executables are registered through the macro
+`add_demo_target(<target_name> <demo_file> <library_set> [additional_libraries...])` in
+[CMakeLists.txt](CMakeLists.txt). It
 
-- Creates the executable and links Eigen3, Open Multi-Processing (OpenMP), and a chosen library set
-- Routes each binary into a mirrored sub-tree under `build/<type>/bin/`
-  (e.g. `tsolvers/ad/demo_ts_01_tlars/demo_ts_01_tlars`)
-- Injects `DEMO_OUTPUT_DIR` as a compile-time constant pointing to the
-  source-side `simulation_results/` folder next to the demo source
+- creates the executable and links Eigen3, Open Multi-Processing (OpenMP) and the chosen library set,
+- routes each binary into a sub-tree of `build/<type>/bin/` that mirrors the sources, for example
+  `tsolvers/ad/demo_ts_01_tlars/demo_ts_01_tlars`,
+- defines `DEMO_OUTPUT_DIR` as a compile-time constant that points to the `simulation_results/data/` folder next to
+  the demo source.
 
 ### Library sets
+
+Every set also links the base libraries, which are the Boost headers, the Basic Linear Algebra Subprograms (BLAS) and
+the Linear Algebra Package (LAPACK).
 
 | Variable | Linked TRexSelector components |
 | --- | --- |
 | `DATA_PREPROCESSING_LIBS` | `trex_ml_methods` |
 | `T_ALGORITHM_LIBS` | `trex_ml_methods`, `trex_tsolvers` |
-| `T_REX_SELECTOR_LIBS` | `trex_selector_methods` (transitively pulls in tsolvers, ml\_methods, utils) |
+| `T_REX_SELECTOR_LIBS` | `trex_selector_methods` (pulls in tsolvers, ml\_methods and utils transitively) |
 
 ---
 
@@ -75,24 +84,24 @@ All demo executables are registered through the
 
 ### `memory_mapping/`
 
-Memory-mapped matrix demos using disk-backed `Eigen::Map`. Demonstrates
-out-of-core matrix creation, zero-copy read/write access, and OpenMP parallel
-filling via Portable Operating System Interface (POSIX) `mmap`.
+[memory_mapping/](memory_mapping/README.md) shows disk-backed matrices through `Eigen::Map` over a Portable Operating
+System Interface (POSIX) `mmap`: out-of-core creation, zero-copy read and write access, and parallel filling with
+OpenMP.
 
 | Demo | Description |
 | --- | --- |
-| `demo_memory_mapping` | Create, access, parallel-fill, and clean up a memory-mapped matrix |
+| `demo_memory_mapping` | Create, access, parallel-fill and clean up a memory-mapped matrix |
 
 ---
 
 ### `ml_methods/`
 
-Data-preprocessing and numerical building blocks used by the solver and
+[ml_methods/](ml_methods/README.md) holds the data preprocessing and the numerical building blocks of the solver and
 selector layers.
 
 | Demo | Description |
 | --- | --- |
-| `demo_mlm_scaler_01` | Column normalization — Z-score and Lp-norm scalers |
+| `demo_mlm_scaler_01` | Column normalization with the Z-score and Lp-norm scalers |
 | `demo_mlm_pca_01` | Principal component analysis (PCA) |
 | `demo_mlm_svd_01` | Singular value decomposition (SVD) |
 | `demo_mlm_ridge_01` | Ridge regression (L2-penalized least squares) |
@@ -101,25 +110,25 @@ selector layers.
 | `demo_mlm_hac_01` | Hierarchical agglomerative clustering (HAC) |
 | `demo_mlm_hac_02_mmap` | HAC on a memory-mapped design matrix |
 
-Cross-language validation of HAC output against R lives in the TRexSelector library test suite
-(`TRexSelector/cpp/tests/validation/hac_clustering/`) and runs on demand via its `run_validations` target.
+The cross-language validation of the HAC output against R lives in the test suite of the TRexSelector library
+(`TRexSelector/cpp/tests/validation/hac_clustering/`) and runs on demand through its `run_validations` target.
 
 ---
 
 ### `tsolvers/`
 
-Terminating T-Algorithm solvers for high-dimensional linear-model variable
-selection. Each solver stops at $T_{\text{stop}}$ level rather than computing
-the full regularization path. The demos live in `tsolvers/ad/` (augmented dummies), while
-`tsolvers/sd/` (sparse dummies) and `tsolvers/vd/` (virtual dummies) are reserved for later demos.
+[tsolvers/](tsolvers/README.md) holds the terminating solvers for variable selection in high-dimensional linear
+models. Each solver stops once $T$ dummies have entered its active set instead of computing the whole regularization
+path. The demos live in `tsolvers/ad/` (augmented dummies), while `tsolvers/sd/` (sparse dummies) and `tsolvers/vd/`
+(virtual dummies) are reserved for later demos.
 
 | Demo | Solver or study |
 | --- | --- |
-| `demo_ts_01_tlars` | T-LARS (Least Angle Regression) |
-| `demo_ts_02_tlasso` | T-LASSO |
-| `demo_ts_03_tstepwise` | T-Stepwise (forward stepwise) |
+| `demo_ts_01_tlars` | T-LARS (least-angle regression) |
+| `demo_ts_02_tlasso` | T-LASSO (lasso path) |
+| `demo_ts_03_tstepwise` | T-Stepwise (forward stepwise regression) |
 | `demo_ts_04_tenet` | T-ENET (elastic net) |
-| `demo_ts_05_tstagewise` | T-Stagewise (forward stagewise) |
+| `demo_ts_05_tstagewise` | T-Stagewise (forward stagewise regression) |
 | `demo_ts_06_tomp` | T-OMP (orthogonal matching pursuit) |
 | `demo_ts_07_tgp` | T-GP (gradient pursuit) |
 | `demo_ts_08_tacgp` | T-ACGP (approximate conjugate gradient pursuit) |
@@ -133,41 +142,22 @@ the full regularization path. The demos live in `tsolvers/ad/` (augmented dummie
 | `demo_ts_perf_04_recovery_vs_dt_ratio` | Exact support recovery vs. $n/(s \log p)$, and the Donoho–Tanner diagram |
 | `demo_ts_perf_05_null_counts_vs_nhg` | Null variables vs. the negative hypergeometric distribution of the T-Rex theory |
 
-Cross-language solver-equivalence checks (TLARS/TLASSO/TENET vs R, plus the TENET/TENET_AUG probe) live in
-the TRexSelector library test suite (`TRexSelector/cpp/tests/validation/tsolvers/`).
+The cross-language checks of solver equivalence (TLARS, TLASSO and TENET against R, plus the TENET/TENET_AUG probe)
+live in the test suite of the TRexSelector library (`TRexSelector/cpp/tests/validation/tsolvers/`).
 
 ---
 
 ### `trex_selector_methods/`
 
-Five T-Rex selector variants, each in its own sub-directory of `ad/` (augmented dummies), while `sd/` (sparse
-dummies) and `vd/` (virtual dummies) are reserved for later demos. Demos run Monte Carlo simulations and write
-results to source-side `simulation_results/` folders.
+[trex_selector_methods/](trex_selector_methods/README.md) holds five variants of the T-Rex selector, each in its own
+sub-directory of `ad/` (augmented dummies), while `sd/` (sparse dummies) and `vd/` (virtual dummies) are reserved for
+later demos. Most demos run Monte Carlo (MC) simulations and write their results
+to the `simulation_results/` folder next to their source.
 
-#### `ad/trex_core/`
-
-Classical T-Rex selector. Demos cover single runs, Monte Carlo simulations
-with fixed and variable support, l-loop strategies, and memory-mapped designs
-(10 demos).
-
-#### `ad/trex_da/`
-
-Dependency-Aware T-Rex. Demos explore first-order autoregressive (AR(1)), equicorrelated, nearest-neighbor,
-block-diagonal, and group correlation structures (8 demos).
-
-#### `ad/trex_gvs/`
-
-Grouped Variable Selection T-Rex. Demos benchmark the terminating elastic net (TENET), its augmented form
-TENET_AUG and the informed elastic net variant TIENET_AUG across Hastie, scattered, mixed, negative-trap,
-t-distributed, AR(1), autoregressive moving-average (ARMA), and block-benchmark designs (8 demos).
-
-#### `ad/trex_screening/`
-
-Ultra-high-dimensional screening with T-Rex. Demos cover in-memory screening,
-memory-mapped screening, correlated designs, and biobank-scale pipelines
-(6 demos).
-
-#### `ad/trex_spca/`
-
-Sparse PCA with T-Rex. Two Monte Carlo simulation demos compare it with ordinary and oracle PCA and sweep the
-proportion of explained variance (PEV) (2 demos).
+| Suite | Demos | What the demos cover |
+| --- | --- | --- |
+| [ad/trex_core/](trex_selector_methods/ad/trex_core/README.md) | 15 | The classical T-Rex selector: single runs, MC studies with fixed and variable support, L-loop strategies, dummy distributions, memory-mapped designs, scalability, target-FDR and sample-size sweeps, the global null, fixed designs, noise types and the thread speed-up |
+| [ad/trex_da/](trex_selector_methods/ad/trex_da/README.md) | 9 | The dependency-aware T-Rex selector: first-order autoregressive (AR(1)), equicorrelated, nearest-neighbor, block-diagonal and group correlation structures, and the thread speed-up |
+| [ad/trex_gvs/](trex_selector_methods/ad/trex_gvs/README.md) | 9 | The T-Rex selector for grouped variable selection with the terminating elastic net (TENET), its augmented form TENET_AUG and the informed elastic net variant TIENET_AUG on Hastie, scattered, mixed, negative-trap, t-distributed, AR(1), autoregressive moving-average (ARMA) and block-benchmark designs, and the thread speed-up |
+| [ad/trex_screening/](trex_selector_methods/ad/trex_screening/README.md) | 8 | Ultra-high-dimensional screening with T-Rex: in-memory and memory-mapped screening, correlated designs, biobank-scale pipelines, solver backends and the thread speed-up of both screening selectors |
+| [ad/trex_spca/](trex_selector_methods/ad/trex_spca/README.md) | 3 | Sparse PCA with T-Rex: two MC studies compare it with ordinary and oracle PCA and sweep the proportion of explained variance (PEV), and a third demo measures the thread speed-up |

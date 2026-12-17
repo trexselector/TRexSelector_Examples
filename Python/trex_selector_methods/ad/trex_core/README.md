@@ -2,11 +2,11 @@
 
 ## Purpose
 
-This folder contains the Python example scripts for the classical
-**Terminating Random Experiments Selector (T-Rex Selector)**, built on the
-`trexselector` package. The demos mirror the C++ suite in
-[cpp/trex_selector_methods/ad/trex_core/](../../../../cpp/trex_selector_methods/ad/trex_core/)
-and the R suite in `R/trex_selector_methods/ad/trex_core/`, and they show:
+This folder holds the Python example scripts for the classical **Terminating-Random Experiments Selector (T-Rex
+Selector)**, built on the `trexselector` package. The demos mirror the C++ suite in
+[cpp/trex_selector_methods/ad/trex_core/](../../../../cpp/trex_selector_methods/ad/trex_core/README.md) and the R
+suite in [R/trex_selector_methods/ad/trex_core/](../../../../R/trex_selector_methods/ad/trex_core/README.md). They
+show
 
 1. how to generate synthetic Gaussian regression data with noise calibrated to a
    target signal-to-noise ratio (SNR),
@@ -17,20 +17,16 @@ and the R suite in `R/trex_selector_methods/ad/trex_core/`, and they show:
    simulation summaries with the averaged false discovery rate (FDR), the
    averaged true positive rate (TPR) and the average L and T.
 
-If you are new to this folder, start with **Demo 01** for a basic single run,
-then continue with **Demo 02** for a Monte Carlo study across several
-signal-to-noise ratios. See the
-[C++ trex_core README](../../../../cpp/trex_selector_methods/ad/trex_core/README.md) for the
-statistical model, notation, and FDR/TPR definitions — they apply unchanged
-here.
+New users start with **Demo 01** for a basic single run and continue with **Demo 02** for a Monte Carlo study across
+several signal-to-noise ratios. The
+[C++ trex_core README](../../../../cpp/trex_selector_methods/ad/trex_core/README.md) gives the statistical model, the
+notation and the FDR/TPR definitions, which apply here unchanged.
 
-> **Indexing note**: All support sets and selected indices in these demos are
-> **0-based** (matching C++). The R package is 1-based, so the Demo 01
-> support `{27, 149, 43, 128, 42, 4}` corresponds to R's
-> `{28, 150, 44, 129, 43, 5}`.
+> **Indexing note**: All support sets and selected indices in these demos are **0-based**, as in C++. The R package
+> is 1-based, so the Demo 01 support `{27, 149, 43, 128, 42, 4}` corresponds to R's `{28, 150, 44, 129, 43, 5}`.
 
-The folder layout mirrors the C++ suite. It has one subfolder per demo (each with
-its own `README.md` and `simulation_results/`) plus the suite-level helper modules:
+The folder layout mirrors the C++ suite. It has one subfolder per demo, each with its own `README.md` and
+`simulation_results/`, plus the suite-level helper modules and scripts.
 
 ```txt
 trex_core/
@@ -39,36 +35,31 @@ trex_core/
   ├── support_generators.py   │  suite-level shared modules
   ├── trex_helpers.py         │  (imported by every demo)
   ├── trex_sim_common.py      ┘
+  ├── trex_plt_utils.py       <- plotter behind each demo's generate_plots.sh
+  ├── generate_corr_plots.sh  <- correlation heatmaps of the designs (dgp_corr_plots/)
+  ├── run_overnight.sh        <- the suite's Monte Carlo demos as a batch
   ├── demo_trex_01_single_run/
   │   ├── demo_trex_01_single_run.py
   │   ├── README.md
-  │   └── simulation_results/
+  │   └── simulation_results/          <- data/
   ├── demo_trex_02_mc_sim_fixed_support/
-  │   └── ...
-  ├── demo_trex_08_mc_sim_scalability/
-  ├── demo_trex_09_mc_sim_target_fdr/
-  ├── demo_trex_10_mc_sim_dt_ratio/
-  ├── demo_trex_11_thread_speedup/
-  ├── demo_trex_12_mc_sim_global_null/
-  │   ├── demo_trex_12_mc_sim_global_null.py
+  │   ├── demo_trex_02_mc_sim_fixed_support.py
   │   ├── README.md
   │   ├── generate_plots.sh
   │   └── simulation_results/          <- data/ + plots/
-  ├── demo_trex_13_mc_sim_fixed_design/
-  │   ├── demo_trex_13_mc_sim_fixed_design.py
-  │   ├── README.md
-  │   ├── generate_plots.sh
-  │   └── simulation_results/          <- data/ + plots/
-  ├── demo_trex_14_mc_sim_fixed_designs/
-  │   ├── demo_trex_14_mc_sim_fixed_designs.py
-  │   ├── README.md
-  │   ├── generate_plots.sh
-  │   └── simulation_results/          <- data/ + plots/
-  └── demo_trex_15_mc_sim_noise_types/
-      ├── demo_trex_15_mc_sim_noise_types.py
-      ├── README.md
-      ├── generate_plots.sh
-      └── simulation_results/          <- data/ + plots/
+  ├── demo_trex_03_mc_sim_variable_support/     <- as demo 02
+  ├── demo_trex_04_mc_sim_lloop_strategies/     <- as demo 02
+  ├── demo_trex_05_mc_sim_dummy_distributions/  <- as demo 02
+  ├── demo_trex_06_mmap/                        <- as demo 01
+  ├── demo_trex_07_mc_sim_mmap/                 <- as demo 02
+  ├── demo_trex_08_mc_sim_scalability/          <- as demo 02
+  ├── demo_trex_09_mc_sim_target_fdr/           <- as demo 02
+  ├── demo_trex_10_mc_sim_dt_ratio/             <- as demo 02
+  ├── demo_trex_11_thread_speedup/              <- as demo 01
+  ├── demo_trex_12_mc_sim_global_null/          <- as demo 02
+  ├── demo_trex_13_mc_sim_fixed_design/         <- as demo 02
+  ├── demo_trex_14_mc_sim_fixed_designs/        <- as demo 02
+  └── demo_trex_15_mc_sim_noise_types/          <- as demo 02
 ```
 
 ---
@@ -85,12 +76,12 @@ trex_core/
 | 06 | [demo_trex_06_mmap](demo_trex_06_mmap/) | Single-run memory-mapped (mmap) workflows (data seed 58, selector seed 42). Part A keeps X in memory with `use_memory_mapping=True` (D-mmap + solver LARS-path serialization). Part B runs the fully memory-mapped pipeline, where X is written to a temp binary file via `MemoryMappedMatrix.from_array()` and passed to `tsn.TRexSelector` as the zero-copy `to_numpy()` view. Each part runs a low-dim (n=5,000, p=1,000) and a high-dim (n=1,000, p=5,000) case and writes a dual-output `.txt` (C++-style selection block) plus a per-variable selection file in comma-separated values (CSV) format. | [demo_trex_06_mmap](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_06_mmap/) |
 | 07 | [demo_trex_07_mc_sim_mmap](demo_trex_07_mc_sim_mmap/) | MC study under memory mapping (TLARS only, num_MC=200 as in C++, fixed support seed 24, SNR in {0.1, 0.5, 1, 2, 5}). Part C runs in-memory X + `use_memory_mapping=True` via `run_mc_trex()`. Part D runs a fully mmapped X per trial via `run_mc_trex_full_mmap()` (each worker writes X to a unique temp file and deletes it afterwards). Both parts should produce statistically equivalent FDR/TPR — that equivalence is the verification goal. | [demo_trex_07_mc_sim_mmap](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap/) |
 | 08 | [demo_trex_08_mc_sim_scalability](demo_trex_08_mc_sim_scalability/) | Scalability benchmark on the fully memory-mapped pipeline in two blocks. The base block crosses n in {300, 1,000, 2,000, 5,000} with p in {1,000, 10,000, 100,000, 150,000} (dummy cap 10), and the large-p block runs n = 300 with p in {100,000, 1,000,000} (dummy cap 5). It runs 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) with num_MC=10 sequential trials per cell, a resumable per-trial cache and a disk pre-flight per point, and it records timing, memory, and FDR/TPR | [demo_trex_08_mc_sim_scalability](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_08_mc_sim_scalability/) |
-| 09 | [demo_trex_09_mc_sim_target_fdr](demo_trex_09_mc_sim_target_fdr/) | Achieved FDR and TPR vs. the target FDR for 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) on the demo-03 data (n = 300, p = 1,000, s = 10), SNR in {0.5, 1, 2, 5} x tFDR in {0.01, ..., 0.5} (11 levels), num_MC=200 and a seeded selector (`seeded_selector=True`). | [demo_trex_09_mc_sim_target_fdr](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_09_mc_sim_target_fdr/) |
+| 09 | [demo_trex_09_mc_sim_target_fdr](demo_trex_09_mc_sim_target_fdr/) | Achieved FDR and TPR vs. the target FDR (tFDR) for 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) on the demo-03 data (n = 300, p = 1,000, s = 10), SNR in {0.5, 1, 2, 5} x tFDR in {0.01, ..., 0.5} (11 levels), num_MC=200 and a seeded selector (`seeded_selector=True`). | [demo_trex_09_mc_sim_target_fdr](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_09_mc_sim_target_fdr/) |
 | 10 | [demo_trex_10_mc_sim_dt_ratio](demo_trex_10_mc_sim_dt_ratio/) | FDR and TPR at tFDR = 0.1 vs. the sample-size ratio c = n / (s ln p) for 3 base solvers, p in {1,000, 10,000} x c in {1, ..., 10} (10 values) x SNR in {0.5, 1, 2}, num_MC=200 and a seeded selector. | [demo_trex_10_mc_sim_dt_ratio](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_10_mc_sim_dt_ratio/) |
 | 11 | [demo_trex_11_thread_speedup](demo_trex_11_thread_speedup/) | Wall time of one selection, serially and with each thread option of `TRexControl` at 4 and 8 threads, and of 24 MC trials on 1, 4 and 8 worker processes (TLARS, n = 300, p = 1,000, s = 10, SNR = 0.5). | [demo_trex_11_thread_speedup](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_11_thread_speedup/) |
 | 12 | [demo_trex_12_mc_sim_global_null](demo_trex_12_mc_sim_global_null/) | FDR, here the share of trials with any selection, and the mean number of selected variables vs. the target FDR for 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) when y is pure noise independent of X (n = 300, p = 1,000, s = 0), tFDR in {0.01, ..., 0.5} (11 levels), num_MC=200 and a seeded selector. | [demo_trex_12_mc_sim_global_null](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_12_mc_sim_global_null/) |
-| 13 | [demo_trex_13_mc_sim_fixed_design](demo_trex_13_mc_sim_fixed_design/) | FDR and TPR on one fixed design (X drawn from seed 700024 in every trial, so only the noise varies) for 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) with the support and control of demo 02 (n = 300, p = 1,000, s = 10), SNR in {0.1, 0.5, 1, 2, 5}, num_MC=200 and a seeded selector. | [demo_trex_13_mc_sim_fixed_design](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_13_mc_sim_fixed_design/) |
-| 14 | [demo_trex_14_mc_sim_fixed_designs](demo_trex_14_mc_sim_fixed_designs/) | FDR and TPR on ten fixed designs (X seeds 700024 to 700033, num_MC=100 noise draws per design), reported as the mean and the min-max over the designs, for 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) with the support and control of demo 02 (n = 300, p = 1,000, s = 10), SNR in {0.1, 0.5, 1, 2, 5} and a seeded selector. | [demo_trex_14_mc_sim_fixed_designs](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_14_mc_sim_fixed_designs/) |
+| 13 | [demo_trex_13_mc_sim_fixed_design](demo_trex_13_mc_sim_fixed_design/) | FDR and TPR on one fixed design (X drawn from seed `700024` in every trial, so only the noise varies) for 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) with the support and control of demo 02 (n = 300, p = 1,000, s = 10), SNR in {0.1, 0.5, 1, 2, 5}, num_MC=200 and a seeded selector. | [demo_trex_13_mc_sim_fixed_design](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_13_mc_sim_fixed_design/) |
+| 14 | [demo_trex_14_mc_sim_fixed_designs](demo_trex_14_mc_sim_fixed_designs/) | FDR and TPR on ten fixed designs (X seeds `700024` to `700033`, num_MC=100 noise draws per design), reported as the mean and the min-max over the designs, for 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) with the support and control of demo 02 (n = 300, p = 1,000, s = 10), SNR in {0.1, 0.5, 1, 2, 5} and a seeded selector. | [demo_trex_14_mc_sim_fixed_designs](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_14_mc_sim_fixed_designs/) |
 | 15 | [demo_trex_15_mc_sim_noise_types](demo_trex_15_mc_sim_noise_types/) | FDR and TPR of 3 base solvers (TLARS/TOMP/TAFS rho_afs=0.3) on the demo-02 data (n = 300, p = 1,000, s = 10) under Gaussian, Student t(3) and AR(1) noise (coefficient 0.5) of equal marginal variance, SNR in {0.1, 0.5, 1, 2, 5}, num_MC=200 and a seeded selector. | [demo_trex_15_mc_sim_noise_types](../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_15_mc_sim_noise_types/) |
 
 ---
@@ -172,17 +163,20 @@ python Python/trex_selector_methods/ad/trex_core/demo_trex_02_mc_sim_fixed_suppo
 Each demo inserts both its own directory **and its parent suite directory**
 into `sys.path`, so the suite-level helper modules resolve regardless of the
 current working directory (and are re-importable by the `spawn`-launched worker
-processes). The MC demos parallelize trials with `ProcessPoolExecutor`, with
-`TREX_NUM_WORKERS` worker processes (default 8, `0` uses every usable CPU, see
-`resolve_workers()` in [trex_sim_common.py](trex_sim_common.py)). The module-level
-`_NUM_MC` sets the number of trials.
+processes).
+
+- The MC demos parallelize the trials with `ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker processes (default 8,
+  `0` uses every usable processor, see `resolve_workers()` in [trex_sim_common.py](trex_sim_common.py)).
+- The module-level `_NUM_MC` holds the number of trials of a demo. In demos 02, 03 and 11–15, `TREX_NUM_MC` replaces
+  it for a short smoke run (`resolve_num_mc()`), and it enters the cache fingerprint, so a smoke run never restores
+  the cells of a full run. Demos 09 and 10 take the number of trials as their first command-line argument, and
+  demo 08 has its own command-line interface (see its README).
 
 ### Output files
 
-Results are written to `simulation_results/data/` next to the demo script, and
-the folder is created on first use. Matching the C++ suite convention, the
-`simulation_results/` umbrella holds generated artifacts only, with `data/` for
-tables and `plots/` for figures:
+Results are written to `simulation_results/data/` next to the demo script, and the folder is created on first use.
+As in the C++ suite, the `simulation_results/` umbrella holds generated artifacts only, with `data/` for tables and
+`plots/` for figures.
 
 - **Demo 01**: dual console + file output, one `.txt` per scenario
   (`d01_trex_basic_n{n}_p{p}.txt`, C++-style selection block with sparse
@@ -202,6 +196,8 @@ tables and `plots/` for figures:
   (`demo_trex_08_scalability_results.txt`, `demo_trex_08_scalability_large_p.txt`), a tidy CSV with columns
   `n`, `p`, `is_barrier`, `solver`, `num_mc`, `snr`, `metric`, `value`, and the raw per-trial cache
   `<stem>_trials.csv`, re-saved after each completed grid point.
+- **Demos 09–15**: a plain-text table and a tidy CSV per demo, written by the demo itself, for example
+  `demo_trex_09_mc_sim_target_fdr.{txt,csv}` or `demo_trex_11_thread_speedup_n300_p1000.{txt,csv}`.
 
 All CSVs are written with pandas and can be plotted with any tool of choice
 (matplotlib, ggplot2, ...).
@@ -212,5 +208,6 @@ All CSVs are written with pandas and can be plotted with any tool of choice
 
 - C++ suite: [cpp/trex_selector_methods/ad/trex_core/](../../../../cpp/trex_selector_methods/ad/trex_core/README.md)
   (statistical background, notation, example results)
-- R suite: `R/trex_selector_methods/ad/trex_core/`
-- Main package: `TRexSelector/Python/trexselector` (trexselector 1.0.0)
+- R suite: [R/trex_selector_methods/ad/trex_core/](../../../../R/trex_selector_methods/ad/trex_core/README.md)
+- Main package: `Python/trexselector` (trexselector 1.1.0) of the
+  [TRexSelector](https://github.com/trexselector/TRexSelector) library

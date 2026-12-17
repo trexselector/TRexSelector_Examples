@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The Terminating Random Experiments (T-Rex) selector can split one selection over several threads, and a Monte Carlo
+The Terminating-Random Experiments (T-Rex) selector can split one selection over several threads, and a Monte Carlo
 (MC) study can spread its trials over worker processes. This demo shows which option parallelizes what and what it
 gains. It mirrors the C++ demo
 [cpp/trex_selector_methods/ad/trex_core/demo_trex_11_thread_speedup](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_11_thread_speedup/)
@@ -60,7 +60,18 @@ reliably.
 
 ---
 
-## Running
+## Output Files
+
+Written to `simulation_results/data/`:
+
+- `demo_trex_11_thread_speedup_n300_p1000.txt` with the two console tables.
+- `demo_trex_11_thread_speedup_n300_p1000.csv` with one row per table line and the columns `part`, `option`,
+  `threads`, `time_s`, `speedup`, `selection`, `mean_fdp` and `mean_tpp`. A field stays empty where the column does
+  not apply to the part.
+
+---
+
+## Running the Demo
 
 ```bash
 demo=R/trex_selector_methods/ad/trex_core/demo_trex_11_thread_speedup/demo_trex_11_thread_speedup.R
@@ -71,17 +82,6 @@ TREX_NUM_MC=2 Rscript "$demo"    # smoke run, 2 trials in Part 2
 `TREX_NUM_MC` sets the number of trials of Part 2. Part 1 does not depend on it. Run the demo on an otherwise idle
 machine, because other processes on the cores distort the timings. The script sources `../../../mc_runtime.R`,
 `../../../support_generators.R` and `../trex_sim_utils.R`.
-
----
-
-## Output Files
-
-Written to `simulation_results/data/`:
-
-- `demo_trex_11_thread_speedup_n300_p1000.txt` with the two console tables.
-- `demo_trex_11_thread_speedup_n300_p1000.csv` with one row per table line and the columns `part`, `option`,
-  `threads`, `time_s`, `speedup`, `selection`, `mean_fdp` and `mean_tpp`. A field stays empty where the column does
-  not apply to the part.
 
 ---
 

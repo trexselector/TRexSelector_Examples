@@ -1,6 +1,6 @@
-# T-Rex Selector Methods: Virtual Dummies (VD)
+# T-Rex Selector Methods: Virtual Dummies
 
-This folder is reserved for Python demos of the virtual-dummy (VD) variant of the Terminating Random Experiments (T-Rex)
+This folder is reserved for Python demos of the virtual-dummy (VD) variant of the Terminating-Random Experiments (T-Rex)
 selector. It runs the VD forward selectors of [tsolvers/vd/](../../tsolvers/vd/), which realize a dummy only when it
 enters the active set, and it can calibrate the number of dummies $L$ and the stopping point $T$ as well.
 

@@ -2,13 +2,12 @@
 
 ## Purpose
 
-Stress-test the Terminating Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in short
-T-Rex+GVS, on non-Gaussian data.
- This demo reuses the same four-block active/trap geometry as Demo 03 (Mixed Blocks), but replaces every Gaussian
- component of the data-generating process (DGP) — latent factors, within-block perturbations, and response noise —
- with scaled Student-t(3) variables, testing robustness to heavy-tailed departures from the Gaussian assumption.
- Selection and evaluation are per variable (see
- [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+The demo stress-tests the Terminating-Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in
+short T-Rex+GVS, on non-Gaussian data. It reuses the four-block active/trap geometry of Demo 03 (Mixed Blocks), but
+draws every random component of the data-generating process (DGP) from a scaled Student-t(3) distribution instead of
+a Gaussian. This covers the latent factors, the within-block perturbations, the gap columns and the response noise,
+so the demo tests robustness to heavy-tailed departures from the Gaussian assumption. Selection and evaluation are
+per variable (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 This is the Python port of the C++ demo
 [demo_trex_gvs_05_mc_sim_t3_blocks](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_05_mc_sim_t3_blocks/),
@@ -18,7 +17,7 @@ using `trexselector`'s `TRexGVSSelector`.
 
 ## Data Generation Parameters (`dgp_t3_equi_blocks_snr`)
 
-We consider again the linear model, but with heavy-tailed rather than Gaussian noise:
+The demo uses the linear model with heavy-tailed rather than Gaussian noise:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \sigma_{\varepsilon}\, \boldsymbol{\epsilon},
@@ -34,7 +33,7 @@ We consider again the linear model, but with heavy-tailed rather than Gaussian n
 - $n = 200$, $p = 500$, $s = 150$ (the sum of the three active blocks).
 
 Unlike Demos 01–04, the design matrix uses the **unit-variance** equicorrelated form, parameterized directly by
- $\rho$ rather than through $\sigma_x$:
+$\rho$ rather than through $\sigma_x$:
 
 ```math
 X_{ij} = \sqrt{\rho}\, Z_{i,\,g(j)} + \sqrt{1-\rho}\, \xi_{ij},
@@ -117,7 +116,7 @@ python demo_trex_gvs_05_mc_sim_t3_blocks.py 8     # with 8 worker processes
 ./generate_plots.sh                               # render the figure below from the saved CSV
 ```
 
-Monte Carlo trials are parallelized with `ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker processes (default 8,
+MC trials are parallelized with `ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker processes (default 8,
 and `0` uses every usable core, see `resolve_workers()` in [`../gvs_sim_common.py`](../gvs_sim_common.py)). The
 optional first command-line interface (CLI) argument overrides this count. A full run takes about 2.3 hours on
 8 workers. For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
@@ -129,7 +128,7 @@ selects the methods.
 
 The numbers and figure below are this Python run's own results (200 MC trials per cell). They agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_05_mc_sim_t3_blocks/README.md#simulation-results)
-up to Monte-Carlo noise — the two ports draw from independent random number generator (RNG) streams.
+up to MC noise — the two ports draw from independent random number generator (RNG) streams.
 
 - Despite the $t(3)$ noise, false discovery rate (FDR) control holds throughout. **TENET** and **TENET_AUG**
    (numerically identical here) stay in the $0.065\text{–}0.097$ band, just under the $\mathrm{tFDR} = 0.1$ target in

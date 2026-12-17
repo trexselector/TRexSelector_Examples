@@ -1,21 +1,30 @@
 # Demo 05: DA-TRex+BT (Binary-Tree Dependency-Aware T-Rex) on Heavy-Tailed Block + White-Noise Data
 
-Monte-Carlo (MC) results for **DA-TRex+BT** — the Binary-Tree (BT) Dependency-Aware (DA) Terminating Random Experiments
-(T-Rex) selector (`DAMethod::BT`) — on the "combined effects" design of heavy-tailed (multivariate $t_{\nu}$)
-first-order autoregressive (AR(1)) Toeplitz blocks embedded in a larger design padded with independent and identically
-distributed (i.i.d.) $\text{Student-}t$ white-noise columns. It merges Demo 02's white-noise dilution with Demo 04's
-heavy-tailed robustness study, sweeping the signal-to-noise ratio (SNR), $\rho$, block size $Q$, number of blocks $M$,
-and the target false discovery rate (FDR) level $\mathrm{tFDR}$ — each across two noise scenarios (Gaussian vs.
-heavy-tailed response noise) and the three hierarchical agglomerative clustering (HAC) linkage methods. Common setup:
-$n=150$, $p_{\text{total}}=500$, amplitude $1.0$, $\nu=3$, $\mathrm{tFDR}=0.2$ (except the target FDR (tFDR) sweep),
-$K=20$ random experiments, $\mathrm{MC}=200$ per grid point, and solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS
-with the T-loop stagnation stop, see the [suite README](../README.md)). The R and Python versions live in the folders of
-the same name ([R](../../../../../R/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white/),
+Monte-Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the binary tree (BT) method, **DA-TRex+BT** (`DAMethod::BT`). The "combined effects" design embeds heavy-tailed
+(multivariate $t_{\nu}$) first-order autoregressive (AR(1)) Toeplitz blocks in a larger design, padded with
+independent and identically distributed (i.i.d.) $\text{Student-}t$ white-noise columns. It merges Demo 02's
+white-noise dilution with Demo 04's heavy-tailed robustness study.
+
+The demo sweeps the signal-to-noise ratio (SNR), $\rho$, the block size $Q$, the number of blocks $M$ and the target
+false discovery rate (FDR), $\mathrm{tFDR}$. Each sweep runs across two noise scenarios (Gaussian vs. heavy-tailed
+response noise) and the three hierarchical agglomerative clustering (HAC) linkage methods.
+
+Common setup:
+
+- $n=150$, $p_{\text{total}}=500$, amplitude $1.0$, $\nu=3$,
+- $\mathrm{tFDR}=0.2$ (except in the target FDR (tFDR) sweep), $K=20$ random experiments, $\mathrm{MC}=200$ per grid
+  point,
+- solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop, see the
+  [suite README](../README.md)).
+
+The R and Python versions live in the folders of the same name
+([R](../../../../../R/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white/),
 [Python](../../../../../Python/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white/)).
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
-TLARS). See `Exchangeable_Tie_Breaking_DA_TRex.md` in the TRex_Research documentation.
-TAFS additionally runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3`
+TLARS), which the [suite README](../README.md#da-trex-specific-concepts) explains.
+TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
 ---
@@ -24,8 +33,8 @@ TAFS additionally runs with its adaptive forward-selection (AFS) correlation par
 
 The selector deflates each variable's ordinary relative occurrence $\Phi_{T,L}(j)$ by the penalty
 $\Psi_{T,L}^{\mathrm{BT}}(j) \in [1/2, 1]$ built from its most similar competitor within its
-variable group, with the groups obtained from a **binary tree**: HAC clustering on the dissimilarity
-$1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$, dendrogram cut into disjoint groups
+variable group. The groups come from a **binary tree**. HAC clusters the variables on the dissimilarity
+$1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$, and the dendrogram cut defines disjoint groups
 (see [Demo 02](../demo_trex_da_02_mc_sim_ar1_blocks_plus_white/README.md) for the full penalty
 formula). Every sweep runs across the three HAC **linkage methods** (Single / Complete / Average).
 For heavy-tailed data the *sample* correlations feeding the clustering are themselves noisier, so
@@ -171,7 +180,7 @@ target of about $0.35$ upward, while targets up to $0.30$ move only by noise. At
 the six scenario and linkage cells drops from $0.295$ to $0.213$ for TLARS, from $0.285$ to $0.215$ for TLARS_STAG, from
 $0.265$ to $0.201$ for TAFS and from $0.196$ to $0.152$ for TOMP. Power does not pay for this, because the mean TPR of
 the same cells stays within noise (TLARS $0.808$ to $0.820$, TLARS_STAG $0.819$ to $0.825$, TAFS $0.887$ to $0.881$,
-TOMP $0.908$ in both runs). The other four sweeps move only within Monte Carlo noise.
+TOMP $0.908$ in both runs). The other four sweeps move only within MC noise.
 
 ![tFDR sweep, Gaussian vs heavy-tailed noise](simulation_results/plots/da_trex_mc_da_ht_blocks_plus_white_tFDR_scenario_grid.png)
 
@@ -181,7 +190,7 @@ TOMP $0.908$ in both runs). The other four sweeps move only within Monte Carlo n
 
 TLARS_STAG (TLARS with the T-loop stagnation stop) matches TLARS in every sweep, with mean changes of $-0.001$ in FDR
 and $+0.0004$ in TPR. The largest single-cell difference is $-0.028$ in FDR at a cell where both T-loops stop early
-($5.1$ steps for TLARS_STAG against $6.3$ for TLARS), which is Monte Carlo noise. Its T-loop stops after at most $7$
+($5.1$ steps for TLARS_STAG against $6.3$ for TLARS), which is MC noise. Its T-loop stops after at most $7$
 steps, where TLARS runs to a median of $12$ and up to $39$ steps.
 
 ---

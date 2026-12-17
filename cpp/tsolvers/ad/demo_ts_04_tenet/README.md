@@ -2,10 +2,10 @@
 
 ## Purpose
 
-This demo runs the terminating elastic net (T-ENET) solver on its own, outside the T-Rex selector. The elastic net adds
-a ridge penalty with weight $\lambda_2$ to the lasso, and T-ENET follows its path with the least angle regression
-algorithm of Zou and Hastie. The ridge part lets the active set grow past $n$. Every part of the demo uses
-$\lambda_2 = 0.5$.
+This demo runs the terminating elastic net (T-ENET) solver on its own, outside the Terminating-Random Experiments
+(T-Rex) selector. The elastic net adds a ridge penalty with weight $\lambda_2$ to the lasso, and T-ENET follows its path
+with the least angle regression algorithm of Zou and Hastie. The ridge part lets the active set grow past $n$. Every
+part of the demo uses $\lambda_2 = 0.5$.
 
 The demo has five parts:
 
@@ -251,8 +251,8 @@ files. Its output has the form of Part 1, and it is left out here because of the
 ### Part 5: terminated solution paths
 
 Part 5 repeats the quick start of the R tlars vignette. With $n = 150$, $p = 300$, five true coefficients equal to 1 and
-$L = p = 300$ dummies, one T-Elastic Net object with $\lambda_2 = 0.5$ runs to $T = 1$ and is then warm-started to
-$T = 2$ and $T = 5$. Each call continues the stored path, and a snapshot of the path after each call goes to
+$L = p = 300$ dummies, one T-ENET object with $\lambda_2 = 0.5$ runs to $T = 1$ and is then warm-started to $T = 2$ and
+$T = 5$. Each call continues the stored path, and a snapshot of the path after each call goes to
 `simulation_results/data/`. The setting `snr = 5` gives a noise standard deviation of about 1, as in the vignette.
 
 ```text
@@ -283,10 +283,12 @@ Path data written to:
 
 The ridge part of the penalty shrinks all coefficients further than T-LARS does, and the five true coefficients end
 between 0.37 and 0.69 against 0.57 to 0.83 for T-LARS. The entry order changes slightly after the fifth step, and
-variable 124 enters before the first dummy, so four false variables give a FDP of 0.444 at $T = 1$. The next four
+variable 124 enters before the first dummy, so four false variables give an FDP of 0.444 at $T = 1$. The next four
 dummies then enter almost back to back, with only variable 282 in between, and the FDP rises only to 0.500 at $T = 5$.
-The TPP stays at 1. The figure shows the three snapshots. Original variables are black, dummies red and dashed, a red
-vertical line marks each included dummy, and the top axis names the variable that enters at each step.
+The TPP stays at 1.
+
+The figure shows the three snapshots. Original variables are black, dummies red and dashed, a red vertical line marks
+each included dummy, and the top axis names the variable that enters at each step.
 
 ![T-Elastic Net terminated solution paths for T = 1, 2 and 5](simulation_results/plots/tenet_terminated_paths.png)
 

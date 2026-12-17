@@ -2,15 +2,12 @@
 
 ## Purpose
 
-Test whether the Terminating Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in short
-T-Rex+GVS, can correctly recover an
- **active group with negative within-group correlation structure**
- while **excluding two spatially separated inactive trap groups** that share the same sign-flipped correlation
- pattern.
- This stresses the grouping logic's ability to distinguish signal from confounding correlation geometry, rather
- than just correlation strength.
- Selection and evaluation are per variable (see
- [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+The demo tests whether the Terminating-Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in
+short T-Rex+GVS, can recover an **active group with negative within-group correlation structure** while **excluding
+two spatially separated inactive trap groups** that share the same sign-flipped correlation pattern. This stresses
+the ability of the grouping to distinguish signal from confounding correlation geometry, rather than just correlation
+strength. Selection and evaluation are per variable (see
+[What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 This is the Python port of the C++ demo
 [demo_trex_gvs_04_mc_sim_neg_traps](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_04_mc_sim_neg_traps/),
@@ -20,7 +17,7 @@ using `trexselector`'s `TRexGVSSelector`.
 
 ## Data Generation Parameters (`dgp_neg_traps_snr`)
 
-We consider again the linear model:
+The demo uses the linear model:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},
@@ -35,7 +32,7 @@ We consider again the linear model:
 - $n = 200$, $p = 500$, $s = 100$.
 
 Each correlated group is built from a shared latent factor, with one half of the group loading **positively** and
- the other half loading **negatively** on it:
+the other half loading **negatively** on it:
 
 ```math
 X_{ij} = \pm Z_{i,\,g(j)} + \sigma_x\, \xi_{ij}, \qquad \xi_{ij} \sim \mathcal{N}(0,1),
@@ -121,7 +118,7 @@ python demo_trex_gvs_04_mc_sim_neg_traps.py 8     # with 8 worker processes
 ./generate_plots.sh                               # render the figure below from the saved CSV
 ```
 
-Monte Carlo trials are parallelized with `ProcessPoolExecutor`, and the optional first command-line interface (CLI)
+MC trials are parallelized with `ProcessPoolExecutor`, and the optional first command-line interface (CLI)
 argument sets the number of worker processes. Without it the demo uses `TREX_NUM_WORKERS` workers (default 8, and `0`
 uses every usable core). For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
 selects the methods.
@@ -132,7 +129,7 @@ selects the methods.
 
 The numbers and figure below are this Python run's own results (200 MC trials per cell). They agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_04_mc_sim_neg_traps/README.md#simulation-results)
-up to Monte-Carlo noise — the two ports draw from independent random number generator (RNG) streams.
+up to MC noise — the two ports draw from independent random number generator (RNG) streams.
 
 - **TENET** and **TENET_AUG** are numerically identical here. Both recover the active sign-flipped group almost
    completely (true positive rate (TPR) $\ge 0.97$ everywhere except the $\mathrm{SNR}=0.2$, $\rho=0.3$ cell at
@@ -140,7 +137,7 @@ up to Monte-Carlo noise — the two ports draw from independent random number ge
    above the levels below, but the saved data do not record which variables are false discoveries.
 - The FDR sits just below the $\mathrm{tFDR} = 0.1$ target across the grid
    ($0.077\text{–}0.099$), with **two cells marginally above it**. The $\rho = 0.99$ cells at $\mathrm{SNR} = 2$
-   and $5$ realize $0.107$ and $0.112$ (outlined cyan in the figure). The Monte-Carlo standard error of those cells
+   and $5$ realize $0.107$ and $0.112$ (outlined cyan in the figure). The MC standard error of those cells
    is $\approx 0.009$, so both sit within $\approx 1.3$ standard errors of the target. The C++ reference peaks at
    $0.098$ in the same near-collinear column. This is MC-scale jitter in the hardest corner of the grid, not a
    systematic loss of control.

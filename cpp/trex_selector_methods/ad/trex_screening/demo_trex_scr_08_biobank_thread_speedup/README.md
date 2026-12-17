@@ -6,7 +6,7 @@ The biobank Screen-TRex selector `TRexBiobankScreeningSelector` (Algorithm 1 of 
 phenotypes against one design matrix.
 For every phenotype it runs the screening, $K = 20$ random experiments at $T = 1$ with $L = p$ dummies, and derives the
 ordinary and the bootstrap confidence interval (CI) estimate of the false discovery rate (FDR) from these experiments.
-When neither estimate lies in $\lbrack 0.05, 0.15\rbrack$, the Terminating Random Experiments (T-Rex) selector runs as
+When neither estimate lies in $\lbrack 0.05, 0.15\rbrack$, the Terminating-Random Experiments (T-Rex) selector runs as
 fallback at a target FDR of $0.10$.
 The library is single-threaded by default, and the biobank demos 04 and 05 keep that default.
 This demo switches the threads on and shows which option speeds up which part of a selection.
@@ -63,7 +63,7 @@ The workers are the threads of an Open Multi-Processing (OpenMP) loop over the t
    signal-to-noise ratio (SNR) of 1.
 - The control is the suite's `makeBiobankControl()` ($K = 20$, `R_boot = 1000`, `ci_grid_step = 0.001`, the
    terminating least-angle regression solver (TLARS), STANDARD dummies in memory), with a seed and the thread
-   options set on the copy. Demos 04 and 05 and the helper stay unchanged.
+   options set on the copy.
 - Trial `t` uses the seed `1000 + t` for $\boldsymbol{X}$ and the selector (phenotype `k` runs with `seed + k`),
    `500000 + 5 * seed + k` for the support of phenotype `k` and `600000 + 5 * seed + k` for its noise. Part 1 is
    trial 0.

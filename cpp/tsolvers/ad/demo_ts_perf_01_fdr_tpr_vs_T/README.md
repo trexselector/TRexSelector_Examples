@@ -18,15 +18,15 @@ estimate.
 - $T \in \lbrace 1, 2, 5, 10, 20, 50, 100 \rbrace$ and 500 Monte Carlo runs,
 - a fresh test set of 1,000 rows per run for the refit.
 
-Each run centers and scales $\mathbf{X}$ and $\mathbf{D}$ and centers $\mathbf{y}$ once, and hands them to all 15
-solver configurations as readers. These are the 12 solvers of the solver demos with their demo settings (T-ENET with
-$\lambda_2 = 0.5$, T-NCGMP in its line-search variant) and T-AFS for $\rho \in \lbrace 0.1, 0.3, 0.5, 1 \rbrace$.
-The readers are marked `precentered`: the centered design has rank $n - 1$, so the active sets stop at $n - 1 = 99$
+Each run centers and scales $\mathbf{X}$ and $\mathbf{D}$ and centers $\mathbf{y}$ once, and hands them to all 15 solver
+configurations as readers. These are the 12 solvers of the solver demos with their demo settings (T-ENET with
+$\lambda_2 = 0.5$, T-NCGMP in its line-search variant) and T-AFS for $\rho \in \lbrace 0.1, 0.3, 0.5, 1 \rbrace$. The
+readers are marked `precentered`. The centered design has rank $n - 1$, so the active sets stop at $n - 1 = 99$
 variables, as with a fitted intercept (T-ENET with $\lambda_2 > 0$ runs without this cap).
 
-A variable counts as selected when its coefficient is nonzero, as in the T-Rex selector and the vignette. With the
-selected set $\widehat{\mathcal{A}}$ and the true support $\mathcal{A}$, the false discovery proportion (FDP) and the
-true positive proportion (TPP) of a run are
+A variable counts as selected when its coefficient is nonzero, as in the Terminating-Random Experiments (T-Rex) selector
+and the vignette. With the selected set $\widehat{\mathcal{A}}$ and the true support $\mathcal{A}$, the false discovery
+proportion (FDP) and the true positive proportion (TPP) of a run are
 
 ```math
 \mathrm{FDP} = \frac{\lvert \widehat{\mathcal{A}} \setminus \mathcal{A} \rvert}
@@ -49,13 +49,17 @@ cpp/build/release/bin/tsolvers/ad/demo_ts_perf_01_fdr_tpr_vs_T/demo_ts_perf_01_f
 cpp/tsolvers/ad/demo_ts_perf_01_fdr_tpr_vs_T/generate_plots.sh                                       # figures
 ```
 
-The two optional arguments are the number of runs and of threads. The runs are spread over the threads, and each
-solver runs single-threaded inside its run. The 500 runs take about 7 s on an Apple Silicon machine with 6 threads.
-The result files carry the number of runs in their name (`fdr_tpr_vs_T_mc500.csv` and `.txt`), so a short test run
-does not overwrite the full one. The output below is a run against library b95b984, and its T-Stagewise rows come
-from a rerun of that solver alone against library 09debc6 with the same seeds. The data are drawn with
-`std::mt19937` and `std::normal_distribution`, and run $k$ uses the seed $1{,}000 + k$, so the results do not depend
-on the number of threads. Another standard library, such as libstdc++ on Linux, may draw different data.
+- The two optional arguments are the number of runs and of threads. The runs are spread over the threads, and each
+  solver runs single-threaded inside its run.
+- The 500 runs take about 7 s on an Apple Silicon machine with 6 threads.
+- The result files carry the number of runs in their name (`fdr_tpr_vs_T_mc500.csv` and `.txt`), so a short test run
+  does not overwrite the full one.
+- The data are drawn with `std::mt19937` and `std::normal_distribution`, and run $k$ uses the seed $1{,}000 + k$, so the
+  results do not depend on the number of threads. Another standard library, such as libstdc++ on Linux, may draw
+  different data.
+
+The output below is a run against library b95b984, and its T-Stagewise rows come from a rerun of that solver alone
+against library 09debc6 with the same seeds.
 
 ---
 
@@ -173,9 +177,9 @@ T-AFS (rho 1)             10.4    11.7    14.6    19.5    29.3    53.4    53.7
 ```
 
 The readers are precentered, so the active set of most solvers is capped at the rank $n - 1 = 99$ of the centered
-design, dummies included. At $T = 50$ only 14% to 19% of the runs reach 50 dummies before the cap, and no run reaches
-100. The paths then end with about 54 original variables and 45 dummies, and the FDR stays at about 81%. The open
-markers in the figures show these $T$ values. T-NCGMP stops by the rules of T-MP and ends exactly like it.
+design, dummies included. At $T = 50$ only 14% to 19% of the runs reach 50 dummies before the cap, and no run
+reaches 100. The paths then end with about 54 original variables and 45 dummies, and the FDR stays at about 81%. The
+open markers in the figures show these $T$ values. T-NCGMP stops by the rules of T-MP and ends exactly like it.
 
 Two solvers go further. T-ENET reaches 100 dummies in every run, because an elastic-net path with $\lambda_2 > 0$ may
 hold more than $n$ variables, as in the algorithm of Zou and Hastie (2005). It ends at an FDR of 90.5% with about 106
@@ -316,8 +320,8 @@ data, with a prediction RMSE of 5.7 and 8.4. Both means rest on a wide spread be
 ## Figures
 
 The first figure shows FDR (top row) and TPR (bottom row) against $T$, one column per library family. Solvers with
-identical results overlap within a panel: T-LARS lies under T-LASSO, and T-MP under T-NCGMP. T-Stagewise lies on
-T-LARS in TPR, and its FDR follows T-LARS up to $T = 20$ and T-ENET at $T = 50$ and 100.
+identical results overlap within a panel. T-LARS lies under T-LASSO, and T-MP under T-NCGMP. T-Stagewise lies on T-LARS
+in TPR, and its FDR follows T-LARS up to $T = 20$ and T-ENET at $T = 50$ and 100.
 
 ![FDR and TPR vs. T for all T-solvers](simulation_results/plots/fdr_tpr_vs_T_mc500_fdr_tpr_vs_T.png)
 

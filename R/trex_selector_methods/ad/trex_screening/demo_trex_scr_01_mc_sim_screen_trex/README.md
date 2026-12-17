@@ -76,7 +76,7 @@ use_memory_mapping = FALSE    # In-memory variant (Demo 02 flips this)
 NUM_MC = 200                  # Monte Carlo repetitions per grid point
 ```
 
-Screen-TRex has **no target-FDR parameter**. Unlike the classical Terminating Random Experiments (T-Rex) selector,
+Screen-TRex has **no target-FDR parameter**. Unlike the classical Terminating-Random Experiments (T-Rex) selector,
 screening thresholds the voting statistic instead of calibrating to a user-specified level.
 
 ---
@@ -90,7 +90,7 @@ Two Screen-TRex thresholding rules [[1]](#references), both with `screening_meth
 - **Screen-TRex Bootstrap-CI: TLARS** builds a bootstrap confidence band around the estimated FDR curve
   (`R_boot = 1000` replicates) and picks its threshold from that band (`use_bootstrap_ci = TRUE`).
 
-Both report an **estimated FDR** alongside the realized FDR and TPR. Each Monte Carlo trial builds the selector with
+Both report an **estimated FDR** alongside the realized FDR and TPR. Each MC trial builds the selector with
 `trex_screening_selector()`, here for the Bootstrap-CI rule:
 
 ```r
@@ -146,7 +146,7 @@ Rscript "$demo"      # full run, TREX_NUM_WORKERS workers (default 8)
 Rscript "$demo" 8    # 8 worker cores
 ```
 
-Monte Carlo trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
+MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
 ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
 `TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell is appended to a cache in
 `simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the cache. The
@@ -164,7 +164,7 @@ to use another R installation).
 The numbers and figure below are this R run's own results (200 MC trials per grid point). R draws its own random
 numbers, so they agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_01_mc_sim_screen_trex/README.md#simulation-results)
-up to Monte Carlo noise, not exactly. The screening tables store only the 200-trial means, without standard
+up to MC noise, not exactly. The screening tables store only the 200-trial means, without standard
 deviations, so agreement is judged by size. The mean absolute difference from the C++ run is $0.023$ in the FDR,
 $0.009$ in the TPR and $0.013$ in the estimated FDR, against $0.022$, $0.015$ and $0.012$ between the Python and C++
 runs. Both rules screen the same 200 datasets per SNR point, so a deviation at one point repeats in both series and

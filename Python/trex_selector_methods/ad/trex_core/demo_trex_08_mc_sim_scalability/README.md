@@ -2,18 +2,19 @@
 
 ## Purpose
 
-Characterize Terminating Random Experiments (T-Rex) selector **runtime and memory
-usage** as $n$ and $p$ scale to large sizes, and demonstrate that the selector
-goes **high-dimensional and out-of-core**, into data volumes that exceed
-physical random-access memory (RAM). Everything runs on the **fully
-memory-mapped pipeline**. Every Monte Carlo (MC) trial generates $\mathbf{X}$ directly
-into a memory-mapped (mmap) backing file (chunked column generation over
-`MemoryMappedMatrix`, so $\mathbf{X}$ is never materialized in RAM), and
-`use_memory_mapping = True` additionally memory-maps the internal dummy matrices
-$\mathbf{D}$ and serializes solver warm-start state to disk. The selector receives a zero-copy view of the
-mapped file, so the binding never copies $\mathbf{X}$. Python port of
+The demo characterizes the **runtime and memory usage** of the Terminating-Random Experiments (T-Rex) selector as $n$
+and $p$ scale to large sizes. It shows that the selector goes **high-dimensional and out-of-core**, into data volumes
+that exceed the physical random-access memory (RAM).
+
+Everything runs on the **fully memory-mapped pipeline**. Every Monte Carlo (MC) trial generates $\mathbf{X}$ directly
+into a memory-mapped (mmap) backing file by chunked column generation over `MemoryMappedMatrix`, so $\mathbf{X}$ is
+never materialized in RAM. `use_memory_mapping = True` also memory-maps the internal dummy matrices $\mathbf{D}$ and
+serializes the solver warm-start state to disk. The selector receives a zero-copy view of the mapped file, so the
+binding never copies $\mathbf{X}$.
+
+The demo is the Python port of
 [cpp/trex_selector_methods/ad/trex_core/demo_trex_08_mc_sim_scalability](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_08_mc_sim_scalability/README.md),
-using `trexselector`. The C++ README explains the memory behaviour and the expected cost in detail.
+whose README explains the memory behaviour and the expected cost in detail.
 
 The benchmark reports, per $(n, p)$ × solver grid point:
 
@@ -129,7 +130,7 @@ families (Demo 05 configuration):
 
 - **TLARS** — terminating LARS, an equiangular path that stops on its own
 - **TOMP** — terminating orthogonal matching pursuit (OMP), a greedy solver
-- **TAFS** — terminating adaptive forward selection (AFS), `rho_afs = 0.3` (TLARS/TOMP take `0`)
+- **TAFS** — terminating adaptive forward stepwise (AFS), `rho_afs = 0.3` (TLARS/TOMP take `0`)
 
 ---
 
@@ -245,7 +246,7 @@ check, not a scientific result.
 
 ---
 
-## Running
+## Running the Demo
 
 ```bash
 demo=Python/trex_selector_methods/ad/trex_core/demo_trex_08_mc_sim_scalability/demo_trex_08_mc_sim_scalability.py

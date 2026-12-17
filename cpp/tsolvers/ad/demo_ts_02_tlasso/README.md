@@ -3,8 +3,8 @@
 ## Purpose
 
 This demo runs the terminating least absolute shrinkage and selection operator (T-LASSO) solver on its own, outside the
-T-Rex selector. It follows the T-LARS path and adds the lasso modification, which removes a variable from the active set
-when its coefficient crosses zero (a drop), so the path is the exact lasso path.
+Terminating-Random Experiments (T-Rex) selector. It follows the T-LARS path and adds the lasso modification, which
+removes a variable from the active set when its coefficient crosses zero (a drop), so the path is the exact lasso path.
 
 The demo has five parts:
 
@@ -282,9 +282,10 @@ Path data written to:
 The path equals the T-LARS path of [demo_ts_01_tlars](../demo_ts_01_tlars/README.md) to the last digit. The lasso
 modification drops a variable whose coefficient crosses zero, and no coefficient changes sign before the fifth dummy, so
 T-LASSO never drops a variable and takes the same 16 steps. The five true variables enter first, and three false ones
-follow before the first dummy. The TPP stays at 1 while the FDP grows from 0.375 to 0.545. The figure shows the three
-snapshots. Original variables are black, dummies red and dashed, a red vertical line marks each included dummy, and the
-top axis names the variable that enters at each step.
+follow before the first dummy. The TPP stays at 1 while the FDP grows from 0.375 to 0.545.
+
+The figure shows the three snapshots. Original variables are black, dummies red and dashed, a red vertical line marks
+each included dummy, and the top axis names the variable that enters at each step.
 
 ![T-LASSO terminated solution paths for T = 1, 2 and 5](simulation_results/plots/tlasso_terminated_paths.png)
 

@@ -5,33 +5,44 @@
 This folder holds the Python demos of the terminating solvers (T-solvers) exposed by `trexselector.tsolvers`. They
 mirror [cpp/tsolvers/](../../cpp/tsolvers/README.md) demo by demo, with the same numbering, parts, settings, seeds and
 console format, while NumPy draws the data, so the numbers differ from the C++ runs. The solvers are variable-selection
-algorithms for high-dimensional linear models inside the T-Rex framework. Each one follows its own path-following,
-greedy or pursuit strategy, and all of them share the terminating principle. Instead of the whole path they compute
-only its start, up to the $T$-th dummy that enters the active set.
+algorithms for high-dimensional linear models inside the Terminating-Random Experiments (T-Rex) framework. Each one
+follows its own path-following, greedy or pursuit strategy, and all of them share the terminating principle. Instead of
+the whole path they compute only its start, up to the $T$-th dummy that enters the active set.
 
 The folders follow the layout of the library, which sorts the solvers by the way they handle the dummies. [ad/](ad/)
 holds the augmented-dummy (AD) solvers, which append an explicit dummy matrix to the predictors, and all current demos.
 [sd/](sd/README.md) is reserved for the sparse-dummy (SD) solvers and [vd/](vd/README.md) for the virtual-dummy (VD)
 forward selectors.
 
+The AD solvers form three families, as in the namespaces of the library:
+
+- **Based on least angle regression (LARS):** terminating least angle regression (T-LARS), the terminating least
+  absolute shrinkage and selection operator (T-LASSO), terminating forward stepwise regression (T-Stepwise), the
+  terminating elastic net (T-ENET) and terminating forward stagewise regression (T-Stagewise).
+- **Based on orthogonal matching pursuit (OMP):** terminating orthogonal matching pursuit (T-OMP), terminating gradient
+  pursuit (T-GP), terminating approximate conjugate gradient pursuit (T-ACGP), terminating matching pursuit (T-MP),
+  terminating norm-corrective generalized matching pursuit (T-NCGMP) and terminating orthogonal least squares (T-OLS).
+- **Based on adaptive forward stepwise (AFS):** terminating adaptive forward stepwise (T-AFS), which moves between the
+  two other families with its shrinkage parameter $\rho$.
+
 ---
 
 ## Demo overview
 
 | # | Solver | Folder | Strategy | Binding class |
-|---|--------|--------|----------|---------------|
-| 01 | **T-LARS** | [demo_ts_01_tlars/](ad/demo_ts_01_tlars/README.md) | Least angle regression | `tsolvers.ad.lars_based.TSolverLARS` |
+| --- | ------ | ------ | -------- | ------------- |
+| 01 | **T-LARS** | [demo_ts_01_tlars/](ad/demo_ts_01_tlars/README.md) | LARS | `tsolvers.ad.lars_based.TSolverLARS` |
 | 02 | **T-LASSO** | [demo_ts_02_tlasso/](ad/demo_ts_02_tlasso/README.md) | Lasso path | `tsolvers.ad.lars_based.TSolverLASSO` |
 | 03 | **T-Stepwise** | [demo_ts_03_tstepwise/](ad/demo_ts_03_tstepwise/README.md) | Forward stepwise regression | `tsolvers.ad.lars_based.TSolverStepwise` |
 | 04 | **T-ENET** | [demo_ts_04_tenet/](ad/demo_ts_04_tenet/README.md) | Elastic net | `tsolvers.ad.lars_based.TSolverENET` |
 | 05 | **T-Stagewise** | [demo_ts_05_tstagewise/](ad/demo_ts_05_tstagewise/README.md) | Forward stagewise regression | `tsolvers.ad.lars_based.TSolverStagewise` |
-| 06 | **T-OMP** | [demo_ts_06_tomp/](ad/demo_ts_06_tomp/README.md) | Orthogonal matching pursuit | `tsolvers.ad.omp_based.TSolverOMP` |
+| 06 | **T-OMP** | [demo_ts_06_tomp/](ad/demo_ts_06_tomp/README.md) | OMP | `tsolvers.ad.omp_based.TSolverOMP` |
 | 07 | **T-GP** | [demo_ts_07_tgp/](ad/demo_ts_07_tgp/README.md) | Gradient pursuit | `tsolvers.ad.omp_based.TSolverGP` |
 | 08 | **T-ACGP** | [demo_ts_08_tacgp/](ad/demo_ts_08_tacgp/README.md) | Approximate conjugate gradient pursuit | `tsolvers.ad.omp_based.TSolverACGP` |
 | 09 | **T-MP** | [demo_ts_09_tmp/](ad/demo_ts_09_tmp/README.md) | Matching pursuit | `tsolvers.ad.omp_based.TSolverMP` |
 | 10 | **T-NCGMP** | [demo_ts_10_tncgmp/](ad/demo_ts_10_tncgmp/README.md) | Norm-corrective generalized matching pursuit | `tsolvers.ad.omp_based.TSolverNCGMP` |
 | 11 | **T-OLS** | [demo_ts_11_tools/](ad/demo_ts_11_tools/README.md) | Orthogonal least squares | `tsolvers.ad.omp_based.TSolverOOLS` |
-| 12 | **T-AFS** | [demo_ts_12_tafs/](ad/demo_ts_12_tafs/README.md) | Adaptive forward stepwise | `tsolvers.ad.afs_based.TSolverAFS` |
+| 12 | **T-AFS** | [demo_ts_12_tafs/](ad/demo_ts_12_tafs/README.md) | AFS | `tsolvers.ad.afs_based.TSolverAFS` |
 
 Every demo has the five parts of its C++ counterpart:
 
@@ -47,12 +58,12 @@ The performance demos compare all solvers side by side, for example by false dis
 `ts_plt_utils.py`:
 
 | # | Folder | Question |
-|---|--------|----------|
-| P1 | [demo_ts_perf_01_fdr_tpr_vs_T/](ad/demo_ts_perf_01_fdr_tpr_vs_T/README.md) | FDR and TPR of the terminated paths vs. $T$ (the simulation of the R tlars vignette) |
-| P2 | [demo_ts_perf_02_runtime_vs_dummies/](ad/demo_ts_perf_02_runtime_vs_dummies/README.md) | Run time, steps and time per step vs. the number of dummies $L$, and the gain of the warm start |
-| P3 | [demo_ts_perf_03_memory_vs_np/](ad/demo_ts_perf_03_memory_vs_np/README.md) | Solver memory vs. the ratio $n/p$, and its share of the data |
-| P4 | [demo_ts_perf_04_recovery_vs_dt_ratio/](ad/demo_ts_perf_04_recovery_vs_dt_ratio/README.md) | Exact support recovery, TPR and FDR at the first dummy vs. $n/(s \log p)$, and the Donoho–Tanner diagram |
-| P5 | [demo_ts_perf_05_null_counts_vs_nhg/](ad/demo_ts_perf_05_null_counts_vs_nhg/README.md) | Included and selected null variables vs. the negative hypergeometric distribution of the T-Rex theory |
+| --- | ------ | -------- |
+| perf 01 | [demo_ts_perf_01_fdr_tpr_vs_T/](ad/demo_ts_perf_01_fdr_tpr_vs_T/README.md) | FDR and TPR of the terminated paths vs. $T$ (the simulation of the R tlars vignette) |
+| perf 02 | [demo_ts_perf_02_runtime_vs_dummies/](ad/demo_ts_perf_02_runtime_vs_dummies/README.md) | Run time, steps and time per step vs. the number of dummies $L$, and the gain of the warm start |
+| perf 03 | [demo_ts_perf_03_memory_vs_np/](ad/demo_ts_perf_03_memory_vs_np/README.md) | Solver memory vs. the ratio $n/p$, and its share of the data |
+| perf 04 | [demo_ts_perf_04_recovery_vs_dt_ratio/](ad/demo_ts_perf_04_recovery_vs_dt_ratio/README.md) | Exact support recovery, TPR and FDR at the first dummy vs. $n/(s \log p)$, and the Donoho–Tanner diagram |
+| perf 05 | [demo_ts_perf_05_null_counts_vs_nhg/](ad/demo_ts_perf_05_null_counts_vs_nhg/README.md) | Included and selected null variables vs. the negative hypergeometric distribution of the T-Rex theory |
 
 ---
 
@@ -81,16 +92,18 @@ The binding saves the solver state with `solver.save(path)`. A new solver constr
 
 ### Shared helpers
 
-[`ts_demo_utils.py`](ts_demo_utils.py) mirrors the C++ demo utilities. It draws the data (`gen_synthetic_data()`, the
-NumPy version of `datagen::SyntheticData`), prints the configuration, the selection and its quality in the format of
-`cdiagnostics`, reads the selection from the coefficient path as the C++ diagnostics do, and holds `PartSelection`,
-`PathRecorder` and `display_path()` of [`ts_perf_utils.hpp`](../../cpp/tsolvers/ts_perf_utils.hpp). It also sets
-Python's and the C library's standard output to line buffering, so the log lines of the C++ backend appear in their
-place when the output goes to a file or a pipe. [`ts_plt_utils.py`](ts_plt_utils.py) is a byte-identical copy of the
-C++ plotting module. The performance demos add [`ts_perf_solvers.py`](ts_perf_solvers.py), the 15 compared solver
-configurations of [`ts_perf_solvers.hpp`](../../cpp/tsolvers/ts_perf_solvers.hpp), and
-[`ts_perf_utils.py`](ts_perf_utils.py) with the fixed random support, reader-ready data, the selection read from the
-coefficients and a pool of worker processes with single-threaded solvers.
+- [`ts_demo_utils.py`](ts_demo_utils.py) mirrors the C++ demo utilities. It draws the data (`gen_synthetic_data()`, the
+  NumPy version of `datagen::SyntheticData`), prints the configuration, the selection and its quality in the format of
+  `cdiagnostics`, reads the selection from the coefficient path as the C++ diagnostics do, and holds `PartSelection`,
+  `PathRecorder` and `display_path()` of [`ts_perf_utils.hpp`](../../cpp/tsolvers/ts_perf_utils.hpp). It also sets
+  Python's and the C library's standard output to line buffering, so the log lines of the C++ backend appear in their
+  place when the output goes to a file or a pipe.
+- [`ts_plt_utils.py`](ts_plt_utils.py) is a byte-identical copy of the C++ plotting module.
+- [`ts_perf_solvers.py`](ts_perf_solvers.py) holds the 15 solver configurations that the performance demos compare,
+  those of [`ts_perf_solvers.hpp`](../../cpp/tsolvers/ts_perf_solvers.hpp).
+- [`ts_perf_utils.py`](ts_perf_utils.py) holds the helpers of the performance demos, with the fixed random support,
+  reader-ready data, the selection read from the coefficients and a pool of worker processes with single-threaded
+  solvers.
 
 ### Terminated solution paths
 
@@ -122,9 +135,14 @@ Run any demo from the repository root, with the package installed in the reposit
 Python/tsolvers/ad/demo_ts_01_tlars/generate_plots.sh                          # path figure from the Part 5 data
 ```
 
-Every solver demo takes the parts to run as optional arguments, and all five parts run in a few seconds. The demos
-clean up the checkpoint and memory-mapped files they create inside their own folder. The performance demos take the
-number of runs and of worker processes (500 and 6 by default), and their READMEs give the run times.
+- Every solver demo takes the parts to run as optional arguments, and all five parts run in a few seconds.
+- The demos clean up the checkpoint and memory-mapped files they create inside their own folder.
+- The performance demos take the number of runs and of worker processes (500 and 6 by default), and their READMEs give
+  the run times.
+- `TREX_SOLVERS` restricts a performance demo to the solvers it names, as comma-separated labels of the tables. Such a
+  run writes its tables next to the full ones with a suffix, such as `_t_stagewise` for `TREX_SOLVERS=T-Stagewise`, and
+  [`merge_result_files.py`](../../cpp/tsolvers/merge_result_files.py) of the C++ demos puts their rows into the full
+  tables of any language.
 
 ---
 

@@ -5,7 +5,7 @@
 
 ## Purpose
 
-R demos and Monte Carlo (MC) simulations for the **Terminating Random Experiments (T-Rex) selector with Grouped
+R demos and Monte Carlo (MC) simulations for the **Terminating-Random Experiments (T-Rex) selector with Grouped
 Variable Selection (GVS)**, in short T-Rex+GVS, on designs where the active variables cluster into groups. The folder
 layout mirrors the C++/Python suites one-to-one, with one subfolder per demo plus a single consolidated
 data-generating process (DGP) file and a shared simulation-common file.
@@ -15,17 +15,22 @@ trex_gvs/
   ├── README.md
   ├── trex_gvs_dgps.R                 <- all scenario DGPs (one file)
   ├── trex_gvs_sim_common.R           <- shared sweep driver + result writers
+  ├── trex_gvs_plt_utils.R            <- shared plotting module (heatmaps / bars / line plots)
+  ├── generate_corr_plots.sh          <- renders dgp_corr_plots/ (one figure per DGP)
+  ├── dgp_corr_plots/                 <- design-correlation heatmaps per DGP
+  ├── run_overnight.sh                <- batch runner: demos 01–08, then the correlation heatmaps
   ├── demo_trex_gvs_01_mc_sim_hastie_en_blocks/
   │   ├── demo_trex_gvs_01_mc_sim_hastie_en_blocks.R
   │   ├── README.md
+  │   ├── generate_plots.sh
   │   └── simulation_results/
   ├── demo_trex_gvs_02_mc_sim_scattered_blocks/
   │   └── ...
   ├── demo_trex_gvs_08_mc_sim_block_bench/
-  └── demo_trex_gvs_09_thread_speedup/
+  └── demo_trex_gvs_09_thread_speedup/  <- tables only, no generate_plots.sh
 ```
 
-Demos 01–07 each run a single Monte Carlo **2-D signal-to-noise ratio (SNR) × correlation sweep** comparing the three
+Demos 01–07 each run a single MC **2-D signal-to-noise ratio (SNR) × correlation sweep** comparing the three
 solver variants **TENET** (elastic net (EN)), **TENET_AUG** (EN, row-augmented solver) and **TIENET_AUG** (informed
 elastic net (IEN), augmented solver). Demo 01 adds three fixed-operating-point comparisons, `lambda2_method`,
 `hc_linkage` and the clustering cut (Part 4). The typical fixed settings are n = 200, p = 500, a target false
@@ -39,16 +44,17 @@ because six of them have a true support of $s = 150$, above the default cap of $
 Demo 08 keeps the default. Demo 01's `lambda2_method` comparison adds the second IEN rule `CV_1SE_TIK_SVD`, which
 the library refuses once the groups hold $n_{\mathrm{train}}$ or more within-group contrasts.
 
-Dependencies: `TRexSelector`, `parallel`. Each demo sources the
-consolidated [trex_gvs_dgps.R](trex_gvs_dgps.R) (all scenario generators in one
-file, mirroring the C++ `trex_gvs_dgps.hpp`), the shared
-[trex_gvs_sim_common.R](trex_gvs_sim_common.R) (2-D sweep driver, matrix/table
-renderers, and the `.txt`/`.csv` result writers, mirroring the Python
-`gvs_sim_common.py`), and — except demo 08 — the shared
-[../../support_generators.R](../../support_generators.R) /
-[../../simulation_utils.R](../../simulation_utils.R) (which provides the `.run_mc_*()`
-TENET/TENET_AUG/TIENET_AUG wrappers and the `.gvs_select()` selector adapter).
-Demo 08's block runner and metrics live in the demo file. Each demo writes its
+Dependencies are `TRexSelector` and `parallel`. Each demo sources:
+
+- [trex_gvs_dgps.R](trex_gvs_dgps.R), all scenario generators in one file (mirrors the C++ `trex_gvs_dgps.hpp`),
+- [trex_gvs_sim_common.R](trex_gvs_sim_common.R), the 2-D sweep driver, the matrix and table renderers and the
+  `.txt`/`.csv` result writers (mirrors the Python `gvs_sim_common.py`),
+- [../../mc_runtime.R](../../mc_runtime.R), the parallel socket (PSOCK) workers and the cell cache,
+- in demos 01–07, [../../support_generators.R](../../support_generators.R) and
+  [../../simulation_utils.R](../../simulation_utils.R), which provide the `.run_mc_*()` TENET/TENET_AUG/TIENET_AUG
+  wrappers and the `.gvs_select()` selector adapter.
+
+The block runner and metrics of demo 08 and the timing loops of demo 09 live in the demo files. Each demo writes its
 result tables to `simulation_results/data/` as `.txt` + `.csv`.
 
 ---
@@ -72,14 +78,19 @@ Each demo folder has its own `README.md`. Demo 01 runs its four parts by default
 
 ### Demo 08 notes (block benchmark)
 
-Demo 08 compares four variants — **M1** = elastic net (EN) + HAC-discovered groups, **M2** = EN + oracle groups,
-**M3** = informed elastic net (IEN) + HAC, **M4** = IEN + oracle — across two within-block truth scenarios
-(**WHOLE** with all 5 vars/block active as the headline scenario, and **INDIVIDUAL** with 1 active var/block as the
-cautionary appendix). Oracle groups are supplied via `trex_gvs_control(prior_groups = ...)` with contiguous 1..G labels,
-while the HAC variants discover groups from the data (`corr_max = 0.5`, single linkage). It reports the coordinate
-true positive rate (TPR) and FDR, the block-level FDR and a scenario-specific block metric (`blk_hit` / `full_blk`),
-plus **purity** (computed from the selector's per-variable cluster labels, its `assigned_groups` field), `T_stop`, and
-`M_found` (number of clusters formed, its `num_groups` field).
+Demo 08 compares four variants across two within-block truth scenarios:
+
+- **M1** = EN + HAC-discovered groups, **M2** = EN + oracle groups, **M3** = IEN + HAC, **M4** = IEN + oracle,
+- **WHOLE** (all 5 variables of a block active) is the headline scenario, and **INDIVIDUAL** (one active variable
+  per block) is the cautionary appendix.
+
+Oracle groups are supplied via `trex_gvs_control(prior_groups = ...)` with contiguous 1..G labels, while the HAC
+variants discover groups from the data (`corr_max = 0.5`, single linkage). The demo reports:
+
+- the coordinate true positive rate (TPR) and FDR,
+- the block-level FDR and a scenario-specific block metric (`blk_hit` / `full_blk`),
+- **purity**, computed from the per-variable cluster labels of the selector (its `assigned_groups` field),
+- `T_stop` and `M_found` (number of clusters formed, its `num_groups` field).
 
 ### Group-level rates (demos 01 and 08)
 
@@ -116,8 +127,8 @@ renders the figures from these tables into `simulation_results/plots/` via the s
 The committed results are the first R run of demos 01–08 (200 MC trials per cell, 8 workers, 30.0 h in total),
 except demo 07 (stationary ARMA(2,1) block) and demo 01 Part 4, which come from a later run on library commit
 `61fd84c`. The TIENET_AUG rows of demos 01–07 come from a rerun of that solver alone on library commit `09debc6`,
-with the same trial seeds. R draws its own random numbers, so its cells agree with C++ and Python up to Monte Carlo
-noise, not exactly. Of 1,710 cells compared with C++, none lies more than three Monte Carlo standard errors away. The
+with the same trial seeds. R draws its own random numbers, so its cells agree with C++ and Python up to MC
+noise, not exactly. Of 1,710 cells compared with C++, none lies more than three MC standard errors away. The
 block benchmark of demo 08 agrees in all 384 compared cells (largest $|z| = 2.82$), and its IEN rows pick
 $\lambda_2$ with the IEN rule at the same order of magnitude as in C++ and Python.
 
@@ -130,7 +141,8 @@ Rscript R/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_bl
 Rscript R/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/demo_trex_gvs_08_mc_sim_block_bench.R 8              # 8 worker cores
 ```
 
-Scripts resolve their own directory, so they run from any working directory. The optional first argument sets the number
-of parallel worker cores (default `TREX_NUM_WORKERS`, else 8). These are full Monte Carlo simulations (200 trials per
-grid point on n = 200, p = 500). For a shorter run of demos 01-07, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and
-`TREX_SOLVERS` selects the methods.
+Scripts resolve their own directory, so they run from any working directory. The optional first argument sets the
+number of parallel worker cores (default `TREX_NUM_WORKERS`, else 8). These are full MC simulations (200
+trials per grid point on n = 200, p = 500). For a shorter run of demos 01–07, set `TREX_NUM_MC` (for example
+`TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the methods. Demo 09 reads `TREX_NUM_MC` as the trial count of its
+Part 2 (default 24) and sets its worker counts itself.

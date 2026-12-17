@@ -44,25 +44,28 @@ multiplies by $s_j$ and adds $c_j$ back.
 
 ## Running the demo
 
-From the `cpp/` folder, after building the Release preset:
+From the repository root, after `cmake --preset release && cmake --build --preset release-build` in `cpp/`:
 
 ```bash
-./build/release/bin/ml_methods/scaler_methods/demo_mlm_scaler_01/demo_mlm_scaler_01
+cpp/build/release/bin/ml_methods/scaler_methods/demo_mlm_scaler_01/demo_mlm_scaler_01
 ```
 
 The demo prints to the console only. The output below is a run against library 44cf1ab on an Apple Silicon machine.
 The data come from `std::mt19937` with the seeds 123, 456 and 999 and from `std::normal_distribution`, which is
 implementation-defined, so another standard library (libstdc++ on Linux, for example) may draw different data and
-print different numbers. Subproblem 4 writes a 16 GB file, so the disk needs that much free space. The build places
-the serialization file and the mapped file next to this README (the compile-time macros `TREX_DEMO_SCALER_SER_PATH`
-and `TREX_DEMO_MMAP_PATH` in `cpp/ml_methods/CMakeLists.txt`), and the demo removes both at the end.
+print different numbers.
+
+Subproblem 4 writes a 16 GB file, so the disk needs that much free space. The build places the serialization file and
+the mapped file next to this README (the compile-time macros `TREX_DEMO_SCALER_SER_PATH` and `TREX_DEMO_MMAP_PATH` in
+`cpp/ml_methods/CMakeLists.txt`), and the demo removes both at the end.
 
 ---
 
 ## Console walk-through
 
 The suite opens with a banner and the Open Multi-Processing (OpenMP) information of the build. It reports twelve
-available threads and then sets six, the thread count of all Examples demos.
+available threads and then sets six, the default thread count of the scaler demo and the hierarchical clustering
+demos.
 
 ```text
 ============================================================

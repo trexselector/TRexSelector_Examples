@@ -2,13 +2,11 @@
 
 ## Purpose
 
-Test whether spatially **scattering** the members of a correlated group across the design matrix — rather than
- keeping them contiguous — affects the group recovery of the Terminating Random Experiments (T-Rex) selector with
- Grouped Variable Selection (GVS), in short T-Rex+GVS. This isolates the effect of column layout from the effect of
- correlation strength, since the underlying group
-  structure is otherwise identical to Demo 01.
- Selection and evaluation are per variable (see
- [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+The demo tests whether **scattering** the members of a correlated group across the design matrix, rather than keeping
+them contiguous, affects the group recovery of the Terminating-Random Experiments (T-Rex) selector with Grouped
+Variable Selection (GVS), in short T-Rex+GVS. The group structure is otherwise identical to Demo 01, so the demo
+isolates the effect of the column layout from the effect of the correlation strength. Selection and evaluation are
+per variable (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 This is the Python port of the C++ demo
 [demo_trex_gvs_02_mc_sim_scattered_blocks](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_02_mc_sim_scattered_blocks/),
@@ -18,7 +16,7 @@ using `trexselector`'s `TRexGVSSelector`.
 
 ## Data Generation Parameters (`dgp_scattered_grouped_snr`)
 
-We consider again the linear model:
+The demo uses the linear model:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},
@@ -117,7 +115,7 @@ python demo_trex_gvs_02_mc_sim_scattered_blocks.py 8     # with 8 worker process
 ./generate_plots.sh                                      # render the figure below from the saved CSV
 ```
 
-Monte Carlo trials are parallelized with `ProcessPoolExecutor`, and the optional first command-line interface (CLI)
+MC trials are parallelized with `ProcessPoolExecutor`, and the optional first command-line interface (CLI)
 argument sets the number of worker processes. Without it the demo uses `TREX_NUM_WORKERS` workers (default 8, and `0`
 uses every usable core). For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
 selects the methods.
@@ -128,7 +126,7 @@ selects the methods.
 
 The numbers and figure below are this Python run's own results (200 MC trials per cell). They agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_02_mc_sim_scattered_blocks/README.md#simulation-results)
-up to Monte-Carlo noise — the two ports draw from independent random number generator (RNG) streams.
+up to MC noise — the two ports draw from independent random number generator (RNG) streams.
 
 - **TENET** and **TENET_AUG** are numerically identical here and keep the false discovery rate (FDR) below the
    $\mathrm{tFDR} = 0.1$ target in every cell ($0.042\text{–}0.088$, no cyan violation outlines), with true positive
@@ -144,9 +142,9 @@ up to Monte-Carlo noise — the two ports draw from independent random number ge
 - Scattering the group members leaves the FDR/TPR pattern very close to Demo 01's contiguous-block results. Over the
    120 distinct cells (FDR and TPR of TENET and TIENET_AUG at every grid point) the largest gap is $0.024$ in TPR
    (TENET at $\mathrm{SNR}=0.2$, $\rho=0.7$, $0.657$ here vs. $0.682$) and $0.011$ in FDR. The largest gap in units
-   of the combined Monte Carlo standard error is $|z| = 2.44$, and 4 of the 120 cells exceed $|z| = 1.96$. TENET's
+   of the combined MC standard error is $|z| = 2.44$, and 4 of the 120 cells exceed $|z| = 1.96$. TENET's
    FDR is lower here in 28 of 30 cells, by $0.004$ on average. All cells of a demo reuse the same 200 trial seeds,
-   so their Monte Carlo errors are correlated, and such a common shift does not by itself point to a layout effect.
+   so their MC errors are correlated, and such a common shift does not by itself point to a layout effect.
 - HAC clusters the columns on the distance $1 - |\mathrm{corr}|$, which does not depend on column order. The
    dendrogram merges each group at a distance of about $1 - \rho$, but below $\rho = 0.99$ the fixed cut at
    `corr_max = 0.98` lies above the within-group correlation and leaves every variable in its own cluster. So only

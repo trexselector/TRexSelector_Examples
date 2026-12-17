@@ -17,9 +17,9 @@ in the C++ suite README).
 
 This is the R port of the C++ demo
 [demo_trex_scr_03_mc_sim_correlated](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_03_mc_sim_correlated/README.md),
-using the `TRexScreeningSelector` class of the TRexSelector package. It keeps the data-generating processes (DGPs),
-the control parameters, the sweep grids, the console tables and the result-file naming of the C++ demo. Indices are
-1-based (R convention).
+using the `TRexScreeningSelector` class of the TRexSelector package. It keeps the data-generating process (DGP) of each
+part, the control parameters, the sweep grids, the console tables and the result-file naming of the C++ demo. Indices
+are 1-based (R convention).
 
 ---
 
@@ -73,7 +73,7 @@ $\rho$ *within* a block and are independent across blocks. Five contiguous block
 
 ![Design-matrix correlation — block-equicorrelated, 5 blocks, rho = 0.9](../dgp_corr_plots/scr_block_equi.png)
 
-Empirical Pearson correlation of exemplary designs from the three DGPs with $n=300$, $p=1{,}000$ and seed 2026, in
+Empirical Pearson correlation of exemplary designs, one per DGP, with $n=300$, $p=1{,}000$ and seed 2026, in
 **natural variable order without hierarchical clustering**. The AR(1) panel ($\rho = 0.5$) is cropped to the first 150
 columns so the narrow decaying band around the diagonal stays visible at print size. The equicorrelated panel
 ($\rho = 0.4$) is uniformly correlated everywhere (one shared factor), and the block panel ($\rho = 0.9$) shows the
@@ -101,20 +101,20 @@ NUM_MC = 200                  # Monte Carlo repetitions per grid point
 `trex_screening_control()` sets `rho_thresh_da` and `n_blocks` explicitly to $0.02$ and $5$, the library defaults and
 the values the C++ and Python demos set, so the DA-BLOCK-EQUI variant assumes the five blocks of the block DGP.
 
-Screen-TRex has **no target-FDR parameter**. Unlike the classical Terminating Random Experiments (T-Rex) selector,
+Screen-TRex has **no target-FDR parameter**. Unlike the classical Terminating-Random Experiments (T-Rex) selector,
 screening thresholds the voting statistic instead of calibrating to a user-specified level.
 
 ---
 
 ## Methods Compared
 
-Every part compares four methods, the two thresholding rules of Demo 01, plain and dependency-aware [[1]](#references):
+Every part compares four methods, the two thresholding rules of Demo 01, plain and DA [[1]](#references):
 
 - **Screen-TRex Ordinary: TLARS**, the majority vote $\lbrace j : \Phi_j > 0.5 \rbrace$ with no correlation handling
   (`screening_method = "TREX"`).
 - **Screen-TRex Bootstrap-CI: TLARS**, a bootstrap CI band around the estimated FDR curve
   (`R_boot = 1000` replicates), with no correlation handling.
-- **Screen-TRex Ordinary+DA / Bootstrap-CI+DA: TLARS**, the same two rules on top of a **dependency-aware** adjustment
+- **Screen-TRex Ordinary+DA / Bootstrap-CI+DA: TLARS**, the same two rules on top of a **DA** adjustment
   (`screening_method = "TREX_DA_AR1"`, `"TREX_DA_EQUI"` or `"TREX_DA_BLOCK_EQUI"`), defined below.
 
 The DA adjustment deflates each vote share before the threshold is applied,
@@ -133,7 +133,7 @@ The DA variant is always matched to the design that generated the data, so this 
 DA**, not a misspecification study. All methods also report an **estimated FDR** alongside the realized FDR and TPR.
 Under correlation the gap between the two becomes the main story.
 
-Each Monte Carlo trial builds the selector with `trex_screening_selector()`, here for Ordinary+DA-AR1:
+Each MC trial builds the selector with `trex_screening_selector()`, here for Ordinary+DA-AR1:
 
 ```r
 library(TRexSelector)
@@ -202,7 +202,7 @@ Rscript "$demo"      # full run, TREX_NUM_WORKERS workers (default 8)
 Rscript "$demo" 8    # 8 worker cores
 ```
 
-Monte Carlo trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
+MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
 ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
 `TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell is appended to a cache in
 `simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the cache. The
@@ -222,7 +222,7 @@ to use another R installation).
 The numbers and figures below are this R run's own results (200 MC trials per grid point). R draws its own random
 numbers, so they agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_03_mc_sim_correlated/README.md#simulation-results)
-up to Monte Carlo noise, not exactly. The screening tables store only the 200-trial means, without standard
+up to MC noise, not exactly. The screening tables store only the 200-trial means, without standard
 deviations, so agreement is judged by size. Over the five tables the mean absolute difference from the C++ run is
 $0.003\text{–}0.018$ per table in the FDR and the TPR, against $0.004\text{–}0.019$ between the Python and C++ runs.
 The four methods of a sweep screen the same 200 datasets per grid point, so a deviation at one point repeats across

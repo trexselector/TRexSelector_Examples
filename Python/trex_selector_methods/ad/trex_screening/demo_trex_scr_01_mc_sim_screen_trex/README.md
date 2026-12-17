@@ -3,14 +3,14 @@
 ## Purpose
 
 The demo establishes the **baseline behaviour of Screen-TRex** [[1]](#references) on the easiest
- possible design: independent Gaussian predictors with no correlation structure at all.
+possible design, independent Gaussian predictors with no correlation structure at all.
 Two thresholding rules are compared — the **Ordinary** majority-vote rule ($\Phi_j > 0.5$) and the
- **Bootstrap-CI** rule, built on a bootstrap confidence interval (CI) — over a signal-to-noise sweep.
+**Bootstrap-CI** rule, built on a bootstrap confidence interval (CI) — over a signal-to-noise sweep.
 Everything the later demos add (correlation, dependency-aware corrections, biobank routing, solver
- backends) is measured against the numbers established here.
+backends) is measured against the numbers established here.
 Screening returns a *candidate set*, and the false discovery rate (FDR) and the true positive rate (TPR) are
- evaluated on the individual selected variables
- (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+evaluated on the individual selected variables
+(see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 This is the Python port of the C++ demo
 [demo_trex_scr_01_mc_sim_screen_trex](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_01_mc_sim_screen_trex/README.md),
@@ -70,9 +70,9 @@ use_memory_mapping = False   # In-memory variant (Demo 02 flips this)
 MC = 200                     # Monte Carlo repetitions per grid point
 ```
 
-Note that Screen-TRex has **no target-FDR parameter**, because unlike the classical Terminating Random Experiments
+Note that Screen-TRex has **no target-FDR parameter**, because unlike the classical Terminating-Random Experiments
 (T-Rex) selector, screening
- thresholds the voting statistic instead of calibrating to a user-specified level.
+thresholds the voting statistic instead of calibrating to a user-specified level.
 
 ---
 
@@ -122,7 +122,7 @@ python demo_trex_scr_01_mc_sim_screen_trex.py    # full run (~1.7 min with 8 wor
 ./generate_plots.sh                              # render the figure below from the saved CSV
 ```
 
-Monte Carlo trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
+MC trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
 (default 8, capped at the usable cores, and `0` uses all of them).
 Each worker pins its inner Open Multi-Processing (OpenMP)
 pool to one thread, so the demo never exceeds the worker count in total cores. For a quick smoke test,

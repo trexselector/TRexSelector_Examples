@@ -1,32 +1,40 @@
-# Demo 08: DA-TRex+EQUI on Equicorrelated (EQUI) Data — 2D SNR × ρ Sweep
+# Demo 08: DA-TRex+EQUI on Equicorrelated Data — 2D SNR × ρ Sweep
 
-Monte Carlo (MC) results for **DA-TRex+EQUI** — the dependency-aware (DA) Terminating Random Experiments (T-Rex)
-selector (DA-TRex) with the equicorrelation (EQUI) correction — vs. the **classical (no-DA) T-Rex selector** on
+Monte Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the equicorrelation (EQUI) correction, **DA-TRex+EQUI**, against the **classical (no-DA) T-Rex selector** on
 equicorrelated data. The demo runs one 2D sweep. For each signal-to-noise ratio (SNR) column in
 $\lbrace0.5, 1, 2, 5\rbrace$, it runs a full $\rho$ sweep over $\lbrace0, 0.025, 0.05, 0.1, 0.2, 0.4, 0.7, 0.9\rbrace$,
-dense near $0$ to locate the DA suppression cliff. Common configuration: $n=300$, $p=1{,}000$, $s=10$, amplitude
-$3.0$, target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid
-point, `Random` support with a full redraw per trial, and solvers TLARS / TAFS / TOMP with *exchangeable
-tie-breaking* (`exch_tie_alpha = 0.25` for the greedy solvers TAFS/TOMP, `0` for the path solver TLARS), plus
-TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7), each with its base (no-DA) T-Rex comparison row —
-8 method rows per grid point. TAFS additionally runs with its adaptive forward-selection (AFS) correlation parameter
-`rho_afs = 0.3` (`0` for TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
+dense near $0$ to locate the DA suppression cliff.
+
+Common configuration:
+
+- $n=300$, $p=1{,}000$, $s=10$, amplitude $3.0$, `Random` support with a full redraw per trial,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP with *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for the greedy solvers
+  TAFS/TOMP, `0` for the path solver TLARS), plus TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7),
+- each with its base (no-DA) T-Rex comparison row, 8 method rows per grid point.
+
+TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3` (`0` for
+TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
 R port of the C++ demo
-[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md)
-— same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file naming. The
-numbers below come from the R run against library commit `09debc6` (200 MC trials per cell, 8 workers, 4.0 h). R draws
-its own random numbers, so its cells agree with C++ and Python up to Monte Carlo noise, not exactly. Of the 512 FDR and
-true positive rate (TPR) cells compared with the C++ run, none lies more than three combined Monte Carlo standard errors
-away. Over the whole suite it is 29 of 9,344 cells (0.31 %), the rate noise alone produces.
+[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md),
+with the same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file naming.
+The numbers below come from the R run against library commit `09debc6` (200 MC trials per cell, 8 workers, 4.0 h). R
+draws its own random numbers, so its cells agree with C++ and Python up to MC noise, not exactly. Of the 512
+FDR and true positive rate (TPR) cells compared with the C++ run, none lies more than three combined MC
+standard errors away. Over the whole suite it is 29 of 9,344 cells (0.31 %), the rate noise alone produces.
 
 > **Purpose.** Equicorrelation is the stress case of the `trex_da` framework — every column loads
-> on one shared factor, so there is no "distance" to exploit the way the first-order autoregressive (AR) model AR(1)
-> has, and **individual variable selection is structurally infeasible for any method**. The 2D layout shows the three
-> facts that make this demo worth keeping: (1) the DA suppression cliff sits at very small $\rho$,
-> (2) it is SNR-independent — signal strength never rescues it, and (3) at $\rho = 0$ everything
-> works, anchoring the comparison. DA-EQUI fails *safe* (selects nothing), while base T-Rex fails
-> *unsafe* (FDR far above target).
+> on one shared factor, so there is no "distance" to exploit the way the first-order autoregressive (AR(1)) model
+> has, and **individual variable selection is structurally infeasible for any method**. The 2D layout shows three
+> facts:
+>
+> 1. the DA suppression cliff sits at very small $\rho$,
+> 2. it is SNR-independent, so signal strength never rescues it,
+> 3. at $\rho = 0$ everything works, which anchors the comparison.
+>
+> DA-EQUI fails *safe* (selects nothing), while base T-Rex fails *unsafe* (FDR far above target).
 
 ---
 
@@ -34,7 +42,7 @@ away. Over the whole suite it is 29 of 9,344 cells (0.31 %), the rate noise alon
 
 ### Sparse linear model and SNR control
 
-Each Monte Carlo trial draws
+Each MC trial draws
 
 ```math
 \boldsymbol{y} = \boldsymbol{X} \boldsymbol{\beta} + \boldsymbol{\varepsilon},
@@ -146,11 +154,14 @@ Rscript R/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/de
 Rscript R/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/demo_trex_da_08_mc_sim_equi_and_bt.R 8    # 8 workers
 ```
 
-Reduce `NUM_MC` to preview. MC trials run in parallel over `num_cores` worker processes (first command-line
-argument, else `TREX_NUM_WORKERS`, else 8, and `0` uses every core). Every finished grid cell is kept in
-`simulation_results/cache/cells.tsv`, so a stopped run continues where it stopped, and a finished run removes the
-cache. The script sources `../../../mc_runtime.R`, `../../../support_generators.R`, the consolidated
-`../trex_da_dgps.R`, and the shared `../da_sim_common.R`.
+- Reduce `NUM_MC` to preview.
+- MC trials run in parallel over `num_cores` worker processes (first command-line argument, else `TREX_NUM_WORKERS`,
+  else 8, and `0` uses every core).
+- Every finished grid cell is kept in `simulation_results/cache/cells.tsv`, so a stopped run continues where it
+  stopped, and a finished run removes the cache.
+- The script sources [`../../../mc_runtime.R`](../../../mc_runtime.R),
+  [`../../../support_generators.R`](../../../support_generators.R), the consolidated
+  [`../trex_da_dgps.R`](../trex_da_dgps.R) and the shared [`../da_sim_common.R`](../da_sim_common.R).
 
 Afterwards, regenerate the figure from the comma-separated values (CSV) files with
 [`generate_plots.sh`](generate_plots.sh), which drives the shared ggplot2 plotter
@@ -175,8 +186,8 @@ Portable Document Format (PDF) files (this port renders no interactive `.html` p
 - `da_trex_mc_da_equi_rho_snr_grid.png` / `.pdf` — a 2×4 grid with rows = FDR / TPR,
   columns = SNR, and x-axis = $\rho$ on a square-root scale so the dense $\text{low-}\rho$ cliff region stays
   readable.
-  (One-off per-CSV overviews can still be produced on demand via
-  `./generate_plots.sh <csv>`.)
+
+`./generate_plots.sh <csv>` renders a per-CSV overview of a single file on demand.
 
 ---
 

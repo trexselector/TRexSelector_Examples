@@ -1,16 +1,21 @@
-# Demo 08: DA-TRex+EQUI on Equicorrelated (EQUI) Data — 2D SNR × ρ Sweep
+# Demo 08: DA-TRex+EQUI on Equicorrelated Data — 2D SNR × ρ Sweep
 
-Monte-Carlo (MC) results for the dependency-aware (DA) selector **DA-TRex+EQUI** vs. the **classical (no-DA) Terminating
-Random Experiments (T-Rex) selector** on equicorrelated (EQUI) data. The demo runs one 2D sweep. For each
-signal-to-noise ratio (SNR) column in $\lbrace0.5, 1, 2, 5\rbrace$, it runs a full $\rho$ sweep over
-$\lbrace0, 0.025, 0.05, 0.1, 0.2, 0.4, 0.7, 0.9\rbrace$, dense near $0$ to locate the DA suppression cliff. Common
-configuration: $n=300$, $p=1{,}000$, $s=10$, amplitude $3.0$, target false discovery rate (FDR) $\mathrm{tFDR}=0.2$,
-$K=20$ random experiments, $\mathrm{MC}=200$ per grid point, `Random` support with a full redraw per trial, and solvers
-TLARS / TAFS / TOMP with *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for the greedy solvers TAFS/TOMP, `0` for
-the path solver TLARS), plus TLARS_STAG (TLARS with the T-loop stagnation stop, window 7), each with its base (no-DA)
-T-Rex comparison row — 8 method rows per grid point. TAFS
-additionally runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3` (`0` for TLARS/TOMP),
-which is why the figures label it `TAFS (rho = 0.3)`.
+Monte-Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the equicorrelation (EQUI) correction, **DA-TRex+EQUI**, against the **classical (no-DA) T-Rex selector** on
+equicorrelated data. The demo runs one 2D sweep. For each signal-to-noise ratio (SNR) column in
+$\lbrace0.5, 1, 2, 5\rbrace$, it runs a full $\rho$ sweep over $\lbrace0, 0.025, 0.05, 0.1, 0.2, 0.4, 0.7, 0.9\rbrace$,
+dense near $0$ to locate the DA suppression cliff.
+
+Common configuration:
+
+- $n=300$, $p=1{,}000$, $s=10$, amplitude $3.0$, `Random` support with a full redraw per trial,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP with *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for the greedy solvers
+  TAFS/TOMP, `0` for the path solver TLARS), plus TLARS_STAG (TLARS with the T-loop stagnation stop, window 7),
+- each with its base (no-DA) T-Rex comparison row, 8 method rows per grid point.
+
+TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3` (`0` for
+TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
 The R and Python versions live in the folders of the same name
 ([R](../../../../../R/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/),
@@ -18,10 +23,13 @@ The R and Python versions live in the folders of the same name
 
 > **Purpose**: Equicorrelation is the stress case of the `trex_da` framework — every column loads
 > on one shared factor, so there is no "distance" to exploit the way the first-order autoregressive (AR(1)) model has,
-> and **individual variable selection is structurally infeasible for any method**. The 2D layout shows the three facts
-> that make this demo worth keeping: (1) the DA suppression cliff sits at very small $\rho$, (2) it is SNR-independent —
-> signal strength never rescues it, and (3) at $\rho = 0$ everything works, anchoring the comparison. DA-EQUI fails
-> *safe* (selects nothing), base T-Rex fails *unsafe* (FDR far above target).
+> and **individual variable selection is structurally infeasible for any method**. The 2D layout shows three facts:
+>
+> 1. the DA suppression cliff sits at very small $\rho$,
+> 2. it is SNR-independent, so signal strength never rescues it,
+> 3. at $\rho = 0$ everything works, which anchors the comparison.
+>
+> DA-EQUI fails *safe* (selects nothing), while base T-Rex fails *unsafe* (FDR far above target).
 >
 > **Scope note**: the binary-tree (BT) method runs on block designs in Demos 02–05.
 
@@ -31,7 +39,7 @@ The R and Python versions live in the folders of the same name
 
 ### Sparse linear model and SNR control
 
-Each Monte-Carlo trial draws
+Each MC trial draws
 
 ```math
 \boldsymbol{y} = \boldsymbol{X} \boldsymbol{\beta} + \boldsymbol{\varepsilon},
@@ -48,7 +56,7 @@ sparsity level are
 ```
 
 all active coefficients set to amplitude $3.0$, support placed by the `Random` policy with a full
-redraw per trial. The noise variance is calibrated to the target signal-to-noise ratio,
+redraw per trial. The noise variance is calibrated to the target SNR,
 
 ```math
 \mathrm{SNR} = \frac{\operatorname{Var}(\boldsymbol{X} \boldsymbol{\beta})}{\sigma^{2}},
@@ -131,8 +139,8 @@ The single figure goes to `simulation_results/plots/`:
 - `da_trex_mc_da_equi_rho_snr_grid.png` / `.pdf` — a 2×4 grid with rows = FDR / true positive rate (TPR),
   columns = SNR, and x-axis = $\rho$ on a square-root scale so the dense $\text{low-}\rho$ cliff region stays
   readable.
-  (One-off per-CSV overviews can still be produced on demand via
-  `./generate_plots.sh <csv>`.)
+
+`./generate_plots.sh <csv>` renders a per-CSV overview of a single file on demand.
 
 ---
 
@@ -164,10 +172,10 @@ The single figure goes to `simulation_results/plots/`:
 - **DA-TOMP raises false alarms at high $\rho$ and low SNR.** At SNR $0.5$ its FDR reaches $0.230$ at
   $\rho = 0.7$ and $0.205$ at $\rho = 0.9$, slightly above the target, while it finds no true variable there. The
   next section explains this false-alarm plateau, and the check at the end of this document repeats it with
-  $1{,}000$ runs per cell. The crossing at $\rho = 0.7$ is Monte Carlo noise, and the plateau itself sits at about the
+  $1{,}000$ runs per cell. The crossing at $\rho = 0.7$ is MC noise, and the plateau itself sits at about the
   target level.
 
-Against the previous run on library commit `44cf1ab`, TAFS and TOMP lose FDR beyond Monte Carlo noise wherever they
+Against the previous run on library commit `44cf1ab`, TAFS and TOMP lose FDR beyond MC noise wherever they
 select variables, while their TPR stays flat. Over all $32$ cells the base rows drop from $0.394$ to $0.385$ (TAFS) and
 from $0.191$ to $0.179$ (TOMP), most at SNR $2$ and $5$. At $\rho = 0$, the only point where DA-EQUI selects, the mean
 FDR over the four SNR columns drops from $0.112$ to $0.093$ for DA-TAFS and from $0.094$ to $0.076$ for DA-TOMP. All
@@ -280,7 +288,7 @@ the target is $0.013$.
 | 0.9 | 0.206 | 0.968 |
 | 0.95 | 0.219 | 0.967 |
 
-- **The crossing at $\rho = 0.7$ is Monte Carlo noise.** The demo's $0.230$ was a high draw, and with $1{,}000$ runs the
+- **The crossing at $\rho = 0.7$ is MC noise.** The demo's $0.230$ was a high draw, and with $1{,}000$ runs the
   rate is $0.163$, clearly below the target. An earlier probe of the same kind found $0.176$.
 - **The plateau sits at about the target level.** Pooled over $\rho \ge 0.8$ it is $638$ false alarms in $3{,}000$
   runs, an FDR of $0.213$, at most about one percentage point above the target ($1.7$ standard errors).

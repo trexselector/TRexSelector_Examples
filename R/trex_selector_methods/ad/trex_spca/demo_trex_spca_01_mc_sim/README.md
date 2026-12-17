@@ -2,16 +2,16 @@
 
 ## Purpose
 
-The demo compares the Terminating Random Experiments (T-Rex) selector for sparse principal component analysis (SPCA),
+The demo compares the Terminating-Random Experiments (T-Rex) selector for sparse principal component analysis (SPCA),
 **T-Rex SPCA** [[1]](#references), against two principal component analysis (PCA) baselines on a synthetic sparse
 three-factor model, over a sweep of the signal-to-noise ratio (SNR) in decibels.
- Four solver/mode combinations are run, the elastic net (EN) solvers `TENET` and `TENET_AUG`, each with the
- `ACTIVE_SET` and the `THRESHOLDED` loading-assembly mode. They face **ordinary PCA** (no sparsity) and
- **oracle-thresholded PCA** (told the true support size).
- The question is whether the grouped variable selection (GVS) machinery of T-Rex+GVS controls the false discovery
- rate (FDR) of the estimated loading support, and what that control costs in explained variance. This demo mirrors
- **Fig. 2** of [[1]](#references) and, like it, uses $p_1 = 5$, while the companion
- [demo 02](../demo_trex_spca_02_mc_sim_pev/README.md) mirrors their Fig. 3 at $p_1 = 10$.
+Four solver/mode combinations are run, the elastic net (EN) solvers `TENET` and `TENET_AUG`, each with the
+`ACTIVE_SET` and the `THRESHOLDED` loading-assembly mode. They face **ordinary PCA** (no sparsity) and
+**oracle-thresholded PCA** (told the true support size).
+The question is whether the grouped variable selection (GVS) machinery of T-Rex+GVS controls the false discovery
+rate (FDR) of the estimated loading support, and what that control costs in explained variance. This demo mirrors
+**Fig. 2** of [[1]](#references) and, like it, uses $p_1 = 5$, while the companion
+[demo 02](../demo_trex_spca_02_mc_sim_pev/README.md) mirrors their Fig. 3 at $p_1 = 10$.
 
 FDR and the true positive rate (TPR) are evaluated on the loading support of the first principal component (PC1)
 alone, and FDR control is likewise assumed only for PC1.
@@ -21,15 +21,15 @@ The plug-in principal component (PC) that a later component's selector regresses
 overlapping supports, so beyond PC1 there is no unambiguous per-component ground truth and hence no clean notion of a
 false discovery to control against.
 This mirrors the reference paper, whose Fig. 2 reports FDR and TPR "for the first PC".
- The proportion of explained variance (PEV) does not suffer that ambiguity and is cumulative over all $M$ components.
+The proportion of explained variance (PEV) does not suffer that ambiguity and is cumulative over all $M$ components.
 
 One framing is worth keeping in mind throughout. T-Rex SPCA supervises each component's selector with the *plug-in*
- ordinary PC $\boldsymbol z_m = \boldsymbol X \boldsymbol v_m$.
- This is a one-shot construction, not the iterative refinement most sparse-PCA methods use.
- **The FDR guarantee is therefore conditional on the plug-in PC being a faithful proxy for its factor.**
- Where that proxy is good, control holds. Where it degrades, the selector still controls the FDR *with respect to
- the regression it was handed*, which is not the same claim.
- The union-FDR section of the results measures where the condition holds.
+ordinary PC $\boldsymbol z_m = \boldsymbol X \boldsymbol v_m$.
+This is a one-shot construction, not the iterative refinement most sparse-PCA methods use.
+**The FDR guarantee is therefore conditional on the plug-in PC being a faithful proxy for its factor.**
+Where that proxy is good, control holds. Where it degrades, the selector still controls the FDR *with respect to
+the regression it was handed*, which is not the same claim.
+The union-FDR section of the results measures where the condition holds.
 
 This is the R port of the
 [C++ demo](../../../../../cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_01_mc_sim/README.md),
@@ -62,22 +62,22 @@ We consider a sparse $M$-factor model:
    `overlap_pool_size` $= 30$ candidates (columns 1 to 30), so factor supports may partially coincide.
 
 All methods see the same **center-only** $\boldsymbol{X}$ (`center_columns()` in
- [`../trex_spca_sim_utils.R`](../trex_spca_sim_utils.R), mean subtraction without column scaling). That keeps
- ordinary PCA, oracle PCA and T-Rex SPCA on a common covariance-PCA basis.
- The column scales must *not* be normalized here, because the factor amplitudes $\sigma_m$ live in the column
- variances, and z-scoring would destroy exactly the signal the factors are distinguished by.
+[`../trex_spca_sim_utils.R`](../trex_spca_sim_utils.R), mean subtraction without column scaling). That keeps
+ordinary PCA, oracle PCA and T-Rex SPCA on a common covariance-PCA basis.
+The column scales must *not* be normalized here, because the factor amplitudes $\sigma_m$ live in the column
+variances, and z-scoring would destroy exactly the signal the factors are distinguished by.
 
 ![Design-matrix correlation — sparse 3-factor model, natural order (no clustering)](../dgp_corr_plots/spca_factor.png)
 
 Empirical Pearson correlation of an exemplary design drawn from this DGP (`generate_sparse_factor_model()`,
- $n=50$, $p=100$, $p_1=5$, $M=3$, `overlap_pool_size = 30`, SNR $=0$ dB, seed 2026), in **natural variable
- order without hierarchical clustering**. There is no block structure to see, because the correlation the factors
- induce is confined to the 30 columns of the shared overlap pool at the top left, where the scattered warm cells mark
- variables that load on a common factor. Past column 30 only sampling noise remains. R draws its own design from the
- seed, so the pattern differs in detail from the C++ and Python figures. One figure per DGP lives in
- [`../dgp_corr_plots/`](../dgp_corr_plots/). Regenerate it with
- [`../generate_corr_plots.sh`](../generate_corr_plots.sh), which drives the shared ggplot2 plotter
- [`../../../corr_plt_utils.R`](../../../corr_plt_utils.R).
+$n=50$, $p=100$, $p_1=5$, $M=3$, `overlap_pool_size = 30`, SNR $=0$ dB, seed 2026), in **natural variable
+order without hierarchical clustering**. There is no block structure to see, because the correlation the factors
+induce is confined to the 30 columns of the shared overlap pool at the top left, where the scattered warm cells mark
+variables that load on a common factor. Past column 30 only sampling noise remains. R draws its own design from the
+seed, so the pattern differs in detail from the C++ and Python figures. One figure per DGP lives in
+[`../dgp_corr_plots/`](../dgp_corr_plots/). Regenerate it with
+[`../generate_corr_plots.sh`](../generate_corr_plots.sh), which drives the shared ggplot2 plotter
+[`../../../corr_plt_utils.R`](../../../corr_plt_utils.R).
 
 ---
 
@@ -137,16 +137,16 @@ and an R rerun reproduces its own numbers only up to that noise as well.
 | **TRexSPCA-ENaug-Thr** | T-Rex+GVS selection [[2]](#references) | `"THRESHOLDED"` | `"TENET_AUG"` |
 
 The two modes differ in how the loadings are rebuilt once the support is chosen. `ACTIVE_SET` refits the plug-in
- PC on the selected columns by ridge regression (`lambda2_ridge_loadings`, default $10^{-6}$), while `THRESHOLDED`
- keeps the $|\widehat{\mathcal A_m}|$ largest-magnitude entries of the ordinary PCA loading vector, so it takes only
- the support size from the selector.
+PC on the selected columns by ridge regression (`lambda2_ridge_loadings`, default $10^{-6}$), while `THRESHOLDED`
+keeps the $|\widehat{\mathcal A_m}|$ largest-magnitude entries of the ordinary PCA loading vector, so it takes only
+the support size from the selector.
 
 ---
 
 ## Metrics
 
 FDR and TPR are evaluated on PC1's loading support. With $\mathcal S_1$ the true active support of
- factor 1 and $\widehat{\mathcal S_1}$ the estimated (nonzero) support of the first sparse loading vector,
+factor 1 and $\widehat{\mathcal S_1}$ the estimated (nonzero) support of the first sparse loading vector,
 
 ```math
 \mathrm{FDR} = \mathbb{E}\left[\frac{|\widehat{\mathcal{S}}_1 \setminus \mathcal{S}_1|}
@@ -157,27 +157,27 @@ FDR and TPR are evaluated on PC1's loading support. With $\mathcal S_1$ the true
 ```
 
 with the expectations estimated as Monte Carlo means over the 200 trials (`evaluate_spca()` in
- [`../trex_spca_sim_utils.R`](../trex_spca_sim_utils.R)). FDR *control* is claimed for PC1 only (see
- [Purpose](#purpose)).
- The union-support variant for the later components is defined in the
- [dedicated results subsection](#union-support-fdr-beyond-pc1).
+[`../trex_spca_sim_utils.R`](../trex_spca_sim_utils.R)). FDR *control* is claimed for PC1 only (see
+[Purpose](#purpose)).
+The union-support variant for the later components is defined in the
+[dedicated results subsection](#union-support-fdr-beyond-pc1).
 
 For the explained variance (EV), the classical metric is
- $\mathrm{EV} = \mathrm{tr}(\widehat{\boldsymbol{Z}}^\top \widehat{\boldsymbol{Z}}) / (n-1)$.
- Sparse PCA drops the orthogonality constraint, so correlated components double-count shared variance
- under this trace.
- Zou, Hastie & Tibshirani [[3]](#references) therefore correct it. With
- $\widehat{\boldsymbol{Z}} = \boldsymbol{Q}\boldsymbol{R}$ the orthogonal-triangular (QR) decomposition of the
- estimated score matrix, the **adjusted EV** keeps only each component's incremental contribution,
+$\mathrm{EV} = \mathrm{tr}(\widehat{\boldsymbol{Z}}^\top \widehat{\boldsymbol{Z}}) / (n-1)$.
+Sparse PCA drops the orthogonality constraint, so correlated components double-count shared variance
+under this trace.
+Zou, Hastie & Tibshirani [[3]](#references) therefore correct it. With
+$\widehat{\boldsymbol{Z}} = \boldsymbol{Q}\boldsymbol{R}$ the orthogonal-triangular (QR) decomposition of the
+estimated score matrix, the **adjusted EV** keeps only each component's incremental contribution,
 
 ```math
 \mathrm{EV}_{\mathrm{adj}} = \frac{1}{n-1} \sum_{m=1}^{M} r_{mm}^2 .
 ```
 
 The **TRex-SPCA** paper [[1]](#references) adopts this corrected EV and builds its **Definition 1** on top
- of it, asking *where* the variance comes from. Variance on the true active variables (Signal + Mixed EV) is
- worth explaining, while variance on null variables (Null EV) is not. Accordingly, the demo reports **three**
- readings.
+of it, asking *where* the variance comes from. Variance on the true active variables (Signal + Mixed EV) is
+worth explaining, while variance on null variables (Null EV) is not. Accordingly, the demo reports **three**
+readings.
 
 The first is the share of the **total** variance, bounded by 1,
 
@@ -193,14 +193,14 @@ The second is **Definition 1** of [[1]](#references),
 ```
 
 where the denominator is the **Signal + Mixed EV of the data**, the variance carried by the true active
- variables ($\mathcal{A}$ = union of the factor supports), fixed per dataset and **shared by all methods**.
- Methods that additionally capture null-variable variance push past $100\%$, so this ratio is **not** capped
- at 1. Exceeding $100\%$ is the failure the metric is designed to expose.
+variables ($\mathcal{A}$ = union of the factor supports), fixed per dataset and **shared by all methods**.
+Methods that additionally capture null-variable variance push past $100\%$, so this ratio is **not** capped
+at 1. Exceeding $100\%$ is the failure the metric is designed to expose.
 
 The third is the method's *own* Signal + Mixed part over the same shared denominator. It is the raw (unadjusted) EV
- of the loadings minus the Null EV of their null-variable rows, so for correlated sparse components it can exceed the
- Definition 1 reading. Read for OrdPCA, whose components are orthogonal, it is the paper's "Ordinary PCA (Sig + Mix)"
- reference curve, and the gap to the Definition 1 reading is exactly its Null EV.
+of the loadings minus the Null EV of their null-variable rows, so for correlated sparse components it can exceed the
+Definition 1 reading. Read for OrdPCA, whose components are orthogonal, it is the paper's "Ordinary PCA (Sig + Mix)"
+reference curve, and the gap to the Definition 1 reading is exactly its Null EV.
 
 The comma-separated values (CSV) output tags them `PEV`, `PEVsig` and `PEVsigmix`.
 
@@ -214,13 +214,13 @@ The comma-separated values (CSV) output tags them `PEV`, `PEVsig` and `PEVsigmix
 ## The Sweep
 
 An **SNR sweep in decibels** over
- $\mathrm{SNR} \in \lbrace-10, -7, -5, -3, 0, 3, 5, 7, 10\rbrace$ dB, 200 Monte Carlo (MC) trials per point.
- `snr_values` in the script mirrors the C++ grid exactly.
- The axis is plotted and tabulated in dB throughout, and it is never converted back to a linear ratio.
+$\mathrm{SNR} \in \lbrace-10, -7, -5, -3, 0, 3, 5, 7, 10\rbrace$ dB, 200 Monte Carlo (MC) trials per point.
+`snr_values` in the script mirrors the C++ grid exactly.
+The axis is plotted and tabulated in dB throughout, and it is never converted back to a linear ratio.
 
 Section 2 reruns the same grid for the **union-support FDR per PC** (`ACTIVE_SET`/`TENET` only), with the same data
- seeds and fresh dummies. The [dedicated section below](#union-support-fdr-beyond-pc1) explains what it measures and
- why the union of the factor supports is the only well-posed per-PC truth beyond PC1.
+seeds and fresh dummies. The [dedicated section below](#union-support-fdr-beyond-pc1) explains what it measures and
+why the union of the factor supports is the only well-posed per-PC truth beyond PC1.
 
 ---
 
@@ -235,8 +235,8 @@ Written to `simulation_results/data/`:
    (`pc,metric,snr_db,value`, metrics `FDRunion` / `k`).
 
 The file names and CSV schemas match the C++ and Python demos. Figures in Portable Network Graphics (PNG) and
- Portable Document Format (PDF) go to `simulation_results/plots/`, produced by [`generate_plots.sh`](generate_plots.sh)
- via the suite's ggplot2 plotting module [`../trex_spca_plt_utils.R`](../trex_spca_plt_utils.R):
+Portable Document Format (PDF) go to `simulation_results/plots/`, produced by [`generate_plots.sh`](generate_plots.sh)
+via the suite's ggplot2 plotting module [`../trex_spca_plt_utils.R`](../trex_spca_plt_utils.R):
 
 - `demo_trex_spca_01_mc_sim.png`, TPR and FDR over the sweep (support recovery only).
 - `demo_trex_spca_01_mc_sim_union_fdr.png`, Section 2, the union-support FDR and support size per PC.
@@ -331,16 +331,16 @@ per-component ground truth (see [Purpose](#purpose)), so a per-PC FDR is not eva
 What can be said about the later components?
 A per-factor FDR cannot be controlled there.
 It would brand legitimately selected leaked variables as false discoveries and measure the ambiguity
- of the truth rather than the selector.
+of the truth rather than the selector.
 The **union of the factor supports** is well-posed for every component, because a variable outside
- the union is null for *every* factor, so selecting it is a false discovery no matter how the components
- mix.
+the union is null for *every* factor, so selecting it is a false discovery no matter how the components
+mix.
 Section 2 of the demo (`TREX_SPCA_PARTS=2`) therefore scores each PC's selected support
- (`ACTIVE_SET`/`TENET`, the selector's own active sets) against that union. This answers the one question the
- overlap leaves answerable. *Does the selector start harvesting pure-noise variables on the later components?*
+(`ACTIVE_SET`/`TENET`, the selector's own active sets) against that union. This answers the one question the
+overlap leaves answerable. *Does the selector start harvesting pure-noise variables on the later components?*
 
 Formally, with $\mathcal S_{\cup} = \bigcup_{k=1}^{M} \mathcal S_k$ the union of the true factor supports
- and $\widehat{\mathcal A_m}$ the selector's active set for component $m$,
+and $\widehat{\mathcal A_m}$ the selector's active set for component $m$,
 
 ```math
 \mathrm{FDR}_{\cup}(m) = \mathbb{E}\left[\frac{|\widehat{\mathcal{A}}_m \setminus \mathcal{S}_{\cup}|}
@@ -348,10 +348,10 @@ Formally, with $\mathcal S_{\cup} = \bigcup_{k=1}^{M} \mathcal S_k$ the union of
 ```
 
 again as a Monte Carlo mean, while the right panel of the figure reports the companion support size
- $\mathbb{E}\bigl[|\widehat{\mathcal A_m}|\bigr]$.
- For $m = 1$ this differs from the FDR above only in the more lenient truth
- ($\mathcal S_1 \subseteq \mathcal S_{\cup}$), and PC1's union-FDR indeed sits below the per-factor FDR of
- `TRexSPCA-EN-Act` at every SNR point.
+$\mathbb{E}\bigl[|\widehat{\mathcal A_m}|\bigr]$.
+For $m = 1$ this differs from the FDR above only in the more lenient truth
+($\mathcal S_1 \subseteq \mathcal S_{\cup}$), and PC1's union-FDR indeed sits below the per-factor FDR of
+`TRexSPCA-EN-Act` at every SNR point.
 
 - **PC1 is controlled everywhere** (union-FDR $0.012\text{–}0.068$, highest at $-10$ dB).
 - **The second component (PC2) and the third (PC3) are controlled where their factors are strong, and break where
@@ -378,7 +378,7 @@ the source of this caveat, but only demo 02's oracle-response comparison for PC1
 ### The two PEV normalizations
 
 The same cumulative explained variance, divided by two different denominators, tells two different stories.
- The two panels plot exactly the pair defined in [Metrics](#metrics),
+The two panels plot exactly the pair defined in [Metrics](#metrics),
 
 ```math
 \text{left:}\quad
@@ -391,7 +391,7 @@ The same cumulative explained variance, divided by two different denominators, t
 ```
 
 with the dashed reference in the right panel showing OrdPCA's own Signal + Mixed part
- (`PEVsigmix`) over the same denominator.
+(`PEVsigmix`) over the same denominator.
 
 - **Under the total-variance normalization (left panel), ordinary PCA wins at every SNR**
    ($20.2\% \to 91.7\%$ across the grid), because it keeps all $p$ loadings. The T-Rex variants trail it, and
@@ -423,8 +423,8 @@ with the dashed reference in the right panel showing OrdPCA's own Signal + Mixed
 ![T-Rex SPCA: cumulative PEV under both normalizations](simulation_results/plots/demo_trex_spca_01_mc_sim_pev.png)
 
 For a full Fig.-3-style treatment of [[1]](#references) of this metric, swept over the PC count, the
- number of true active loadings and the target FDR, see
- [demo 02](../demo_trex_spca_02_mc_sim_pev/README.md).
+number of true active loadings and the target FDR, see
+[demo 02](../demo_trex_spca_02_mc_sim_pev/README.md).
 
 ---
 

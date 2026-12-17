@@ -3,14 +3,14 @@
 ## Purpose
 
 The demo establishes the **baseline behaviour of Screen-TRex** [[1]](#references) on the easiest
- possible design, independent Gaussian predictors with no correlation structure at all.
+possible design, independent Gaussian predictors with no correlation structure at all.
 Two thresholding rules are compared — the **Ordinary** majority-vote rule ($\Phi_j > 0.5$) and the
- **Bootstrap-CI** rule, built on a bootstrap confidence interval (CI) — over a signal-to-noise sweep.
+**Bootstrap-CI** rule, built on a bootstrap confidence interval (CI) — over a signal-to-noise sweep.
 Everything the later demos add (correlation, dependency-aware corrections, biobank routing, solver
- backends) is measured against the numbers established here.
+backends) is measured against the numbers established here.
 Screening returns a *candidate set*, and the false discovery rate (FDR) and the true positive rate (TPR) are evaluated
- on the individual selected variables
- (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+on the individual selected variables
+(see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 ---
 
@@ -53,9 +53,9 @@ solver = TLARS               # T-Rex solver backend
 MC = 200                     # Monte Carlo repetitions per grid point
 ```
 
-Note that Screen-TRex has **no target-FDR parameter**, because unlike the classical Terminating Random Experiments
+Note that Screen-TRex has **no target-FDR parameter**, because unlike the classical Terminating-Random Experiments
 (T-Rex) selector, screening
- thresholds the voting statistic instead of calibrating to a user-specified level.
+thresholds the voting statistic instead of calibrating to a user-specified level.
 
 ---
 

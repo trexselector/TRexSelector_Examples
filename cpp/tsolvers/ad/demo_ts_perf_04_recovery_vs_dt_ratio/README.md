@@ -47,11 +47,13 @@ $demo 500 6 2         # Part 2 only
 cpp/tsolvers/ad/demo_ts_perf_04_recovery_vs_dt_ratio/generate_plots.sh          # figures
 ```
 
-The optional arguments are the number of runs, the number of threads and the parts to run. The runs are spread over
-the threads, and each solver runs single-threaded inside its run. With 6 threads on an Apple Silicon machine, Part 1
-takes about 2.5 minutes and Part 2 about 4.5 minutes. The result files carry the number of runs in their name
-(`recovery_vs_dt_ratio_mc500` and `phase_transition_mc500`, each as `.csv` and `.txt`), so a short test run does not
-overwrite the full one. The output below is a run against library b95b984.
+- The optional arguments are the number of runs, the number of threads and the parts to run. The runs are spread over
+  the threads, and each solver runs single-threaded inside its run.
+- With 6 threads on an Apple Silicon machine, Part 1 takes about 2.5 minutes and Part 2 about 4.5 minutes.
+- The result files carry the number of runs in their name (`recovery_vs_dt_ratio_mc500` and `phase_transition_mc500`,
+  each as `.csv` and `.txt`), so a short test run does not overwrite the full one.
+
+The output below is a run against library b95b984.
 
 ---
 

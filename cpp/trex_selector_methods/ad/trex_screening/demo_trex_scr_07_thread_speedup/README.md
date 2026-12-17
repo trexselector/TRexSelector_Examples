@@ -9,7 +9,7 @@ which of its thread options brings the gain.
    with each thread option at 4 and 8 threads. One untimed warm-up run precedes the serial row, each row is the
    median wall time of three runs, and the table gives the speed-up over the serial row and whether the selected
    set equals the one of the serial row, the reference.
-- **Part 2, Monte Carlo trials.** 24 Monte Carlo (MC) trials run on 1, 4 and 8 Open Multi-Processing (OpenMP)
+- **Part 2, Monte Carlo (MC) trials.** 24 MC trials run on 1, 4 and 8 Open Multi-Processing (OpenMP)
    workers with the selector single-threaded inside. The table gives the wall time, the speed-up and the mean false
    discovery proportion (FDP) and true positive proportion (TPP), which do not change with the worker count.
 

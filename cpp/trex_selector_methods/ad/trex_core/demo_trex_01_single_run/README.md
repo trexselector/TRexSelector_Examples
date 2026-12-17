@@ -2,18 +2,14 @@
 
 ## Purpose
 
-The demo demonstrates the basic Terminating Random Experiments (T-Rex) selector as single run example, illustrating
-correct application programming interface (API) usage and the resulting console/file output. Suppose we have $n$
-observations and $p$ predictors, with a true support $\mathcal{S}^*$ of size $s$ and fixed coefficients $\beta_j = 1$
-for all active variables. We present two contrasting scenarios:
+The demo shows a single run of the classical Terminating-Random Experiments (T-Rex) selector. It checks the usage of
+the application programming interface (API) and writes a human-readable console and file output for inspection.
 
-1. **High-dimensional** ($p > n$): Moderate sample, many predictors
-2. **Low-dimensional** ($n > p$): Large sample, moderate predictors
+The data have $n$ observations, $p$ predictors and a true support $\mathcal{S}^*$ of size $s$ with fixed coefficients
+$\beta_j = 1$ (`rnd_coef = false`). `main()` runs two contrasting scenarios, the high-dimensional one first.
 
-This demo introduces a small single run example for the classical T-Rex selector.
-It verifies correct API usage and produces as result a human-readable console/file output for inspection.
-The `main()` runs the high-dimensional scenario first, then the low-dimensional one.
-Both use fixed $+1$ coefficients (`rnd_coef = false`).
+1. **High-dimensional** ($p > n$): a moderate sample with many predictors.
+2. **Low-dimensional** ($n > p$): a large sample with moderate predictors.
 
 ---
 
@@ -45,15 +41,15 @@ and share the same true support and coefficients. Only the dimensions differ.
 
 Both scenarios share the deterministic data seed `58` and the selector seed `42`, so the example is reproducible.
 
-**Coefficient note**: the `rnd_coef` code path does **not** draw from a uniform distribution — instead it selects
-a fixed hardcoded vector $\lbrace-0.4, -0.25, -0.8, 1.1, 2.5, -1.2\rbrace$ which mimics randomly drawn coefficients.
-Both runs in `main()` use `rnd_coef = false`, i.e. all coefficients equal $1$.
+**Coefficient note**: the `rnd_coef` code path does **not** draw from a uniform distribution. It selects the fixed
+vector $\lbrace-0.4, -0.25, -0.8, 1.1, 2.5, -1.2\rbrace$, which mimics randomly drawn coefficients. Both runs in
+`main()` use `rnd_coef = false`, so all coefficients equal $1$.
 
 ---
 
 ## Control Parameters
 
-```cpp
+```txt
 K = 20                           # Random experiments per T-loop iteration
 max_dummy_multiplier = 10        # Max L = 10 × p
 use_max_T_stop = true            # Cap T ≤ ceil(n/2)
@@ -70,8 +66,8 @@ tFDR = 0.1                       # Target FDR control level
 
 ## Output Files
 
-Two output files are generated in `simulation_results/`, one per scenario. The file stem is built as
-`d01_trex_basic_n{n}_p{p}.txt`:
+The demo writes two output files to `simulation_results/data/`, one per scenario, named
+`d01_trex_basic_n{n}_p{p}.txt`.
 
 ### `d01_trex_basic_n150_p300.txt`
 
@@ -111,9 +107,8 @@ Voting Grid:
 
 **Scenario B output** (low-dimensional case), same block structure.
 
-There is no timing block and no "number of selected variables / false positives" summary.
-The program reports the selected index list plus FDP/TPP and the four diagnostic matrices (Phi', Phi, FDP_hat, R)
-and the voting grid.
+The program reports the selected index list, FDP and TPP, the four diagnostic matrices (Phi', Phi, FDP_hat, R) and
+the voting grid. It prints no timing block and no summary of the number of selected variables or false positives.
 
 ---
 

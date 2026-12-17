@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The Terminating Random Experiments (T-Rex) selector controls the false discovery rate (FDR), the expected share of
+The Terminating-Random Experiments (T-Rex) selector controls the false discovery rate (FDR), the expected share of
 false selections among all selections. [Demo 02](../demo_trex_02_mc_sim_fixed_support/README.md) draws a new design
 matrix $\boldsymbol{X}$ in every Monte Carlo (MC) trial, so its FDR averages over designs and noise.
 [Demo 13](../demo_trex_13_mc_sim_fixed_design/README.md) keeps one design. This demo keeps ten designs
@@ -17,7 +17,7 @@ target, which an average over designs cannot show.
 
 ---
 
-## Data-Generating Process and Setup
+## Data Generation Parameters
 
 - $n = 300$ observations and $p = 1{,}000$ predictors with independent standard normal entries. Every trial draws
   $\boldsymbol{X}$ of design $d$ with `rnorm()` after `set.seed()` with the seed $700{,}023 + d$, so all trials of a
@@ -34,6 +34,10 @@ target, which an average over designs cannot show.
 
 The three languages draw their data with their own generators, so each of them studies ten designs of its own.
 
+---
+
+## Selector
+
 The selector runs with the control of demo 02.
 
 ```text
@@ -49,8 +53,12 @@ tFDR                     = 0.1
 ```
 
 The base solvers are terminating least-angle regression (TLARS), terminating orthogonal matching pursuit (TOMP) and
-terminating adaptive forward selection (TAFS) with $\rho = 0.3$. They carry the row names of demo 02, `TLARS`, `TOMP`
+terminating adaptive forward stepwise (TAFS) with $\rho = 0.3$. They carry the row names of demo 02, `TLARS`, `TOMP`
 and `TAFS_rho_0.3`.
+
+---
+
+## Monte Carlo Design
 
 Draw $m = 1, \ldots, M$ of design $d$ at SNR index $i = 1, \ldots, 5$ draws its noise after `set.seed()` with the data
 seed $24 + 10{,}000\,(d - 1) + 1{,}000\,(i - 1) + m - 1$, and the selector is seeded with the same number, so every
@@ -59,9 +67,7 @@ designs lie above all data seeds, so no noise vector repeats a stretch of a desi
 SNR and design) is cached in `simulation_results/cache/`, and a stopped run resumes at the first missing cell. A
 completed run removes the cache.
 
----
-
-## Why This Size
+### Why This Size
 
 `TREX_NUM_MC` sets the number $M$ of noise draws per design, 100 by default, and the ten designs always run. One cell
 (solver, SNR, design) holds $M$ trials, and a smoke run with `TREX_NUM_MC=2` still writes all ten designs. The full
@@ -73,6 +79,18 @@ solvers. The FDR of one design, the mean FDP over its $M = 100$ draws, then carr
 $0.011$. Ten designs with the same FDR would still spread over about three such standard errors, the expected range
 of ten normal draws, so a min-max band of that width is MC noise and not a difference between the designs. The mean
 over the designs rests on 1,000 trials per solver and SNR.
+
+---
+
+## Output Files
+
+Written to `simulation_results/data/`:
+
+- `demo_trex_14_mc_sim_fixed_designs_trex_results_n300_p1000_stagnation_window_7.txt` with the console table. Per
+  solver it holds the mean, the minimum and the maximum over the designs of the FDR and of the TPR, one column per SNR.
+- `demo_trex_14_mc_sim_fixed_designs_trex_results_n300_p1000_stagnation_window_7.csv`, a tidy long table with the
+  columns `solver,design,metric,snr,value`, the designs 1 to 10 and the metrics `FDR` and `TPR` per design. The mean
+  and the min-max band follow from these rows.
 
 ---
 
@@ -89,18 +107,6 @@ The draws of a cell run in parallel on `TREX_NUM_WORKERS` worker processes (defa
 overrides it), each running the selector single-threaded. A `TREX_SOLVERS` selection writes its tables to files with
 the suffix of the selected names, for example `_tlars`. The script sources `../../../mc_runtime.R`,
 `../../../support_generators.R`, `../../../simulation_utils.R` and `../trex_sim_utils.R`.
-
----
-
-## Output Files
-
-Written to `simulation_results/data/`:
-
-- `demo_trex_14_mc_sim_fixed_designs_trex_results_n300_p1000_stagnation_window_7.txt` with the console table. Per
-  solver it holds the mean, the minimum and the maximum over the designs of the FDR and of the TPR, one column per SNR.
-- `demo_trex_14_mc_sim_fixed_designs_trex_results_n300_p1000_stagnation_window_7.csv`, a tidy long table with the
-  columns `solver,design,metric,snr,value`, the designs 1 to 10 and the metrics `FDR` and `TPR` per design. The mean
-  and the min-max band follow from these rows.
 
 ---
 

@@ -1,16 +1,22 @@
 # Demo 06: DA-TRex+AKG (A Priori Known Groups) on Multi-Level Nested Data
 
-Monte-Carlo (MC) results for **DA-TRex+AKG** — the dependency-aware Terminating Random Experiments (T-Rex) selector with
-**a priori known groups (AKG)**, where the true group structure is supplied to the selector as a hard **constraint** on
-its dependency tree (constrained sub-clustering), instead of letting hierarchical agglomerative clustering (HAC)
-discover the structure from scratch. The data-generating process (DGP) is a three-level nested latent-factor model with
-a non-exchangeable Toeplitz leaf layer. Common setup: $n=300$, $p=1{,}000$, $s=10$, `Random` support, target false
-discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point, solvers TLARS /
-TAFS / TOMP plus TLARS_STAG (TLARS with the T-loop stagnation stop, see the [suite README](../README.md)), and a
-signal-to-noise ratio (SNR) sweep $\mathrm{SNR} \in \lbrace0.1, 0.2, 0.5, 1, 2, 5\rbrace$. The greedy
-solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for TLARS). See
-`Exchangeable_Tie_Breaking_DA_TRex.md` in the TRex_Research documentation. TAFS additionally runs with its adaptive
-forward-selection (AFS) correlation parameter `rho_afs = 0.3` (`0` for TLARS/TOMP), which is why the figures label it
+Monte-Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+**a priori known groups (AKG)**, **DA-TRex+AKG**. The true group structure is supplied to the selector as a hard
+**constraint** on its dependency tree (constrained sub-clustering), instead of letting hierarchical agglomerative
+clustering (HAC) discover the structure from scratch. The data-generating process (DGP) is a three-level nested
+latent-factor model with a non-exchangeable Toeplitz leaf layer.
+
+Common setup:
+
+- $n=300$, $p=1{,}000$, $s=10$, `Random` support,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP plus TLARS_STAG (TLARS with the T-loop stagnation stop, see the
+  [suite README](../README.md)),
+- a signal-to-noise ratio (SNR) sweep $\mathrm{SNR} \in \lbrace0.1, 0.2, 0.5, 1, 2, 5\rbrace$.
+
+The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for TLARS), which the
+[suite README](../README.md#da-trex-specific-concepts) explains. TAFS additionally runs with its adaptive
+forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3` (`0` for TLARS/TOMP), which is why the figures label it
 `TAFS (rho = 0.3)`.
 
 ---
@@ -38,14 +44,13 @@ neighbourhoods:
 $\Psi_j = 1/(2 - \min_{j' \in \mathrm{Gr}(j)} |\Phi_j - \Phi_{j'}|)$ presumes tight, near-exchangeable
 neighbourhoods. Inside a 10/50/250-member group nearly every variable has *some*
 member with an almost identical occurrence, so the denominator of $\Psi_j$ tends to $2$ uniformly and the shadow/active
-ranking is left invariant. The full analysis is in
-`TRex_Research/documentation/Prior_Groups_Deflation_Mismatch_DA_TRex.md` (§1–§8 the mismatch, §9 this resolution).
+ranking is left invariant.
 
 **Relation to BT.** The method is exactly "BT, tightened by prior knowledge". It uses the same
 machinery, but the tree can never merge across known group boundaries, so actives are never deflated against
-unrelated variables. A separate BT reference run on this DGP (TLARS, $\mathrm{SNR}=2$, $\mathrm{MC}=100$, archived in
-that document) shows the same FDR behaviour ($0.355$ against $0.380$ for the constrained method in that run, $0.353$
-here) but markedly *lower* power (true positive rate (TPR) $0.701$ against $0.844$, $0.850$ here) — the constraints buy
+unrelated variables. A separate BT reference run on this DGP (TLARS, $\mathrm{SNR}=2$, $\mathrm{MC}=100$, not part of
+this demo) shows the same FDR behaviour ($0.355$ against $0.380$ for the constrained method in that run, $0.353$
+here) but markedly *lower* power (true positive rate (TPR) $0.701$ against $0.844$, $0.850$ here). The constraints buy
 power, not a different failure mode. The figures label the method `TREX-DA+AKG: <solver>`.
 
 ## Setup — data generating process (`dgp_groups_toeplitz_leaf`)
@@ -70,8 +75,8 @@ so even the members of a finest-level group are *not* exchangeable.
   of 10 another $0.30$, while $0.45$ is idiosyncratic. Two members of the same group of 10 therefore correlate at
   $0.25 + 0.30 \cdot 0.5^{|r-s|}$, that is $0.25\text{–}0.40$, members of the same group of 50 but different groups of
   10 at $0.25$ and members of the same group of 250 but different groups of 50 at $0.10$.
-- Support: $s = 10$ active variables drawn by the `Random` policy per trial, amplitude from the
-  shared `SimConfig` defaults, and $y = X\beta + \varepsilon$ with
+- Support: $s = 10$ active variables drawn by the `Random` policy per trial, amplitude $3.0$ (the
+  `SimConfig` default), and $y = X\beta + \varepsilon$ with
   $\sigma^2 = \widehat{\mathrm{Var}}(X\beta)/\mathrm{SNR}$.
 
 ---
@@ -101,16 +106,16 @@ The figure (`.png` and `.pdf`, plus an interactive Plotly `.html` page with `--p
 ## Results — SNR sweep
 
 - **The greedy solvers are controlled everywhere and win on power once the signal is clear**. TOMP's maximum FDR is
-  $0.138$ (dropping to $\approx 0.035$ from $\mathrm{SNR}=2$ on) with TPR up to $0.955$, while TAFS — which violated at
-  $\mathrm{SNR}=0.5$ under the old raw-group deflation ($0.211$) — is now controlled at every grid
-  point (max $0.185$) with TPR up to $0.950$. TAFS overtakes TLARS in TPR from $\mathrm{SNR}=1$ on, and TOMP overtakes
+  $0.138$ (dropping to $\approx 0.035$ from $\mathrm{SNR}=2$ on) with TPR up to $0.955$. TAFS is controlled at every
+  grid point (max $0.185$) with TPR up to $0.950$, while with the raw groups as neighbourhoods (see Setup) it violates
+  the target at $\mathrm{SNR}=0.5$ ($0.211$). TAFS overtakes TLARS in TPR from $\mathrm{SNR}=1$ on, and TOMP overtakes
   it from $\mathrm{SNR}=2$ on. Below that, TLARS has the higher TPR ($0.392$ against $0.313$ for TAFS and $0.247$ for
   TOMP at $\mathrm{SNR}=0.5$), bought with an FDR of $0.328$.
 - **TLARS remains the outlier among the solvers**, with FDR $\approx 0.33\text{–}0.38$ from $\mathrm{SNR}=0.5$ on
-  (vs. the $\mathrm{tFDR}=0.2$ target) and TPR $\approx 0.85$ from $\mathrm{SNR}=2$ on. Its power is higher than under
-  the old raw-group deflation (TPR capped at $0.80$ there) while its FDR stays in the same range
-  ($0.33\text{–}0.35$ there), because the tight neighbourhoods deflate actives less, which buys power but also stops
-  masking part of the least-angle regression (LARS) shadow leak.
+  (vs. the $\mathrm{tFDR}=0.2$ target) and TPR $\approx 0.85$ from $\mathrm{SNR}=2$ on. Its power is higher than with
+  the raw groups as neighbourhoods (TPR capped at $0.80$ there), while its FDR stays in the same range
+  ($0.33\text{–}0.35$ there). The tight neighbourhoods deflate actives less, which buys power but also stops masking
+  part of the least-angle regression (LARS) shadow leak.
 - **TLARS_STAG shows the same violation** ($0.35\text{–}0.37$ from $\mathrm{SNR}=0.5$ on) with the same power,
   although its T-loop stops after $4\text{–}5$ steps instead of TLARS' $7\text{–}10$. The leak therefore does not come
   from a long T-loop, which supports the structural explanation below.
@@ -120,7 +125,7 @@ The figure (`.png` and `.pdf`, plus an interactive Plotly `.html` page with `--p
 
 Against the previous run on library commit `44cf1ab`, TAFS and TOMP lose $0.007\text{–}0.019$ of FDR at
 $\mathrm{SNR}=2$ and $5$ while their TPR stays flat. All three language trees show the same drop, so it is more than
-Monte Carlo noise. The corrected false discovery proportion (FDP) estimate of library commit `415484d` causes it,
+MC noise. The corrected false discovery proportion (FDP) estimate of library commit `415484d` causes it,
 because it is the only library change on the path of the two solvers. Both stop their T-loop on stagnation, so the
 larger estimate raises the voting threshold instead of shortening the loop.
 
@@ -154,13 +159,15 @@ occurrence profile:
   is consistent with a structural leak. Shadows inherit signal through the shared group factors and rise together
   with the actives.
 - Together with Demo 01 this brackets the design space. *Mutual deflation* handles the
-  near-collinear regime (where LARS naturally produces ties — and the greedy solvers needed the
-  `exch_tie_alpha` fix), while *winner-take-all* handles the moderate-correlation regime (where
+  near-collinear regime (where LARS naturally produces ties, and the greedy solvers need the exchangeable
+  tie-breaking), while *winner-take-all* handles the moderate-correlation regime (where
   LARS's graded credit-sharing defeats the deflation). TLARS on moderate multi-level correlation
-  falls into the gap between the two mechanisms — with or without prior knowledge.
+  falls into the gap between the two mechanisms, with or without prior knowledge.
 
-**Follow-ups worth running**: (a) an *asymmetric* penalty (gap-to-leader instead of
-nearest-partner) — the one §7 candidate the constrained sub-clustering does not subsume,
-(b) sweep the finest mass $\rho_0$ toward $0.9$ — TLARS should *recover* as the fine groups approach
-exchangeability and mutual deflation kicks in, and (c) log per-trial occurrence histograms per solver
-to verify the "intermediate shadow occurrence" picture directly.
+**Follow-ups worth running**:
+
+- an *asymmetric* penalty (gap-to-leader instead of nearest-partner), which the constrained sub-clustering does not
+  subsume,
+- a sweep of the finest mass $\rho_0$ toward $0.9$, where TLARS should *recover* as the fine groups approach
+  exchangeability and mutual deflation kicks in,
+- per-trial occurrence histograms per solver, to verify the "intermediate shadow occurrence" picture directly.

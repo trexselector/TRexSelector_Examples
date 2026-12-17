@@ -2,19 +2,18 @@
 
 ## Purpose
 
-Stress-test the Terminating Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in short
-T-Rex+GVS, on non-Gaussian data.
- This demo reuses the same four-block active/trap geometry as Demo 03 (Mixed Blocks), but replaces every Gaussian
- component of the data-generating process (DGP) — latent factors, within-block perturbations, and response noise — with
- scaled Student-t(3) variables, testing robustness to heavy-tailed departures from the Gaussian assumption.
- Selection and evaluation are per variable (see
- [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+The demo stress-tests the Terminating-Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in
+short T-Rex+GVS, on non-Gaussian data. It reuses the four-block active/trap geometry of Demo 03 (Mixed Blocks), but
+draws every random component of the data-generating process (DGP) from a scaled Student-t(3) distribution instead of
+a Gaussian. This covers the latent factors, the within-block perturbations, the gap columns and the response noise,
+so the demo tests robustness to heavy-tailed departures from the Gaussian assumption. Selection and evaluation are
+per variable (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 ---
 
 ## Data Generation Parameters (`make_t3_equicorr_blocks_dgp`)
 
-We consider again the linear model, but with heavy-tailed rather than Gaussian noise:
+The demo uses the linear model with heavy-tailed rather than Gaussian noise:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \sigma_{\varepsilon}\, \boldsymbol{\epsilon},
@@ -30,7 +29,7 @@ We consider again the linear model, but with heavy-tailed rather than Gaussian n
 - $n = 200$, $p = 500$, $s = 150$ (the sum of the three active blocks).
 
 Unlike Demos 01–04, the design matrix uses the **unit-variance** equicorrelated form, parameterized directly by
- $\rho$ rather than through $\sigma_x$:
+$\rho$ rather than through $\sigma_x$:
 
 ```math
 X_{ij} = \sqrt{\rho}\, Z_{i,\,g(j)} + \sqrt{1-\rho}\, \xi_{ij},

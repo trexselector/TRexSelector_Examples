@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Quantify what **prior group knowledge is actually worth** to the Terminating Random Experiments (T-Rex) selector with
+Quantify what **prior group knowledge is actually worth** to the Terminating-Random Experiments (T-Rex) selector with
 Grouped Variable Selection (GVS), T-Rex+GVS, as a function of how easily the groups could have been discovered from
 the data anyway. Four method variants factorize the question into elastic net (EN) vs. informed elastic net (IEN),
 each run once with groups discovered by hierarchical agglomerative clustering (HAC) and once with the true ("oracle")
@@ -20,7 +20,7 @@ with the same DGP, control parameters, sweep grids, console tables and result-fi
 results. R draws its own random numbers, so they differ from the C++ and
 [Python](../../../../../Python/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/README.md) runs
 within Monte Carlo (MC) noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference divided
-by the combined Monte Carlo standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the 384 cells
+by the combined MC standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the 384 cells
 of this demo (coordinate true positive rate (TPR) and false discovery rate (FDR) of every method at every grid point,
 288 for the whole-block truth and 96 for the individual-variable truth). The largest is $|z| = 2.82$, for IEN with HAC
 groups under whole-block truth at $\rho = 0.2$ and a signal-to-noise ratio (SNR) of 2 (TPR $0.117$ in R vs. $0.094$ in
@@ -45,7 +45,7 @@ The demo considers the linear model
 - $\boldsymbol{X} \in \mathbb{R}^{n \times p}$ is the design matrix.
 - $\boldsymbol{\beta} \in \mathbb{R}^p$ is the coefficient vector, with $s$ nonzero entries.
 - $\boldsymbol{\epsilon}$ is the noise vector with independent and identically distributed (i.i.d.) Gaussian entries.
-- $\sigma_{\varepsilon}^2$ is the noise variance, calibrated to achieve a target linear signal-to-noise ratio (SNR).
+- $\sigma_{\varepsilon}^2$ is the noise variance, calibrated to achieve a target linear SNR.
 - $n = 200$, $p = 500$, and $s$ depends on the truth scenario below.
 
 The design matrix consists of $G = 100$ equal-size blocks of `block_size` $= 5$ variables each, drawn from the
@@ -145,7 +145,7 @@ the DGP and for all four selectors, so the four methods see identical data withi
 
 ## Selector Setup in R
 
-Each Monte Carlo trial builds the four selectors with `trex_gvs_selector()`, here for M4:
+Each MC trial builds the four selectors with `trex_gvs_selector()`, here for M4:
 
 ```r
 library(TRexSelector)
@@ -237,15 +237,19 @@ Rscript "$dir/demo_trex_gvs_08_mc_sim_block_bench.R" 8    # 8 worker cores
 "$dir/generate_plots.sh"                                  # render the figures below from the saved CSVs
 ```
 
-Both scenarios run in the same invocation and print one grid table per scenario, per $\rho$ value. Reduce `num_MC`
-in `CFG` and the grids for a quick preview. Monte Carlo trials run in parallel on a parallel socket (PSOCK) cluster
-of spawned R worker processes ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first
-command-line argument, else `TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell is appended
-to a cache in `simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes
-the cache. The script also sources [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R) and
-[`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R) (grid-table and result writers), while the block runner and
-the block metrics live in the demo script itself. The recorded run (library commit `44cf1ab`, 8 workers) took about
-8.9 hours.
+Both scenarios run in the same invocation and print one grid table per scenario, per $\rho$ value. Reduce `num_MC` in
+`CFG` and the grids for a quick preview.
+
+- MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
+  ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
+  `TREX_NUM_WORKERS`, else 8, and `0` uses every core.
+- Every finished grid cell is appended to a cache in `simulation_results/cache/`, so a stopped run resumes where it left
+  off, and a completed run removes the cache.
+- The script also sources [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R) and
+  [`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R) (grid-table and result writers), while the block runner and the
+  block metrics live in the demo script itself.
+
+The recorded run (library commit `44cf1ab`, 8 workers) took about 8.9 hours.
 
 Afterwards, regenerate the figures from the CSV files with [`generate_plots.sh`](generate_plots.sh), which drives the
 suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_utils.R) through `Rscript` (set
@@ -257,7 +261,7 @@ suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_util
 
 The numbers and figures below are this R run's own results (200 MC trials per cell). They agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/README.md#simulation-results)
-up to Monte Carlo noise (see [Purpose](#purpose)).
+up to MC noise (see [Purpose](#purpose)).
 
 ### WHOLE truth — value of the prior vs. $\rho$ (headline)
 
@@ -269,8 +273,8 @@ up to Monte Carlo noise (see [Purpose](#purpose)).
 - **For IEN the oracle prior costs some power below the boundary.** There the `corr_max` $= 0.5$ cut sits above the
   within-block correlation, so clustered IEN works with almost only per-variable rows, while the oracle variant gets
   the true 5-member groups. At $\rho = 0.35$ clustered IEN reaches TPR $0.099$, $0.276$ and $0.488$ at
-  $\mathrm{SNR} = 1$, $2$ and $5$, against $0.063$, $0.211$ and $0.431$ for oracle IEN, a gap of more than five Monte
-  Carlo standard errors in each of the three cells. At $\rho = 0.2$ the gap is at most $0.020$ ($0.117$ vs. $0.097$
+  $\mathrm{SNR} = 1$, $2$ and $5$, against $0.063$, $0.211$ and $0.431$ for oracle IEN, a gap of more than five MC
+  standard errors in each of the three cells. At $\rho = 0.2$ the gap is at most $0.020$ ($0.117$ vs. $0.097$
   at $\mathrm{SNR} = 2$), and at the boundary ($\rho = 0.5$, purity $0.57$) at most $0.011$ ($0.113$ vs. $0.102$ at
   $\mathrm{SNR} = 1$). From $\rho \ge 0.65$ both IEN variants are numerically identical because HAC recovers exactly
   the true blocks.
@@ -326,7 +330,7 @@ The dotted black line marks the $\mathrm{tFDR} = 0.1$ target.
   $38.5\,\%$ of the trials at $\mathrm{SNR} = 5$, and EN in none. A plausible reading is that the group ties
   concentrate the selection on one representative per block.
 - Oracle IEN gives the lower FDR in all three cells from $\mathrm{SNR} = 1$ on ($0.061\text{–}0.064$ vs.
-  $0.074\text{–}0.084$ clustered). Each single gap is below two Monte Carlo standard errors, but the sign is the same
+  $0.074\text{–}0.084$ clustered). Each single gap is below two MC standard errors, but the sign is the same
   in every cell.
 - The block-level diagnostics in the saved tables stay small (`block_FDR` at most $0.14$ at $\rho = 0.9$ for EN
   and at most $0.056$ for IEN), so the method still finds the right *blocks* while the coordinate-level FDR fails.

@@ -3,17 +3,17 @@
 ## Purpose
 
 The demo shows that the **memory-mapped Screen-TRex workflow** reproduces the in-memory baseline while keeping the
- dummy (D) matrices on disk instead of in random-access memory (RAM).
+dummy (D) matrices on disk instead of in random-access memory (RAM).
 The study is the same experiment as [Demo 01](../demo_trex_scr_01_mc_sim_screen_trex/README.md) — same
- independent and identically distributed (i.i.d.) Gaussian design, same signal-to-noise ratio (SNR) sweep, same two
- thresholding rules (**Ordinary** and **Bootstrap-CI**, the latter built on a bootstrap confidence interval (CI)) —
- with the single change `TRexScreeningControl.use_memory_mapping = True`.
+independent and identically distributed (i.i.d.) Gaussian design, same signal-to-noise ratio (SNR) sweep, same two
+thresholding rules (**Ordinary** and **Bootstrap-CI**, the latter built on a bootstrap confidence interval (CI)) —
+with the single change `TRexScreeningControl.use_memory_mapping = True`.
 The point of this demo is therefore *equivalence at a lower memory footprint*, not a different statistical
- regime, because memory mapping is what makes very large $p$ feasible on machines that cannot hold the dummy
- matrices in RAM.
+regime, because memory mapping is what makes very large $p$ feasible on machines that cannot hold the dummy
+matrices in RAM.
 Screening returns a *candidate set*, and the false discovery rate (FDR) and the true positive rate (TPR) are
- evaluated on the individual selected variables
- (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+evaluated on the individual selected variables
+(see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 This is the Python port of the C++ demo
 [demo_trex_scr_02_mc_sim_screen_trex_mmap](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_02_mc_sim_screen_trex_mmap/README.md),
@@ -72,9 +72,9 @@ solver = TLARS               # T-Rex solver backend
 MC = 200                     # Monte Carlo repetitions per grid point
 ```
 
-Note that Screen-TRex has **no target-FDR parameter**, because unlike the classical Terminating Random Experiments
+Note that Screen-TRex has **no target-FDR parameter**, because unlike the classical Terminating-Random Experiments
 (T-Rex) selector, screening
- thresholds the voting statistic instead of calibrating to a user-specified level.
+thresholds the voting statistic instead of calibrating to a user-specified level.
 
 ---
 
@@ -124,7 +124,7 @@ python demo_trex_scr_02_mc_sim_screen_trex_mmap.py   # full run (~2 min with 8 w
 ./generate_plots.sh                                  # render the figure below from the saved CSV
 ```
 
-Monte Carlo trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
+MC trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
 (default 8, capped at the usable cores, and `0` uses all of them).
 Each worker pins its inner Open Multi-Processing (OpenMP) pool to one thread, so
 the demo never exceeds the worker count in total cores. Note that every worker process drives its own
@@ -149,7 +149,7 @@ difference from the C++ run is $0.017$ in the FDR, $0.017$ in the TPR and $0.024
 - **Exact equality is not expected.** Both demos screen the same datasets (same trial seeds) but use
    nondeterministic selector seeds (the library resolves `seed = -1` from hardware entropy), so the two runs
    draw different random experiments. The tables carry no standard deviations, so the gaps cannot be tested
-   against Monte Carlo noise. The Bootstrap-CI rule shows the widest of them (TPR $0.170$ here vs. $0.214$ in
+   against MC noise. The Bootstrap-CI rule shows the widest of them (TPR $0.170$ here vs. $0.214$ in
    Demo 01 at $\mathrm{SNR} = 0.5$). Its threshold is itself a bootstrap estimate, which plausibly adds a
    second layer of sampling variability.
 - **The baseline conclusions carry over unchanged.** Screening is not FDR-controlling at low SNR — at

@@ -2,17 +2,15 @@
 
 ## Purpose
 
-The demo illustrates the **Biobank Screen-TRex workflow** ("Algorithm 1") of [[1]](#references), which screens
-*many phenotypes* against a single shared design matrix $\boldsymbol{X}$.
-For every phenotype the selector derives two estimates of the false discovery rate (FDR) from one Screen-TRex run, one
-for the **Screen-TRex Ordinary** majority-vote rule and one for **Screen-TRex Bootstrap-CI**, whose threshold comes from
-a bootstrap confidence interval (CI). A screening result is accepted only if its estimated FDR lies in the window
-$\lbrack 0.05, 0.15\rbrack$, and if neither estimate does, the phenotype falls back to the **classical Terminating
-Random Experiments (T-Rex) selector** at a target FDR of $0.10$.
-The interesting quantity is therefore the *routing behaviour*, meaning which method handles which phenotype and how
-well each performs on the cases it was given.
-This demo keeps the dummy matrices **in memory** (`use_memory_mapping = FALSE`), while Demo 05 runs the same study
-with memory-mapped, disk-backed dummy matrices.
+The demo illustrates the **Biobank Screen-TRex workflow** ("Algorithm 1") of [[1]](#references), which screens *many
+phenotypes* against a single shared design matrix $\boldsymbol{X}$. For every phenotype the selector derives two
+estimates of the false discovery rate (FDR) from one Screen-TRex run, one for the **Screen-TRex Ordinary** majority-vote
+rule and one for **Screen-TRex Bootstrap-CI**, whose threshold comes from a bootstrap confidence interval (CI). A
+screening result is accepted only if its estimated FDR lies in the window $\lbrack 0.05, 0.15\rbrack$, and if neither
+estimate does, the phenotype falls back to the **classical Terminating-Random Experiments (T-Rex) selector** at a target
+FDR of $0.10$. The interesting quantity is therefore the *routing behaviour*, meaning which method handles which
+phenotype and how well each performs on the cases it was given. This demo keeps the dummy matrices **in memory**
+(`use_memory_mapping = FALSE`), while Demo 05 runs the same study with memory-mapped, disk-backed dummy matrices.
 Screening returns a *candidate set*, and the FDR and the true positive rate (TPR) are evaluated on the individual
 selected variables (see
 [What is actually measured](../../../../../cpp/trex_selector_methods/ad/trex_screening/README.md#what-is-actually-measured-in-these-demos)
@@ -101,14 +99,14 @@ The three routing outcomes of Algorithm 1 [[1]](#references), all with `screenin
   produces an acceptable estimate.
 
 Both estimates come from the same $K$ random experiments, because the Bootstrap-CI rule is applied to the result of
-the Ordinary run. The library then takes the decision step of Algorithm 1 (`applyDecisionLogic()` in
+the Ordinary run. The library then takes the decision step of Algorithm 1 (`apply_decision_logic()` in
 `trex_biobank_screening.cpp`):
 
 - If exactly one estimate lies in the window, that rule is used.
 - If both lie in the window, the rule with the larger estimate is used, and a tie goes to Bootstrap-CI.
 - If neither lies in the window, the phenotype goes to the T-Rex fallback.
 
-Each Monte Carlo trial of Part 2 builds the selector with `trex_biobank_screening_selector()`:
+Each MC trial of Part 2 builds the selector with `trex_biobank_screening_selector()`:
 
 ```r
 library(TRexSelector)
@@ -172,7 +170,7 @@ Rscript "$demo"      # full run, TREX_NUM_WORKERS workers (default 8)
 Rscript "$demo" 8    # 8 worker cores
 ```
 
-Monte Carlo trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
+MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
 ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
 `TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell (one SNR level of one part) is appended
 to a cache in `simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the

@@ -2,25 +2,21 @@
 
 ## Purpose
 
-Demonstrate **memory-mapped (mmap) input/output (I/O) workflows** for the
-Terminating Random Experiments (T-Rex) selector via two single-run usage
-patterns. Setting `use_memory_mapping = True` couples two behaviours. The
+The demo shows **memory-mapped (mmap) input/output (I/O) workflows** for the Terminating-Random Experiments (T-Rex)
+selector in two single-run usage patterns. Setting `use_memory_mapping = True` couples two behaviours. The
 internal dummy matrices $\mathbf{D}$ are memory-mapped, and the solver's
 least-angle regression (LARS) path warm-start state is serialized to disk between
 T-loop iterations. Part B additionally memory-maps the design matrix
-$\mathbf{X}$ itself. Python port of
-[cpp/trex_selector_methods/ad/trex_core/demo_trex_06_mmap](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_06_mmap/),
-using `trexselector`.
+$\mathbf{X}$ itself. The demo is the Python port of
+[cpp/trex_selector_methods/ad/trex_core/demo_trex_06_mmap](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_06_mmap/README.md).
 
 ---
 
 ## Data Generation Parameters
 
-Each part runs twice (low- then high-dimensional) via the shared Gaussian
-data-generating process (DGP) `dgp_gauss_snr`. It draws an independent and
-identically distributed (i.i.d.) standard-normal design with independent
-columns, the shared design family whose column-correlation is essentially the
-identity:
+Each part runs twice (low- then high-dimensional) via the shared Gaussian data-generating process (DGP)
+`dgp_gauss_snr`. It draws an independent and identically distributed (i.i.d.) standard-normal design with independent
+columns, the shared design family whose column-correlation is essentially the identity.
 
 ![Design-matrix correlation of the shared i.i.d. Gaussian DGP (shown at n=300 and p=1,000 in natural order, no clustering)](../dgp_corr_plots/trex_gauss.png)
 
@@ -31,12 +27,10 @@ identity:
 - Signal-to-noise ratio (SNR) $= 1.0$, target false discovery rate (tFDR) $= 0.1$, data seed $= 58$,
   selector seed $= 42$
 
-**Data size** (largest config, $n = 1{,}000$, $p = 5{,}000$): $\mathbf{X}$ is
-$\approx 40$ MB — comfortably in random-access memory (RAM). The motivation for
-mmap here is the augmented dummy space, because with up to $L = 10p$ dummy
-columns, the internal dummy matrices $\mathbf{D}$ and serialized solver state
-dominate memory (hundreds of MB), which is what `use_memory_mapping = True`
-offloads to disk.
+**Data size** (largest config, $n = 1{,}000$, $p = 5{,}000$): $\mathbf{X}$ is $\approx 40$ MB, comfortably in
+random-access memory (RAM). The motivation for mmap here is the augmented dummy space. With up to $L = 10p$ dummy
+columns, the internal dummy matrices $\mathbf{D}$ and the serialized solver state dominate the memory (hundreds of
+MB), and `use_memory_mapping = True` offloads them to disk.
 
 ---
 
@@ -113,7 +107,7 @@ change the selection). The table counts true positives (TP) and false positives
 
 ---
 
-## Running
+## Running the Demo
 
 ```bash
 python Python/trex_selector_methods/ad/trex_core/demo_trex_06_mmap/demo_trex_06_mmap.py

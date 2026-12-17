@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The dependency-aware (DA) Terminating Random Experiments (T-Rex) selector with the binary tree (BT) method can split
+The dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector with the binary tree (BT) method can split
 one selection over several threads, and a Monte Carlo (MC) study can spread its trials over worker processes. This
 demo shows which option parallelizes what and what it gains. It mirrors the C++ demo
 [cpp/trex_selector_methods/ad/trex_da/demo_trex_da_09_thread_speedup](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_09_thread_speedup/)
@@ -64,7 +64,7 @@ at this size.
 
 ---
 
-## Running
+## Running the Demo
 
 ```bash
 demo=R/trex_selector_methods/ad/trex_da/demo_trex_da_09_thread_speedup/demo_trex_da_09_thread_speedup.R

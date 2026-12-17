@@ -1,27 +1,34 @@
 # Demo 05: DA-TRex+BT (Binary-Tree Dependency-Aware T-Rex) on Heavy-Tailed Block + White-Noise Data
 
-Monte Carlo (MC) results for **DA-TRex+BT**, the dependency-aware (DA) Terminating Random Experiments (T-Rex)
-selector (DA-TRex) with the binary-tree (BT) group design (`da_method = "BT"`), on the "combined effects" design of
-heavy-tailed (multivariate $t_{\nu}$) first-order autoregressive (AR) Toeplitz blocks embedded in a
-larger design padded with independent and identically distributed (i.i.d.) $\text{Student-}t$ white-noise columns. It
-merges Demo 02's white-noise dilution with Demo 04's heavy-tailed robustness study and sweeps the signal-to-noise ratio
-(SNR), $\rho$, block size $Q$, number of blocks $M$ and the target false discovery rate (FDR) level $\mathrm{tFDR}$,
-each across two noise scenarios (Gaussian vs. heavy-tailed response noise) and the three hierarchical agglomerative
-clustering (HAC) linkage methods. The common setup is $n=150$, $p_{\text{total}}=500$, amplitude $1.0$, $\nu=3$,
-$\mathrm{tFDR}=0.2$ (except in the target FDR (tFDR) sweep), $K=20$ random experiments, $\mathrm{MC}=200$ per grid
-point, and the solvers TLARS / TAFS / TOMP plus TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7).
+Monte Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the binary tree (BT) group design, **DA-TRex+BT** (`da_method = "BT"`). The "combined effects" design embeds
+heavy-tailed (multivariate $t_{\nu}$) first-order autoregressive (AR(1)) Toeplitz blocks in a larger design, padded
+with independent and identically distributed (i.i.d.) $\text{Student-}t$ white-noise columns. It merges Demo 02's
+white-noise dilution with Demo 04's heavy-tailed robustness study.
+
+The demo sweeps the signal-to-noise ratio (SNR), $\rho$, the block size $Q$, the number of blocks $M$ and the target
+false discovery rate (FDR), $\mathrm{tFDR}$. Each sweep runs across two noise scenarios (Gaussian vs. heavy-tailed
+response noise) and the three hierarchical agglomerative clustering (HAC) linkage methods.
+
+Common setup:
+
+- $n=150$, $p_{\text{total}}=500$, amplitude $1.0$, $\nu=3$,
+- $\mathrm{tFDR}=0.2$ (except in the target FDR (tFDR) sweep), $K=20$ random experiments, $\mathrm{MC}=200$ per grid
+  point,
+- solvers TLARS / TAFS / TOMP plus TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7, see the
+  [C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md)).
 
 R port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white/README.md)
 with the same data-generating process (DGP), control parameters, sweep axes, console summaries and result-file naming.
 The numbers below are this R run's own results. R draws its own random numbers, so they agree with the C++ and Python
-runs within Monte Carlo noise, not exactly (see the comparison with C++ further below).
+runs within MC noise, not exactly (see the comparison with C++ further below).
 
 The solver pool is `default_solvers("+BT")` from [`../da_sim_common.R`](../da_sim_common.R). TLARS runs without the
 T-loop stagnation stop, TAFS and TOMP run with it, and TLARS_STAG is TLARS with the stop switched on, all four with the
 window `tloop_max_stagnant_steps = 7`. The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for
-TAFS/TOMP, `0` for TLARS and TLARS_STAG) in every part, as in C++. TAFS runs with its adaptive forward-selection (AFS)
-correlation parameter `rho_afs = 0.3` throughout (`0` for TLARS, TLARS_STAG and TOMP), which is why the figures label
+TAFS/TOMP, `0` for TLARS and TLARS_STAG) in every part, as in C++. TAFS runs with its adaptive forward stepwise (AFS)
+shrinkage parameter `rho_afs = 0.3` throughout (`0` for TLARS, TLARS_STAG and TOMP), which is why the figures label
 it `TAFS (rho = 0.3)`.
 
 ---
@@ -30,8 +37,8 @@ it `TAFS (rho = 0.3)`.
 
 The selector deflates each variable's ordinary relative occurrence $\Phi_{T,L}(j)$ by the penalty
 $\Psi_{T,L}^{\mathrm{BT}}(j) \in [1/2, 1]$ built from its most similar competitor within its
-variable group, with the groups obtained from a **binary tree**. HAC clustering runs on the dissimilarity
-$1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$, and the dendrogram is cut into disjoint groups
+variable group. The groups come from a **binary tree**. HAC clusters the variables on the dissimilarity
+$1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$, and the dendrogram cut defines disjoint groups
 (see [Demo 02](../demo_trex_da_02_mc_sim_ar1_blocks_plus_white/README.md) for the full penalty
 formula). Every sweep runs across the three HAC **linkage methods** (Single / Complete / Average).
 For heavy-tailed data the *sample* correlations feeding the clustering are themselves noisier, so
@@ -115,14 +122,17 @@ Rscript R/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus
 Rscript R/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white/demo_trex_da_05_mc_sim_ht_blocks_plus_white.R 8    # 8 worker cores
 ```
 
-The five parts are toggled by the `RUN_PART_*` flags at the top of the script (all `TRUE`, mirroring the cpp
-`if (true)` toggles), and every part loops scenario × linkage. Reduce `NUM_MC` to preview. MC trials run in parallel
-over `num_cores` spawned R worker processes (first command-line argument, else `TREX_NUM_WORKERS`, else 8, and `0`
-uses every core). Every finished grid cell is cached in `simulation_results/cache/`, so a stopped run resumes where it
-left off, and the cache is removed when the demo finishes. The script resolves its own directory and sources
-[`../../../mc_runtime.R`](../../../mc_runtime.R), [`../../../support_generators.R`](../../../support_generators.R),
-[`../trex_da_dgps.R`](../trex_da_dgps.R) and [`../da_sim_common.R`](../da_sim_common.R). The recorded run (library
-commit `09debc6`, 8 workers) took about 3.3 hours.
+- The five parts are toggled by the `RUN_PART_*` flags at the top of the script (all `TRUE`, mirroring the C++
+  `if (true)` toggles), and every part loops scenario × linkage. Reduce `NUM_MC` to preview.
+- MC trials run in parallel over `num_cores` spawned R worker processes (first command-line argument, else
+  `TREX_NUM_WORKERS`, else 8, and `0` uses every core).
+- Every finished grid cell is cached in `simulation_results/cache/`, so a stopped run resumes where it left off, and
+  the cache is removed when the demo finishes.
+- The script resolves its own directory and sources [`../../../mc_runtime.R`](../../../mc_runtime.R),
+  [`../../../support_generators.R`](../../../support_generators.R), [`../trex_da_dgps.R`](../trex_da_dgps.R) and
+  [`../da_sim_common.R`](../da_sim_common.R).
+
+The recorded run (library commit `09debc6`, 8 workers) took about 3.3 hours.
 
 Afterwards, regenerate the figures from the comma-separated values (CSV) files with
 [`generate_plots.sh`](generate_plots.sh), which drives the suite's ggplot2 plotter
@@ -241,7 +251,7 @@ $0.888$ and $0.917$ to $0.915$).
 TLARS_STAG (TLARS with the T-loop stagnation stop) matches TLARS in every sweep. Averaged over a sweep's cells, TPR
 changes by at most $0.002$ and FDR by at most $0.001$. The largest single-cell differences are $-0.025$ in TPR
 ($M=15$, heavy noise, Complete linkage) and $+0.025$ in FDR ($\mathrm{SNR}=0.2$, heavy noise), both within $1.8$
-combined standard errors, so they are Monte Carlo noise. Its mean T-loop length is at most $7.1$ steps, while TLARS
+combined standard errors, so they are MC noise. Its mean T-loop length is at most $7.1$ steps, while TLARS
 runs to a median of $11.5$ and up to $42$ steps. No solver exceeds the target by more than half a standard error in
 any cell.
 
@@ -256,7 +266,7 @@ TLARS_STAG at $Q = 5$ (Part 3) and at $\mathrm{tFDR} = 0.05$ (Part 5), where R l
 $0.809$). They are only a few independent deviations. The three linkages share the same data, TLARS and TLARS_STAG
 mostly walk the same path, and in every language the $Q = 5$ and $\mathrm{tFDR} = 0.05$ cells are the first grid
 point of their sweeps and run on the same 200 data sets. Python lies between C++ and R in each of them, which is
-consistent with Monte Carlo noise (the C++ run a little low, R a little high). Three more are TPR cells of the same
+consistent with MC noise (the C++ run a little low, R a little high). Three more are TPR cells of the same
 two solvers in the $\rho$ sweep with Gaussian noise ($\rho = 0$ under Complete linkage and $\rho = 0.3$ under Single
 linkage), where R lies $0.049\text{–}0.071$ above C++. The fifteenth cell is the FDR of TLARS_STAG at $Q = 50$
 (heavy noise, Average linkage), where C++ reports $0.207$ against $0.158$ in Python and $0.145$ in R. Over the whole

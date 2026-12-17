@@ -36,7 +36,7 @@ Let
 - $z_i \in \lbrace1,\dots,K\rbrace$ the true cluster label of sample $i$,
 - $b(j) \in \lbrace1,\dots,K\rbrace$ the true block label of variable $j$.
 
-The recovered clustering is evaluated with the adjusted Rand index
+The recovered clustering is evaluated with the ARI
 
 ```math
 \mathrm{ARI} :=
@@ -375,7 +375,7 @@ d_{\mathrm{LSH}}(j,\ell)
 1 - \left| \mathrm{corr}(\boldsymbol{x}_j, \boldsymbol{x}_\ell) \right|.
 ```
 
-Single (SLINK), complete, average (UPGMA), and weighted average (WPGMA) linkage are each run under this approximation.
+Single linkage (via SLINK), complete linkage, UPGMA and WPGMA are each run under this approximation.
 The purpose is to show that, when the block geometry is well separated, the approximate distance still recovers the
 correct structure at a substantially reduced per-distance cost.
 
@@ -443,7 +443,7 @@ steps.
 ### SP6 Mathematical approach
 
 This chaining geometry is used to contrast linkage rules under the **exact** Pearson-correlation distance. Single
-linkage (SLINK) follows the correlation gradient and chains each block together, whereas complete and average linkage
+linkage follows the correlation gradient and chains each block together, whereas complete and average linkage
 tend to fragment the gradually decaying blocks. LSH is deliberately not used here, because the coarse angular
 quantization destroys the continuous correlation gradient. In the block-factor models of Subproblems 3 and 5 the
 variables of a block share one latent direction, so a 64-bit SimHash sketch separates the blocks as well as the exact

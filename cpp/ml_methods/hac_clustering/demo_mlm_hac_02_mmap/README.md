@@ -232,7 +232,7 @@ Demo 03 completed successfully
 | 2 Standardization | mean 0, unit L2 norm, in place | 390 s | |
 | 3 Test A | single linkage, SLINK + LSH | 1,549 s | ARI 1.000 |
 | 3 Test B | complete linkage, WPGMA | skipped | $O(p^2)$ matrix, 1.2 TB |
-| 3 Test C | average linkage (UPGMA) | skipped | $O(p^2)$ matrix, 1.28 TB |
+| 3 Test C | average linkage, UPGMA | skipped | $O(p^2)$ matrix, 1.28 TB |
 | 3 Test D | Ward, projected 64-D engine + LSH | 2,292 s | ARI 1.000 |
 
 You can compare the large-scale behavior with the in-memory HAC examples in

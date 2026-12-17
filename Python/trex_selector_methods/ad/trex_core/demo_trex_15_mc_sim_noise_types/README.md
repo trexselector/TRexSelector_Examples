@@ -4,7 +4,7 @@
 
 The Monte Carlo (MC) demos of this suite draw independent Gaussian noise. This demo keeps the scenario of
 [demo 02](../demo_trex_02_mc_sim_fixed_support/README.md) and changes only the noise, to test the false discovery rate
-(FDR) control of the Terminating Random Experiments (T-Rex) selector beyond that case. It runs the signal-to-noise ratio
+(FDR) control of the Terminating-Random Experiments (T-Rex) selector beyond that case. It runs the signal-to-noise ratio
 (SNR) sweep with Gaussian noise, with heavy-tailed Student t noise of 3 degrees of freedom and with first-order
 autoregressive noise, AR(1), that correlates neighbouring observations. It records the FDR and the true positive rate
 (TPR) of three base solvers for every noise type. Demo 02 is the Gaussian reference. Python port of the
@@ -14,7 +14,7 @@ autoregressive noise, AR(1), that correlates neighbouring observations. It recor
 
 ---
 
-## Data-Generating Process and Setup
+## Data Generation Parameters
 
 - $n = 300$ observations and $p = 1{,}000$ predictors with independent standard normal entries, drawn anew in every
   trial.
@@ -42,6 +42,10 @@ has variance $\sigma^2$. This is the construction of the C++ noise policies `Stu
 `make_data()` estimates $\mathrm{var}(\mathbf{X}\boldsymbol\beta)$ with the denominator $n - 1$, as
 `dgp_gauss_snr()` does. The data differ from the C++ data because each language uses its own generator.
 
+---
+
+## Selector
+
 The selector follows demo 02.
 
 ```text
@@ -57,24 +61,41 @@ tFDR                     = 0.1
 ```
 
 The base solvers are terminating least-angle regression (TLARS), terminating orthogonal matching pursuit (TOMP) and
-terminating adaptive forward selection with $\rho = 0.3$ (TAFS_rho_0.3), taken by name from `SOLVERS_DEFAULT` in
+terminating adaptive forward stepwise with $\rho = 0.3$ (TAFS_rho_0.3), taken by name from `SOLVERS_DEFAULT` in
 [`../trex_sim_common.py`](../trex_sim_common.py).
-
-**Seeds.** Trial $m = 0, \ldots, 199$ at the SNR with index $i$ uses the data seed $24 + 1{,}000\,i + m$ for every noise
-type and every solver. `make_data()` draws X first from `np.random.default_rng(seed)` and the noise afterwards from
-the same generator, so the three noise types see the same designs and the same signal in a trial. The Gaussian cells
-repeat the draws of `dgp_gauss_snr()` and use exactly the data sets of the Python demo 02. The selector is seeded with
-the trial seed as well, so every cell is reproducible.
 
 ---
 
-## Why This Size
+## Monte Carlo Design
+
+Trial $m = 0, \ldots, 199$ at the SNR with index $i$ uses the data seed $24 + 1{,}000\,i + m$ for every noise
+type and every solver. `make_data()` draws X first from `np.random.default_rng(seed)` and the noise afterwards from
+the same generator, so the three noise types see the same designs and the same signal in a trial. The Gaussian cells
+repeat the draws of `dgp_gauss_snr()` and use exactly the data sets of the Python demo 02. The selector is seeded with
+the trial seed as well, so every cell is reproducible. Every finished cell is cached in
+`simulation_results/cache/`, and a stopped run resumes at the first missing cell. A completed run removes the
+cache.
+
+### Why This Size
 
 The scenario is the one of demo 02, so the Gaussian rows repeat a known result and a change in the t3 or ar1 rows is
 caused by the noise alone. The grid has 3 solvers, 3 noise types and 5 SNR values, 45 cells. With 200 MC trials per
 cell the run makes 9,000 selections. At $\mathrm{tFDR} = 0.1$ the standard deviation of the false discovery proportion
 lies between 0.04 and 0.11 in the C++ demo 09, a close scenario with a support redrawn per trial. The standard error of
 a mean FDR is then at most about 0.008, small against the target of 0.1.
+
+---
+
+## Output Files
+
+Written to `simulation_results/data/`:
+
+- `demo_trex_15_mc_sim_noise_types.txt` holds one block per solver with an FDR and a TPR row per noise type and one
+  column per SNR.
+- `demo_trex_15_mc_sim_noise_types.csv` is the tidy long table with the columns `solver,noise,metric,snr,value`. The
+  noise is `gaussian`, `t3` or `ar1` and the metric `FDR` or `TPR`, both means over the trials of a cell.
+
+`./generate_plots.sh` renders the figure into `simulation_results/plots/` with one line per noise type.
 
 ---
 
@@ -93,22 +114,8 @@ A smoke run on a busy machine took 2.4 s per TLARS trial on one worker. TOMP and
 longer than TLARS in the C++ smoke run, so the full run of 9,000 selections should take about 50 minutes on 8
 workers.
 
-Every finished cell is cached in `simulation_results/cache/`, and a stopped run resumes at the first missing cell.
-A completed run removes the cache. A run with `TREX_SOLVERS` writes its tables with a suffix (for example `_tlars`),
-and `merge_result_files.py` of the C++ suite puts them into the full tables.
-
----
-
-## Output Files
-
-Written to `simulation_results/data/`:
-
-- `demo_trex_15_mc_sim_noise_types.txt` holds one block per solver with an FDR and a TPR row per noise type and one
-  column per SNR.
-- `demo_trex_15_mc_sim_noise_types.csv` is the tidy long table with the columns `solver,noise,metric,snr,value`. The
-  noise is `gaussian`, `t3` or `ar1` and the metric `FDR` or `TPR`, both means over the trials of a cell.
-
-`./generate_plots.sh` renders the figure into `simulation_results/plots/` with one line per noise type.
+A run with `TREX_SOLVERS` writes its tables with a suffix (for example `_tlars`), and `merge_result_files.py` of the C++
+suite puts them into the full tables.
 
 ---
 

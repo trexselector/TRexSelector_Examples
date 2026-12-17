@@ -2,14 +2,20 @@
 
 ## Purpose
 
-Compare the **dummy distributions** of the Terminating Random Experiments (T-Rex) Selector — the distribution from which
-the injected dummy (null) variables are drawn — across **three base solver families** (TLARS, TOMP, TAFS), with the
-L-loop strategy fixed at **STANDARD**. The T-Rex false discovery rate (FDR) calibration rests on exchangeability between
-real null predictors and the dummies. Since dummies are centered and L2-normalized before entering the solver, their
-*scale* is immaterial. What this demo probes is whether the *shape* of the dummy distribution (tail weight,
-discreteness, skewness, sparsity, cross-column dependence) affects the achieved FDR / true positive rate (TPR) and the
-calibrated dummy multiplier $L$ / stopping time $T$ — and whether any such effect depends on the solver family
-(equiangular least-angle regression (LARS) path vs greedy forward selection).
+The demo compares the **dummy distributions** of the Terminating-Random Experiments (T-Rex) Selector, the
+distributions from which the injected dummy (null) variables are drawn. It runs across **three base solver families**
+(TLARS, TOMP, TAFS), with the L-loop strategy fixed at **STANDARD**.
+
+The false discovery rate (FDR) calibration of the T-Rex rests on exchangeability between the real null predictors and
+the dummies. The dummies are centered and L2-normalized before they enter the solver, so their *scale* is immaterial.
+The demo probes whether the *shape* of the dummy distribution (tail weight, discreteness, skewness, sparsity,
+cross-column dependence) affects
+
+- the achieved FDR and true positive rate (TPR),
+- the calibrated dummy multiplier $L$ and the stopping time $T$,
+
+and whether any such effect depends on the solver family, the equiangular least-angle regression (LARS) path or the
+greedy forward selection.
 
 ---
 
@@ -29,7 +35,7 @@ calibrated dummy multiplier $L$ / stopping time $T$ — and whether any such eff
 - **Base solvers** (outer sweep, one result file pair each):
   - **TLARS** — equiangular LARS path (T-loop stagnation stop AUTO-resolves to *disabled*),
   - **TOMP** — greedy orthogonal matching pursuit (stagnation stop AUTO-resolves to *enabled*),
-  - **TAFS** — greedy adaptive forward selection with `rho_afs = 0.3` (stagnation stop AUTO-resolves to
+  - **TAFS** — greedy adaptive forward stepwise with `rho_afs = 0.3` (stagnation stop AUTO-resolves to
     *enabled*), and the figures label it `TAFS (rho = 0.3)`
 - **L-loop strategy**: STANDARD, fixed, with fresh independent and identically distributed (i.i.d.) dummy matrices at
   each L-loop iteration
@@ -40,8 +46,8 @@ calibrated dummy multiplier $L$ / stopping time $T$ — and whether any such eff
 ## Dummy Distributions Tested
 
 `make_dummy_distributions()` sweeps the distribution types defined by the library `dummygen::DummyDistribution` factory
-(see `utils/datageneration/utils_dummygen.hpp`), with Student's t evaluated at two tail weights — **twelve rows** in
-total:
+(see `utils/datageneration/utils_dummygen.hpp`), with Student's t evaluated at two tail weights, **twelve rows** in
+total.
 
 1. **Normal** — $N(0, 1)$, the reference choice.
 2. **Uniform** — $U(-\sqrt{3}, \sqrt{3})$, bounded with light tails.
@@ -140,11 +146,11 @@ are directly comparable:
 
 ![FDR/TPR per base solver per dummy distribution, 2x3 comparison grid](simulation_results/plots/demo_trex_05_dummy_distributions_grid.png)
 
-*Top row (FDR):* the twelve distributions stay bunched together and well under
+*Top row, FDR:* the twelve distributions stay bunched together and well under
 `tFDR = 0.1` within each solver, so the dummy distribution's **shape** barely
 moves FDR — but the *level* is solver-dependent (TLARS shows the familiar hump
-near SNR 0.5–1, while the greedy TOMP / TAFS stay flatter and lower). *Bottom row
-(TPR):* the distribution curves are indistinguishable — they overlap almost
+near SNR 0.5–1, while the greedy TOMP / TAFS stay flatter and lower). *Bottom row,
+TPR:* the distribution curves are indistinguishable — they overlap almost
 perfectly — so the injected-dummy law does not affect power. Together this is the
 demo's conclusion. After centering + L2 normalization, the dummy distribution is
 effectively a free parameter, and that holds across all three solver families.

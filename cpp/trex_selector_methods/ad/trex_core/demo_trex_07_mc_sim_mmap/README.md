@@ -2,10 +2,13 @@
 
 ## Purpose
 
-Validate **Terminating Random Experiments (T-Rex) selector performance under memory-mapped (mmap) input/output (I/O)**
-over many Monte Carlo (MC) trials, mirroring the single-run patterns of Demo 06. Two scenarios are run: (C) in-memory
-$\mathbf{X}$ with mmap dummy matrices $\mathbf{D}$ + solver serialization, and (D) a fully memory-mapped pipeline where
-each MC iteration creates and destroys its own mmap-backed $\mathbf{X}/\mathbf{y}$ files.
+The demo validates the **performance of the Terminating-Random Experiments (T-Rex) selector under memory-mapped (mmap)
+input/output (I/O)** over many Monte Carlo (MC) trials, mirroring the single-run patterns of Demo 06. Two scenarios
+run.
+
+- **(C)** In-memory $\mathbf{X}$ with mmap dummy matrices $\mathbf{D}$ and solver serialization.
+- **(D)** A fully memory-mapped pipeline, where each MC iteration creates and destroys its own mmap-backed
+  $\mathbf{X}/\mathbf{y}$ files.
 
 ---
 

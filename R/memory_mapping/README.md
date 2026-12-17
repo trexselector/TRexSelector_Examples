@@ -12,11 +12,16 @@ handle stores a matrix in a file on disk and exposes it through S3 methods like 
 The data is indexed like an R matrix while its storage is file-backed. The R binding maps `double` matrices, stored
 column-major like an R or Eigen matrix, while the C++ class also takes `float` and complex scalar types.
 
-In TRexSelector this matters for design matrices and dummy matrices that exceed the available random-access memory
-(RAM) in solver and selector workflows, for intermediate data that should outlive a single object, and for handing
-mapped data to the C++ solvers without a copy, because the handle passes a pointer to the mapped file straight to the
-backend. R replaces the C++ cleanup by Resource Acquisition Is Initialization (RAII) with `on.exit()` handlers, while
-the Open Multi-Processing (OpenMP) parallel generation of the C++ demo stays C++-only. The C++ and Python packages offer
+In TRexSelector this matters for
+
+- design matrices and dummy matrices that exceed the available random-access memory (RAM) in solver and selector
+  workflows,
+- intermediate data that should outlive a single object,
+- handing mapped data to the C++ solvers without a copy, because the handle passes a pointer to the mapped file
+  straight to the backend.
+
+R replaces the C++ cleanup by Resource Acquisition Is Initialization (RAII) with `on.exit()` handlers, while the Open
+Multi-Processing (OpenMP) parallel generation of the C++ demo stays C++-only. The C++ and Python packages offer
 the same functionality (see [cpp/memory_mapping/](../../cpp/memory_mapping/README.md) and
 [Python/memory_mapping/](../../Python/memory_mapping/README.md)).
 
@@ -32,7 +37,8 @@ The same handles feed the out-of-core examples
 [demo_mlm_hac_02_mmap](../ml_methods/hac_clustering/demo_mlm_hac_02_mmap/README.md),
 [demo_mlm_scaler_01](../ml_methods/scaler_methods/demo_mlm_scaler_01/README.md) and
 [demo_mlm_ms_01_ridge_cv](../ml_methods/model_selection/demo_mlm_ms_01_ridge_cv/README.md), the
-[T-solver demos](../tsolvers/README.md) and the [T-Rex demos](../trex_selector_methods/ad/trex_core/README.md).
+[T-solver demos](../tsolvers/README.md) and the demos of the
+[Terminating-Random Experiments (T-Rex) selector](../trex_selector_methods/ad/trex_core/README.md).
 
 ---
 

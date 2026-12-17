@@ -5,13 +5,19 @@
 
 ## Purpose
 
-R demos and Monte Carlo (MC) simulations for the **Dependency-Aware T-Rex (DA-TRex)** selector across correlated
-designs: first-order autoregressive (AR) Toeplitz, AR(1) for short, equicorrelation, nearest-neighbor (NN) with a banded
-moving-average (MA) structure, block-diagonal AR(1) (with and without white-noise augmentation), and heavy-tailed
-Student-t blocks.
+R demos and Monte Carlo (MC) simulations for the dependency-aware Terminating-Random Experiments (T-Rex) selector
+(DA-TRex) across correlated designs:
 
-The folder layout mirrors the C++ / Python suites, with one subfolder per demo, plus a single consolidated
-data-generating process (DGP) file and the shared MC / writer infrastructure.
+- first-order autoregressive (AR(1)) Toeplitz correlation,
+- equicorrelation,
+- nearest-neighbor (NN) correlation with a banded moving-average (MA) structure,
+- block-diagonal AR(1), with and without white-noise augmentation,
+- heavy-tailed Student-t blocks,
+- multi-level prior groups.
+
+Demo 09 times the thread options of the selector. The folder layout mirrors the C++ / Python suites, with one
+subfolder per demo, plus a single consolidated data-generating process (DGP) file and the shared MC / writer
+infrastructure.
 
 ```txt
 trex_da/
@@ -19,6 +25,9 @@ trex_da/
   ├── da_sim_common.R                  <- solver set, MC runners, sweeps, writers
   ├── trex_da_dgps.R                   <- all scenario DGPs (one file)
   ├── trex_da_plt_utils.R              <- shared plotter (figures of every demo)
+  ├── generate_corr_plots.sh           <- renders dgp_corr_plots/ (one per DGP)
+  ├── dgp_corr_plots/                  <- design-correlation heatmaps per DGP
+  ├── run_overnight.sh                 <- runs Demos 01–08 unattended
   ├── demo_trex_da_01_mc_sim_ar1/
   │   ├── demo_trex_da_01_mc_sim_ar1.R
   │   ├── README.md
@@ -32,27 +41,28 @@ trex_da/
   └── demo_trex_da_09_thread_speedup/
 ```
 
-Dependencies: `TRexSelector`, `parallel` (MC loops). Each demo sources the
-consolidated [trex_da_dgps.R](trex_da_dgps.R) (all scenario generators in one
-file, mirroring the C++ `dgp_generators.hpp` / Python `dgp_generators.py`), the
-shared [da_sim_common.R](da_sim_common.R) (default solver set, parallel MC
-runners, parameter sweeps, and the `.txt`/`.csv` result writers, mirroring the Python
-`da_sim_common.py` / C++ `trex_da_sim_common.hpp`), and
-[../../support_generators.R](../../support_generators.R).
+Dependencies: `TRexSelector`, `parallel` (MC loops). Each demo sources
+
+- the consolidated [trex_da_dgps.R](trex_da_dgps.R), all scenario generators in one file, mirroring the C++
+  `dgp_generators.hpp` / Python `dgp_generators.py`,
+- the shared [da_sim_common.R](da_sim_common.R), with the default solver set, parallel MC runners, parameter sweeps
+  and the `.txt`/`.csv` result writers, mirroring the Python `da_sim_common.py` / C++ `trex_da_sim_common.hpp`,
+- [../../support_generators.R](../../support_generators.R) and [../../mc_runtime.R](../../mc_runtime.R), the support
+  generators and the worker pool with its cell cache.
 
 ---
 
 ## Demos
 
 | File | Description | cpp counterpart |
-|---|---|---|
+| --- | --- | --- |
 | [demo_trex_da_01_mc_sim_ar1](demo_trex_da_01_mc_sim_ar1/) | AR(1) Toeplitz DGP: signal-to-noise ratio (SNR) sweep and rho sweep (CappedSpread and Random support, dependency-aware (DA) + base T-Rex rows), plus a 2D gap x rho sweep exploring the kappa boundary | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1` |
 | [demo_trex_da_02_mc_sim_ar1_blocks_plus_white](demo_trex_da_02_mc_sim_ar1_blocks_plus_white/) | AR(1)-block + white-noise DGP (fixed p_total = 1,000, p_white = p_total − M*Q): SNR, rho, Q, and M sweeps, each with an outer linkage loop | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_02_mc_sim_ar1_blocks_plus_white` |
 | [demo_trex_da_03_mc_sim_ar1_blocks](demo_trex_da_03_mc_sim_ar1_blocks/) | Pure AR(1)-block DGP (p = M*Q): SNR, rho, Q, and M sweeps, each with an outer linkage loop | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_03_mc_sim_ar1_blocks` |
 | [demo_trex_da_04_mc_sim_ht_blocks](demo_trex_da_04_mc_sim_ht_blocks/) | Heavy-tailed Student-t(3) AR(1)-block data, Gaussian vs Student-t noise scenarios: SNR, rho, Q, M, target false discovery rate (tFDR), and linkage sweeps | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_04_mc_sim_ht_blocks` |
 | [demo_trex_da_05_mc_sim_ht_blocks_plus_white](demo_trex_da_05_mc_sim_ht_blocks_plus_white/) | Heavy-tailed blocks + heavy-tailed white augmentation, Gaussian vs heavy-tailed noise: SNR, rho, Q, M, and tFDR sweeps | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white` |
 | [demo_trex_da_06_mc_sim_groups](demo_trex_da_06_mc_sim_groups/) | Prior-groups method: 3-level hierarchy (groups of 10 / 50 / 250) over a multi-level latent-factor DGP with Toeplitz leaf blocks, SNR sweep. The method is selected by supplying a non-empty `prior_groups` to `trex_da_control()` | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_06_mc_sim_groups` |
-| [demo_trex_da_07_mc_sim_nn](demo_trex_da_07_mc_sim_nn/) | Nearest-Neighbours / MA(kappa) banded DGP: SNR sweep (DA + base T-Rex rows), a 2D kappa x rho sweep, plus TREX+DA+NN applied to AR(1) data (method-mismatch test) as a 2D SNR x rho sweep | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn` |
+| [demo_trex_da_07_mc_sim_nn](demo_trex_da_07_mc_sim_nn/) | NN / MA(kappa) banded DGP: SNR sweep (DA + base T-Rex rows), a 2D kappa x rho sweep, plus TREX+DA+NN applied to AR(1) data (method-mismatch test) as a 2D SNR x rho sweep | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn` |
 | [demo_trex_da_08_mc_sim_equi_and_bt](demo_trex_da_08_mc_sim_equi_and_bt/) | Equicorrelated DGP (single latent factor): one 2D SNR x rho sweep with a rho grid dense near 0, one `.txt`/`.csv` pair per SNR column, DA + base T-Rex rows | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt` |
 | [demo_trex_da_09_thread_speedup](demo_trex_da_09_thread_speedup/) | Thread speed-up of DA-TRex with the binary tree (BT) method on the demo 02 design at SNR 2, one selection serially and with each thread option at 4 and 8 threads, and 24 trials on 1, 4 and 8 worker processes | `cpp/trex_selector_methods/ad/trex_da/demo_trex_da_09_thread_speedup` |
 
@@ -89,8 +99,8 @@ All scenario generators live in the single [trex_da_dgps.R](trex_da_dgps.R)
 - `dgp_equi_snr` — pure equicorrelation via a single latent factor (demo 08).
 
 All generators calibrate the noise variance to a target SNR = Var(signal)/Var(noise)
-and take the true support as 1-based R indices. (`dgp_bt_snr` and
-`dgp_nn_block_snr` are demo-less leftovers kept for reference.)
+and take the true support as 1-based R indices. The file also holds `dgp_bt_snr` and
+`dgp_nn_block_snr`, which no demo uses.
 
 ---
 
@@ -101,9 +111,9 @@ Each demo writes its result tables to its own `simulation_results/data/` folder 
 `./generate_plots.sh` renders the figures from these tables into `simulation_results/plots/` via the shared
 [trex_da_plt_utils.R](trex_da_plt_utils.R), with the same file names as the Python suite.
 
-The committed results are the R run of demos 01–08 on library commit `09debc6` (200 Monte Carlo trials per cell,
+The committed results are the R run of demos 01–08 on library commit `09debc6` (200 MC trials per cell,
 8 workers, about 25 h in total). R draws its own random numbers, so its cells agree with C++ and Python up to Monte
-Carlo noise, not exactly. Of 9,344 cells compared with C++, 29 (0.31 %) lie more than three Monte Carlo standard
+Carlo noise, not exactly. Of 9,344 cells compared with C++, 29 (0.31 %) lie more than three MC standard
 errors away, the rate noise alone produces. The largest single differences are 0.120 in the false discovery rate
 (FDR) (Demo 01, DA-TLARS at gap 10 and $\rho = 0.9$, a high-variance false-alarm cell below the correction-window
 boundary) and 0.122 in the true positive rate (TPR) (Demo 04, DA-TLARS_STAG at $M = 3$ with heavy-tailed noise and
@@ -116,10 +126,10 @@ data. In Demo 01 at $\mathrm{SNR} = 2$ and $\rho = 0.7$ the DA rows realize an F
 T-Rex TLARS reaches $0.27\text{–}0.29$. The greedy DA solvers stay below the target of $0.2$ across the whole $\rho$
 grid of Demo 01 for both support placements (at most $0.19$).
 
-TLARS_STAG matches TLARS within Monte Carlo noise in every demo, except below the correction-window boundary of
+TLARS_STAG matches TLARS within MC noise in every demo, except below the correction-window boundary of
 Demo 01, where it raises fewer false alarms (FDR at most $0.015$ against $0.050\text{–}0.115$ at $\rho = 0.9$).
 Averaged over a demo's DA cells, the TPR changes by at most $0.004$ and the FDR by at most $+0.003$. TLARS breaks the
-target in 55 DA cells over all demos and TLARS_STAG in 52, the cells where only one of the two crosses it lie within
+target in 55 DA cells over all demos and TLARS_STAG in 52. The cells where only one of the two crosses it lie within
 $0.018$ of the target, and the T-loop of TLARS_STAG stops after at most $8.0$ steps on average.
 
 The demo READMEs document the known rough edges.
@@ -142,8 +152,10 @@ Rscript R/trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1/demo_trex_
 Rscript R/trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1/demo_trex_da_01_mc_sim_ar1.R 8    # 8 worker cores
 ```
 
-The optional first command-line argument sets the number of parallel worker cores
-(default `TREX_NUM_WORKERS`, else 8). Scripts resolve their own directory, so they run from any working
-directory. Individual parts are gated behind `RUN_PART_*` flags at the top of
-each file. Each demo folder has its own `README.md`, and
-[run_overnight.sh](run_overnight.sh) regenerates the whole suite's result data.
+- The optional first command-line argument sets the number of parallel worker cores (default `TREX_NUM_WORKERS`,
+  else 8, and `0` uses every core).
+- Scripts resolve their own directory, so they run from any working directory.
+- Individual parts of Demos 01–08 are gated behind `RUN_PART_*` flags at the top of each file. Demo 09 runs 24
+  trials in Part 2, and `TREX_NUM_MC` sets another count.
+- Each demo folder has its own `README.md`, and [run_overnight.sh](run_overnight.sh) regenerates the result data of
+  Demos 01–08 (`SKIP_HEAVY=1` skips Demos 04 and 05).

@@ -6,7 +6,7 @@ The biobank Screen-TRex selector `TRexBiobankScreeningSelector` (Algorithm 1 of 
 phenotypes against one design matrix.
 For every phenotype it runs the screening, $K = 20$ random experiments at $T = 1$ with $L = p$ dummies, and derives the
 ordinary and the bootstrap confidence interval (CI) estimate of the false discovery rate (FDR) from these experiments.
-When neither estimate lies in $\lbrack 0.05, 0.15\rbrack$, the Terminating Random Experiments (T-Rex) selector runs as
+When neither estimate lies in $\lbrack 0.05, 0.15\rbrack$, the Terminating-Random Experiments (T-Rex) selector runs as
 fallback at a target FDR of $0.10$.
 The library is single-threaded by default, and the biobank demos 04 and 05 keep that default.
 This demo switches the threads on and shows which option speeds up which part of a selection.

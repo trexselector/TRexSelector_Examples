@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Stress-test the Terminating Random Experiments (T-Rex) selector with grouped variable selection (GVS), T-Rex+GVS,
+Stress-test the Terminating-Random Experiments (T-Rex) selector with grouped variable selection (GVS), T-Rex+GVS,
 when different blocks follow **different time-series structures** rather than a single uniform correlation model.
 This is the most heterogeneous of the four-block scenarios. Each block has its own autoregressive moving-average
 (ARMA) specification, which tests whether the selector can still recover grouped signal when "the group correlation
@@ -158,16 +158,18 @@ Rscript "$demo"      # full run, TREX_NUM_WORKERS workers (default 8)
 Rscript "$demo" 8    # 8 worker cores
 ```
 
-Monte Carlo trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
-([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
-`TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell is appended to a cache in
-`simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the cache. The
-script also sources [`../../../support_generators.R`](../../../support_generators.R),
-[`../../../simulation_utils.R`](../../../simulation_utils.R), [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R) and
-[`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R). The recorded run (library commit `61fd84c`, 8 workers) took
-about 2.4 hours. The TIENET_AUG rows come from a rerun of that solver alone on library commit `09debc6`, with the same
-trial seeds. For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the
-methods.
+- For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the methods.
+- MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
+  ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
+  `TREX_NUM_WORKERS`, else 8, and `0` uses every core.
+- Every finished grid cell is appended to a cache in `simulation_results/cache/`, so a stopped run resumes where it left
+  off, and a completed run removes the cache.
+- The script also sources [`../../../support_generators.R`](../../../support_generators.R),
+  [`../../../simulation_utils.R`](../../../simulation_utils.R), [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R) and
+  [`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R).
+
+The recorded run (library commit `61fd84c`, 8 workers) took about 2.4 hours. The TIENET_AUG rows come from a rerun of
+that solver alone on library commit `09debc6`, with the same trial seeds.
 
 Afterwards, regenerate the figure from the CSV file with [`generate_plots.sh`](generate_plots.sh), which drives the
 suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_utils.R) through `Rscript` (set `RSCRIPT`
@@ -183,8 +185,8 @@ so the results agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_07_mc_sim_arma_blocks/README.md#simulation-results)
 and the
 [Python port](../../../../../Python/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_07_mc_sim_arma_blocks/README.md#simulation-results)
-up to Monte Carlo noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference divided by
-the combined Monte Carlo standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the 180 cells
+up to MC noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference divided by
+the combined MC standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the 180 cells
 of this demo (FDR and TPR of every solver at every grid point, largest $|z| = 2.68$). R's FDR lies above the C++ value
 at 25 of the 30 grid points for TENET and at 28 for TIENET_AUG, by $0.004$ on average, and Python lies above C++ at 21
 for both. Every grid point reuses the same trial seeds, so the cells of one run are correlated and a shared sign is

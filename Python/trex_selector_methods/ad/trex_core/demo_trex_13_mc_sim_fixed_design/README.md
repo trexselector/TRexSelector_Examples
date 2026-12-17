@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The Terminating Random Experiments (T-Rex) selector controls the false discovery rate (FDR), the expected share of
+The Terminating-Random Experiments (T-Rex) selector controls the false discovery rate (FDR), the expected share of
 false selections among all selections. [Demo 02](../demo_trex_02_mc_sim_fixed_support/README.md) draws a new design
 matrix $\boldsymbol{X}$ in every Monte Carlo (MC) trial, so its FDR and true positive rate (TPR) average over designs
 and noise. This demo draws $\boldsymbol{X}$ once and keeps it, and only the noise and the dummies of the selector
@@ -13,7 +13,7 @@ using `trexselector`.
 
 ---
 
-## Data-Generating Process and Setup
+## Data Generation Parameters
 
 - $n = 300$ observations and $p = 1{,}000$ predictors with independent standard normal entries. Every trial draws
   $\boldsymbol{X}$ with `np.random.default_rng(700024)`, so all trials see the same matrix.
@@ -26,6 +26,10 @@ using `trexselector`.
 - $\mathrm{SNR} \in \lbrace0.1, 0.5, 1, 2, 5\rbrace$ and a target FDR of $0.1$, as in demo 02.
 
 The three languages draw their data with their own generators, so each of them studies a design of its own.
+
+---
+
+## Selector
 
 The selector runs with the control of demo 02.
 
@@ -42,21 +46,34 @@ tFDR                     = 0.1
 ```
 
 The base solvers are terminating least-angle regression (TLARS), terminating orthogonal matching pursuit (TOMP) and
-terminating adaptive forward selection (TAFS) with $\rho = 0.3$. They carry the row names of demo 02, `TLARS`,
+terminating adaptive forward stepwise (TAFS) with $\rho = 0.3$. They carry the row names of demo 02, `TLARS`,
 `TOMP` and `TAFS_rho_0.3`.
+
+---
+
+## Monte Carlo Design
 
 Trial $m = 0, \ldots, 199$ at SNR index $i = 0, \ldots, 4$ draws its noise with `np.random.default_rng` and the data
 seed $24 + 1{,}000\,i + m$, the seeds of demo 02, and the selector is seeded with the same number, so every cell is
 reproducible. Every finished cell is cached in `simulation_results/cache/`, and a stopped run resumes at the first
 missing cell. A completed run removes the cache.
 
----
-
-## Why This Size
+### Why This Size
 
 The size of demo 02 keeps the two demos comparable cell by cell. With 200 trials per (solver, SNR) cell the standard
 error of a mean is the standard deviation over the trials divided by $\sqrt{200} \approx 14$. The full run has 15
 cells and 3,000 selector runs.
+
+---
+
+## Output Files
+
+Written to `simulation_results/data/`:
+
+- `demo_trex_13_mc_sim_fixed_design_trex_results_n300_p1000_stagnation_window_7.txt` with the console table, an FDR
+  and a TPR row per solver and one column per SNR.
+- `demo_trex_13_mc_sim_fixed_design_trex_results_n300_p1000_stagnation_window_7.csv`, a tidy long table with the
+  columns `solver,metric,snr,value` and the metrics `FDR` and `TPR`, the layout of demo 02.
 
 ---
 
@@ -73,17 +90,6 @@ The trials of a cell run in parallel on `TREX_NUM_WORKERS` worker processes (def
 single-threaded. A `TREX_SOLVERS` selection writes its tables to files with the suffix of the selected names, for
 example `_tlars`. A smoke run on a busy machine took about 2.5 s per trial on one worker, so the full run of 3,000
 trials should take about 16 minutes on 8 workers.
-
----
-
-## Output Files
-
-Written to `simulation_results/data/`:
-
-- `demo_trex_13_mc_sim_fixed_design_trex_results_n300_p1000_stagnation_window_7.txt` with the console table, an FDR
-  and a TPR row per solver and one column per SNR.
-- `demo_trex_13_mc_sim_fixed_design_trex_results_n300_p1000_stagnation_window_7.csv`, a tidy long table with the
-  columns `solver,metric,snr,value` and the metrics `FDR` and `TPR`, the layout of demo 02.
 
 ---
 

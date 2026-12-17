@@ -16,11 +16,15 @@ with ten active coefficients, and report the CV-optimal penalty $\lambda_{\min}$
 regularized one-standard-error pick $\lambda_{1\mathrm{se}}$.
 
 The folder has two demos, each in its own subfolder with the source file and a README that walks through the
-console output. `demo_mlm_ms_01_ridge_cv/` runs ridge CV with a singular value decomposition (SVD) per fold, from
-$n > p$ to $p \gg n$ and on a memory-mapped design matrix, while `demo_mlm_ms_02_elastic_net_cv/` fits elastic-net
-paths by cyclic coordinate descent (CCD) and selects $\lambda$ for ridge, elastic net and lasso, including the ridge
-conversion used by GVS. Both print to the console only and finish in under a minute. The Python and R packages have
-the same demos (see [Python/ml_methods/model_selection/](../../../Python/ml_methods/model_selection/README.md) and
+console output:
+
+- `demo_mlm_ms_01_ridge_cv/` runs ridge CV with a singular value decomposition (SVD) per fold, from $n > p$ to
+  $p \gg n$ and on a memory-mapped design matrix.
+- `demo_mlm_ms_02_elastic_net_cv/` fits elastic-net paths by cyclic coordinate descent (CCD) and selects $\lambda$
+  for ridge, elastic net and lasso, including the ridge conversion used by GVS.
+
+Both print to the console only and finish in under a minute. The Python and R packages have the same demos (see
+[Python/ml_methods/model_selection/](../../../Python/ml_methods/model_selection/README.md) and
 [R/ml_methods/model_selection/](../../../R/ml_methods/model_selection/README.md)).
 
 ---
@@ -30,7 +34,7 @@ the same demos (see [Python/ml_methods/model_selection/](../../../Python/ml_meth
 | Folder | Purpose |
 | ------ | ------- |
 | [`demo_mlm_ms_01_ridge_cv/`](demo_mlm_ms_01_ridge_cv/) | Ridge K-fold CV via `Eigen::JacobiSVD` in four regimes, including a memory-mapped design matrix and a grid-edge check |
-| [`demo_mlm_ms_02_elastic_net_cv/`](demo_mlm_ms_02_elastic_net_cv/) | Elastic-net paths and K-fold CV via coordinate descent for ridge, elastic net and lasso, with the TRexGVS ridge conversion |
+| [`demo_mlm_ms_02_elastic_net_cv/`](demo_mlm_ms_02_elastic_net_cv/) | Elastic-net paths and K-fold CV via CCD for ridge, elastic net and lasso, with the TRexGVS ridge conversion |
 
 ---
 

@@ -2,16 +2,16 @@
 
 ## Purpose
 
-Validate **Terminating Random Experiments (T-Rex) selector performance under
-memory-mapped (mmap) input/output (I/O)** over many Monte Carlo (MC) trials,
-mirroring the single-run patterns of Demo 06. Two scenarios
-run the identical sweep: (C) in-memory $\mathbf{X}$ with mmap dummy matrices
-$\mathbf{D}$ + solver serialization, and (D) a fully memory-mapped pipeline where
-each MC iteration creates and destroys its own mmap-backed $\mathbf{X}/\mathbf{y}$
-files. The question is whether the storage medium is visible in the *results*.
-Python port of
-[cpp/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap/),
-using `trexselector`.
+The demo validates the **performance of the Terminating-Random Experiments (T-Rex) selector under memory-mapped (mmap)
+input/output (I/O)** over many Monte Carlo (MC) trials, mirroring the single-run patterns of Demo 06. Two scenarios
+run the identical sweep.
+
+- **(C)** In-memory $\mathbf{X}$ with mmap dummy matrices $\mathbf{D}$ and solver serialization.
+- **(D)** A fully memory-mapped pipeline, where each MC iteration creates and destroys its own mmap-backed
+  $\mathbf{X}/\mathbf{y}$ files.
+
+The question is whether the storage medium is visible in the *results*. The demo is the Python port of
+[cpp/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap/README.md).
 
 ---
 
@@ -154,7 +154,7 @@ whose `solver` column carries the scenario name — that column is
 
 ---
 
-## Running
+## Running the Demo
 
 ```bash
 python Python/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap/demo_trex_07_mc_sim_mmap.py

@@ -2,15 +2,12 @@
 
 ## Purpose
 
-Evaluate the Terminating Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in short T-Rex+GVS,
-on a more realistic grouped design:
- four contiguous equicorrelated blocks of unequal size,
- placed in **random order** with **random noise gaps** between and around them, and including one **inactive
- equicorrelated trap block**.
- The design stresses whether the pipeline can recover the active groups while correctly rejecting a null block that
- shares their correlation structure.
- Selection and evaluation are per variable (see
- [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+The demo evaluates the Terminating-Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in short
+T-Rex+GVS, on a more realistic grouped design. Four contiguous equicorrelated blocks of unequal size are placed in
+**random order** with **random noise gaps** between and around them, and one of them is an **inactive equicorrelated
+trap block**. The design stresses whether the pipeline can recover the active groups while rejecting a null block
+that shares their correlation structure. Selection and evaluation are per variable (see
+[What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 This is the Python port of the C++ demo
 [demo_trex_gvs_03_mc_sim_mixed_blocks](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_03_mc_sim_mixed_blocks/),
@@ -20,7 +17,7 @@ using `trexselector`'s `TRexGVSSelector`.
 
 ## Data Generation Parameters (`dgp_mixed_blocks_snr`)
 
-We consider again the linear model:
+The demo uses the linear model:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},
@@ -119,7 +116,7 @@ python demo_trex_gvs_03_mc_sim_mixed_blocks.py 8     # with 8 worker processes
 ./generate_plots.sh                                  # render the figure below from the saved CSV
 ```
 
-Monte Carlo trials are parallelized with `ProcessPoolExecutor`, and the optional first command-line interface (CLI)
+MC trials are parallelized with `ProcessPoolExecutor`, and the optional first command-line interface (CLI)
 argument sets the number of worker processes. Without it the demo uses `TREX_NUM_WORKERS` workers (default 8, and `0`
 uses every usable core). For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
 selects the methods.
@@ -130,7 +127,7 @@ selects the methods.
 
 The numbers and figure below are this Python run's own results (200 MC trials per cell). They agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_03_mc_sim_mixed_blocks/README.md#simulation-results)
-up to Monte-Carlo noise — the two ports draw from independent random number generator (RNG) streams.
+up to MC noise — the two ports draw from independent random number generator (RNG) streams.
 
 - **TENET** and **TENET_AUG** are numerically identical here and keep the false discovery rate (FDR) controlled
    everywhere ($0.056\text{–}0.082$, no cyan violation outlines), so the inactive equicorrelated trap block does

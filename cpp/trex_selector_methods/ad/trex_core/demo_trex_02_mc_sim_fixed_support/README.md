@@ -2,10 +2,10 @@
 
 ## Purpose
 
-The demo evaluates the Terminating Random Experiments (T-Rex) selector performance, measured by the false discovery rate
-(FDR) and the true positive rate (TPR), across a range of **Signal-to-Noise Ratios (SNR)** with a fixed true support
-structure, comparing many base solvers. This is the foundational empirical validation demo for the classical T-Rex
-algorithm.
+The demo evaluates the performance of the Terminating-Random Experiments (T-Rex) selector across a range of
+**Signal-to-Noise Ratios (SNR)** with a fixed true support, and it compares many base solvers. The performance
+measures are the false discovery rate (FDR) and the true positive rate (TPR). This is the foundational empirical
+validation demo of the classical T-Rex algorithm.
 
 ---
 
@@ -15,15 +15,15 @@ algorithm.
 - **Number of features**: $p = 1{,}000$
 - **True support**: a set of **10 unique random indices** drawn once (before the Monte Carlo (MC) loop) from
   `std::mt19937 rng(24)` via a uniform distribution over $\lbrace0, \ldots, p-1\rbrace$. The same support
-   is reused across every solver, SNR level, and MC trial. It is **not** the first 10 features.
+  is reused across every solver, SNR level, and MC trial. It is **not** the first 10 features.
 - **True coefficients**: fixed $\beta_j = 1$ (`rnd_coef = false`)
 - **SNR range**: $\lbrace0.1, 0.5, 1.0, 2.0, 5.0\rbrace$
 - **Monte Carlo repetitions**: `num_MC = 200` trials per solver × SNR level
 - **Data-generating process (DGP)**:
   $\mathbf{y} = \mathbf{X}\boldsymbol{\beta} + \boldsymbol{\epsilon}$, $\boldsymbol{\epsilon} \sim N(0, \sigma^2 I_n)$
 
-`main()` runs only the high-dimensional configuration ($n = 300$, $p = 1{,}000$), while the low-dimensional
- call ($n = 1{,}000$, $p = 300$) is compiled but guarded by `if (false)`.
+`main()` runs only the high-dimensional configuration ($n = 300$, $p = 1{,}000$), while the low-dimensional call
+($n = 1{,}000$, $p = 300$) is compiled but guarded by `if (false)`.
 
 ---
 
@@ -49,10 +49,9 @@ The MC loop itself is parallelized with Open Multi-Processing (OpenMP) (`TREX_NU
 
 ## Solvers Compared
 
-The shared list `make_default_solvers_to_test()` in `trex_sim_utils.hpp` provides **14**
-terminating base solvers for the T-Rex selector.
-We benchmarked them, and their selections are **not** identical — each solver
-drives a different underlying path/pursuit algorithm, so FDR/TPR differ across solvers:
+The shared list `make_default_solvers_to_test()` in `trex_sim_utils.hpp` provides **14** terminating base solvers
+for the T-Rex selector. Their selections are **not** identical, because each solver drives a different path or
+pursuit algorithm, so FDR and TPR differ across solvers.
 
 - **TLARS** — least-angle regression (LARS)
 - **TLASSO** — lasso
@@ -61,10 +60,10 @@ drives a different underlying path/pursuit algorithm, so FDR/TPR differ across s
 - **TSTEPWISE** — forward stepwise
 - **TOMP** — orthogonal matching pursuit
 - **TGP** — gradient pursuit
-- **TACGP** — adaptive-conjugate gradient pursuit
+- **TACGP** — approximate conjugate gradient pursuit
 - **TMP** — matching pursuit
-- **TAFS_rho_0.3**, **TAFS_rho_1.0** — adaptive forward selection ($\rho_{\text{afs}} = 0.3$ and $1.0$)
-- **TNCGMP_v1**, **TNCGMP_v0** — norm-corrected generalized matching pursuit (two variants)
+- **TAFS_rho_0.3**, **TAFS_rho_1.0** — adaptive forward stepwise ($\rho_{\text{afs}} = 0.3$ and $1.0$)
+- **TNCGMP_v1**, **TNCGMP_v0** — norm-corrective generalized matching pursuit (two variants)
 - **TOOLS** — orthogonal least-squares
 
 ---
@@ -120,9 +119,8 @@ TLARS,TPR,0.500000,...
 
 ## Results Visualization
 
-The suite-level plotting module [../trex_plt_utils.py](../trex_plt_utils.py)
-renders the tidy comma-separated values (CSV) file three ways, the interactive one only on request (all written to
-`simulation_results/plots/`).
+The suite-level plotting module [../trex_plt_utils.py](../trex_plt_utils.py) renders the tidy comma-separated values
+(CSV) file three ways into `simulation_results/plots/`, the interactive one only on request.
 
 ### Overview (all 14 solvers)
 
@@ -136,9 +134,8 @@ across all SNR levels for every solver. *Right:* TPR rises from near-zero at SNR
 
 ### Grouped 2×2 view (de-cluttered)
 
-The same data with the solvers split into two halves (columns) and FDR/TPR on the
-two rows, so each panel carries only ~7 curves — easier to read where they bunch
-up. Both FDR panels share a y-scale for comparison:
+The same data with the solvers split into two halves (columns) and FDR/TPR on the two rows. Each panel carries only
+about 7 curves, which is easier to read where they bunch up, and both FDR panels share a y-scale.
 
 ![FDR and TPR versus SNR, solvers split across a 2x2 grid](simulation_results/plots/demo_trex_02_mc_sim_fixed_support_trex_results_n300_p1000_stagnation_window_7_fdr_tpr_vs_snr_grouped.png)
 
@@ -158,9 +155,8 @@ Vector `.pdf` copies of both static figures sit alongside the `.png` files.
 
 ### Regenerating the figures
 
-Quickest way — the wrapper picks up the repo's local `.venv` automatically, so no
-manual path or `activate` is needed. By default it produces the two static views
-(overview + grouped), and `--plotly` adds the interactive `.html` page:
+The wrapper picks up the local `.venv` of the repository, so no manual path or `activate` is needed. By default it
+produces the two static views (overview and grouped), and `--plotly` adds the interactive `.html` page.
 
 ```bash
 # From this demo folder:
@@ -173,11 +169,10 @@ manual path or `activate` is needed. By default it produces the two static views
 As a one-time setup, the plotter needs `matplotlib`, plus `plotly` for `--plotly` (the
 repo `.venv` already ships `pandas`), so run `pip install matplotlib plotly`.
 
-The underlying `../trex_plt_utils.py` is shared by every demo in this suite whose
-results use the tidy `solver,metric,snr,value` schema (demos 02/03/04/05) — it
-infers the row colours from the data and writes the figures into the
-`simulation_results/plots/` sibling of a `data/` CSV. To call it directly against
-another results file:
+The underlying `../trex_plt_utils.py` serves every demo of this suite. Demos 02–05, 07 and 13–15 call it on their
+tidy CSV, demos 09, 10 and 12 use its `sweep` mode and demo 08 its `scalability` mode. It infers the row colours from
+the data and writes the figures into the `simulation_results/plots/` sibling of a `data/` CSV. It can also be called
+directly on another results file.
 
 ```bash
 python ../trex_plt_utils.py path/to/results.csv --title "..." --legend-title "..." --formats png pdf
@@ -204,7 +199,7 @@ count.
   (TENET at SNR 1.0).
 - At low SNR, FDR tends to be conservative due to few selections, and it stabilizes as SNR increases.
 
-### Power (TPR)
+### Power
 
 - **Weak signals** (SNR 0.1): low TPR (little detected).
 - **Moderate signals** (SNR 0.5–1.0): TPR increases smoothly.
@@ -217,7 +212,7 @@ count.
   TSTAGEWISE) reach a TPR of $0.71\text{–}0.73$ at an FDR of $0.037\text{–}0.043$, while the ten pursuit and
   forward-selection solvers reach $0.85\text{–}0.87$ at $0.021\text{–}0.030$. By SNR 2.0 every solver recovers
   at least $97\%$ of the support.
-- This lets you compare the statistical behaviour of the different base solvers under a shared DGP and FDR target.
+- The demo compares the statistical behaviour of the base solvers under a shared DGP and FDR target.
 
 ---
 

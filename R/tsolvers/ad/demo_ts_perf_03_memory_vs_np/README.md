@@ -61,19 +61,21 @@ Rscript R/tsolvers/ad/demo_ts_perf_03_memory_vs_np/demo_ts_perf_03_memory_vs_np.
 R/tsolvers/ad/demo_ts_perf_03_memory_vs_np/generate_plots.sh                              # figure
 ```
 
-The two optional arguments are the number of runs and of worker processes. `run_parallel()` of
-[`ts_perf_utils.R`](../../ts_perf_utils.R) spreads the runs over R worker processes that `parallel::makePSOCKcluster()`
-spawns, with no fork. Every worker loads the package and sets the library to one thread with
-`trex_set_num_threads(1L)`, so each solver runs single-threaded inside its run, as in
-[demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md). The report depends only on the data and the seed of a
-run, and a test with different numbers of workers gave a byte-identical `.csv` file. The 500 runs below took 342.2 s
-with 6 workers on an Apple Silicon machine. The result files carry the number of runs in their name
-(`memory_vs_np_mc500.csv` and `.txt`), so a short test run does not overwrite the full one, and `generate_plots.sh`
-takes the `.csv` file of such a run as an optional argument. It draws the figure with the ggplot2 module
-[`ts_plt_utils.R`](../../ts_plt_utils.R), and its `.pdf` file carries no creation date (`pdf(timestamp = FALSE)`), so a
-redraw of the same results gives the same bytes. The output below is a run against library 44cf1ab
-(TRexSelector 2.0.0). The T-Stagewise rows come from a rerun of that solver alone on library 09debc6, with the same
-seeds.
+- The two optional arguments are the number of runs and of worker processes. `run_parallel()` of
+  [`ts_perf_utils.R`](../../ts_perf_utils.R) spreads the runs over R worker processes that
+  `parallel::makePSOCKcluster()` spawns, with no fork. Every worker loads the package and sets the library to one thread
+  with `trex_set_num_threads(1L)`, so each solver runs single-threaded inside its run, as in
+  [demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md).
+- The report depends only on the data and the seed of a run, and a test with different numbers of workers gave a
+  byte-identical `.csv` file.
+- The 500 runs below took 342.2 s with 6 workers on an Apple Silicon machine.
+- The result files carry the number of runs in their name (`memory_vs_np_mc500.csv` and `.txt`), so a short test run
+  does not overwrite the full one, and `generate_plots.sh` takes the `.csv` file of such a run as an optional argument.
+  It draws the figure with the ggplot2 module [`ts_plt_utils.R`](../../ts_plt_utils.R), and its `.pdf` file carries no
+  creation date (`pdf(timestamp = FALSE)`), so a redraw of the same results gives the same bytes.
+
+The output below is a run against library 44cf1ab (TRexSelector 2.0.0). The T-Stagewise rows come from a rerun of that
+solver alone on library 09debc6, with the same seeds.
 
 ---
 

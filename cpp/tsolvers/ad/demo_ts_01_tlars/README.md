@@ -2,9 +2,10 @@
 
 ## Purpose
 
-This demo runs the terminating least angle regression (T-LARS) solver on its own, outside the T-Rex selector. Least
-angle regression moves the coefficients of all active variables together along the equiangular direction and admits the
-next variable when its correlation with the residual catches up with the correlations of the active ones.
+This demo runs the terminating least angle regression (T-LARS) solver on its own, outside the Terminating-Random
+Experiments (T-Rex) selector. Least angle regression moves the coefficients of all active variables together along the
+equiangular direction and admits the next variable when its correlation with the residual catches up with the
+correlations of the active ones.
 
 The demo has five parts:
 
@@ -265,9 +266,11 @@ Path data written to:
 
 The five true variables enter in the first five steps. Three false ones follow before the first dummy ends the path at
 $T = 1$. The TPP stays at 1 while the FDP grows from 0.375 to 0.545, because the later steps admit noise variables as
-well as dummies. In this run, T-LASSO and T-Stagewise follow the same path to the last digit. The figure shows the three
-snapshots, and each one continues the previous path. Original variables are black, dummies red and dashed, a red
-vertical line marks each included dummy, and the top axis names the variable that enters at each step.
+well as dummies. In this run, T-LASSO and T-Stagewise follow the same path to the last digit.
+
+The figure shows the three snapshots, and each one continues the previous path. Original variables are black, dummies
+red and dashed, a red vertical line marks each included dummy, and the top axis names the variable that enters at each
+step.
 
 ![T-LARS terminated solution paths for T = 1, 2 and 5](simulation_results/plots/tlars_terminated_paths.png)
 

@@ -2,23 +2,22 @@
 
 ## Purpose
 
-Quantify what **prior group knowledge is actually worth** to the Terminating Random Experiments (T-Rex) selector with
-Grouped Variable Selection
- (GVS), in short T-Rex+GVS, as a function of how easily the groups could have been discovered from the data anyway.
- Four method variants factorize the question into elastic net (EN) vs. informed elastic net (IEN), each run once with
- groups discovered by hierarchical agglomerative clustering (HAC) and once with the true ("oracle") groups from the
- data-generating process (DGP).
- The headline sweep moves the within-block correlation $\rho$ across the HAC discoverability boundary set by
- `corr_max = 0.5`. Below it the clustered methods see near-singletons and the oracle prior is the only source of
- group structure, while above it HAC rediscovers the blocks and the prior becomes redundant.
- Selection and evaluation are per variable (see
- [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+The demo quantifies what **prior group knowledge is actually worth** to the Terminating-Random Experiments (T-Rex)
+selector with Grouped Variable Selection (GVS), in short T-Rex+GVS, as a function of how easily the groups could have
+been discovered from the data anyway. Four method variants factorize the question into elastic net (EN) vs. informed
+elastic net (IEN), each run once with groups discovered by hierarchical agglomerative clustering (HAC) and once with
+the true ("oracle") groups from the data-generating process (DGP).
+
+The headline sweep moves the within-block correlation $\rho$ across the HAC discoverability boundary set by
+`corr_max = 0.5`. Below it the clustered methods see near-singletons and the oracle prior is the only source of group
+structure, while above it HAC rediscovers the blocks and the prior becomes redundant. Selection and evaluation are
+per variable (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 ---
 
 ## Data Generation Parameters (`make_block_equicorr_dgp`)
 
-We consider again the linear model:
+The demo uses the linear model:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},
@@ -33,7 +32,7 @@ We consider again the linear model:
 - $n = 200$, $p = 500$, and $s$ depends on the truth scenario below.
 
 The design matrix consists of $G = 100$ equal-size blocks of `block_size` $= 5$ variables each, drawn from the
- unit-variance equicorrelated latent-factor model:
+unit-variance equicorrelated latent-factor model:
 
 ```math
 X_{ij} = \sqrt{\rho}\, Z_{i,g(j)} + \sqrt{1-\rho}\, \xi_{ij},
@@ -66,25 +65,27 @@ X_{ij} = \sqrt{\rho}\, Z_{i,g(j)} + \sqrt{1-\rho}\, \xi_{ij},
 | **M3 (IEN + HAC)** | IEN [[2]](#references) | discovered per trial via single-linkage HAC at `corr_max` |
 | **M4 (IEN + oracle)** | IEN [[2]](#references) | true `prior_groups` from the DGP |
 
-The group information enters the two solvers differently. The EN variants use it **only** to draw
- group-correlated dummy (random-experiment) columns, while IEN additionally ties the group members together
- through its group-indicator row augmentation — and those indicator rows are tiled across the dummy layers as
- well, so every variable's group-aligned dummies share its group geometry. The oracle prior can therefore
- matter more — in either direction — for IEN than for EN.
+The group information enters the two solvers differently. The EN variants use it **only** to draw group-correlated
+dummy (random-experiment) columns. IEN additionally ties the group members together through its group-indicator row
+augmentation, and those indicator rows are tiled across the dummy layers as well, so the group-aligned dummies of every
+variable share its group geometry. The oracle prior can therefore matter more, in either direction, for IEN than for
+EN.
 
-The two tracks also choose $\lambda_2$ differently. The EN variants cross-validate it on the original
- $(\boldsymbol{X}, \boldsymbol{y})$ with the ridge-shaped rule `CV_1SE_CCD`, so their penalty is identical for the
- clustered and oracle groups. At $\mathrm{SNR} \le 0.5$ this cross-validation lands on large values ($10^6$ to
- $10^7$), often the first point of its grid, because the cross-validation curve is flat there. The IEN variants use
- the IEN-geometry rule `CV_1SE_IEN_CCD`, which cross-validates $\lambda_2$ jointly with $\lambda_1$ on the group
- structure the variant is given, so the clustered and oracle runs get different penalties (e.g. $0.40$ vs. $0.14$ at
- $\rho = 0.35$, $\mathrm{SNR} = 5$). Its $\lambda_1$ path stops at $0.8\, n_{\mathrm{train}} = 144$ selected
- variables, well above the $s \le 50$ true variables here. Demos 01–07 use the same rule for their IEN rows, with the
- cap raised to $n_{\mathrm{train}} = 180$ because most of them have $s = 150$
- (see [Demo 01](../demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md)). The IEN rule also returns
- boundary picks, in $8{,}326$ of the $19{,}200$ IEN selections ($43\,\%$). Of these, $85\,\%$ fall at
- $\mathrm{SNR} \le 0.5$, mostly on the last (largest) point of its $\lambda_2$ grid. The library reports such picks
- on the console and keeps them.
+The two tracks also choose $\lambda_2$ differently:
+
+- The EN variants cross-validate it on the original $(\boldsymbol{X}, \boldsymbol{y})$ with the ridge-shaped rule
+  `CV_1SE_CCD`, so their penalty is identical for the clustered and oracle groups. At $\mathrm{SNR} \le 0.5$ this
+  cross-validation lands on large values ($10^6$ to $10^7$), often the first point of its grid, because the
+  cross-validation curve is flat there.
+- The IEN variants use the IEN-geometry rule `CV_1SE_IEN_CCD`, which cross-validates $\lambda_2$ jointly with
+  $\lambda_1$ on the group structure the variant is given, so the clustered and oracle runs get different penalties
+  (e.g. $0.40$ vs. $0.14$ at $\rho = 0.35$, $\mathrm{SNR} = 5$). Its $\lambda_1$ path stops at
+  $0.8\, n_{\mathrm{train}} = 144$ selected variables, well above the $s \le 50$ true variables here. Demos 01–07 use
+  the same rule for their IEN rows, with the cap raised to $n_{\mathrm{train}} = 180$ because most of them have
+  $s = 150$ (see [Demo 01](../demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md)).
+- The IEN rule also returns boundary picks, in $8{,}326$ of the $19{,}200$ IEN selections ($43\,\%$). Of these,
+  $85\,\%$ fall at $\mathrm{SNR} \le 0.5$, mostly on the last (largest) point of its $\lambda_2$ grid. The library
+  reports such picks on the console and keeps them.
 
 ---
 
@@ -124,7 +125,7 @@ draws from a distinct seed band, and all four methods see identical data within 
 ## Metrics Reported
 
 The primary metrics are the usual **coordinate-level FDR/TPR** — the quantities the T-Rex selector actually
- controls and targets. The saved tables additionally report block-level and grouping diagnostics:
+controls and targets. The saved tables additionally report block-level and grouping diagnostics:
 
 - **`blk_hit`** — share of active blocks with at least one selected variable (a block-level TPR), or
   **`full_blk`** — share of active blocks recovered in their entirety (WHOLE tables).
@@ -178,7 +179,7 @@ Both scenarios run in the same invocation and print one grid table per scenario,
    `corr_max` $= 0.5$ cut sits above the within-block correlation, so no merge survives it (purity $0$,
    $M \approx 500$) and clustered IEN works with per-variable rows, while the oracle variant gets the true 5-member
    groups. At $\rho = 0.35$ clustered IEN reaches TPR $0.098$, $0.277$ and $0.487$ at $\mathrm{SNR} = 1$, $2$ and
-   $5$, against $0.060$, $0.207$ and $0.422$ for oracle IEN, gaps of $5.1$, $6.8$ and $5.4$ combined Monte Carlo
+   $5$, against $0.060$, $0.207$ and $0.422$ for oracle IEN, gaps of $5.1$, $6.8$ and $5.4$ combined MC
    standard errors. At $\rho = 0.2$ the gap is at most $0.011$ ($0.27$ vs. $0.26$ at $\mathrm{SNR} = 5$), and at the
    boundary ($\rho = 0.5$, purity $0.57$) at most $0.014$ ($0.29$ vs. $0.28$ at $\mathrm{SNR} = 2$), both within two
    standard errors. From $\rho \ge 0.65$ both IEN variants are numerically identical because HAC recovers exactly
@@ -221,7 +222,7 @@ The dashed red line marks the $\mathrm{tFDR} = 0.1$ target.
    $\mathrm{SNR} = 5$, against $0.79\text{–}0.80$ for EN. The group ties concentrate the selection on one
    representative per block. Oracle IEN gives the lower FDR in all three cells from $\mathrm{SNR} = 1$ on
    ($0.057\text{–}0.072$ vs. $0.069\text{–}0.088$ clustered), a consistent sign, but each single gap stays below two
-   combined Monte Carlo standard errors ($|z| = 1.3\text{–}1.6$).
+   combined MC standard errors ($|z| = 1.3\text{–}1.6$).
 - The block-level diagnostics in the saved tables stay small ($\mathrm{block\_FDR} \approx 0.12$ at
    $\rho = 0.9$ for EN), so the method still finds the right *blocks* while the coordinate-level FDR fails.
    T-Rex+GVS is not designed to control a block-level FDR, so this value is descriptive and carries no guarantee.

@@ -3,38 +3,38 @@
 ## Purpose
 
 While Demo 01 asks whether the false discovery rate (FDR) of the loading support is controlled, this demo asks two
- other questions. **What proportion of variance does the selected support actually explain, and where does a
- non-sparse method's apparent advantage come from?**
+other questions. **What proportion of variance does the selected support actually explain, and where does a
+non-sparse method's apparent advantage come from?**
 
 It runs all four sweeps of **Fig. 3** of [[1]](#references) — cumulative explained variance under the
- paper's Definition 1 — and reports the conventional total-variance normalization alongside it so the two can
- be compared directly.
+paper's Definition 1 — and reports the conventional total-variance normalization alongside it so the two can
+be compared directly.
 The pairing is the point. Under one denominator ordinary principal component analysis (PCA) looks best, under the
- other its overshoot past 100 % exposes the variance it takes from null variables, and both readings are computed
- from the very same explained variance.
+other its overshoot past 100 % exposes the variance it takes from null variables, and both readings are computed
+from the very same explained variance.
 
 This demo is the Python counterpart of
- [`cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/`](../../../../../cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/README.md)
- with the same data-generating process (DGP), sweeps, measurement definitions and output-file naming. Support
- indices here are **0-based** (Python convention).
+[`cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/`](../../../../../cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/README.md)
+with the same data-generating process (DGP), sweeps, measurement definitions and output-file naming. Support
+indices here are **0-based** (Python convention).
 
 The Definition-1 denominator is the **Signal + Mixed explained variance (EV) of the data** — the variance carried
- by the true active variables, fixed per dataset and shared by all methods. This convention reproduces the
- published panels' qualitative behaviour (curves *rising* with the signal-to-noise ratio (SNR) from ≈40 %, ordinary
- PCA overshooting far past 100 %, the FDR-controlled methods staying below 100 %). Normalizing each method by its
- **own** Signal + Mixed EV ("Definition 1 as printed") instead is structurally ≥ 100 % for null-capturing methods
- and inverts the SNR trend, so the published curves are unreachable under it. Digit-level coincidence with the
- paper's Fig. 3 remains impossible either way, because the
- paper's exact normalization cannot be reconstructed from its text (see
- [the dedicated section below](#relation-to-the-papers-fig-3)).
+by the true active variables, fixed per dataset and shared by all methods. This convention reproduces the
+published panels' qualitative behaviour (curves *rising* with the signal-to-noise ratio (SNR) from ≈40 %, ordinary
+PCA overshooting far past 100 %, the FDR-controlled methods staying below 100 %). Normalizing each method by its
+**own** Signal + Mixed EV ("Definition 1 as printed") instead is structurally ≥ 100 % for null-capturing methods
+and inverts the SNR trend, so the published curves are unreachable under it. Digit-level coincidence with the
+paper's Fig. 3 remains impossible either way, because the
+paper's exact normalization cannot be reconstructed from its text (see
+[the dedicated section below](#relation-to-the-papers-fig-3)).
 
 ---
 
 ## Data Generation Parameters (`generate_sparse_factor_model`)
 
 The sparse $M$-factor model of
- [demo 01](../demo_trex_spca_01_mc_sim/README.md#data-generation-parameters-generate_sparse_factor_model),
- unchanged:
+[demo 01](../demo_trex_spca_01_mc_sim/README.md#data-generation-parameters-generate_sparse_factor_model),
+unchanged:
 
 ```math
 \boldsymbol{X} = \boldsymbol{Z}\boldsymbol{V}^\top + \boldsymbol{E}
@@ -59,33 +59,33 @@ base_seed = 42        # Per-grid-point seed band, derived from the swept value
 ```
 
 As in demo 01, only the **data** is seeded deterministically, while each trial's dummies come from hardware
- entropy (selector seed $-1$), which is what makes the Monte Carlo estimate valid. A re-run therefore
- reproduces results to within Monte Carlo noise, not exactly. There is one Python-specific detail. The cpp demo
- stores the per-grid-point seed offset in an `unsigned int`, which silently wraps the negative offsets the
- SNR sweep produces — the Python port mirrors that wrap explicitly (`% 2**32`), since numpy rejects
- negative seeds.
+entropy (selector seed $-1$), which is what makes the Monte Carlo estimate valid. A re-run therefore
+reproduces results to within Monte Carlo noise, not exactly. There is one Python-specific detail. The cpp demo
+stores the per-grid-point seed offset in an `unsigned int`, which silently wraps the negative offsets the
+SNR sweep produces — the Python port mirrors that wrap explicitly (`% 2**32`), since numpy rejects
+negative seeds.
 
 ---
 
 ## Methods Compared
 
 Identical to [demo 01](../demo_trex_spca_01_mc_sim/README.md#methods-compared): **OrdPCA**, **OraclePCA**,
- and the four Terminating Random Experiments (T-Rex) sparse principal component analysis (SPCA) variants crossing
- `TENET`/`TENET_AUG` with `ACTIVE_SET`/`THRESHOLDED`.
+and the four Terminating-Random Experiments (T-Rex) sparse principal component analysis (SPCA) variants crossing
+`TENET`/`TENET_AUG` with `ACTIVE_SET`/`THRESHOLDED`.
 
 The metrics are those of [demo 01](../demo_trex_spca_01_mc_sim/README.md#metrics) — classical EV, corrected
- to the adjusted EV of [[3]](#references), reported as `PEV` (total-variance share), `PEVsig`
- (Definition 1) and `PEVsigmix` (the method's own Sig + Mix part, where OrdPCA's is the paper's
- "Ordinary PCA (Sig + Mix)" reference curve). As in demo 01, realized FDR is evaluated on the support of the
- first principal component (PC1) only, and FDR *control* is assumed for PC1 only, because the overlapping factor
- supports make later components' ground truth ambiguous.
+to the adjusted EV of [[3]](#references), reported as `PEV` (total-variance share), `PEVsig`
+(Definition 1) and `PEVsigmix` (the method's own Sig + Mix part, where OrdPCA's is the paper's
+"Ordinary PCA (Sig + Mix)" reference curve). As in demo 01, realized FDR is evaluated on the support of the
+first principal component (PC1) only, and FDR *control* is assumed for PC1 only, because the overlapping factor
+supports make later components' ground truth ambiguous.
 
 ---
 
 ## The Sweeps
 
 Each part varies **one** axis and holds the rest at their defaults, namely 3 extracted principal components (PCs),
- SNR $= 0$ dB, $p_1 = 10$ and $\mathrm{tFDR} = 0.10$.
+SNR $= 0$ dB, $p_1 = 10$ and $\mathrm{tFDR} = 0.10$.
 
 | Part | Axis | Grid |
 | --- | --- | --- |
@@ -132,13 +132,13 @@ Written to `simulation_results/data/`, one pair per sweep:
 - `demo_trex_spca_02_mc_sim_pev_fdr_heatmap.csv` — Part 5 (`response,metric,tfdr,snr_db,value`)
 
 The `pcs` table carries FDR, TPR, `PEV` (total-variance normalization), `PEVsig` (Definition 1) and
- `PEVsigmix` (the method's Sig + Mix part) per method, while the `snr`, `loadings` and `tfdr` **tables are
- restricted to the cumulative-PEV rows** (PCs 1–3). Every CSV still records all five metrics.
+`PEVsigmix` (the method's Sig + Mix part) per method, while the `snr`, `loadings` and `tfdr` **tables are
+restricted to the cumulative-PEV rows** (PCs 1–3). Every CSV still records all five metrics.
 
 Figures in Portable Network Graphics (PNG) and Portable Document Format (PDF) go to `simulation_results/plots/`,
- produced by `./generate_plots.sh` via the shared suite plotting module
- [`../trex_spca_plt_utils.py`](../trex_spca_plt_utils.py), which combines all four sweeps into one panel figure
- per normalization:
+produced by `./generate_plots.sh` via the shared suite plotting module
+[`../trex_spca_plt_utils.py`](../trex_spca_plt_utils.py), which combines all four sweeps into one panel figure
+per normalization:
 
 - `demo_trex_spca_02_mc_sim_pev_signal.png` — cumulative PEV under Definition 1.
 - `demo_trex_spca_02_mc_sim_pev_total.png` — cumulative PEV as a share of the total variance.
@@ -233,35 +233,35 @@ PCA's surplus as Null EV, and the story becomes "sparsity costs variance":
 ### Agreement with the cpp reference
 
 Panel for panel and grid point for grid point, the Python numbers reproduce the cpp reference to within the
- Monte Carlo noise of independent dummy draws. Across all four sweep tables no PEV reading differs by more
- than $0.016$ and no realized FDR by more than $0.033$. The part-5 heatmaps agree to $\leq 0.028$ per FDR cell
- and $\leq 0.009$ per TPR cell, except in the low-TPR corner ($\mathrm{tFDR} = 0.01$ at $-10$ dB, $0.58$ vs.
- $0.62$ plug-in and $0.42$ vs. $0.48$ oracle), where the Monte Carlo spread is largest. The 49-PC
- Definition-1 endpoints land within half a percentage point for every method ($165.1$ vs. $165.2\%$ ordinary
- PCA, $117.8$ vs. $117.3\%$ oracle, $79.8\text{–}79.9$ vs. $79.7\text{–}79.9\%$ `ACTIVE_SET`, $85.6\text{–}85.7$
- vs. $85.5\text{–}85.6\%$ `THRESHOLDED`), and the total-variance panel closes on $100.0\%$ in both. Exact
- per-trial agreement is impossible by construction, because numpy's permuted congruential generator (PCG64) and
- C++ `std::mt19937` draw different numbers. See the
- [cpp demo-02 README](../../../../../cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/README.md)
- for the reference tables.
+Monte Carlo noise of independent dummy draws. Across all four sweep tables no PEV reading differs by more
+than $0.016$ and no realized FDR by more than $0.033$. The part-5 heatmaps agree to $\leq 0.028$ per FDR cell
+and $\leq 0.009$ per TPR cell, except in the low-TPR corner ($\mathrm{tFDR} = 0.01$ at $-10$ dB, $0.58$ vs.
+$0.62$ plug-in and $0.42$ vs. $0.48$ oracle), where the Monte Carlo spread is largest. The 49-PC
+Definition-1 endpoints land within half a percentage point for every method ($165.1$ vs. $165.2\%$ ordinary
+PCA, $117.8$ vs. $117.3\%$ oracle, $79.8\text{–}79.9$ vs. $79.7\text{–}79.9\%$ `ACTIVE_SET`, $85.6\text{–}85.7$
+vs. $85.5\text{–}85.6\%$ `THRESHOLDED`), and the total-variance panel closes on $100.0\%$ in both. Exact
+per-trial agreement is impossible by construction, because numpy's permuted congruential generator (PCG64) and
+C++ `std::mt19937` draw different numbers. See the
+[cpp demo-02 README](../../../../../cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/README.md)
+for the reference tables.
 
 ### Relation to the paper's Fig. 3
 
 The paper's text does not pin down the normalization behind its plotted curves — no constructible
- denominator reproduces all published anchors, so digit-level agreement with Fig. 3 is not attainable from
- the paper alone. (A self-normalized reading of Definition 1 is ruled out entirely, because it is $\geq 100\%$
- by construction for null-capturing methods and inverts the SNR trend.) This demo therefore uses the fixed
- active-column denominator throughout, which reproduces the figure's qualitative content: curves rising
- with SNR, ordinary PCA's Null-EV overshoot past $100\%$, the T-Rex variants staying below $100\%$, and the
- same ranking, read as a cost of sparsity under one normalization and as harvested Null EV under the other.
+denominator reproduces all published anchors, so digit-level agreement with Fig. 3 is not attainable from
+the paper alone. (A self-normalized reading of Definition 1 is ruled out entirely, because it is $\geq 100\%$
+by construction for null-capturing methods and inverts the SNR trend.) This demo therefore uses the fixed
+active-column denominator throughout, which reproduces the figure's qualitative content: curves rising
+with SNR, ordinary PCA's Null-EV overshoot past $100\%$, the T-Rex variants staying below $100\%$, and the
+same ranking, read as a cost of sparsity under one normalization and as harvested Null EV under the other.
 
 ### A caveat on FDR at loose targets
 
 Part 5 maps the realized FDR and TPR of PC1's support over the **full** (target FDR $\times$ SNR) grid —
- 200 MC trials per cell, same datasets across each row's targets. The FDR panels show the realized FDR on a
- red scale from $0$, and whether a cell is in control is read against its column's target. Each configuration
- is run for two selector responses, and the pairing is a controlled test of the mechanism suspected behind the
- overshoot:
+200 MC trials per cell, same datasets across each row's targets. The FDR panels show the realized FDR on a
+red scale from $0$, and whether a cell is in control is read against its column's target. Each configuration
+is run for two selector responses, and the pairing is a controlled test of the mechanism suspected behind the
+overshoot:
 
 - **plug-in response** $y = \boldsymbol{X} v_1$ — the ordinary PC1, exactly what T-Rex SPCA regresses on.
    The regression's own true support is **dense** ($v_1$ is nonzero on every variable), while the scoring truth
@@ -305,9 +305,9 @@ What the grid shows:
    buys about six PEV points (panel (d), `ACTIVE_SET`) while the realized factor-model FDR climbs roughly
    linearly to $\approx 0.61\text{–}0.69$.
 The general lesson is the conditional nature of the guarantee.
- **T-Rex SPCA controls the FDR of the regression it is handed, and that transfers to the factor model
- only insofar as the plug-in PC is a faithful proxy for the factor** (see also demo 01's union-FDR
- section for the same condition read across components).
+**T-Rex SPCA controls the FDR of the regression it is handed, and that transfers to the factor model
+only insofar as the plug-in PC is a faithful proxy for the factor** (see also demo 01's union-FDR
+section for the same condition read across components).
 
 ---
 

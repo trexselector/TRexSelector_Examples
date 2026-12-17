@@ -2,11 +2,15 @@
 
 ## Purpose
 
-This demo shows `MemoryMappedMatrix<Scalar>` in C++: a file-backed matrix that behaves like an Eigen object, so
-data larger than the random-access memory (RAM) can be written, read and streamed column by column. It mirrors the R
-and Python twins (`R/memory_mapping/demo_memory_mapping`, `Python/memory_mapping/demo_memory_mapping`) and adds what
-only C++ offers: cleanup of the backing file by Resource Acquisition Is Initialization (RAII), direct `Eigen::Map`
-interoperability, Open Multi-Processing (OpenMP) parallel generation and element-wise access checks.
+This demo shows `MemoryMappedMatrix<Scalar>` in C++, a file-backed matrix that behaves like an Eigen object. Data
+larger than the random-access memory (RAM) can be written, read and streamed column by column. The demo mirrors the
+[R](../../../R/memory_mapping/demo_memory_mapping/README.md) and
+[Python](../../../Python/memory_mapping/demo_memory_mapping/README.md) twins and adds what only C++ offers.
+
+- Cleanup of the backing file by Resource Acquisition Is Initialization (RAII).
+- Direct `Eigen::Map` interoperability.
+- Open Multi-Processing (OpenMP) parallel generation.
+- Element-wise access checks.
 
 ---
 

@@ -1,22 +1,28 @@
 # Demo 02: DA-TRex+BT (Binary-Tree Dependency-Aware T-Rex) on Block AR(1) + White-Noise Data
 
-Monte-Carlo (MC) results for **DA-TRex+BT** — the Binary-Tree (BT) Dependency-Aware (DA) Terminating Random Experiments
-(T-Rex) selector (`DAMethod::BT`) — on a block-diagonal first-order autoregressive (AR(1)) design diluted by a large
-block of independent and identically distributed (i.i.d.) white-noise columns, sweeping the signal-to-noise ratio (SNR),
-$\rho$, block size $Q$, and number of blocks $M$, each across the three hierarchical agglomerative clustering (HAC)
-linkage methods (Single / Complete / Average). Common setup: $n=300$, $p_{\text{total}}=1{,}000$, amplitude $1.0$,
-target false discovery rate (FDR) $\mathrm{tFDR}=0.1$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point, and
-solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop, see the
-[suite README](../README.md)). The R and Python versions live in the folders of the same name
+Monte-Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the binary tree (BT) method, **DA-TRex+BT** (`DAMethod::BT`). The design is block-diagonal first-order autoregressive
+(AR(1)), diluted by a large block of independent and identically distributed (i.i.d.) white-noise columns. The demo
+sweeps the signal-to-noise ratio (SNR), $\rho$, the block size $Q$ and the number of blocks $M$, each across the three
+hierarchical agglomerative clustering (HAC) linkage methods (Single / Complete / Average).
+
+Common setup:
+
+- $n=300$, $p_{\text{total}}=1{,}000$, amplitude $1.0$,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.1$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop, see the
+  [suite README](../README.md)).
+
+The R and Python versions live in the folders of the same name
 ([R](../../../../../R/trex_selector_methods/ad/trex_da/demo_trex_da_02_mc_sim_ar1_blocks_plus_white/),
 [Python](../../../../../Python/trex_selector_methods/ad/trex_da/demo_trex_da_02_mc_sim_ar1_blocks_plus_white/)).
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
-TLARS). See `Exchangeable_Tie_Breaking_DA_TRex.md` in the TRex_Research documentation.
-TAFS additionally runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3`
+TLARS), which the [suite README](../README.md#da-trex-specific-concepts) explains.
+TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
-Against the previous run on library commit `44cf1ab`, the FDR and the power of every cell move only within Monte Carlo
+Against the previous run on library commit `44cf1ab`, the FDR and the power of every cell move only within MC
 noise, none by more than $1.6$ standard errors.
 
 ---
@@ -39,11 +45,10 @@ variables,
 \end{cases}
 ```
 
-but — unlike the correlation-threshold group design of DA-TRex+NN (Demo 07) — the **BT group design**
-obtains $\mathrm{Gr}(j)$ from a **binary tree**. Variables are clustered by hierarchical agglomerative
-clustering (HAC) on the dissimilarity $1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$,
-and the dendrogram cut defines disjoint variable groups. The **linkage method** sets the
-between-cluster distance during agglomeration:
+but the **BT group design** obtains $\mathrm{Gr}(j)$ from a **binary tree**, unlike the correlation-threshold group
+design of the nearest-neighbor (NN) variant DA-TRex+NN (Demo 07). Variables are clustered by HAC on the dissimilarity
+$1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$, and the dendrogram cut defines disjoint variable groups.
+The **linkage method** sets the between-cluster distance during agglomeration:
 
 - **Single** — $d(A,B) = \min_{j \in A,\, j' \in B} d(j, j')$ (nearest member, prone to chaining),
 - **Complete** — $d(A,B) = \max_{j \in A,\, j' \in B} d(j, j')$ (farthest member, compact clusters),
@@ -79,7 +84,7 @@ giving the block-diagonal total covariance
 \qquad p_{\text{total}} = p_{\text{ar}} + p_{\text{white}} = 1{,}000 \text{ fixed}.
 ```
 
-**Support (`OnePerBlock`).** The true support draws exactly one representative per AR(1) block,
+**Support (`OnePerBlock`).** The true support takes exactly one representative per AR(1) block, its first column,
 
 ```math
 \mathcal{S} = \{s_1, \ldots, s_M\}, \qquad s_m \in \{(m-1)Q + 1, \ldots, mQ\},

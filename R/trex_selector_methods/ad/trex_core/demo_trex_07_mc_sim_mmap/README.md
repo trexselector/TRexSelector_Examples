@@ -2,12 +2,16 @@
 
 ## Purpose
 
-Validate Terminating Random Experiments (T-Rex) performance under memory-mapped (mmap) input/output (I/O) over many
-Monte Carlo (MC) trials, extending the single-run patterns of Demo 06. Confirms that the storage medium is
-transparent to the algorithm, leaving the false discovery rate (FDR) and the true positive rate (TPR) unchanged, and
-that the per-trial mmap file lifecycle is exception-safe.
+The demo validates the performance of the Terminating-Random Experiments (T-Rex) selector under memory-mapped (mmap)
+input/output (I/O) over many Monte Carlo (MC) trials, extending the single-run patterns of Demo 06. It confirms that
+the storage medium is transparent to the algorithm, so the false discovery rate (FDR) and the true positive rate (TPR)
+stay unchanged, and that the per-trial mmap file lifecycle is exception-safe.
 
-## Data-generating process
+The demo is the R port of [the C++ demo 07](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap/README.md).
+
+---
+
+## Data Generation Parameters
 
 `dgp_gauss_snr` — independent and identically distributed (i.i.d.) Gaussian design, `y = X beta + eps` calibrated
 to a signal-to-noise ratio (SNR).
@@ -24,6 +28,8 @@ only the storage medium differs between them:
 
 ![Design-matrix correlation of the shared i.i.d. Gaussian DGP (natural order, no clustering)](../dgp_corr_plots/trex_gauss.png)
 
+---
+
 ## Parts
 
 - Part A (`run_part_a`, header "Part C") — MC with in-memory `X` + `use_memory_mapping = TRUE`,
@@ -37,6 +43,8 @@ only the storage medium differs between them:
 
 Both report averaged FDR, TPR, Avg L, Avg T per SNR (`track_L_T = TRUE`). MC trials run
 in parallel over `num_cores` workers (first command-line argument, else `TREX_NUM_WORKERS`, else 8).
+
+---
 
 ## Results
 
@@ -82,13 +90,15 @@ Both reproduce the Demo 02 TLARS row (fixed support, same SNR grid, same
 stagnation window) to within Monte Carlo noise, which is the cross-check that the
 mmap pipeline changes nothing statistically.
 
-## Running
+---
+
+## Running the Demo
 
 ```bash
 Rscript R/trex_selector_methods/ad/trex_core/demo_trex_07_mc_sim_mmap/demo_trex_07_mc_sim_mmap.R
 ```
 
 Each part writes a `.txt` table and a tidy `.csv` (header `solver,metric,snr,value`) to
-this demo's own `simulation_results/` folder, stems `d03_trex_mmap_demo_c_n300_p1000_sw7`
+the `simulation_results/data/` folder of this demo, stems `d03_trex_mmap_demo_c_n300_p1000_sw7`
 and `d03_trex_mmap_demo_d_n300_p1000_sw7`. The script sources `../../../support_generators.R`,
 `../../../simulation_utils.R`, and `../trex_sim_utils.R`.

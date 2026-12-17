@@ -2,23 +2,19 @@
 
 ## Purpose
 
-Evaluate the Terminating Random Experiments (T-Rex) selector performance,
-measured by the false discovery rate (FDR) and the true positive rate (TPR),
-across a range of **Signal-to-Noise Ratios (SNR)** with a **fixed** true
-support, comparing all default base solvers. This is the foundational empirical
-validation demo for the classical T-Rex algorithm. Python port of
-[cpp/trex_selector_methods/ad/trex_core/demo_trex_02_mc_sim_fixed_support](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_02_mc_sim_fixed_support/),
-using `trexselector`.
+The demo evaluates the performance of the Terminating-Random Experiments (T-Rex) selector across a range of
+**Signal-to-Noise Ratios (SNR)** with a **fixed** true support, and it compares all default base solvers. The
+performance measures are the false discovery rate (FDR) and the true positive rate (TPR). This is the foundational
+empirical validation demo of the classical T-Rex algorithm, the Python port of
+[cpp/trex_selector_methods/ad/trex_core/demo_trex_02_mc_sim_fixed_support](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_02_mc_sim_fixed_support/README.md).
 
 ---
 
 ## Data Generation Parameters
 
-The shared Gaussian data-generating process (DGP) `dgp_gauss_snr` draws an
-independent and identically distributed (i.i.d.) standard-normal design
-$\boldsymbol{X}$ (independent columns), so the design carries **no correlation
-structure** — the empirical column-correlation matrix is essentially the
-identity:
+The shared Gaussian data-generating process (DGP) `dgp_gauss_snr` draws an independent and identically distributed
+(i.i.d.) standard-normal design $\boldsymbol{X}$ (independent columns). The design carries **no correlation
+structure**, and its empirical column-correlation matrix is essentially the identity.
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},
@@ -28,9 +24,8 @@ identity:
 ![Design-matrix correlation of the shared i.i.d. Gaussian DGP (natural order, no clustering)](../dgp_corr_plots/trex_gauss.png)
 
 - **Sample size**: $n = 300$, **features**: $p = 1{,}000$ (high-dimensional), $s = 10$
-- **True support**: drawn **once** via `make_support_random(s, p, seed=24)` and
-  shared across every solver, SNR level, and Monte Carlo (MC) trial — it is
-  **not** the first 10 features
+- **True support**: drawn **once** via `make_support_random(s, p, seed=24)` and shared across every solver, SNR
+  level, and Monte Carlo (MC) trial. It is **not** the first 10 features.
 - **True coefficients**: fixed $\beta_j = 1$ (`rnd_coef = False`)
 - **SNR grid**: $\lbrace0.1, 0.5, 1.0, 2.0, 5.0\rbrace$
 - **Monte Carlo repetitions**: `num_MC = 200` trials per solver × SNR
@@ -59,16 +54,15 @@ tFDR                  = 0.1        # Target FDR control level
 
 ## Solvers Compared
 
-The shared `SOLVERS_DEFAULT` list provides the **14** terminating base solvers.
-Their selections are **not** identical — each drives a different underlying
-path/pursuit algorithm, so FDR/TPR differ across solvers:
+The shared `SOLVERS_DEFAULT` list provides the **14** terminating base solvers. Their selections are **not**
+identical, because each drives a different path or pursuit algorithm, so FDR and TPR differ across solvers.
 
 - **TLARS** (least-angle regression), **TLASSO** (lasso),
   **TENET** (elastic net, $\lambda_2 = 0.1$), **TSTAGEWISE** (forward stagewise),
   **TSTEPWISE** (forward stepwise), **TOMP** (orthogonal matching pursuit),
-  **TGP** (gradient pursuit), **TACGP** (adaptive-conjugate gradient pursuit),
+  **TGP** (gradient pursuit), **TACGP** (approximate conjugate gradient pursuit),
   **TMP** (matching pursuit), **TAFS_rho_0.3** / **TAFS_rho_1.0** (adaptive
-  forward selection), **TNCGMP_v1** / **TNCGMP_v0** (norm-corrected generalized
+  forward selection), **TNCGMP_v1** / **TNCGMP_v0** (norm-corrective generalized
   matching pursuit), **TOOLS** (orthogonal least-squares).
 
 ---
@@ -80,15 +74,14 @@ Written to `simulation_results/data/` via `save_mc_results`, stem
 
 - **`..._stagnation_window_7.txt`** — aligned FDR/TPR table, one metric-row pair
   per solver across the SNR columns.
-- **`..._stagnation_window_7.csv`** — tidy `solver,metric,snr,value` schema
-  (metric before snr), matching the C++ result files, so the C++ suite's
-  [`trex_plt_utils.py`](../../../../../cpp/trex_selector_methods/ad/trex_core/trex_plt_utils.py)
-  renders the same FDR/TPR-vs-SNR figures from these comma-separated values
-  (CSV) files.
+- **`..._stagnation_window_7.csv`** — tidy `solver,metric,snr,value` schema (metric before snr), matching the C++
+  result files. So the C++ suite's
+  [`trex_plt_utils.py`](../../../../../cpp/trex_selector_methods/ad/trex_core/trex_plt_utils.py) renders the same
+  FDR/TPR-vs-SNR figures from these comma-separated values (CSV) files.
 
-The figures themselves live in `simulation_results/plots/` (overview + grouped
-figures as Portable Network Graphics (PNG) and Portable Document Format (PDF)
-files, plus an interactive Plotly `.html` page on request) — see **Results Visualization** below.
+The figures live in `simulation_results/plots/`, the overview and the grouped figure as Portable Network Graphics
+(PNG) and Portable Document Format (PDF) files, plus an interactive Plotly `.html` page on request. **Results
+Visualization** below shows them.
 
 ---
 
@@ -104,7 +97,7 @@ FDR and TPR versus SNR (log-scaled x-axis), all solvers on one pair of panels:
 ![FDR and TPR versus SNR for all 14 solvers](simulation_results/plots/demo_trex_02_mc_sim_fixed_support_trex_results_n300_p1000_stagnation_window_7_fdr_tpr_vs_snr.png)
 
 *Left:* FDR stays comfortably below the target `tFDR = 0.1` (black dotted line)
-across all SNR levels for every solver — the maximum over the whole run is only
+across all SNR levels for every solver, and the maximum over the whole run is only
 $\approx 0.045$. *Right:* TPR rises from near-zero at SNR 0.1 to full recovery
 (TPR $= 1.0$) by SNR 5.0 for every solver. The greedy solvers
 (TSTEPWISE/TOMP/TGP/…) already hit $1.0$ at SNR 2.0, while the solvers on the
@@ -113,16 +106,15 @@ $0.97\text{–}0.99$ there.
 
 ### Grouped 2×2 view (de-cluttered)
 
-The same data with the solvers split into two halves (columns) and FDR/TPR on the
-two rows, so each panel carries only ~7 curves — easier to read where they bunch
-up. Both FDR panels share a y-scale for comparison:
+The same data with the solvers split into two halves (columns) and FDR/TPR on the two rows. Each panel carries only
+about 7 curves, which is easier to read where they bunch up, and both FDR panels share a y-scale.
 
 ![FDR and TPR versus SNR, solvers split across a 2x2 grid](simulation_results/plots/demo_trex_02_mc_sim_fixed_support_trex_results_n300_p1000_stagnation_window_7_fdr_tpr_vs_snr_grouped.png)
 
 ### Interactive (Plotly HTML, on request)
 
-`..._fdr_tpr_vs_snr.html` is a self-contained interactive figure — hover for exact
-values and **click a solver in the legend to isolate its curve** in both panels.
+`..._fdr_tpr_vs_snr.html` is a self-contained interactive figure. Hovering shows exact values, and **a click on a
+solver in the legend isolates its curve** in both panels.
 Open it directly in a browser (it is not rendered inline on GitHub).
 The `.html` figures are off by default and never committed, since each embeds a full copy
 of plotly.js (about 5 MB). Run `./generate_plots.sh --plotly` to produce them locally.
@@ -135,9 +127,8 @@ Vector `.pdf` copies of both static figures sit alongside the `.png` files.
 
 ### Regenerating the figures
 
-The wrapper picks up the repo's local `.venv` automatically, so no manual path or
-`activate` is needed. By default it produces the two static views (overview +
-grouped), and `--plotly` adds the interactive `.html` page:
+The wrapper picks up the local `.venv` of the repository, so no manual path or `activate` is needed. By default it
+produces the two static views (overview and grouped), and `--plotly` adds the interactive `.html` page.
 
 ```bash
 # From this demo folder:
@@ -147,15 +138,14 @@ grouped), and `--plotly` adds the interactive `.html` page:
 ./generate_plots.sh --tfdr 0.05     # e.g. a different target-FDR line
 ```
 
-The underlying `../trex_plt_utils.py` is shared by every demo in this suite whose
-results use the tidy `solver,metric,snr,value` schema — it infers the row colours
-from the data and writes the figures into the `simulation_results/plots/` sibling
-of a `data/` CSV. As a one-time setup, the plotter needs `matplotlib`, plus `plotly`
-for `--plotly` (the repo `.venv` already ships `pandas`) — `pip install matplotlib plotly`.
+The underlying `../trex_plt_utils.py` serves every demo of this suite. It infers the row colours from the data and
+writes the figures into the `simulation_results/plots/` sibling of a `data/` CSV. As a one-time setup, the plotter
+needs `matplotlib`, plus `plotly` for `--plotly`, so run `pip install matplotlib plotly` (the `.venv` of the
+repository already ships `pandas`).
 
 ---
 
-## Running
+## Running the Demo
 
 ```bash
 python Python/trex_selector_methods/ad/trex_core/demo_trex_02_mc_sim_fixed_support/demo_trex_02_mc_sim_fixed_support.py

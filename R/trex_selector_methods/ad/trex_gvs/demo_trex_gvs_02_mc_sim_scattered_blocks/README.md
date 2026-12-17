@@ -3,7 +3,7 @@
 ## Purpose
 
 Test whether spatially **scattering** the members of a correlated group across the design matrix, rather than
-keeping them contiguous, affects the group recovery of the Terminating Random Experiments (T-Rex) selector with
+keeping them contiguous, affects the group recovery of the Terminating-Random Experiments (T-Rex) selector with
 Grouped Variable Selection (GVS), T-Rex+GVS. This isolates the effect of column layout from the effect of correlation
 strength, since the underlying group structure is otherwise identical to
 [Demo 01](../demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md). Selection and evaluation are per variable (see
@@ -16,7 +16,7 @@ with the same data-generating process (DGP), control parameters, sweep grid and 
 own results. R draws its own random numbers, so they differ from the C++ and
 [Python](../../../../../Python/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_02_mc_sim_scattered_blocks/README.md)
 runs within Monte Carlo (MC) noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference
-divided by the combined Monte Carlo standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the
+divided by the combined MC standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the
 180 cells of this demo (false discovery rate (FDR) and true positive rate (TPR) of every method at every grid point).
 Over the whole T-Rex+GVS suite no cell of 1,710 has $|z| > 3$.
 
@@ -81,7 +81,7 @@ MC = 200                        # Monte Carlo repetitions per grid point
 
 ## Selector Setup in R
 
-Each Monte Carlo trial builds the selector with `trex_gvs_selector()`, here for TIENET_AUG:
+Each MC trial builds the selector with `trex_gvs_selector()`, here for TIENET_AUG:
 
 ```r
 library(TRexSelector)
@@ -110,7 +110,7 @@ the cross-validation fold seed are the trial seed, so every cell is reproducible
 ## Methods Compared
 
 Three T-Rex+GVS solver variants: **TENET** (elastic net (EN)) [[3]](#references), **TENET_AUG** (row-augmented
-elastic net) [[1]](#references), and **TIENET_AUG** (informed elastic net (IEN)) [[2]](#references). All use
+EN) [[1]](#references), and **TIENET_AUG** (informed elastic net (IEN)) [[2]](#references). All use
 single-linkage hierarchical agglomerative clustering (HAC) grouping. TENET and TENET_AUG select $\lambda_2$ with
 `CV_1SE_CCD`, and TIENET_AUG with `CV_1SE_IEN_CCD`, the rule built for the IEN geometry, with its support cap raised
 to $180$ variables (see [Demo 01](../demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md), Part 2), as in the C++ and
@@ -151,17 +151,19 @@ Rscript "$dir/demo_trex_gvs_02_mc_sim_scattered_blocks.R" 8    # 8 worker cores
 "$dir/generate_plots.sh"                                       # render the figure below from the saved CSV
 ```
 
-For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the methods. Monte Carlo
-trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
-([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
-`TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell is appended to a cache in
-`simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the cache. The
-script also sources [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R), [`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R)
-(2-D sweep driver and result writers), [`../../../simulation_utils.R`](../../../simulation_utils.R) (the
-`.run_mc_scattered()` runner and the `.gvs_select()` adapter) and
-[`../../../support_generators.R`](../../../support_generators.R). The recorded run (library commit `44cf1ab`, 8 workers)
-took about 2.9 hours. The TIENET_AUG rows come from a rerun of that solver alone on library commit `09debc6`, with the
-same trial seeds.
+- For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the methods.
+- MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
+  ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
+  `TREX_NUM_WORKERS`, else 8, and `0` uses every core.
+- Every finished grid cell is appended to a cache in `simulation_results/cache/`, so a stopped run resumes where it left
+  off, and a completed run removes the cache.
+- The script also sources [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R),
+  [`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R) (2-D sweep driver and result writers),
+  [`../../../simulation_utils.R`](../../../simulation_utils.R) (the `.run_mc_scattered()` runner and the `.gvs_select()`
+  adapter) and [`../../../support_generators.R`](../../../support_generators.R).
+
+The recorded run (library commit `44cf1ab`, 8 workers) took about 2.9 hours. The TIENET_AUG rows come from a rerun of
+that solver alone on library commit `09debc6`, with the same trial seeds.
 
 Afterwards, regenerate the figure from the CSV file with [`generate_plots.sh`](generate_plots.sh), which drives the
 suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_utils.R) through `Rscript` (set
@@ -173,7 +175,7 @@ suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_util
 
 The numbers and figure below are this R run's own results (200 MC trials per cell). They agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_02_mc_sim_scattered_blocks/README.md#simulation-results)
-up to Monte Carlo noise (see [Purpose](#purpose)).
+up to MC noise (see [Purpose](#purpose)).
 
 - **TENET** and **TENET_AUG** are identical in every cell and keep the FDR below the $\mathrm{tFDR} = 0.1$ target
   everywhere ($0.052\text{–}0.089$, no cyan violation outlines). Their TPR is at least $0.984$ from
@@ -186,11 +188,11 @@ up to Monte Carlo noise (see [Purpose](#purpose)).
   extreme $\rho = 0.99$ column (TPR at most $0.062$, about 9 of the 150 active variables), the only column above
   `corr_max = 0.98`, where HAC merges each group into one cluster and plausibly only a few variables per group are
   selected, as in Demo 01.
-- Scattering the group members leaves the FDR and TPR pattern of Demo 01's contiguous blocks unchanged within Monte
-  Carlo noise. Over the 120 distinct cells (FDR and TPR of TENET and TIENET_AUG at every grid point) the largest gap
+- Scattering the group members leaves the FDR and TPR pattern of Demo 01's contiguous blocks unchanged within MC noise.
+  Over the 120 distinct cells (FDR and TPR of TENET and TIENET_AUG at every grid point) the largest gap
   is $0.013$ in TPR (TENET at $\mathrm{SNR}=0.2$, $\rho=0.7$, $0.654$ here against $0.667$) and $0.013$ in FDR
   (TIENET_AUG at $\mathrm{SNR}=1$, $\rho=0.99$, $0.015$ against $0.028$). No cell differs by more than two combined
-  Monte Carlo standard errors (largest $|z| = 1.98$, TENET's FDR at $\mathrm{SNR}=1$, $\rho=0.9$). Both demos use
+  MC standard errors (largest $|z| = 1.98$, TENET's FDR at $\mathrm{SNR}=1$, $\rho=0.9$). Both demos use
   the same trial seeds, but they draw their designs differently, so the comparison holds approximately.
 - HAC clusters the columns on the distance 1 − |correlation|, which does not depend on column order. Below
   $\rho = 0.99$ the within-group correlation stays under `corr_max = 0.98` and the fixed cut leaves every variable in

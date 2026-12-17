@@ -2,10 +2,10 @@
 
 ## Purpose
 
-This demo runs the terminating forward stagewise regression (T-Stagewise) solver on its own, outside the T-Rex selector.
-It follows the T-LARS path under the extra condition that every active coefficient moves in the direction of its
-correlation. A variable that breaks this condition leaves the active set through a nonnegative least-squares reduction
-and keeps its coefficient.
+This demo runs the terminating forward stagewise regression (T-Stagewise) solver on its own, outside the
+Terminating-Random Experiments (T-Rex) selector. It follows the T-LARS path under the extra condition that every active
+coefficient moves in the direction of its correlation. A variable that breaks this condition leaves the active set
+through a nonnegative least-squares reduction and keeps its coefficient.
 
 The demo has five parts:
 
@@ -277,11 +277,12 @@ Path data written to:
 ```
 
 The path equals the T-LARS path of [demo_ts_01_tlars](../demo_ts_01_tlars/README.md) to the last digit. Incremental
-forward stagewise regression departs from least-angle regression (LARS) only when a coefficient would move against
-the sign of its correlation with the residual, and this does not happen before the fifth dummy. T-Stagewise therefore
-takes the same 16 steps, with a FDP of 0.375, 0.500 and 0.545 and a TPP of 1. The figure shows the three snapshots.
-Original variables are black, dummies red and dashed, a red vertical line marks each included dummy, and the top axis
-names the variable that enters at each step.
+forward stagewise regression departs from least-angle regression (LARS) only when a coefficient would move against the
+sign of its correlation with the residual, and this does not happen before the fifth dummy. T-Stagewise therefore takes
+the same 16 steps, with an FDP of 0.375, 0.500 and 0.545 and a TPP of 1.
+
+The figure shows the three snapshots. Original variables are black, dummies red and dashed, a red vertical line marks
+each included dummy, and the top axis names the variable that enters at each step.
 
 ![T-Stagewise terminated solution paths for T = 1, 2 and 5](simulation_results/plots/tstagewise_terminated_paths.png)
 

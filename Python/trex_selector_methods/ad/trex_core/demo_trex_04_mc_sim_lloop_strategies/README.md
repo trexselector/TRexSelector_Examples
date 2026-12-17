@@ -2,28 +2,29 @@
 
 ## Purpose
 
-Compare the **L-loop strategies** of the Terminating Random Experiments (T-Rex)
-selector — the different mechanisms by which the dummy-variable structure is
-generated/expanded across L-loop iterations — and repeat the whole comparison
-across **three base solver families** (TLARS, TOMP, TAFS), plus TLARS_STAG, TLARS
-with the T-loop stagnation stop. This shows how the L-loop strategy affects
-control of the false discovery rate (FDR), power as measured by the true positive
-rate (TPR), and the calibrated dummy multiplier $L$ / stopping time $T$, and —
-crucially — where the fixed-budget `SKIPL` FDR overshoot seen under TLARS comes
-from. It could be specific to the least-angle regression (LARS) path or come from
-TLARS running without the stagnation stop. Python port of
-[cpp/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies/),
+The demo compares the **L-loop strategies** of the Terminating-Random Experiments (T-Rex) selector, the mechanisms
+that generate or expand the dummy variables across L-loop iterations. It repeats the comparison across **three base
+solver families** (TLARS, TOMP, TAFS), plus TLARS_STAG, which is TLARS with the T-loop stagnation stop.
+
+The demo shows how the L-loop strategy affects
+
+- the control of the false discovery rate (FDR),
+- the power, measured by the true positive rate (TPR),
+- the calibrated dummy multiplier $L$ and the stopping time $T$.
+
+Above all, it finds where the fixed-budget `SKIPL` FDR overshoot under TLARS comes from. It could be specific to the
+least-angle regression (LARS) path or come from TLARS running without the stagnation stop. The demo is the Python port
+of
+[cpp/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies/README.md),
 and the R version sweeps the same four base solvers.
 
 ---
 
 ## Data Generation Parameters
 
-The shared Gaussian data-generating process (DGP) `dgp_gauss_snr` draws an
-independent and identically distributed (i.i.d.) standard-normal design
-$\boldsymbol{X}$ (independent columns), so the design carries **no correlation
-structure** — the empirical column-correlation matrix is essentially the
-identity:
+The shared Gaussian data-generating process (DGP) `dgp_gauss_snr` draws an independent and identically distributed
+(i.i.d.) standard-normal design $\boldsymbol{X}$ (independent columns). The design carries **no correlation
+structure**, and its empirical column-correlation matrix is essentially the identity.
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},
@@ -210,7 +211,7 @@ per-solver sets plus the comparison grid:
 
 ---
 
-## Running
+## Running the Demo
 
 ```bash
 python Python/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies/demo_trex_04_mc_sim_lloop_strategies.py

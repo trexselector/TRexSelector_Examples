@@ -2,14 +2,12 @@
 
 ## Purpose
 
-Stress-test the Terminating Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in short
-T-Rex+GVS, when different blocks follow
- **different time-series structures** rather than a single uniform correlation model.
- This is the most heterogeneous of the four-block scenarios.
- Each block has its own autoregressive moving-average (ARMA) specification, testing
- whether the selector can still recover grouped signal when "the group correlation model" is not one fixed thing.
- Selection and evaluation are per variable (see
- [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+The demo stress-tests the Terminating-Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in
+short T-Rex+GVS, when different blocks follow **different time-series structures** rather than a single uniform
+correlation model. This is the most heterogeneous of the four-block scenarios. Each block has its own autoregressive
+moving-average (ARMA) specification, which tests whether the selector can still recover grouped signal when "the
+group correlation model" is not one fixed thing. Selection and evaluation are per variable (see
+[What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 This is the Python port of the C++ demo
 [demo_trex_gvs_07_mc_sim_arma_blocks](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_07_mc_sim_arma_blocks/),
@@ -19,7 +17,7 @@ using `trexselector`'s `TRexGVSSelector`.
 
 ## Data Generation Parameters (`dgp_arma_blocks_snr`)
 
-We consider again the linear model:
+The demo uses the linear model:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},
@@ -34,8 +32,8 @@ We consider again the linear model:
 - $n = 200$, $p = 500$, $s = 150$ (the sum of the three active blocks).
 
 The design matrix keeps the 4-block geometry of Demos 03/05/06 (sizes $\lbrace20, 50, 80, 65\rbrace$, 215 grouped
- columns in total), but **each block follows a distinct ARMA process**. Every block column is simulated with a 100-step
- burn-in and then standardized to unit empirical variance, matching R's `arima.sim` approach:
+columns in total), but **each block follows a distinct ARMA process**. Every block column is simulated with a 100-step
+burn-in and then standardized to unit empirical variance, matching R's `arima.sim` approach:
 
 - **Block 0** (20 vars, active, $\beta_j = 3$): first-order autoregressive (AR(1)), $\phi_1 = \texttt{ar\_coef}$.
 - **Block 1** (50 vars, active): moving-average (MA(3)), $\theta = (0.5, 0.3, 0.1)$.
@@ -45,7 +43,7 @@ The design matrix keeps the 4-block geometry of Demos 03/05/06 (sizes $\lbrace20
 - Gap columns (between and around the blocks) are i.i.d. $\mathcal{N}(0,1)$.
 
 Unlike Demo 06, the sweep parameter here is `ar_coef` (shared by the AR(1) and ARMA(2,1) blocks), **not** $\rho$ —
- the MA(3) block has no AR component at all, so it does not respond to the sweep.
+the MA(3) block has no AR component at all, so it does not respond to the sweep.
 
 The two AR coefficients of the ARMA(2,1) block keep a ratio of 5 to 1 and sum to `ar_coef`, so the block is stationary
 for every `ar_coef` in $(0, 1)$. AR coefficients that sum to more than 1 turn the recursion explosive, and
@@ -123,7 +121,7 @@ python demo_trex_gvs_07_mc_sim_arma_blocks.py 8     # with 8 worker processes
 ./generate_plots.sh                                 # render the figure below from the saved CSV
 ```
 
-Monte Carlo trials are parallelized with `ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker processes (default 8,
+MC trials are parallelized with `ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker processes (default 8,
 and `0` uses every usable core, see `resolve_workers()` in [`../gvs_sim_common.py`](../gvs_sim_common.py)). The
 optional first command-line interface (CLI) argument overrides this count. A full run takes about 2.1 hours on
 8 workers. For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
@@ -135,7 +133,7 @@ selects the methods.
 
 The numbers and figure below are this Python run's own results (200 MC trials per cell). They agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_07_mc_sim_arma_blocks/README.md#simulation-results)
-up to Monte-Carlo noise — the two ports draw from independent random number generator (RNG) streams.
+up to MC noise — the two ports draw from independent random number generator (RNG) streams.
 
 - **TENET** and **TENET_AUG** return identical numbers in every cell (means and standard deviations alike) and keep
    the false discovery rate (FDR) below the $\mathrm{tFDR} = 0.1$ target everywhere (at most $0.078$, no cyan

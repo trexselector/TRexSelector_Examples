@@ -7,11 +7,15 @@ This folder holds the Python examples for hierarchical agglomerative clustering 
 assignments by cutting that tree at a chosen level. In TRexSelector the Grouped Variable Selection (GVS) workflow uses
 it to form variable groups from a dendrogram cut.
 
-The folder has two demos, each in its own subfolder with the script and a README that walks through the console output.
-`demo_mlm_hac_01/` clusters samples and variables in memory, compares distance and linkage choices and shows the
-locality-sensitive hashing (LSH) approximation on problems of at most 800 samples and 1,000 variables, while
-`demo_mlm_hac_02_mmap/` repeats the LSH linkage comparison on a memory-mapped matrix of n = 2,000 x p = 4,000 that is
-never copied into random-access memory (RAM). Both mirror their C++ counterparts at sizes scaled down by a factor of 50
+The folder has two demos, each in its own subfolder with the script and a README that walks through the console
+output:
+
+- `demo_mlm_hac_01/` clusters samples and variables in memory, compares distance and linkage choices and shows the
+  locality-sensitive hashing (LSH) approximation on problems of at most 800 samples and 1,000 variables.
+- `demo_mlm_hac_02_mmap/` repeats the LSH linkage comparison on a memory-mapped matrix of n = 2,000 x p = 4,000 that
+  is never copied into random-access memory (RAM).
+
+Both mirror their C++ counterparts at sizes scaled down by a factor of 50
 to 100 in the variable count, so each finishes within seconds. Both print to the console only and run on the
 Open Multi-Processing (OpenMP) threads of the C++ backend, 6 or fewer if the machine has fewer cores. The C++ and R
 packages have the same demos, the C++ ones at full benchmark size (see

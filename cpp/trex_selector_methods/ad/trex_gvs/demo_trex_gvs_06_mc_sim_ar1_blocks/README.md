@@ -2,20 +2,18 @@
 
 ## Purpose
 
-Evaluate the Terminating Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in short T-Rex+GVS,
-when within-block correlation follows a
- **first-order autoregressive (AR(1)) time-series structure** instead of equicorrelation.
- This uses the same four-block active/trap geometry as Demo 03, but replaces the shared-latent-factor
- equicorrelated model with an AR(1) Toeplitz covariance within each block, testing robustness to more realistic,
- decaying correlation patterns.
- Selection and evaluation are per variable (see
- [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+The demo evaluates the Terminating-Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in short
+T-Rex+GVS, when the within-block correlation follows a **first-order autoregressive (AR(1)) time-series structure**
+instead of equicorrelation. It uses the four-block active/trap geometry of Demo 03, but replaces the
+shared-latent-factor equicorrelated model with an AR(1) Toeplitz covariance within each block, so it tests robustness
+to more realistic, decaying correlation patterns. Selection and evaluation are per variable (see
+[What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 ---
 
 ## Data Generation Parameters (`make_ar1_blocks_dgp`)
 
-We consider again the linear model:
+The demo uses the linear model:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},
@@ -30,14 +28,14 @@ We consider again the linear model:
 - $n = 200$, $p = 500$, $s = 150$ (the sum of the three active blocks).
 
 Unlike Demos 01–05, the within-block structure is **not** equicorrelated.
- Each block $k$ follows an AR(1) Toeplitz covariance,
+Each block $k$ follows an AR(1) Toeplitz covariance,
 
 ```math
 \Sigma_k(i,j) = \rho^{\lvert i-j \rvert},
 ```
 
 generated as $X_{\text{block}} = Z L^\top$, where $Z \sim \mathcal{N}(0, I_{n \times b_k})$ and $L$ is the
- Cholesky factor of $\Sigma_k$.
+Cholesky factor of $\Sigma_k$.
 
 - Same 4-block geometry as Demo 03, with sizes $\lbrace20, 50, 80, 65\rbrace$ (215 grouped columns in total).
 - **Blocks 0–2 are active** ($\beta_j = 3$), while **block 3 is an inactive AR(1) trap** ($\beta_j = 0$).

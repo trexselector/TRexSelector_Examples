@@ -53,17 +53,18 @@ demo=Python/tsolvers/ad/demo_ts_perf_04_recovery_vs_dt_ratio/demo_ts_perf_04_rec
 Python/tsolvers/ad/demo_ts_perf_04_recovery_vs_dt_ratio/generate_plots.sh          # figures
 ```
 
-The optional arguments are the number of runs, the number of worker processes and the parts to run. The runs are
-spread over a `multiprocessing` pool of worker processes, and each solver runs single-threaded inside its worker. With
-6 workers on an Apple Silicon machine, Part 1 takes about 1.5 minutes (92.0 s) and Part 2 about 1.2 minutes (72.8 s).
-The Python demo is thus faster than the C++ one, which needs 144 s and 277 s. Most likely NumPy draws the data faster
-than the C++ data generator, which matters most for the 200,000 small data sets of Part 2. The demo does not time the
-drawing on its own, so this reason is not proven.
+- The optional arguments are the number of runs, the number of worker processes and the parts to run. The runs are
+  spread over a `multiprocessing` pool of worker processes, and each solver runs single-threaded inside its worker.
+- With 6 workers on an Apple Silicon machine, Part 1 takes about 1.5 minutes (92.0 s) and Part 2 about 1.2 minutes
+  (72.8 s). The Python demo is thus faster than the C++ one, which needs 144 s and 277 s. Most likely NumPy draws the
+  data faster than the C++ data generator, which matters most for the 200,000 small data sets of Part 2. The demo does
+  not time the drawing on its own, so this reason is not proven.
+- The result files carry the number of runs in their name (`recovery_vs_dt_ratio_mc500` and `phase_transition_mc500`,
+  each as `.csv` and `.txt`), so a short test run does not overwrite the full one, and `generate_plots.sh 5` draws the
+  figures of a 5-run test. It draws them with `Python/tsolvers/ts_plt_utils.py`, a byte-identical copy of the C++
+  plotting module.
 
-The result files carry the number of runs in their name (`recovery_vs_dt_ratio_mc500` and `phase_transition_mc500`,
-each as `.csv` and `.txt`), so a short test run does not overwrite the full one, and `generate_plots.sh 5` draws the
-figures of a 5-run test. It draws them with `Python/tsolvers/ts_plt_utils.py`, a byte-identical copy of the C++
-plotting module. The output below is a run against library b95b984 (TRexSelector 1.0.0).
+The output below is a run against library b95b984 (TRexSelector 1.0.0).
 
 ---
 

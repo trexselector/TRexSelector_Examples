@@ -2,9 +2,10 @@
 
 ## Purpose
 
-This demo runs the terminating gradient pursuit (T-GP) solver on its own, outside the T-Rex selector. Gradient pursuit
-selects like orthogonal matching pursuit, but instead of the exact least-squares refit it takes one step along the
-gradient of the residual sum of squares on the active set, with the optimal step length.
+This demo runs the terminating gradient pursuit (T-GP) solver on its own, outside the Terminating-Random Experiments
+(T-Rex) selector. Gradient pursuit (GP) selects like orthogonal matching pursuit (OMP), but instead of the exact
+least-squares refit it takes one step along the gradient of the residual sum of squares (RSS) on the active set, with
+the optimal step length.
 
 The demo has five parts:
 
@@ -220,9 +221,9 @@ R2 diff:    0
 ```
 
 The checkpoint holds the first 18 steps, up to $T = 7$. The reloaded solver continues to the same 31 steps as the
-reference, with differences of exactly 0 in the residual sum of squares (RSS) and in $R^2$ and the same actions. T-OMP
-needs the same 31 steps on this data. Writers would not work here, because each of them centers and scales the buffers
-in place, and a second writer on a held buffer raises an error under the in-place contract of the library.
+reference, with differences of exactly 0 in the RSS and in $R^2$ and the same actions. T-OMP needs the same 31 steps on
+this data. Writers would not work here, because each of them centers and scales the buffers in place, and a second
+writer on a held buffer raises an error under the in-place contract of the library.
 
 ### Part 4: memory-mapped data
 
@@ -263,15 +264,15 @@ Path data written to:
   .../cpp/tsolvers/ad/demo_ts_07_tgp/simulation_results/data/tgp_terminated_paths_actions.csv
 ```
 
-Gradient pursuit (GP) selects like orthogonal matching pursuit (OMP) but replaces the exact least-squares refit by a
-single gradient step on the active set. That avoids the least-squares solve, but on short terminated paths the scan
-over all columns dominates each step, so T-GP is not faster than T-OMP there (see
-[demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md)). The coefficients stay close to the OMP values, with the
-five true ones at 0.78 to 1.03 at $T = 5$. The entry order equals T-OMP for the first six variables. Then variable 272
-enters before 183, and the later order differs. The FDP is 0.375 at $T = 1$ and 0.545 at $T = 5$, and the TPP stays
-at 1. T-ACGP in [demo_ts_08_tacgp](../demo_ts_08_tacgp/README.md) takes the same entry order. The figure shows the three
-snapshots. Original variables are black, dummies red and dashed, a red vertical line marks each included dummy, and the
-top axis names the variable that enters at each step.
+GP selects like OMP but replaces the exact least-squares refit by a single gradient step on the active set. That avoids
+the least-squares solve, but on short terminated paths the scan over all columns dominates each step, so T-GP is not
+faster than T-OMP there (see [demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md)). The coefficients stay close
+to the OMP values, with the five true ones at 0.78 to 1.03 at $T = 5$. The entry order equals T-OMP for the first six
+variables. Then variable 272 enters before 183, and the later order differs. The FDP is 0.375 at $T = 1$ and 0.545 at
+$T = 5$, and the TPP stays at 1. T-ACGP in [demo_ts_08_tacgp](../demo_ts_08_tacgp/README.md) takes the same entry order.
+
+The figure shows the three snapshots. Original variables are black, dummies red and dashed, a red vertical line marks
+each included dummy, and the top axis names the variable that enters at each step.
 
 ![T-GP terminated solution paths for T = 1, 2 and 5](simulation_results/plots/tgp_terminated_paths.png)
 

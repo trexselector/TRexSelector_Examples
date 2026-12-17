@@ -2,28 +2,27 @@
 
 ## Overview
 
-This folder contains the Python ports of the demonstration suite for the **Terminating Random Experiments (T-Rex)
+This folder contains the Python ports of the demonstration suite for the **Terminating-Random Experiments (T-Rex)
 Selector with Grouped Variable Selection (GVS)**, in short T-Rex+GVS, according to [[1,2]](#references), using
 `trexselector`'s `TRexGVSSelector`. They mirror the authoritative C++ suite in
 [cpp/trex_selector_methods/ad/trex_gvs/](../../../../cpp/trex_selector_methods/ad/trex_gvs/README.md) one-to-one (folder
 names, scenarios, sweep grids, console tables, and result-file names all match).
 
 T-Rex+GVS extends the classical T-Rex selector (see [../trex_core/](../trex_core/README.md)) to settings where
-predictors form known or discoverable **groups** of correlated variables.
- Examples are genes in the same pathway, or sensor channels driven by a shared latent signal.
- The selector aggregates the evidence of the random experiments at the group level while it runs, so that correlated
- variables reinforce each other instead of splitting the vote.
- However, the selection is based on individual variables, and that is also the level at which false discovery rate
- (FDR) and true positive rate (TPR) are evaluated
- (see [What is actually measured](#what-is-actually-measured-in-these-demos)).
+predictors form known or discoverable **groups** of correlated variables, such as genes in the same pathway or sensor
+channels driven by a shared latent signal. The selector aggregates the evidence of the random experiments at the group
+level while it runs, so that correlated variables reinforce each other instead of splitting the vote. The selection
+itself is a set of individual variables, and that is also the level at which false discovery rate (FDR) and true
+positive rate (TPR) are evaluated (see [What is actually measured](#what-is-actually-measured-in-these-demos)).
 
-The demos in this folder are designed to help users understand:
+The demos in this folder show:
 
 1. how grouped-signal recovery behaves under different within-group correlation structures (equicorrelated, first-order
-    autoregressive (AR(1)), autoregressive moving-average (ARMA), heavy-tailed),
+   autoregressive (AR(1)), autoregressive moving-average (ARMA), heavy-tailed),
 2. how group *discovery* via hierarchical agglomerative clustering (HAC) compares to using known ("oracle") groups,
-3. how the elastic-net-based (`EN`) and informed-elastic-net-based (`IEN`) group solvers behave under scattered
-    layouts, correlation traps, and negative correlation structure.
+3. how the elastic net (EN) and informed elastic net (IEN) group solvers behave under scattered
+   layouts, correlation traps, and negative correlation structure,
+4. how far threads and worker processes speed up one selection and a Monte Carlo (MC) run (Demo 09).
 
 If you are new to this folder, start with **Demo 01** for the canonical equicorrelated-blocks scenario.
 
@@ -32,7 +31,7 @@ If you are new to this folder, start with **Demo 01** for the canonical equicorr
 ## What this folder covers
 
 All demos study sparse variable selection in a Gaussian (or near-Gaussian) linear model where the active variables
- cluster into groups:
+cluster into groups:
 
 - **equicorrelated blocks** (Demos 01–04, 08): variables within a group share a common latent factor,
 - **scattered groups** (Demo 02): group members are permuted across the column space instead of being contiguous,
@@ -43,7 +42,9 @@ All demos study sparse variable selection in a Gaussian (or near-Gaussian) linea
    and heterogeneous ARMA processes per block,
 - **value of prior group information** (Demo 08): a larger 100-block benchmark comparing HAC-discovered groups
    against known ("oracle") group labels, sweeping the within-block correlation across the HAC discoverability
-   boundary.
+   boundary,
+- **thread speed-up** (Demo 09): one selection on 1, 4 and 8 threads and MC trials on 1, 4 and 8 worker
+   processes, on one grid point of the Demo 01 design.
 
 | # | Demo | Scenario | Output stem | cpp counterpart |
 |---|---|---|---|---|
@@ -57,12 +58,11 @@ All demos study sparse variable selection in a Gaussian (or near-Gaussian) linea
 | 08 | [demo_trex_gvs_08_mc_sim_block_bench](demo_trex_gvs_08_mc_sim_block_bench/) | 100 blocks × 5, 10 active, HAC vs oracle groups (M1–M4), WHOLE + INDIVIDUAL truths | `gvs_block_bench_*` | [cpp demo 08](../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/README.md) |
 | 09 | [demo_trex_gvs_09_thread_speedup](demo_trex_gvs_09_thread_speedup/) | Thread speed-up on one grid point of the Hastie design of demo 01, one selection serially and with each thread option at 4 and 8 threads, 24 trials on 1, 4 and 8 workers | `gvs_thread_speedup` | [cpp demo 09](../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_09_thread_speedup/README.md) |
 
-Demos 01–07 compare the three solver variants **TENET** (elastic net (EN)), **TENET_AUG** (EN, row-augmented
-solver), and **TIENET_AUG** (informed elastic net (IEN)) on a 2-D signal-to-noise ratio (SNR) × correlation grid
-(fixed settings: `n = 200`, `p = 500`, `tFDR = 0.1`, `K = 20`, `corr_max = 0.98`, 200 Monte Carlo (MC) trials per
+Demos 01–07 compare the three solver variants **TENET** (EN), **TENET_AUG** (EN, row-augmented
+solver), and **TIENET_AUG** (IEN) on a 2-D signal-to-noise ratio (SNR) × correlation grid
+(fixed settings: `n = 200`, `p = 500`, `tFDR = 0.1`, `K = 20`, `corr_max = 0.98`, 200 MC trials per
 grid point). Demo 01 adds `lambda2_method` and `hc_linkage` robustness checks and a clustering-cut comparison
-(Part 4). Demo 08 compares EN/IEN × HAC/oracle
-(M1–M4) at `corr_max = 0.5`.
+(Part 4). Demo 08 compares EN/IEN × HAC/oracle (M1–M4) at `corr_max = 0.5`.
 
 ---
 
@@ -79,7 +79,7 @@ grid point). Demo 01 adds `lambda2_method` and `hc_linkage` robustness checks an
 > *not* obtainable by reinterpreting the coordinate-level numbers.
 
 Demo 01 Part 4 (group hit, group full, group FDR, groups formed under three clustering cuts) and Demo 08 (block hit
- rate, block FDR, full-block rate, block purity) additionally report group-level rates.
+rate, block FDR, full-block rate, block purity) additionally report group-level rates.
 
 > **T-Rex+GVS as implemented is not designed to control a group-level FDR.** It controls the FDR of the selected
 > variables, and $\mathrm{tFDR}$ bounds that rate only. The group- and block-level rates are descriptive, carry no
@@ -88,47 +88,50 @@ Demo 01 Part 4 (group hit, group full, group FDR, groups formed under three clus
 > variable-level FDR stays below the target.
 
 For the statistical model, the within-group correlation models, and the FDR/TPR definitions, see the
-[C++ suite README](../../../../cpp/trex_selector_methods/ad/trex_gvs/README.md#statistical-model-and-targets) — the
-Python data-generating processes (DGPs) implement the same constructions (with NumPy's pseudo-random number generator
-(PRNG), so per-cell numbers differ slightly from the committed C++ results while reproducing the same qualitative
-patterns).
+[C++ suite README](../../../../cpp/trex_selector_methods/ad/trex_gvs/README.md#statistical-model-and-targets). The
+Python data-generating process (DGP) of each scenario implements the same construction. It draws with NumPy's
+pseudo-random number generator (PRNG), so per-cell numbers differ slightly from the committed C++ results while
+reproducing the same qualitative patterns.
 
 ---
 
 ## T-Rex+GVS specific concepts
 
-Grouped selection introduces a few additional control parameters and types beyond the classical T-Rex selector
- (all accessed via `import trexselector as tsn`, e.g. `tsn.TRexGVSControl`, the one control of the selector, which
- also holds the T-Rex settings, `tFDR`, `seed` and `verbose`):
+Grouped selection introduces a few additional control parameters and types beyond the classical T-Rex selector. All
+are accessed via `import trexselector as tsn`, and `tsn.TRexGVSControl` is the one control of the selector, which also
+holds the T-Rex settings, `tFDR`, `seed` and `verbose`.
 
 - **`tsn.GVSType`** — the group-level base method:
-  - `EN`: elastic-net-based grouped selection [[1]](#references),
-  - `IEN`: informed (iterative) elastic-net-based grouped selection [[2]](#references).
-- **`tsn.TSolverType`** in `solver_type` (`TENET` or `TENET_AUG` with `GVSType.EN`) — which elastic-net solver
+  - `EN`: EN-based grouped selection [[1]](#references),
+  - `IEN`: IEN-based (iterative) grouped selection [[2]](#references).
+- **`tsn.TSolverType`** in `solver_type` (`TENET` or `TENET_AUG` with `GVSType.EN`) — which EN solver
   drives the random experiments:
-  - `TENET`: the base Gram-based elastic-net solver,
+  - `TENET`: the base Gram-based EN solver,
   - `TENET_AUG`: the augmented least absolute shrinkage and selection operator (LASSO) formulation of the
-    elastic net.
-- **`tsn.GVSLambda2Method`** — how the elastic-net penalty $\lambda_2$ is chosen: `CV_1SE_CCD`
-   (cross-validation, rule of one standard error (SE), via coordinate descent) or `CV_1SE_SVD` (via singular value
-   decomposition (SVD)). The rules `CV_1SE_IEN_CCD` and `CV_1SE_TIK_SVD`, built for the IEN geometry, select
-   $\lambda_2$ on the group structure and apply to `GVSType.IEN` only (on the IEN track the library maps
-   `CV_1SE_CCD` to `CV_1SE_IEN_CCD`). All IEN rows use `CV_1SE_IEN_CCD`, which cross-validates $\lambda_2$ jointly
-   with $\lambda_1$. Demos 01–07 raise its $\lambda_1$ support cap to `cv_dfmax_ratio = 1.0`
-   ($n_{\mathrm{train}} = 180$ variables), because six of them have a true support of $s = 150$, above the default
-   cap of $0.8\, n_{\mathrm{train}} = 144$ (see the Demo 01 Part 2 comparison). Demo 08 keeps the default.
-   `CV_1SE_TIK_SVD` appears only in the Demo 01 Part 2 comparison, because the library refuses it once the groups
-   hold $n_{\mathrm{train}}$ or more within-group contrasts.
+    EN.
+- **`tsn.GVSLambda2Method`** — how the EN penalty $\lambda_2$ is chosen:
+  - `CV_1SE_CCD`: cross-validation with the rule of one standard error (SE), via coordinate descent,
+  - `CV_1SE_SVD`: the same rule via singular value decomposition (SVD),
+  - `CV_1SE_IEN_CCD` and `CV_1SE_TIK_SVD`: rules built for the IEN geometry, which select $\lambda_2$ on the group
+    structure and apply to `GVSType.IEN` only. On the IEN track the library maps `CV_1SE_CCD` to `CV_1SE_IEN_CCD`.
+
+  All IEN rows use `CV_1SE_IEN_CCD`, which cross-validates $\lambda_2$ jointly with $\lambda_1$. Demos 01–07 raise
+  its $\lambda_1$ support cap to `cv_dfmax_ratio = 1.0` ($n_{\mathrm{train}} = 180$ variables), because six of them
+  have a true support of $s = 150$, above the default cap of $0.8\, n_{\mathrm{train}} = 144$ (see the Demo 01 Part 2
+  comparison). Demo 08 keeps the default. `CV_1SE_TIK_SVD` appears only in the Demo 01 Part 2 comparison, because
+  the library refuses it once the groups hold $n_{\mathrm{train}}$ or more within-group contrasts.
 - **`prior_groups`** — the 0-based per-column group-ID vector. When groups are known in advance (an "oracle" run),
-   this vector is taken directly from the data-generating process. When groups must be discovered from the data,
+   this vector is taken directly from the DGP. When groups must be discovered from the data,
    HAC clustering (with a `corr_max` correlation threshold and a chosen linkage method) is used to build
    `prior_groups` automatically — this is what Demo 08 compares directly against oracle groups.
 
 The demos build the selector through `build_gvs_selector` in [gvs_sim_common.py](gvs_sim_common.py), which fills
-one `TRexGVSControl` and calls `tsn.TRexGVSSelector(X, y, control)`. For EN the control names the solver (TENET or
-TENET_AUG) in `solver_type`, and for IEN the helper sets `solver_type` to TIENET_AUG explicitly, while the demos name
-the tuner `CV_1SE_IEN_CCD`. At its default `TENET` the IEN track would run the native TIENET solver, so the demos set
-both and run exactly the configuration of the C++ suite.
+one `TRexGVSControl` and calls `tsn.TRexGVSSelector(X, y, control)`:
+
+- For EN the control names the solver (TENET or TENET_AUG) in `solver_type`.
+- For IEN the helper sets `solver_type` to TIENET_AUG, and the demos name the tuner `CV_1SE_IEN_CCD`. At the default
+  `TENET` the IEN track would run the native TIENET solver, so setting both runs exactly the configuration of the C++
+  suite.
 
 ---
 
@@ -173,13 +176,13 @@ trex_gvs/
 
 Shared infrastructure:
 
-- [trex_gvs_dgps.py](trex_gvs_dgps.py) — all scenario data-generating processes in one module:
+- [trex_gvs_dgps.py](trex_gvs_dgps.py) — the DGP of every scenario in one module:
   `dgp_hastie_snr`, `dgp_scattered_grouped_snr`, `dgp_mixed_blocks_snr`, `dgp_neg_traps_snr`,
   `dgp_t3_equi_blocks_snr`, `dgp_ar1_blocks_snr`, `dgp_arma_blocks_snr`, and `dgp_block_equicorr`.
   All are SNR-calibrated (`sigma_y = sqrt(var(signal) / snr)`, `ddof=1`, while the block benchmark uses
   the biased `ddof=0` denominator, matching the cpp DGP). Support / group indices are 0-based.
-- [gvs_sim_common.py](gvs_sim_common.py) — the `build_gvs_selector` adapter (EN / EN_AUG / IEN, HAC or
-  oracle `prior_groups`), the parallel MC runners `run_gvs_mc_trials` / `run_gvs_2d_sweep` /
+- [gvs_sim_common.py](gvs_sim_common.py) — the `build_gvs_selector` adapter (TENET / TENET_AUG / TIENET_AUG, HAC
+  or oracle `prior_groups`), the parallel MC runners `run_gvs_mc_trials` / `run_gvs_2d_sweep` /
   `run_block_mc` (`ProcessPoolExecutor`, mirroring the cpp Open Multi-Processing (OpenMP) loops), and the table
   printers and `.txt`/`.csv` writers whose output matches the cpp layout and schemas.
 - [trex_gvs_plt_utils.py](trex_gvs_plt_utils.py) — the suite plotter, byte-identical to the cpp suite's
@@ -210,22 +213,24 @@ Notes:
   (so either suite's `trex_gvs_plt_utils.py` renders the same figures from either side's CSVs).
 - Each demo inserts its own directory and the parent suite directory onto `sys.path`, so the shared
   `trex_gvs_dgps` / `gvs_sim_common` modules resolve from the nested location and are re-importable
-  by the `spawn`-launched Monte Carlo workers — run the demos **as files**, not piped via `python -`.
-- Monte Carlo trials are parallelized with `concurrent.futures.ProcessPoolExecutor`. The optional
+  by the `spawn`-launched MC workers — run the demos **as files**, not piped via `python -`.
+- MC trials are parallelized with `concurrent.futures.ProcessPoolExecutor`. The optional
   first command-line interface (CLI) argument sets the number of worker processes. Without it the demos use
   `TREX_NUM_WORKERS` workers (default 8, and `0` uses every usable core).
 - The committed settings match the C++ suite (200 MC trials per grid point) and take hours per demo.
-  For a shorter run of demos 01-07, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
-  selects the methods.
+  For a shorter run of demos 01–07, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS`
+  selects the methods. Demo 09 reads `TREX_NUM_MC` as the trial count of its Part 2 (default 24).
+- `TREX_GVS_PARTS` selects the parts of Demo 01 (default `1234`, `TREX_GVS_PARTS=4` runs only the clustering-cut
+  comparison).
 - Seeding mirrors the cpp MC loops. Trial i uses data seed `base_seed + i`, which is also passed as
   the selector seed (and as `cv_seed` in demos 01–07), while demo 08 staggers seeds per grid cell.
 - Indices are **0-based** (Python convention), while the R counterparts are 1-based.
 
 ### Figures
 
-Demos 01–08 have a `generate_plots.sh` that renders its figures from the saved CSVs into
+Demos 01–08 each have a `generate_plots.sh` that renders the figures of the demo from the saved CSVs into
 `simulation_results/plots/` using the shared [trex_gvs_plt_utils.py](trex_gvs_plt_utils.py) and the
-repo-root `.venv` (matplotlib + pandas + numpy):
+repo-root `.venv` (matplotlib + pandas + numpy). Demo 09 writes tables only.
 
 ```bash
 cd demo_trex_gvs_01_mc_sim_hastie_en_blocks
@@ -233,7 +238,7 @@ cd demo_trex_gvs_01_mc_sim_hastie_en_blocks
 ./generate_plots.sh --formats png   # extra args pass through to the plotter
 ```
 
-The design-correlation heatmaps embedded in each demo README's DGP section are separate — they
+The design-correlation heatmaps embedded in the DGP section of each demo README are separate. They
 depend only on the DGP, not on a simulation run, and are regenerated suite-wide with
 [generate_corr_plots.sh](generate_corr_plots.sh).
 
@@ -251,4 +256,4 @@ depend only on the DGP, not on a simulation run, and are regenerated suite-wide 
     [DOI-Link](https://doi.org/10.1109/CAMSAP58249.2023.10403489)
 3. Dai, R., & Barber, R. F., "The knockoff filter for FDR control in group-sparse and multitask regression."
    Proceedings of the 33rd International Conference on Machine Learning (ICML), vol. 48, pp. 1851–1859, 2016.
-   [DOI-Link](http://proceedings.mlr.press/v48/daia16.pdf)
+   [DOI-Link](https://proceedings.mlr.press/v48/daia16.pdf)

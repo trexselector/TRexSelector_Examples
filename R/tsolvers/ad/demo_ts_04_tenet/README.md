@@ -55,12 +55,14 @@ Rscript R/tsolvers/ad/demo_ts_04_tenet/demo_ts_04_tenet.R 5      # Part 5 only
 R/tsolvers/ad/demo_ts_04_tenet/generate_plots.sh                 # path figure from the Part 5 data
 ```
 
-The optional arguments select the parts to run through `part_selection()` of `ts_demo_utils.R`, and without them all
-five parts run. If the package is installed in a separate library, prefix the commands with `R_LIBS=<R library>`.
-`generate_plots.sh` draws the figure with `R/tsolvers/ts_plt_utils.R`, the ggplot2 and patchwork port of the plotting
-module of the C++ demos, through the `Rscript` on the `PATH` or the one that `RSCRIPT` names. It writes the figure as
-Portable Network Graphics (PNG) and Portable Document Format (PDF) files to `simulation_results/plots/`. The PDF is
-written with `pdf(timestamp = FALSE)`, so a rerun on the same data gives a byte-identical file.
+- The optional arguments select the parts to run through `part_selection()` of `ts_demo_utils.R`. Without them all five
+  parts run.
+- If the package is installed in a separate library, prefix the commands with `R_LIBS=<R library>`.
+- `generate_plots.sh` draws the figure with `R/tsolvers/ts_plt_utils.R`, the ggplot2 and patchwork port of the plotting
+  module of the C++ demos. It runs the `Rscript` on the `PATH` or the one that `RSCRIPT` names.
+- The figure goes to `simulation_results/plots/` as Portable Network Graphics (PNG) and Portable Document Format (PDF)
+  files. `pdf(timestamp = FALSE)` leaves the creation date out of the PDF, so a rerun on the same data gives a
+  byte-identical file.
 
 The output below is a run against library b95b984 (TRexSelector 2.0.0). The demo sets a budget of six Open
 Multi-Processing (OpenMP) threads with `trex_set_num_threads(min(6L, trex_get_max_threads()))`, as the C++ demo does,
@@ -73,12 +75,9 @@ T-Elastic Net Demo Suite
 Running with 6 threads
 ```
 
-The line reads `Running with 6 threads` only when TRexSelector was built with OpenMP, and a build without it compiles
-single-threaded, where `trex_get_max_threads()` is 1, so the demo sets a budget of 1 and prints
-`Running with 1 threads`. Linux and Windows builds use R's own OpenMP flags, while on macOS, where R from the
-Comprehensive R Archive Network (CRAN) has none, the configure script of the package links R's own OpenMP runtime when
-an `omp.h` is available (from Homebrew or the OpenMP package of mac.r-project.org), otherwise Homebrew's libomp, and
-builds single-threaded without either.
+A build of TRexSelector without OpenMP runs single-threaded. There `trex_get_max_threads()` is 1, so the demo sets a
+budget of 1 and prints `Running with 1 threads`. The [suite README](../../README.md#running) explains how the package
+finds OpenMP on Linux, Windows and macOS.
 
 ---
 
@@ -344,7 +343,7 @@ Cleaning up files...
 ```
 
 The selection and the path equal the $p > n$ run of Part 1, with the step limit 7,992 of the internal normalization. An
-`on.exit()` handler removes the file when the part ends, also after an error.
+`on.exit()` handler removes the files when the part ends, also after an error.
 
 ### Part 5: terminated solution paths
 
@@ -404,6 +403,6 @@ that enters at each step, with D for a dummy.
   differ from the C++ and Python runs of the same setup.
 - The library prints its log lines (`[Info] ...`) through `Rcpp::Rcout`, so they appear in order with the output of
   `cat()`, also when the output goes to a file or a pipe, and the R demos need no line-buffering setup.
-- `print_selection()` colours the `Path` line with terminal escape codes (true variables green, null variables red,
+- `print_selection()` colors the `Path` line with terminal escape codes (true variables green, null variables red,
   dummies blue), which the log keeps and the console blocks above leave out.
 - The path data and figures under `simulation_results/` are committed, so the figure is visible without a run.

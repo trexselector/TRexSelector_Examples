@@ -12,9 +12,14 @@ matrix in a file on disk and exposes it through a zero-copy NumPy view:
 The data is used like a NumPy array while its storage is file-backed. The Python binding maps `double` (`float64`)
 matrices, stored column-major like an Eigen matrix, while the C++ class also takes `float` and complex scalar types.
 
-In TRexSelector this matters for design matrices and dummy matrices that exceed the available random-access memory
-(RAM) in solver and selector workflows, for intermediate data that should outlive a single object, and for handing
-mapped data to the C++ solvers without a copy, because the `to_numpy()` view points straight into the mapped file.
+In TRexSelector this matters for
+
+- design matrices and dummy matrices that exceed the available random-access memory (RAM) in solver and selector
+  workflows,
+- intermediate data that should outlive a single object,
+- handing mapped data to the C++ solvers without a copy, because the `to_numpy()` view points straight into the
+  mapped file.
+
 Python replaces the C++ cleanup by Resource Acquisition Is Initialization (RAII) with `try/finally` blocks, while the
 Open Multi-Processing (OpenMP) parallel generation of the C++ demo stays C++-only. The C++ and R packages offer the same
 functionality (see [cpp/memory_mapping/](../../cpp/memory_mapping/README.md) and

@@ -2,9 +2,9 @@
 
 ## Purpose
 
-This demo runs the terminating matching pursuit (T-MP) solver on its own, outside the T-Rex selector. Matching pursuit
-updates only the coefficient of the selected variable by its correlation with the residual, without a refit, so a
-variable can be selected again in a later step.
+This demo runs the terminating matching pursuit (T-MP) solver on its own, outside the Terminating-Random Experiments
+(T-Rex) selector. Matching pursuit (MP) updates only the coefficient of the selected variable by its correlation with
+the residual, without a refit, so a variable can be selected again in a later step.
 
 The demo has five parts:
 
@@ -221,9 +221,9 @@ R2 diff:    0
 
 The checkpoint holds the first 17 steps, up to $T = 7$. The reloaded solver continues to the same 36 steps as the
 reference, with differences of exactly 0 in the residual sum of squares (RSS) and in $R^2$ and the same actions. T-OMP
-needs 31 steps on the same data, and the 5 extra steps come from variables that matching pursuit selects again. Writers
-would not work here, because each of them centers and scales the buffers in place, and a second writer on a held buffer
-raises an error under the in-place contract of the library.
+needs 31 steps on the same data, and the 5 extra steps come from variables that MP selects again. Writers would not work
+here, because each of them centers and scales the buffers in place, and a second writer on a held buffer raises an error
+under the in-place contract of the library.
 
 ### Part 4: memory-mapped data
 
@@ -264,13 +264,14 @@ Path data written to:
   .../cpp/tsolvers/ad/demo_ts_09_tmp/simulation_results/data/tmp_terminated_paths_actions.csv
 ```
 
-Matching pursuit (MP) adds the variable most correlated with the residual and updates only that variable's coefficient.
-Each coefficient is therefore set once, when its variable enters, and then stays flat, and the five true ones keep their
-values of 0.87 to 1.06 from $T = 1$ to $T = 5$. Without refits, MP is the cheapest solver of its family per step. The
-entry order equals T-OMP up to the first dummy, which gives a FDP of 0.286 at $T = 1$. At $T = 5$ the FDP is 0.500, and
-the TPP stays at 1. T-NCGMP in its line-search variant follows the same path to the last digit. The figure shows the
-three snapshots. Original variables are black, dummies red and dashed, a red vertical line marks each included dummy,
-and the top axis names the variable that enters at each step.
+MP adds the variable most correlated with the residual and updates only that variable's coefficient. Each coefficient is
+therefore set once, when its variable enters, and then stays flat, and the five true ones keep their values of 0.87 to
+1.06 from $T = 1$ to $T = 5$. Without refits, MP is the cheapest solver of its family per step. The entry order equals
+T-OMP up to the first dummy, which gives an FDP of 0.286 at $T = 1$. At $T = 5$ the FDP is 0.500, and the TPP stays
+at 1. T-NCGMP in its line-search variant follows the same path to the last digit.
+
+The figure shows the three snapshots. Original variables are black, dummies red and dashed, a red vertical line marks
+each included dummy, and the top axis names the variable that enters at each step.
 
 ![T-MP terminated solution paths for T = 1, 2 and 5](simulation_results/plots/tmp_terminated_paths.png)
 

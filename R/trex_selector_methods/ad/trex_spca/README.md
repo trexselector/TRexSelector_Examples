@@ -2,15 +2,17 @@
 
 ## Overview
 
-This folder contains the R example program for **T-Rex SPCA**, a sparse principal component analysis (SPCA) method built
-on top of **T-Rex+GVS** (see [../trex_gvs/](../trex_gvs/README.md)), the Terminating Random Experiments (T-Rex) selector
-for grouped variable selection (GVS). Instead of selecting sparse *variables* in a regression model, T-Rex SPCA selects
-sparse *loadings* for each principal component (PC), applying the T-Rex+GVS elastic-net machinery per component to
-control the false discovery rate (FDR) of the estimated loading support.
+This folder holds the R example programs for the sparse principal component analysis (SPCA) version of the
+Terminating-Random Experiments (T-Rex) selector, **T-Rex SPCA** in short. It is built on the T-Rex selector for
+grouped variable selection (GVS), **T-Rex+GVS** (see [../trex_gvs/](../trex_gvs/README.md)). Instead of selecting
+sparse *variables* in a regression model, T-Rex SPCA selects sparse *loadings* for each principal component (PC). It
+applies the T-Rex+GVS elastic-net machinery per component to control the false discovery rate (FDR) of the estimated
+loading support.
 
-Demos 01 and 02 in this folder compare T-Rex SPCA against two principal component analysis (PCA) baselines on a
-synthetic sparse-factor-model dataset. They are the R counterparts of the C++ demos `demo_trex_spca_01_mc_sim.cpp` and
-`demo_trex_spca_02_mc_sim_pev.cpp` and mirror that suite's folder structure one-to-one.
+Demos 01 and 02 compare T-Rex SPCA against two principal component analysis (PCA) baselines on a synthetic
+sparse-factor-model dataset, and demo 03 measures the thread speed-up. They are the R counterparts of the
+[C++ demos](../../../../cpp/trex_selector_methods/ad/trex_spca/README.md) and mirror the folder structure of that
+suite one-to-one.
 
 ---
 
@@ -24,6 +26,7 @@ synthetic sparse-factor-model dataset. They are the R counterparts of the C++ de
 - The cumulative proportion of explained variance under the reference paper's Definition 1, swept over four axes as in
   its Fig. 3, and the realized error rate and power of the first component's support over a grid of target levels and
   noise levels (demo 02).
+- The speed-up of one selection on 4 and 8 threads and of the Monte Carlo trials on 1, 4 and 8 workers (demo 03).
 
 ---
 
@@ -67,14 +70,14 @@ is that the T-Rex SPCA FDR degrades from $\approx 0.13$ to $\approx 0.53$ (see t
 - **`solver_type`** — the elastic-net solver driving each per-component T-Rex+GVS selection: `"TENET"` (Gram-based) or
   `"TENET_AUG"` (augmented least absolute shrinkage and selection operator (LASSO) formulation). See
   [../trex_gvs/README.md](../trex_gvs/README.md) for the shared elastic-net background.
-- **PC1-only FDR/TPR** — FDR and the true positive rate (TPR) are evaluated **strictly on the loading support of the
-  first principal component (PC1)**. Components 2 and 3 are intentionally excluded from these metrics because ordinary
-  PCA's orthogonality constraint mixes their loading supports across the true factors, making a per-component "true
-  support" comparison ambiguous beyond PC1. This is a deliberate scope limitation of the evaluation, not a limitation
-  of T-Rex SPCA itself.
-- **Cumulative PEV** — the proportion of explained variance (PEV) is instead evaluated cumulatively across **all** $M$
-  components (via an orthogonal-triangular (QR) decomposition of the estimated score matrix), since this metric does
-  not suffer from the same per-component ambiguity.
+- **PC1-only error rate and power** — FDR and the true positive rate (TPR) are evaluated **strictly on the loading
+  support of the first principal component (PC1)**. Components 2 and 3 are intentionally excluded from these metrics
+  because ordinary PCA's orthogonality constraint mixes their loading supports across the true factors, making a
+  per-component "true support" comparison ambiguous beyond PC1. This is a deliberate scope limitation of the evaluation,
+  not a limitation of T-Rex SPCA itself.
+- **Cumulative explained variance** — the proportion of explained variance (PEV) is instead evaluated cumulatively
+  across **all** $M$ components (via an orthogonal-triangular (QR) decomposition of the estimated score matrix), since
+  this metric does not suffer from the same per-component ambiguity.
 - **Internal scaling** — the per-PC selector runs with the default `scaling_mode = "L2"` of `trex_spca_control()`
   (unit-L2 column scaling), as the C++ demo and the Python port do.
 

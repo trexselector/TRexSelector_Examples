@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Demonstrate **memory-mapped (mmap) input/output (I/O) workflows** for the Terminating Random Experiments (T-Rex)
+Demonstrate **memory-mapped (mmap) input/output (I/O) workflows** for the Terminating-Random Experiments (T-Rex)
 selector via two single-run usage patterns. Enabling `use_memory_mapping = true` couples two behaviours. The internal
 dummy matrices $\mathbf{D}$ are memory-mapped, and solver warm-start (least-angle regression (LARS) path) state is
 serialized to disk between T-loop iterations. Demo B additionally memory-maps the design matrix $\mathbf{X}$ itself.
@@ -11,7 +11,7 @@ serialized to disk between T-loop iterations. Demo B additionally memory-maps th
 
 ## Data Generation Parameters
 
-Each demo function runs twice — once low-dimensional and once high-dimensional (`make_mmap_demo_config`):
+Each demo function runs twice, once low-dimensional and once high-dimensional (`make_mmap_demo_config`).
 
 - **Low-dimensional** ($n > p$): $n = 5{,}000$, $p = 1{,}000$
 - **High-dimensional** ($p > n$): $n = 1{,}000$, $p = 5{,}000$
@@ -20,14 +20,13 @@ Each demo function runs twice — once low-dimensional and once high-dimensional
   vector $\lbrace-0.4, -0.25, -0.8, 1.1, 2.5\rbrace$, not a random draw)
 - **Signal-to-noise ratio (SNR)**: $1.0$
 - **Target false discovery rate (tFDR)**: $0.1$
-- Data seed: `58`
+- Data seed `58` and selector seed `42`
 
 **Data size (largest config, $n = 1{,}000$, $p = 5{,}000$)**: the design matrix $\mathbf{X}$ is
-$1{,}000 \times 5{,}000 \times 8$ bytes $\approx 40$ MB — comfortably in random-access memory (RAM). The motivation for
-mmap here is the **augmented dummy space**, because with up to $L = 10p$ dummy columns, the internal dummy matrices
-$\mathbf{D}$ and serialized solver state are the dominant memory consumers (on the order of a few hundred MB), which is
-what `use_memory_mapping = true` offloads to disk. (This is an ~MB/hundreds-of-MB workload, not the hundreds-of-GB
-range.)
+$1{,}000 \times 5{,}000 \times 8$ bytes $\approx 40$ MB, comfortably in random-access memory (RAM). The motivation for
+mmap here is the **augmented dummy space**. With up to $L = 10p$ dummy columns, the internal dummy matrices
+$\mathbf{D}$ and the serialized solver state dominate the memory (a few hundred MB), and `use_memory_mapping = true`
+offloads them to disk. The workload is hundreds of MB, not hundreds of GB.
 
 ---
 
@@ -45,9 +44,9 @@ range.)
 
 - $\mathbf{X}$ itself is backed by a Boost memory-mapped file (`SyntheticDataMapped`) written to `X_mmap.dat` /
   `y_mmap.dat` in the **current working directory**.
-- These backing files are removed automatically on scope exit by a Resource Acquisition Is Initialization (RAII)
-  `MmapFileGuard` (declared before the data object so mmap handles close before the files are deleted —
-  exception-safe).
+- A Resource Acquisition Is Initialization (RAII) `MmapFileGuard` removes these backing files on scope exit, also
+  after an exception. It is declared before the data object, so the mmap handles close before the files are
+  deleted.
 - Combined with `use_memory_mapping = true`, this exercises the full pipeline: X mmap + D mmap + solver serialization.
 
 **Use case**: $\mathbf{X}$ too large for RAM and maximum memory efficiency.
@@ -80,16 +79,17 @@ configuration. Stems are `d02_trex_mmap_demo_a_n{n}_p{p}` (Demo A) and `d02_trex
 - `d02_trex_mmap_demo_b_n5000_p1000.{txt,csv}`
 - `d02_trex_mmap_demo_b_n1000_p5000.{txt,csv}`
 
-The `.txt` file records the run (selected indices, false discovery proportion (FDP), true positive proportion (TPP),
-and the Phi', Phi, FDP_hat, R matrices and voting grid — via the shared `print_results`). There is **no** timing block.
-The `.csv` is a per-variable selection table written by `save_selection_csv`, with header:
+The `.txt` file records the run through the shared `print_results`: the selected indices, the false discovery
+proportion (FDP), the true positive proportion (TPP), the Phi', Phi, FDP_hat and R matrices and the voting grid. It
+has **no** timing block. The `.csv` is a per-variable selection table written by `save_selection_csv`, with the
+header
 
 ```text
 variable_index,phi_prime,selected,true_positive
 ```
 
 The Demo B mmap backing files `X_mmap.dat` / `y_mmap.dat` are created in the working directory and deleted on
-scope exit. They are not written under `/tmp/trex_mmaps/`.
+scope exit.
 
 ---
 
@@ -105,8 +105,8 @@ scope exit. They are not written under `/tmp/trex_mmaps/`.
 
 ## Expected Results
 
-- **Selection quality**: the mmap pipeline produces the same kind of FDP/TPP result as an in-memory run — storage
-  medium does not change the algorithm's selection.
+- **Selection quality**: the mmap pipeline produces the same kind of FDP/TPP result as an in-memory run, because the
+  storage medium does not change the selection of the algorithm.
 - **Memory footprint**: with `use_memory_mapping = true`, the dummy matrices and solver state live on disk, keeping
   RAM usage low, while Demo B additionally keeps $\mathbf{X}$ off the heap.
 - Disk speed, solid-state drive (SSD) vs. hard disk drive (HDD), drives the wall-clock cost of the page-fault-driven

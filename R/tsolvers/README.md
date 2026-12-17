@@ -11,13 +11,21 @@ the Terminating-Random Experiments (T-Rex) framework. Each one follows its own p
 strategy, and all of them share the terminating principle. Instead of the whole path they compute only its start, up to
 the $T$-th dummy that enters the active set.
 
-Five solvers build on the machinery of least angle regression, namely terminating least angle regression (T-LARS), the
-terminating least absolute shrinkage and selection operator (T-LASSO), terminating forward stepwise regression
-(T-Stepwise), the terminating elastic net (T-ENET) and terminating forward stagewise regression (T-Stagewise). Six are
-greedy pursuit methods, namely terminating orthogonal matching pursuit (T-OMP), terminating gradient pursuit (T-GP),
-terminating approximate conjugate gradient pursuit (T-ACGP), terminating matching pursuit (T-MP), terminating
-norm-corrective generalized matching pursuit (T-NCGMP) and terminating orthogonal least squares (T-OLS). Terminating
-adaptive forward stepwise (T-AFS) moves between the two families with its shrinkage parameter $\rho$.
+The folders follow the layout of the library, which sorts the solvers by the way they handle the dummies. [ad/](ad/)
+holds the augmented-dummy (AD) solvers, which append an explicit dummy matrix to the predictors, and all current demos.
+[sd/](sd/README.md) is reserved for the sparse-dummy (SD) solvers and [vd/](vd/README.md) for the virtual-dummy (VD)
+forward selectors.
+
+The AD solvers form three families, as in the namespaces of the library:
+
+- **Based on least angle regression (LARS):** terminating least angle regression (T-LARS), the terminating least
+  absolute shrinkage and selection operator (T-LASSO), terminating forward stepwise regression (T-Stepwise), the
+  terminating elastic net (T-ENET) and terminating forward stagewise regression (T-Stagewise).
+- **Based on orthogonal matching pursuit (OMP):** terminating orthogonal matching pursuit (T-OMP), terminating gradient
+  pursuit (T-GP), terminating approximate conjugate gradient pursuit (T-ACGP), terminating matching pursuit (T-MP),
+  terminating norm-corrective generalized matching pursuit (T-NCGMP) and terminating orthogonal least squares (T-OLS).
+- **Based on adaptive forward stepwise (AFS):** terminating adaptive forward stepwise (T-AFS), which moves between the
+  two other families with its shrinkage parameter $\rho$.
 
 ---
 
@@ -25,18 +33,18 @@ adaptive forward stepwise (T-AFS) moves between the two families with its shrink
 
 | # | Solver | Folder | Strategy | Constructor |
 | --- | ------ | ------ | -------- | -------- |
-| 01 | **T-LARS** | [demo_ts_01_tlars/](ad/demo_ts_01_tlars/README.md) | Least angle regression | `tsolver_lars()` |
+| 01 | **T-LARS** | [demo_ts_01_tlars/](ad/demo_ts_01_tlars/README.md) | LARS | `tsolver_lars()` |
 | 02 | **T-LASSO** | [demo_ts_02_tlasso/](ad/demo_ts_02_tlasso/README.md) | Lasso path | `tsolver_lasso()` |
 | 03 | **T-Stepwise** | [demo_ts_03_tstepwise/](ad/demo_ts_03_tstepwise/README.md) | Forward stepwise regression | `tsolver_stepwise()` |
 | 04 | **T-ENET** | [demo_ts_04_tenet/](ad/demo_ts_04_tenet/README.md) | Elastic net | `tsolver_enet()` |
 | 05 | **T-Stagewise** | [demo_ts_05_tstagewise/](ad/demo_ts_05_tstagewise/README.md) | Forward stagewise regression | `tsolver_stagewise()` |
-| 06 | **T-OMP** | [demo_ts_06_tomp/](ad/demo_ts_06_tomp/README.md) | Orthogonal matching pursuit | `tsolver_omp()` |
+| 06 | **T-OMP** | [demo_ts_06_tomp/](ad/demo_ts_06_tomp/README.md) | OMP | `tsolver_omp()` |
 | 07 | **T-GP** | [demo_ts_07_tgp/](ad/demo_ts_07_tgp/README.md) | Gradient pursuit | `tsolver_gp()` |
 | 08 | **T-ACGP** | [demo_ts_08_tacgp/](ad/demo_ts_08_tacgp/README.md) | Approximate conjugate gradient pursuit | `tsolver_acgp()` |
 | 09 | **T-MP** | [demo_ts_09_tmp/](ad/demo_ts_09_tmp/README.md) | Matching pursuit | `tsolver_mp()` |
 | 10 | **T-NCGMP** | [demo_ts_10_tncgmp/](ad/demo_ts_10_tncgmp/README.md) | Norm-corrective generalized matching pursuit | `tsolver_ncgmp()` |
 | 11 | **T-OLS** | [demo_ts_11_tools/](ad/demo_ts_11_tools/README.md) | Orthogonal least squares | `tsolver_ools()` |
-| 12 | **T-AFS** | [demo_ts_12_tafs/](ad/demo_ts_12_tafs/README.md) | Adaptive forward stepwise | `tsolver_afs()` |
+| 12 | **T-AFS** | [demo_ts_12_tafs/](ad/demo_ts_12_tafs/README.md) | AFS | `tsolver_afs()` |
 
 Every demo has the five parts of its C++ counterpart:
 
@@ -54,11 +62,11 @@ rate (TPR). They keep the designs, the seed values and the comma-separated value
 
 | # | Folder | Question |
 | --- | ------ | -------- |
-| P1 | [demo_ts_perf_01_fdr_tpr_vs_T/](ad/demo_ts_perf_01_fdr_tpr_vs_T/README.md) | FDR and TPR of the terminated paths vs. $T$ (the simulation of the R tlars vignette) |
-| P2 | [demo_ts_perf_02_runtime_vs_dummies/](ad/demo_ts_perf_02_runtime_vs_dummies/README.md) | Run time, steps and time per step vs. the number of dummies $L$, and the gain of the warm start |
-| P3 | [demo_ts_perf_03_memory_vs_np/](ad/demo_ts_perf_03_memory_vs_np/README.md) | Solver memory vs. the ratio $n/p$, and its share of the data |
-| P4 | [demo_ts_perf_04_recovery_vs_dt_ratio/](ad/demo_ts_perf_04_recovery_vs_dt_ratio/README.md) | Exact support recovery, TPR and FDR at the first dummy vs. $n/(s \log p)$, and the Donoho–Tanner diagram |
-| P5 | [demo_ts_perf_05_null_counts_vs_nhg/](ad/demo_ts_perf_05_null_counts_vs_nhg/README.md) | Included and selected null variables vs. the negative hypergeometric distribution of the T-Rex theory |
+| perf 01 | [demo_ts_perf_01_fdr_tpr_vs_T/](ad/demo_ts_perf_01_fdr_tpr_vs_T/README.md) | FDR and TPR of the terminated paths vs. $T$ (the simulation of the R tlars vignette) |
+| perf 02 | [demo_ts_perf_02_runtime_vs_dummies/](ad/demo_ts_perf_02_runtime_vs_dummies/README.md) | Run time, steps and time per step vs. the number of dummies $L$, and the gain of the warm start |
+| perf 03 | [demo_ts_perf_03_memory_vs_np/](ad/demo_ts_perf_03_memory_vs_np/README.md) | Solver memory vs. the ratio $n/p$, and its share of the data |
+| perf 04 | [demo_ts_perf_04_recovery_vs_dt_ratio/](ad/demo_ts_perf_04_recovery_vs_dt_ratio/README.md) | Exact support recovery, TPR and FDR at the first dummy vs. $n/(s \log p)$, and the Donoho–Tanner diagram |
+| perf 05 | [demo_ts_perf_05_null_counts_vs_nhg/](ad/demo_ts_perf_05_null_counts_vs_nhg/README.md) | Included and selected null variables vs. the negative hypergeometric distribution of the T-Rex theory |
 
 ---
 
@@ -100,17 +108,18 @@ so the C++ variable 4 is the R variable 5.
 
 ### Shared helpers
 
-[`ts_demo_utils.R`](ts_demo_utils.R) mirrors the C++ demo utilities. It draws the data (`gen_synthetic_data()`, the R
-version of `datagen::SyntheticData`), prints the configuration, the selection and its quality in the format of
-`cdiagnostics`, reads the selection from the coefficient path as the C++ diagnostics do, and holds `part_selection()`,
-`path_recorder()` and `display_path()`, the counterparts of `PartSelection`, `PathRecorder` and `display_path()` in
-[`ts_perf_utils.hpp`](../../cpp/tsolvers/ts_perf_utils.hpp). [`ts_plt_utils.R`](ts_plt_utils.R) is the ggplot2 and
-patchwork port of the C++ plotting module, and its Portable Document Format (PDF) files carry no creation date, so an
-unchanged figure stays byte-identical. The performance demos add [`ts_perf_solvers.R`](ts_perf_solvers.R), the 15
-compared solver configurations of [`ts_perf_solvers.hpp`](../../cpp/tsolvers/ts_perf_solvers.hpp), and
-[`ts_perf_utils.R`](ts_perf_utils.R) with the fixed random support, reader-ready data, the selection read from the
-coefficients and `run_parallel()`, which spreads the runs over spawned R worker processes with single-threaded
-solvers.
+- [`ts_demo_utils.R`](ts_demo_utils.R) mirrors the C++ demo utilities. It draws the data (`gen_synthetic_data()`, the R
+  version of `datagen::SyntheticData`), prints the configuration, the selection and its quality in the format of
+  `cdiagnostics`, reads the selection from the coefficient path as the C++ diagnostics do, and holds `part_selection()`,
+  `path_recorder()` and `display_path()`, the counterparts of `PartSelection`, `PathRecorder` and `display_path()` in
+  [`ts_perf_utils.hpp`](../../cpp/tsolvers/ts_perf_utils.hpp).
+- [`ts_plt_utils.R`](ts_plt_utils.R) is the ggplot2 and patchwork port of the C++ plotting module, and its Portable
+  Document Format (PDF) files carry no creation date, so an unchanged figure stays byte-identical.
+- [`ts_perf_solvers.R`](ts_perf_solvers.R) holds the 15 solver configurations that the performance demos compare, those
+  of [`ts_perf_solvers.hpp`](../../cpp/tsolvers/ts_perf_solvers.hpp).
+- [`ts_perf_utils.R`](ts_perf_utils.R) holds the helpers of the performance demos, with the fixed random support,
+  reader-ready data, the selection read from the coefficients and `run_parallel()`, which spreads the runs over spawned
+  R worker processes with single-threaded solvers.
 
 ### Terminated solution paths
 
@@ -144,20 +153,29 @@ Rscript R/tsolvers/ad/demo_ts_01_tlars/demo_ts_01_tlars.R 5    # Part 5 only
 R/tsolvers/ad/demo_ts_01_tlars/generate_plots.sh               # path figure from the Part 5 data
 ```
 
-If the package is installed in a separate library, prefix the commands with `R_LIBS=<R library>`. Every solver demo
-takes the parts to run as optional arguments and sets a budget of six Open Multi-Processing (OpenMP) threads with
-`trex_set_num_threads(min(6L, trex_get_max_threads()))`. The demos print `Running with 6 threads` only when TRexSelector
-was built with OpenMP, and a build without it compiles single-threaded, where `trex_get_max_threads()` is 1, so the
-demos set a budget of 1 and print `Running with 1 threads`. Linux and Windows builds use R's own OpenMP flags, while on
-macOS, where R from the Comprehensive R Archive Network (CRAN) has none, the configure script of the package links R's
-own OpenMP runtime when an `omp.h` is available (from Homebrew or the OpenMP package of mac.r-project.org), otherwise
-Homebrew's libomp, and builds single-threaded without either.
+- If the package is installed in a separate library, prefix the commands with `R_LIBS=<R library>`.
+- Every solver demo takes the parts to run as optional arguments and sets a budget of six Open Multi-Processing (OpenMP)
+  threads with `trex_set_num_threads(min(6L, trex_get_max_threads()))`.
+- The library log lines go through `Rcpp::Rcout`, so they appear in order with the output of the demo, also in a file or
+  a pipe.
+- The demos clean up the checkpoint and memory-mapped files they create inside their own folder.
+- `generate_plots.sh` needs the ggplot2 and patchwork packages and writes Portable Network Graphics (PNG) and PDF files
+  to `simulation_results/plots/`.
+- The performance demos take the number of runs and of worker processes (500 and 6 by default). They spawn their workers
+  with `parallel::makePSOCKcluster()`, each with one thread.
+- `TREX_SOLVERS` restricts a performance demo to the solvers it names, as comma-separated labels of the tables. Such a
+  run writes its tables next to the full ones with a suffix, such as `_t_stagewise` for `TREX_SOLVERS=T-Stagewise`, and
+  [`merge_result_files.py`](../../cpp/tsolvers/merge_result_files.py) of the C++ demos puts their rows into the full
+  tables of any language.
 
-The library log lines go through `Rcpp::Rcout`, so they appear in order with the output of the demo, also in a file
-or a pipe. The demos clean up the checkpoint and memory-mapped files they create inside their own folder.
-`generate_plots.sh` needs the ggplot2 and patchwork packages and writes Portable Network Graphics (PNG) and PDF files
-to `simulation_results/plots/`. The performance demos take the number of runs and of worker processes (500 and 6 by
-default), and P1, P2 and P4 spawn their workers with `parallel::makePSOCKcluster()`, each with one thread.
+The demos print `Running with 6 threads` only when TRexSelector was built with OpenMP. A build without it compiles
+single-threaded, where `trex_get_max_threads()` is 1, so the demos set a budget of 1 and print `Running with 1 threads`.
+The configure script of the package looks for OpenMP in this order:
+
+- Linux and Windows builds use R's own OpenMP flags.
+- On macOS, where R from the Comprehensive R Archive Network (CRAN) has none, it links R's own OpenMP runtime when an
+  `omp.h` is available (from Homebrew or the OpenMP package of mac.r-project.org).
+- Otherwise a macOS build links Homebrew's libomp, and without either it builds single-threaded.
 
 ---
 

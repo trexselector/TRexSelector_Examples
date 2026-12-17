@@ -2,13 +2,17 @@
 
 ## Purpose
 
-This demo shows `MemoryMappedMatrix` in Python, a file-backed matrix that is read and written like a NumPy array, so
-data larger than the random-access memory (RAM) can be written, read and streamed column by column. It mirrors the C++
-and R twins (`cpp/memory_mapping/demo_memory_mapping`, `R/memory_mapping/demo_memory_mapping`) and replaces the
-C++-specific features with their Python counterparts. Cleanup by Resource Acquisition Is Initialization (RAII) becomes
-a `try/finally` block, `Eigen::Map` interoperability becomes the zero-copy `to_numpy()` view, and the
-Open Multi-Processing (OpenMP) parallel fill becomes a serial fill with the same per-column seeds. On top of the C++
-scalar interface, the Python demo also writes blocks through slices and `write_block()`.
+This demo shows `MemoryMappedMatrix` in Python, a file-backed matrix that is read and written like a NumPy array.
+Data larger than the random-access memory (RAM) can be written, read and streamed column by column. The demo mirrors
+the [C++](../../../cpp/memory_mapping/demo_memory_mapping/README.md) and
+[R](../../../R/memory_mapping/demo_memory_mapping/README.md) twins and replaces the C++-specific features with their
+Python counterparts.
+
+- Cleanup by Resource Acquisition Is Initialization (RAII) becomes a `try/finally` block.
+- `Eigen::Map` interoperability becomes the zero-copy `to_numpy()` view.
+- The Open Multi-Processing (OpenMP) parallel fill becomes a serial fill with the same per-column seeds.
+
+On top of the C++ scalar interface, the Python demo also writes blocks through slices and `write_block()`.
 
 ---
 

@@ -1,24 +1,29 @@
 # Demo 07: DA-TRex+NN (Nearest-Neighbor Dependency-Aware T-Rex) on Banded Data + AR(1) Method-Mismatch Study
 
-Monte Carlo (MC) results for **DA-TRex+NN** — the dependency-aware (DA) Terminating Random Experiments (T-Rex)
-selector (DA-TRex) with the nearest-neighbor (NN) group design (`da_method = "NN"`) — on banded moving-average (MA)
-data of order $\kappa$, MA($\kappa$), which is the correctly specified case, plus a **method-mismatch stress test**
-that applies the same NN correction to data from the first-order autoregressive (AR) model AR(1).
-Common setup: $n=300$, $p=1{,}000$, $s=10$, amplitude $3.0$, target false discovery rate (FDR) $\mathrm{tFDR}=0.2$,
-$K=20$ random experiments, $\mathrm{MC}=200$ per grid point, and solvers TLARS / TAFS / TOMP plus TLARS_STAG, which
-is TLARS with the T-loop stagnation stop on (window 7). Part 1 additionally runs the classical no-DA T-Rex baseline.
+Monte Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the nearest-neighbor (NN) group design, **DA-TRex+NN** (`da_method = "NN"`). It runs on banded moving-average (MA)
+data of order $\kappa$, MA($\kappa$), the correctly specified case, plus a **method-mismatch stress test** that
+applies the same NN correction to first-order autoregressive (AR(1)) data.
+
+Common setup:
+
+- $n=300$, $p=1{,}000$, $s=10$, amplitude $3.0$,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP plus TLARS_STAG, which is TLARS with the T-loop stagnation stop on (window 7),
+- Part 1 additionally runs the classical no-DA T-Rex baseline.
 
 R port of the C++ demo
-[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn/README.md)
-— same data-generating processes (DGPs), control parameters, sweep axes, console summaries, and result-file naming. The
-numbers below come from the R run against library commit `09debc6` (200 MC trials per cell, 8 workers, 6.7 h). R draws
-its own random numbers, so its cells agree with C++ and Python up to Monte Carlo noise, not exactly. Of the 1,728 FDR
-and true positive rate (TPR) cells compared with the C++ run, none lies more than three combined Monte Carlo standard
-errors away. Over the whole suite it is 29 of 9,344 cells (0.31 %), the rate noise alone produces.
+[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn/README.md),
+with the same data-generating process (DGP) per part, control parameters, sweep axes, console summaries, and
+result-file naming. The numbers below come from the R run against library commit `09debc6` (200 MC trials per cell,
+8 workers, 6.7 h). R draws its own random numbers, so its cells agree with C++ and Python up to MC noise,
+not exactly. Of the 1,728 FDR and true positive rate (TPR) cells compared with the C++ run, none lies more than three
+combined MC standard errors away. Over the whole suite it is 29 of 9,344 cells (0.31 %), the rate noise
+alone produces.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for TLARS
 and TLARS_STAG) in every part, as in C++. TAFS and TOMP run with the T-loop stagnation stop, TLARS without it.
-TAFS runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3` throughout (`0` for
+TAFS runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3` throughout (`0` for
 TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
 ---
@@ -131,12 +136,15 @@ Rscript R/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn/demo_trex_d
 Rscript R/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn/demo_trex_da_07_mc_sim_nn.R 8    # 8 workers
 ```
 
-The three parts are toggled by the `RUN_PART_*` flags at the top of the script (all `TRUE`, mirroring the cpp
-`if (true)` toggles). Reduce `NUM_MC` to preview. MC trials run in parallel over `num_cores` worker processes
-(first command-line argument, else `TREX_NUM_WORKERS`, else 8, and `0` uses every core). Every finished grid cell is
-kept in `simulation_results/cache/cells.tsv`, so a stopped run continues where it stopped, and a finished run
-removes the cache. The script sources `../../../mc_runtime.R`, `../../../support_generators.R`, the consolidated
-`../trex_da_dgps.R`, and the shared `../da_sim_common.R`.
+- The three parts are toggled by the `RUN_PART_*` flags at the top of the script (all `TRUE`, mirroring the C++
+  `if (true)` toggles). Reduce `NUM_MC` to preview.
+- MC trials run in parallel over `num_cores` worker processes (first command-line argument, else `TREX_NUM_WORKERS`,
+  else 8, and `0` uses every core).
+- Every finished grid cell is kept in `simulation_results/cache/cells.tsv`, so a stopped run continues where it
+  stopped, and a finished run removes the cache.
+- The script sources [`../../../mc_runtime.R`](../../../mc_runtime.R),
+  [`../../../support_generators.R`](../../../support_generators.R), the consolidated
+  [`../trex_da_dgps.R`](../trex_da_dgps.R) and the shared [`../da_sim_common.R`](../da_sim_common.R).
 
 Afterwards, regenerate the figures from the comma-separated values (CSV) files with
 [`generate_plots.sh`](generate_plots.sh), which drives the shared ggplot2 plotter

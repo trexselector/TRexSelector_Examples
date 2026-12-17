@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The Terminating Random Experiments (T-Rex) selector controls the false discovery rate (FDR) at a target FDR (tFDR)
+The Terminating-Random Experiments (T-Rex) selector controls the false discovery rate (FDR) at a target FDR (tFDR)
 that the user chooses. This demo runs it on data without any signal. The response is pure noise, drawn independently
 of the predictors, so no variable is active and every selected variable is a false discovery. The false discovery
 proportion (FDP) of a trial is then 1 when the selector selects anything and 0 when it selects nothing. The FDR, the
@@ -11,13 +11,13 @@ error rate (FWER). Under the global null, FDR control at $\mathrm{tFDR}$ means a
 
 The demo sweeps $\mathrm{tFDR}$ over the grid of [demo 09](../demo_trex_09_mc_sim_target_fdr/README.md) for the base
 solvers terminating least-angle regression (TLARS), terminating orthogonal matching pursuit (TOMP) and terminating
-adaptive forward selection (TAFS). It records two numbers per cell, the FDR (equal to the FWER) and the mean number
+adaptive forward stepwise (TAFS). It records two numbers per cell, the FDR (equal to the FWER) and the mean number
 of selected variables (NSEL). A selector that controls the FDR keeps the FDR curve on or below the diagonal
 $\mathrm{FDR} = \mathrm{tFDR}$, and NSEL shows how many variables a false alarm brings along.
 
 ---
 
-## Data-Generating Process and Setup
+## Data Generation Parameters
 
 - $n = 300$ observations and $p = 1{,}000$ predictors with independent standard normal entries, redrawn in every trial,
   as in [demo 02](../demo_trex_02_mc_sim_fixed_support/README.md).
@@ -27,6 +27,10 @@ $\mathrm{FDR} = \mathrm{tFDR}$, and NSEL shows how many variables a false alarm 
   because the library generator scales the noise to the signal. The demo then draws $\mathbf{y}$ itself with
   `noisegen::add_noise` (Normal policy, standard deviation 1) from the seed `seed + 700000`.
 - $\mathrm{tFDR} \in \lbrace0.01, 0.025, 0.05, 0.075, 0.1, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5\rbrace$, the grid of demo 09.
+
+---
+
+## Selector
 
 The selector runs with the control of demo 09.
 
@@ -45,15 +49,17 @@ rho_afs                  = 0.3        # TAFS only
 The base solvers are TLARS, TOMP and TAFS with $\rho = 0.3$. They carry the row names of demo 02, `TLARS`, `TOMP` and
 `TAFS_rho_0.3`.
 
+---
+
+## Monte Carlo Design
+
 Each (solver, tFDR) cell runs 200 Monte Carlo (MC) trials, so the full run has 33 cells and 6,600 selector runs.
 Trial $m = 0, \ldots, 199$ uses the data seed $24 + m$ for every tFDR and every solver, so the curves along tFDR
 compare the same data sets and differ only through the target level. The selector is seeded with the same number, so
 every cell is reproducible. Every finished cell is cached in `simulation_results/cache/`, and a stopped run resumes at
 the first missing cell. A completed run removes the cache.
 
----
-
-## Why This Size
+### Why This Size
 
 The dimensions and the tFDR grid are those of demos 02 and 09, so the numbers compare directly with the runs that
 carry a signal. With 200 trials the standard error of an FWER near the target is
@@ -67,6 +73,22 @@ Each L-loop step reruns the $K$ random experiments with $L p$ fresh dummies, so 
 (13 to 19 s in the R smoke runs). The full run should take about 20 min on 8 threads when few data sets make the
 L-loop climb, and up to about an hour when many do. The `.txt` table reports the measured seconds per trial of every
 cell.
+
+---
+
+## Output Files
+
+Written to `simulation_results/data/`:
+
+- `demo_trex_12_mc_sim_global_null.txt` holds one table with a column per tFDR and, per solver, the rows FDR, NSEL,
+  Avg L (mean calibrated dummy multiplier), Avg T (mean stopping time) and sec/trial (mean wall-clock seconds of a
+  trial, which depend on the machine and its load).
+- `demo_trex_12_mc_sim_global_null.csv` is a tidy long table with the columns `solver,tfdr,metric,mean,sd` and the
+  metrics `FDR` and `NSEL`. The column `sd` is the standard deviation over the trials, for the FDR that of the 0/1
+  indicator of a non-empty selection.
+
+`./generate_plots.sh` draws the FDR and NSEL against tFDR, with the diagonal in the FDR panel, into
+`simulation_results/plots/`.
 
 ---
 
@@ -86,22 +108,6 @@ trex_selector_methods/ad/trex_core/demo_trex_12_mc_sim_global_null/generate_plot
 The trials of a cell run in parallel on `TREX_NUM_WORKERS` Open Multi-Processing (OpenMP) threads (default 8).
 `TREX_SOLVERS` takes a comma-separated list of row names, and [`../merge_result_files.py`](../merge_result_files.py)
 adds the tables of such a run to the full ones.
-
----
-
-## Output Files
-
-Written to `simulation_results/data/`:
-
-- `demo_trex_12_mc_sim_global_null.txt` holds one table with a column per tFDR and, per solver, the rows FDR, NSEL,
-  Avg L (mean calibrated dummy multiplier), Avg T (mean stopping time) and sec/trial (mean wall-clock seconds of a
-  trial, which depend on the machine and its load).
-- `demo_trex_12_mc_sim_global_null.csv` is a tidy long table with the columns `solver,tfdr,metric,mean,sd` and the
-  metrics `FDR` and `NSEL`. The column `sd` is the standard deviation over the trials, for the FDR that of the 0/1
-  indicator of a non-empty selection.
-
-`./generate_plots.sh` draws the FDR and NSEL against tFDR, with the diagonal in the FDR panel, into
-`simulation_results/plots/`.
 
 ---
 

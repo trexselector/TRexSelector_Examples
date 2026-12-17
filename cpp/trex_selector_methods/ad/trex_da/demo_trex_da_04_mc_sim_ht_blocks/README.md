@@ -1,20 +1,34 @@
 # Demo 04: DA-TRex+BT (Binary-Tree Dependency-Aware T-Rex) on Heavy-Tailed Block Data
 
-Monte-Carlo (MC) results for **DA-TRex+BT** — the Binary-Tree (BT) Dependency-Aware (DA) Terminating Random Experiments
-(T-Rex) selector (`DAMethod::BT`) — on a **heavy-tailed** block-diagonal Toeplitz design, where the predictors always
-follow a multivariate $\text{Student-}t(\nu{=}3)$ law, and the response noise is either Gaussian (**s1_Gauss**) or
-$t(\nu{=}3)$ (**s2_Heavy**). Five ceteris-paribus sweeps (signal-to-noise ratio (SNR), $\rho$, block size $Q$, number of
-blocks $M$, target false discovery rate (FDR)) plus a dedicated linkage sweep are each run under both noise scenarios
-and the three hierarchical agglomerative clustering (HAC) linkage methods (Single / Complete / Average). Common setup:
-$n=150$, amplitude $1.0$, $\rho=0.8$, $\nu=3$, $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per
-grid point, and solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop, see the
-[suite README](../README.md)). The R and Python versions live in the folders of the same name
+Monte-Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the binary tree (BT) method, **DA-TRex+BT** (`DAMethod::BT`), on a **heavy-tailed** block-diagonal Toeplitz design.
+The predictors always follow a multivariate $\text{Student-}t(\nu{=}3)$ law, and the response noise is either Gaussian
+(**s1_Gauss**) or $t(\nu{=}3)$ (**s2_Heavy**).
+
+The demo asks how much heavy tails cost in false discovery rate (FDR) control and power. It runs five
+ceteris-paribus sweeps plus a dedicated linkage sweep, each under both noise scenarios and the three hierarchical
+agglomerative clustering (HAC) linkage methods (Single / Complete / Average). The sweeps vary
+
+- the signal-to-noise ratio (SNR),
+- the correlation $\rho$,
+- the block size $Q$,
+- the number of blocks $M$,
+- the target FDR (tFDR).
+
+Common setup:
+
+- $n=150$, amplitude $1.0$, $\rho=0.8$, $\nu=3$,
+- $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop, see the
+  [suite README](../README.md)).
+
+The R and Python versions live in the folders of the same name
 ([R](../../../../../R/trex_selector_methods/ad/trex_da/demo_trex_da_04_mc_sim_ht_blocks/),
 [Python](../../../../../Python/trex_selector_methods/ad/trex_da/demo_trex_da_04_mc_sim_ht_blocks/)).
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
-TLARS). See `Exchangeable_Tie_Breaking_DA_TRex.md` in the TRex_Research documentation.
-TAFS additionally runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3`
+TLARS), which the [suite README](../README.md#da-trex-specific-concepts) explains.
+TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
 ---
@@ -30,13 +44,16 @@ variable group,
 ```
 
 where the **BT group design** obtains the groups $\mathrm{Gr}(j)$ from a **binary tree**. Variables
-are clustered by hierarchical agglomerative clustering (HAC) on the dissimilarity
-$1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$ and the dendrogram cut defines disjoint
-groups (see [Demo 02](../demo_trex_da_02_mc_sim_ar1_blocks_plus_white/README.md) for the full penalty
-formula). The **linkage method** sets the between-cluster distance during agglomeration —
-**Single** ($\min$, prone to chaining), **Complete** ($\max$, compact clusters), **Average**
-(mean, unweighted pair group method with arithmetic mean (UPGMA)). Because heavy-tailed data make the sample
-correlations that drive HAC noisier, every sweep is run once per linkage and Part 6 probes linkage directly.
+are clustered by HAC on the dissimilarity $1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$, and the
+dendrogram cut defines disjoint groups (see [Demo 02](../demo_trex_da_02_mc_sim_ar1_blocks_plus_white/README.md) for
+the full penalty formula). The **linkage method** sets the between-cluster distance during agglomeration:
+
+- **Single** ($\min$, prone to chaining),
+- **Complete** ($\max$, compact clusters),
+- **Average** (mean, unweighted pair group method with arithmetic mean (UPGMA)).
+
+Heavy-tailed data make the sample correlations that drive HAC noisier, so every sweep is run once per linkage and
+Part 6 probes linkage directly.
 
 ## Setup — data generating process (`dgp_block_toeplitz_hvt`)
 
@@ -257,7 +274,7 @@ $11$ for TLARS.
 - **Solver ranking is consistent** with the other block demos. **TOMP is the most robust** (highest
   TPR in $243$ and lowest FDR in $240$ of the $270$ cells), TAFS sits in between with its high-SNR power decline,
   and **TLARS is the most FDR-fragile** — it breaches the target at $\rho = 0.9$ and at $M = 20$, comes closest to
-  it at the largest $Q$, and is the least conservative on the target FDR (tFDR) sweep (cannot reach low realized FDR).
+  it at the largest $Q$, and is the least conservative on the tFDR sweep (cannot reach low realized FDR).
 - The failure modes are *safe*. Where the problem becomes too hard ($M \to 30$, $p \to n$), power
   collapses toward zero rather than FDR exploding.
 - **Linkage** is a minor knob at this correlation level, while Complete or Average remain the safe defaults

@@ -3,19 +3,19 @@
 ## Purpose
 
 The demo repeats the **Biobank Screen-TRex workflow** ("Algorithm 1") of [[1]](#references) — see
- [Demo 04](../demo_trex_scr_04_mc_sim_biobank/README.md) — with **memory-mapped dummy matrices**
- (`use_memory_mapping = True`), the storage mode intended for biobank-scale problems where holding the
- dummy matrices in random-access memory (RAM) is infeasible.
+[Demo 04](../demo_trex_scr_04_mc_sim_biobank/README.md) — with **memory-mapped dummy matrices**
+(`use_memory_mapping = True`), the storage mode intended for biobank-scale problems where holding the
+dummy matrices in random-access memory (RAM) is infeasible.
 For every phenotype the selector derives two estimates of the false discovery rate (FDR) from one Screen-TRex run,
- one for the **Screen-TRex Ordinary** majority-vote rule and one for **Screen-TRex Bootstrap-CI**, whose threshold
- comes from a bootstrap confidence interval (CI). A screening result is accepted only if its estimated FDR lies in the
- window $\lbrack 0.05, 0.15\rbrack$, and if neither estimate does, the phenotype falls back to the **classical
- Terminating Random Experiments (T-Rex) selector** at a target FDR of $0.10$.
+one for the **Screen-TRex Ordinary** majority-vote rule and one for **Screen-TRex Bootstrap-CI**, whose threshold
+comes from a bootstrap confidence interval (CI). A screening result is accepted only if its estimated FDR lies in the
+window $\lbrack 0.05, 0.15\rbrack$, and if neither estimate does, the phenotype falls back to the **classical
+Terminating-Random Experiments (T-Rex) selector** at a target FDR of $0.10$.
 The algorithm is unchanged, and the point of this demo is that moving the dummy matrices to disk changes the
- memory footprint and **not** the statistics.
+memory footprint and **not** the statistics.
 Screening returns a *candidate set*, and the FDR and the true positive rate (TPR) are evaluated on the individual
- selected variables
- (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+selected variables
+(see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 This is the Python port of the C++ demo
 [demo_trex_scr_05_mc_sim_biobank_mmap](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_05_mc_sim_biobank_mmap/README.md),
@@ -83,9 +83,9 @@ MC = 200                     # Monte Carlo repetitions per grid point
 ```
 
 The window $\lbrack 0.05, 0.15\rbrack$ is the routing criterion. A screening result is *accepted* only if the
- procedure's own estimated FDR lands inside it. In Python these are fields of
- `tsn.TRexBiobankScreeningControl`, which also holds the screening and T-Rex settings. As in Demo 02, the
- design matrix `X` stays in RAM, while only the dummy matrices move to disk, into library-managed scratch files.
+procedure's own estimated FDR lands inside it. In Python these are fields of
+`tsn.TRexBiobankScreeningControl`, which also holds the screening and T-Rex settings. As in Demo 02, the
+design matrix `X` stays in RAM, while only the dummy matrices move to disk, into library-managed scratch files.
 
 ---
 
@@ -99,8 +99,8 @@ The three routing outcomes of Algorithm 1 [[1]](#references), all using `Screeni
    screening rule produces an acceptable estimate.
 
 Both estimates come from the same $K$ random experiments, because the Bootstrap-CI rule is applied to the result of
- the Ordinary run. The library then takes the decision step of Algorithm 1 (`applyDecisionLogic()` in
- `trex_biobank_screening.cpp`):
+the Ordinary run. The library then takes the decision step of Algorithm 1 (`apply_decision_logic()` in
+`trex_biobank_screening.cpp`):
 
 - If exactly one estimate lies in the window, that rule is used.
 - If both lie in the window, the rule with the larger estimate is used, and a tie goes to Bootstrap-CI.
@@ -109,11 +109,11 @@ Both estimates come from the same $K$ random experiments, because the Bootstrap-
 The routing decision of each phenotype is read back from `result.method_used`.
 
 All reported FDR and TPR values are **conditional on routing**. They average only over the phenotypes that
- were actually handled by the respective method. The additional **Usage %** row is unconditional and states
- what fraction of all screenings each method took. A row with low usage therefore rests on few phenotypes (Usage
- times 200 in Part 1, times 1,000 in Part 2), and a row with $0\%$ usage is an average over an empty set, not a
- performance statement. The **Est. FDR** row of a screening rule averages that rule's own estimate over *all*
- screenings, because both estimates are computed for every phenotype. For the fallback it is its target $0.10$.
+were actually handled by the respective method. The additional **Usage %** row is unconditional and states
+what fraction of all screenings each method took. A row with low usage therefore rests on few phenotypes (Usage
+times 200 in Part 1, times 1,000 in Part 2), and a row with $0\%$ usage is an average over an empty set, not a
+performance statement. The **Est. FDR** row of a screening rule averages that rule's own estimate over *all*
+screenings, because both estimates are computed for every phenotype. For the fallback it is its target $0.10$.
 
 ---
 
@@ -151,7 +151,7 @@ python demo_trex_scr_05_mc_sim_biobank_mmap.py   # full run (~23 min with 8 work
 ./generate_plots.sh                              # render the figures below from the saved CSVs
 ```
 
-Monte Carlo trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
+MC trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
 (default 8, capped at the usable cores, and `0` uses all of them).
 This is the **heaviest** demo of the suite, because every phenotype runs the bootstrap
 rule with 1,000 replicates, every phenotype that falls back runs a second selector, and both drive memory-mapped

@@ -2,11 +2,12 @@
 
 ## Purpose
 
-This demo runs the terminating gradient pursuit (T-GP) solver of the TRexSelector Python package on its own, outside
-the T-Rex selector. It mirrors the [C++ demo](../../../../cpp/tsolvers/ad/demo_ts_07_tgp/README.md) part by part, with
-the same settings, seeds and console format, while NumPy draws the data, so the numbers differ from the C++ run.
-Gradient pursuit selects like orthogonal matching pursuit, but instead of the exact least-squares refit it takes one
-step along the gradient of the residual sum of squares on the active set, with the optimal step length.
+This demo runs the terminating gradient pursuit (T-GP) solver of the TRexSelector Python package on its own, outside the
+Terminating-Random Experiments (T-Rex) selector. It mirrors the
+[C++ demo](../../../../cpp/tsolvers/ad/demo_ts_07_tgp/README.md) part by part, with the same settings, seeds and console
+format, while NumPy draws the data, so the numbers differ from the C++ run. Gradient pursuit selects like orthogonal
+matching pursuit, but instead of the exact least-squares refit it takes one step along the gradient of the residual sum
+of squares (RSS) on the active set, with the optimal step length.
 
 The demo has five parts:
 
@@ -48,9 +49,9 @@ Python/tsolvers/ad/demo_ts_07_tgp/generate_plots.sh                         # pa
 ```
 
 The optional arguments select the parts to run, and all five parts run in a few seconds. `generate_plots.sh` draws the
-figure with the plotting module of the C++ demos, of which `Python/tsolvers/ts_plt_utils.py` is a byte-identical copy,
-and writes it as Portable Network Graphics (PNG) and Portable Document Format (PDF) files to
-`simulation_results/plots/`. The output below is a run against library b95b984 (TRexSelector 1.0.0).
+figure with `Python/tsolvers/ts_plt_utils.py`, a byte-identical copy of the C++ plotting module, and writes Portable
+Network Graphics (PNG) and Portable Document Format (PDF) files to `simulation_results/plots/`. The output below is a
+run against library b95b984 (TRexSelector 1.0.0).
 
 ---
 
@@ -223,9 +224,9 @@ R2 diff:    0
 ```
 
 The checkpoint holds the first 13 steps, up to $T = 7$. The reloaded solver continues to the same 26 steps as the
-reference, with differences of exactly 0 in the residual sum of squares (RSS) and in $R^2$ and the same actions. T-OMP
-needs 28 steps on the same data. Writers would not work here, because each of them centers and scales the arrays in
-place, and a second writer on a held buffer raises an error under the in-place contract of the library.
+reference, with differences of exactly 0 in the RSS and in $R^2$ and the same actions. T-OMP needs 28 steps on the same
+data. Writers would not work here, because each of them centers and scales the arrays in place, and a second writer on a
+held buffer raises an error under the in-place contract of the library.
 
 ### Part 4: memory-mapped data
 

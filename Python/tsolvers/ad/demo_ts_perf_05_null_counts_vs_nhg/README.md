@@ -2,10 +2,10 @@
 
 ## Purpose
 
-The false discovery rate (FDR) control of the Terminating Random Experiments (T-Rex) selector rests on the number of
+The false discovery rate (FDR) control of the Terminating-Random Experiments (T-Rex) selector rests on the number of
 null variables that enter a solution path before it is terminated. When the null variables and the dummies are
-exchangeable, a terminated path draws them like a sample without replacement, and the number $V$ of null variables
-that enter before the $T$-th dummy follows the negative hypergeometric (NHG) distribution
+exchangeable, a terminated path draws them like a sample without replacement, and the number $V$ of null variables that
+enter before the $T$-th dummy follows the negative hypergeometric (NHG) distribution
 
 ```math
 P(V = v) = \frac{\binom{v + T - 1}{v} \binom{p_0 + L - v - T}{p_0 - v}}{\binom{p_0 + L}{p_0}},
@@ -67,17 +67,19 @@ demo=Python/tsolvers/ad/demo_ts_perf_05_null_counts_vs_nhg/demo_ts_perf_05_null_
 Python/tsolvers/ad/demo_ts_perf_05_null_counts_vs_nhg/generate_plots.sh          # figures
 ```
 
-The optional arguments are the number of runs and the number of worker processes. A `multiprocessing` pool spreads
-the runs over the workers, and each solver runs single-threaded inside its worker. With 6 workers on an Apple Silicon
-machine the 500 runs take 24.0 s, against 29.0 s for the C++ demo on 6 threads and 34.3 s for the R one.
+- The optional arguments are the number of runs and the number of worker processes. A `multiprocessing` pool spreads the
+  runs over the workers, and each solver runs single-threaded inside its worker.
+- With 6 workers on an Apple Silicon machine the 500 runs take 24.0 s, against 29.0 s for the C++ demo on 6 threads and
+  34.3 s for the R one.
+- The result files carry the number of runs in their name (`null_counts_vs_nhg_mc500.csv` and `.txt`), so a short test
+  run does not overwrite the full one, and `generate_plots.sh 4` draws the figures of a 4-run test. It draws them with
+  `Python/tsolvers/ts_plt_utils.py`, a byte-identical copy of the C++ plotting module.
+- The comma-separated values (CSV) file lists the frequency of every count per solver and statistic (`included`,
+  `selected_v1`, `selected_v0.75` and `selected_v0.5`), together with $p_0$, $L$, $T$ and $K$, so the plotter computes
+  the NHG reference itself.
 
-The result files carry the number of runs in their name (`null_counts_vs_nhg_mc500.csv` and `.txt`), so a short test
-run does not overwrite the full one, and `generate_plots.sh 4` draws the figures of a 4-run test. It draws them with
-`Python/tsolvers/ts_plt_utils.py`, a byte-identical copy of the C++ plotting module. The comma-separated values (CSV)
-file lists the frequency of every count per solver and statistic (`included`, `selected_v1`, `selected_v0.75` and
-`selected_v0.5`), together with $p_0$, $L$, $T$ and $K$, so the plotter computes the NHG reference itself. The output
-below is a run against library 415484d (TRexSelector 1.0.0), with the T-Stagewise rows rerun on library 09debc6
-with the same seeds.
+The output below is a run against library 415484d (TRexSelector 1.0.0), with the T-Stagewise rows rerun on library
+09debc6 with the same seeds.
 
 ---
 
@@ -117,12 +119,11 @@ T-AFS (rho 0.5)          19.75    6.07   0.010   100.0 %
 T-AFS (rho 1)            19.74    6.12   0.009   100.0 %
 ```
 
-Every experiment reached $T = 20$ dummies, and all 15 configurations follow the NHG. Their means lie between
-19.59 and 19.75 against 19.60, their standard deviations between 5.90 and 6.14 against 6.01, and their Kolmogorov
-distances are at most 0.011, below the 5 % critical value of 0.014 for 10,000 independent counts. T-Stagewise
-follows the NHG as well (a mean of 19.62, a standard deviation of 5.94 and a distance of 0.005), because a dummy that
-its non-negative least squares (NNLS) step removes from the active set keeps its coefficient and counts toward $T$, as
-the C++ README explains.
+Every experiment reached $T = 20$ dummies, and all 15 configurations follow the NHG. Their means lie between 19.59 and
+19.75 against 19.60, their standard deviations between 5.90 and 6.14 against 6.01, and their Kolmogorov distances are at
+most 0.011, below the 5% critical value of 0.014 for 10,000 independent counts. T-Stagewise follows the NHG as well (a
+mean of 19.62, a standard deviation of 5.94 and a distance of 0.005), because a dummy that its non-negative least
+squares (NNLS) step removes from the active set keeps its coefficient and counts toward $T$, as the C++ README explains.
 
 T-Stepwise and T-AFS ($\rho = 1$) repeat the rows of T-OMP, and T-NCGMP repeats T-MP, as the shared paths of the
 [folder README](../../README.md) predict. The C++ and R runs give the same picture. Per configuration the means of the

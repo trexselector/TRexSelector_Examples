@@ -3,17 +3,17 @@
 ## Purpose
 
 The demo shows that the **memory-mapped Screen-TRex workflow** reproduces the in-memory baseline while keeping the
- dummy (D) matrices on disk instead of in random-access memory (RAM).
+dummy (D) matrices on disk instead of in random-access memory (RAM).
 The study is the same experiment as [Demo 01](../demo_trex_scr_01_mc_sim_screen_trex/README.md) — same
- independent and identically distributed (i.i.d.) Gaussian design, same signal-to-noise ratio (SNR) sweep, same two
- thresholding rules (**Ordinary** and **Bootstrap-CI**, the latter built on a bootstrap confidence interval (CI)) —
- with the single change `TRexControl::use_memory_mapping = true`.
+independent and identically distributed (i.i.d.) Gaussian design, same signal-to-noise ratio (SNR) sweep, same two
+thresholding rules (**Ordinary** and **Bootstrap-CI**, the latter built on a bootstrap confidence interval (CI)) —
+with the single change `TRexControl::use_memory_mapping = true`.
 The point of this demo is therefore *equivalence at a lower memory footprint*, not a different statistical
- regime, because memory mapping is what makes very large $p$ feasible on machines that cannot hold the dummy
- matrices in RAM.
+regime, because memory mapping is what makes very large $p$ feasible on machines that cannot hold the dummy
+matrices in RAM.
 Screening returns a *candidate set*, and the false discovery rate (FDR) and the true positive rate (TPR) are evaluated
- on the individual selected variables
- (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+on the individual selected variables
+(see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 ---
 
@@ -57,9 +57,9 @@ solver = TLARS               # T-Rex solver backend
 MC = 200                     # Monte Carlo repetitions per grid point
 ```
 
-Note that Screen-TRex has **no target-FDR parameter**, because unlike the classical Terminating Random Experiments
+Note that Screen-TRex has **no target-FDR parameter**, because unlike the classical Terminating-Random Experiments
 (T-Rex) selector, screening
- thresholds the voting statistic instead of calibrating to a user-specified level.
+thresholds the voting statistic instead of calibrating to a user-specified level.
 
 ---
 
@@ -114,7 +114,7 @@ produced by `./generate_plots.sh`.
 - **Exact equality is not expected.** Both demos screen the same datasets (same trial seeds) but use
    nondeterministic selector seeds (the library resolves `seed = -1` via `std::random_device`), so the two runs
    draw different random experiments. The tables carry no standard deviations, so the gaps cannot be tested
-   against Monte Carlo noise, but at their size they give no sign of a discrepancy in the memory-mapped path.
+   against MC noise, but at their size they give no sign of a discrepancy in the memory-mapped path.
 - **The baseline conclusions carry over unchanged.** Screening is not FDR-controlling at low SNR — at
    $\mathrm{SNR} \le 0.2$ the realized FDR runs between $0.16$ and $0.44$ with TPR $\le 0.124$ — and both
    rules become reliable from $\mathrm{SNR} \ge 0.5$, where the Ordinary rule's FDR falls to $0.118$ and

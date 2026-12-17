@@ -54,14 +54,17 @@ cpp/build/release/bin/tsolvers/ad/demo_ts_perf_03_memory_vs_np/demo_ts_perf_03_m
 cpp/tsolvers/ad/demo_ts_perf_03_memory_vs_np/generate_plots.sh                                     # figure
 ```
 
-The two optional arguments are the number of runs and of threads. Open Multi-Processing (OpenMP) spreads the runs over
-the threads, and each solver runs single-threaded inside its run, as in
-[demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md). The report depends only on the data and the seed of a
-run, and a test with different numbers of threads gave a byte-identical `.csv` file. The 500 runs below took 340.0 s
-with 6 threads on an Apple Silicon machine. The result files carry the number of runs in their name
-(`memory_vs_np_mc500.csv` and `.txt`), so a short test run does not overwrite the full one. The output below is a run
-against library 44cf1ab. The T-Stagewise rows come from a rerun of that solver alone on library 09debc6, with the same
-seeds.
+- The two optional arguments are the number of runs and of threads. Open Multi-Processing (OpenMP) spreads the runs over
+  the threads, and each solver runs single-threaded inside its run, as in
+  [demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md).
+- The report depends only on the data and the seed of a run, and a test with different numbers of threads gave a
+  byte-identical `.csv` file.
+- The 500 runs below took 340.0 s with 6 threads on an Apple Silicon machine.
+- The result files carry the number of runs in their name (`memory_vs_np_mc500.csv` and `.txt`), so a short test run
+  does not overwrite the full one.
+
+The output below is a run against library 44cf1ab. The T-Stagewise rows come from a rerun of that solver alone on
+library 09debc6, with the same seeds.
 
 ---
 

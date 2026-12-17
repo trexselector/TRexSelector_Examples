@@ -10,7 +10,7 @@ n = \operatorname{round}\!\left(c \cdot s \ln p\right)
 ```
 
 for a grid of ratios $c$ and two numbers of predictors, and records the false discovery rate (FDR) and the true
-positive rate (TPR) of the Terminating Random Experiments (T-Rex) selector at a target FDR of $0.1$. Curves of the two
+positive rate (TPR) of the Terminating-Random Experiments (T-Rex) selector at a target FDR of $0.1$. Curves of the two
 $p$ that fall onto each other on the $c$ axis confirm that $c$ governs the power of the FDR-controlled selection.
 
 [Demo 08](../demo_trex_08_mc_sim_scalability/README.md) already shows the drop of the TPR between $c \approx 2$ and
@@ -93,7 +93,7 @@ bin=build/release/bin/trex_selector_methods/ad/trex_core/demo_trex_10_mc_sim_dt_
 trex_selector_methods/ad/trex_core/demo_trex_10_mc_sim_dt_ratio/generate_plots.sh
 ```
 
-The trials of a cell run in parallel on `TREX_NUM_WORKERS` OpenMP threads (default 8).
+The trials of a cell run in parallel on `TREX_NUM_WORKERS` Open Multi-Processing (OpenMP) threads (default 8).
 
 ---
 

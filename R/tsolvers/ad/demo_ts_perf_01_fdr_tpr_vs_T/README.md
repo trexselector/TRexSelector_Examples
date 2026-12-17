@@ -36,9 +36,9 @@ $\rho \in \lbrace 0.1, 0.3, 0.5, 1 \rbrace$. The readers are built with `normali
 `precentered = TRUE`. The centered design has rank $n - 1$, so the active sets stop at $n - 1 = 99$ variables, as with
 a fitted intercept (T-ENET with $\lambda_2 > 0$ runs without this cap).
 
-A variable counts as selected when its coefficient is nonzero, as in the T-Rex selector and the vignette. With the
-selected set $\widehat{\mathcal{A}}$ and the true support $\mathcal{A}$, the false discovery proportion (FDP) and the
-true positive proportion (TPP) of a run are
+A variable counts as selected when its coefficient is nonzero, as in the Terminating-Random Experiments (T-Rex) selector
+and the vignette. With the selected set $\widehat{\mathcal{A}}$ and the true support $\mathcal{A}$, the false discovery
+proportion (FDP) and the true positive proportion (TPP) of a run are
 
 ```math
 \mathrm{FDP} = \frac{\lvert \widehat{\mathcal{A}} \setminus \mathcal{A} \rvert}
@@ -68,15 +68,18 @@ spawns, with no fork. Every worker loads the package and sets the library to one
 workers run the demo in parallel on macOS, Linux and Windows alike. They also keep the thread setting, while the Open
 Multi-Processing (OpenMP) runtime resets the thread count in a forked child.
 
-The 500 runs take 13.0 s with 6 workers on an Apple Silicon machine, against 7.3 s for the C++ demo and 7.4 s for the
-Python one, and the section on steps and run time shows where the extra time lies. The result files carry the number
-of runs in their name (`fdr_tpr_vs_T_mc500.csv` and `.txt`), so a short test run does not overwrite the full one.
-`generate_plots.sh` draws the figures with the ggplot2 module [`ts_plt_utils.R`](../../ts_plt_utils.R) into
-`simulation_results/plots/`. Its `.pdf` files carry no creation date (`pdf(timestamp = FALSE)`), so a redraw of the
-same results gives the same bytes. The output below is a run against library b95b984 (TRexSelector 2.0.0), and its
-T-Stagewise rows come from a rerun of that solver alone against library 09debc6 with the same seeds. Run $k$ draws its
-data with the seed `1000 + k` and its test set with the seed `2000000 + k`, so the results do not depend on the number
-of workers.
+- The 500 runs take 13.0 s with 6 workers on an Apple Silicon machine, against 7.3 s for the C++ demo and 7.4 s for the
+  Python one, and the section on steps and run time shows where the extra time lies.
+- The result files carry the number of runs in their name (`fdr_tpr_vs_T_mc500.csv` and `.txt`), so a short test run
+  does not overwrite the full one.
+- `generate_plots.sh` draws the figures with the ggplot2 module [`ts_plt_utils.R`](../../ts_plt_utils.R) into
+  `simulation_results/plots/`. Its `.pdf` files carry no creation date (`pdf(timestamp = FALSE)`), so a redraw of the
+  same results gives the same bytes.
+- Run $k$ draws its data with the seed `1000 + k` and its test set with the seed `2000000 + k`, so the results do not
+  depend on the number of workers.
+
+The output below is a run against library b95b984 (TRexSelector 2.0.0), and its T-Stagewise rows come from a rerun of
+that solver alone against library 09debc6 with the same seeds.
 
 ---
 
@@ -196,9 +199,9 @@ T-AFS (rho 1)             10.6    11.9    15.0    19.7    29.3    53.1    53.5
 ```
 
 The readers are precentered, so the active set of most solvers is capped at the rank $n - 1 = 99$ of the centered
-design, dummies included. At $T = 50$ only 16% to 22% of the runs reach 50 dummies before the cap, and no run reaches
-100. The paths then end with about 54 original variables and 45 dummies, and the FDR stays at about 81%. The open
-markers in the figures show these $T$ values. T-NCGMP stops by the rules of T-MP and ends exactly like it.
+design, dummies included. At $T = 50$ only 16% to 22% of the runs reach 50 dummies before the cap, and no run
+reaches 100. The paths then end with about 54 original variables and 45 dummies, and the FDR stays at about 81%. The
+open markers in the figures show these $T$ values. T-NCGMP stops by the rules of T-MP and ends exactly like it.
 
 Two solvers go further. T-ENET reaches 100 dummies in every run, because an elastic-net path with $\lambda_2 > 0$ may
 hold more than $n$ variables, as in the algorithm of Zou and Hastie (2005). It ends at an FDR of 90.5% with about 106

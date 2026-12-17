@@ -2,14 +2,19 @@
 
 ## Purpose
 
-This demo shows the memory-mapped matrix of TRexSelector in R, a file-backed matrix that is read and written like
-an R matrix, so data larger than the random-access memory (RAM) can be written, read and streamed column by column. It
-mirrors the C++ and Python twins (`cpp/memory_mapping/demo_memory_mapping`, `Python/memory_mapping/demo_memory_mapping`)
-and replaces the C++-specific features with their R counterparts. Cleanup by Resource Acquisition Is Initialization
-(RAII) becomes an `on.exit()` handler, `Eigen::Map` interoperability becomes the S3 methods of the `mmap_matrix`
-handle (`print()`, `dim()`, `[`, `[<-`, `as.matrix()`), and the Open Multi-Processing (OpenMP) parallel fill becomes a
-serial fill with the same per-column seeds. On top of the C++ scalar interface, the R demo also writes a block through
-`[<-` and copies the whole matrix into R memory with `as.matrix()`.
+This demo shows the memory-mapped matrix of TRexSelector in R, a file-backed matrix that is read and written like an
+R matrix. Data larger than the random-access memory (RAM) can be written, read and streamed column by column. The demo
+mirrors the [C++](../../../cpp/memory_mapping/demo_memory_mapping/README.md) and
+[Python](../../../Python/memory_mapping/demo_memory_mapping/README.md) twins and replaces the C++-specific features
+with their R counterparts.
+
+- Cleanup by Resource Acquisition Is Initialization (RAII) becomes an `on.exit()` handler.
+- `Eigen::Map` interoperability becomes the S3 methods of the `mmap_matrix` handle (`print()`, `dim()`, `[`, `[<-`,
+  `as.matrix()`).
+- The Open Multi-Processing (OpenMP) parallel fill becomes a serial fill with the same per-column seeds.
+
+On top of the C++ scalar interface, the R demo also writes a block through `[<-` and copies the whole matrix into R
+memory with `as.matrix()`.
 
 The entry points, all from TRexSelector, are:
 

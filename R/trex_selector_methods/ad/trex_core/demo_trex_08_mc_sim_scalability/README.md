@@ -2,19 +2,21 @@
 
 ## Purpose
 
-Characterize Terminating Random Experiments (T-Rex) selector **runtime and memory usage** as $n$ and $p$ scale to
-large sizes, and demonstrate that the selector goes **high-dimensional and
-out-of-core**, into data volumes that exceed physical random-access memory (RAM). Everything runs on
-the **fully memory-mapped pipeline**. Every Monte Carlo (MC) trial generates $\mathbf{X}$
-directly into a memory-mapped (mmap) backing file (`dgp_chunked_gauss_snr` with
-`chunk_cols = 1000`, so $\mathbf{X}$ is never materialized in RAM), and
-`use_memory_mapping = TRUE` additionally memory-maps the internal dummy matrices
-$\mathbf{D}$ and serializes solver warm-start state to disk. The selector receives the mapped file through its own
-memory-mapped entry point, so the binding never copies $\mathbf{X}$. R port of the
+The demo characterizes the **runtime and memory usage** of the Terminating-Random Experiments (T-Rex) selector as $n$
+and $p$ scale to large sizes. It shows that the selector goes **high-dimensional and out-of-core**, into data volumes
+that exceed the physical random-access memory (RAM).
+
+Everything runs on the **fully memory-mapped pipeline**. Every Monte Carlo (MC) trial generates $\mathbf{X}$ directly
+into a memory-mapped (mmap) backing file (`dgp_chunked_gauss_snr` with `chunk_cols = 1000`), so $\mathbf{X}$ is never
+materialized in RAM. `use_memory_mapping = TRUE` also memory-maps the internal dummy matrices $\mathbf{D}$ and
+serializes the solver warm-start state to disk. The selector receives the mapped file through its own memory-mapped
+entry point, so the binding never copies $\mathbf{X}$. The demo is the R port of the
 [C++ reference study](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_08_mc_sim_scalability/README.md),
 whose README explains the memory behaviour and the expected cost in detail.
 
-## Data-generating process
+---
+
+## Data Generation Parameters
 
 The data-generating process (DGP) mirrors **Demo 03** (variable support). The design is independent and
 identically distributed (i.i.d.) standard-normal, the $s = 10$ support indices are **redrawn per trial** via
@@ -39,7 +41,9 @@ cores) Open Multi-Processing (OpenMP) threads run the column loops inside each e
 generation and the solver's passes). The demo sets them as `max_inner_threads` in `trex_control()` and as the
 library's default budget through `trex_set_num_threads()`, as in the C++/Python demos.
 
-## The grid
+---
+
+## The Grid
 
 Two blocks with separate output files and trial caches, `num_MC = 10` sequential trials per
 $(n, p, \text{solver})$, three solvers (**TLARS**, **TOMP**, **TAFS** with `rho_afs = 0.3`, and `lambda2 = 0`
@@ -82,6 +86,8 @@ cap $L = 5$ and selected none of the 10 true variables, and 1,102 s at $n = 500$
 (TPR) of $0.40$. A grid with $p$ up to $5{,}000{,}000$ would take about three weeks of machine time, so the large-p
 block stops at $n = 300$, $p = 1{,}000{,}000$.
 
+---
+
 ## Control
 
 Every option explicit, identical to the C++ reference: `K = 20`,
@@ -92,6 +98,8 @@ Every option explicit, identical to the C++ reference: `K = 20`,
 in RAM at a time, essential out-of-core),
 `max_inner_threads = NUM_THREADS` (`TREX_NUM_WORKERS`, default 8),
 `use_memory_mapping = TRUE`.
+
+---
 
 ## Measurements
 
@@ -117,7 +125,9 @@ Memory metrics in R (documented divergences from the Python/C++ instrumentation)
   counter needs mach `task_info()`, which is unreachable from base R, so NA is recorded
   rather than a fake number.
 
-## Output files and expandability
+---
+
+## Output Files and Expandability
 
 Written to `simulation_results/data/`, re-derived from the trial cache and re-saved after each completed grid
 point. The base block uses the stem `demo_trex_08_scalability_results`, the large-p block
@@ -139,7 +149,9 @@ orphaned `demo08_scalability_*` backing files, `trex_memmap_*` dummy dirs and `t
 from the temp dir at startup and on exit. `SIGKILL` and `SIGBUS` cannot be handled from R, so the next startup
 sweep reclaims what they leave behind.
 
-## Running
+---
+
+## Running the Demo
 
 ```bash
 demo=R/trex_selector_methods/ad/trex_core/demo_trex_08_mc_sim_scalability/demo_trex_08_mc_sim_scalability.R

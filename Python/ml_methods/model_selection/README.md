@@ -16,11 +16,14 @@ with ten active coefficients, and report the CV-optimal penalty $\lambda_{\min}$
 regularized one-standard-error pick $\lambda_{1\mathrm{se}}$.
 
 The folder has two demos, each in its own subfolder with the script and a README that walks through the console
-output. `demo_mlm_ms_01_ridge_cv/` runs ridge CV with `RidgeCV`, which takes a singular value decomposition (SVD)
-per fold, from $n > p$ to $p \gg n$ and on a memory-mapped design matrix. In contrast, `demo_mlm_ms_02_elastic_net_cv/`
-fits elastic-net paths with `ElasticNet` by cyclic coordinate descent (CCD) and selects $\lambda$ with `ElasticNetCV`
-for ridge, elastic net and lasso, including the ridge conversion used by GVS. Both print to the console only and
-finish in under a minute. The C++ and R examples have the same demos (see
+output:
+
+- `demo_mlm_ms_01_ridge_cv/` runs ridge CV with `RidgeCV`, which takes a singular value decomposition (SVD) per fold,
+  from $n > p$ to $p \gg n$ and on a memory-mapped design matrix.
+- `demo_mlm_ms_02_elastic_net_cv/` fits elastic-net paths with `ElasticNet` by cyclic coordinate descent (CCD) and
+  selects $\lambda$ with `ElasticNetCV` for ridge, elastic net and lasso, including the ridge conversion used by GVS.
+
+Both print to the console only and finish in under a minute. The C++ and R examples have the same demos (see
 [cpp/ml_methods/model_selection/](../../../cpp/ml_methods/model_selection/README.md) and
 [R/ml_methods/model_selection/](../../../R/ml_methods/model_selection/README.md)).
 

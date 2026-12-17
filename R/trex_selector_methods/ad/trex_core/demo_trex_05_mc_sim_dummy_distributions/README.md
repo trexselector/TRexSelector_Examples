@@ -2,16 +2,22 @@
 
 ## Purpose
 
-Compare the Terminating Random Experiments (T-Rex) **dummy distributions** — the distribution from which the injected
-dummy (null) variables are drawn — across three base solvers
-(**TLARS** — equiangular least-angle regression (LARS) path, and **TOMP** and **TAFS** with `rho_afs = 0.3` —
-greedy forward selection), with the L-loop strategy fixed at **STANDARD**. Since dummies are centered and
-L2-normalized before entering the solver, their *scale* is immaterial, so the demo probes
-whether the *shape* (tail weight, discreteness, skewness, sparsity, cross-column
-dependence) affects the false discovery rate (FDR), the true positive rate (TPR), and the calibrated dummy multiplier
-`L` / stopping time `T`.
+The demo compares the **dummy distributions** of the Terminating-Random Experiments (T-Rex) selector, the
+distributions from which the injected dummy (null) variables are drawn. It runs across three base solvers, with the
+L-loop strategy fixed at **STANDARD**.
 
-## Data-generating process
+- **TLARS**, the equiangular least-angle regression (LARS) path.
+- **TOMP** and **TAFS** with `rho_afs = 0.3`, greedy forward selection.
+
+The dummies are centered and L2-normalized before they enter the solver, so their *scale* is immaterial. The demo
+probes whether the *shape* (tail weight, discreteness, skewness, sparsity, cross-column dependence) affects the false
+discovery rate (FDR), the true positive rate (TPR) and the calibrated dummy multiplier `L` and stopping time `T`.
+
+The demo is the R port of [the C++ demo 05](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions/README.md).
+
+---
+
+## Data Generation Parameters
 
 `dgp_gauss_snr` — independent and identically distributed (i.i.d.) Gaussian design, `y = X beta + eps` calibrated
 to a signal-to-noise ratio (SNR).
@@ -32,7 +38,9 @@ The solver sweep (`SOLVERS`) is the outer loop, and one `.txt` + `.csv` file pai
 written per solver, with the lowercased solver name in the stem
 (`..._{tlars,tomp,tafs}_random_support`).
 
-## Distributions compared
+---
+
+## Distributions Compared
 
 `DISTRIBUTIONS` — **12 rows**, each built with `trex_dummy_distribution()` and passed
 to `trex_control(dummy_distribution = ...)`:
@@ -62,12 +70,16 @@ per-solver-family default). Reports averaged FDR, TPR, Avg L, Avg T per distribu
 SNR (`track_L_T = TRUE`). Monte Carlo (MC) trials run in parallel over `num_cores`
 workers (first command-line argument, else `TREX_NUM_WORKERS`, else 8).
 
-## Expected pattern
+---
+
+## Expected Pattern
 
 The C++ reference run shows all i.i.d. unit-variance rows FDR-equivalent at or below
 `tFDR` (isolated exceedances at very low SNR are small-`num_MC` noise), statistically
 indistinguishable TPR, and no systematic deviation even for the dependent
 UnifSphere_d5 rows.
+
+---
 
 ## Results
 
@@ -139,7 +151,9 @@ The grouped views are the ones to read when the overview curves overlap. With th
 twelve rows split across two columns on a shared y-scale, "no systematic
 deviation" is easier to confirm than on a single crowded panel.
 
-## Running
+---
+
+## Running the Demo
 
 ```bash
 Rscript R/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions/demo_trex_05_mc_sim_dummy_distributions.R

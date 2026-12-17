@@ -2,12 +2,16 @@
 
 ## Purpose
 
-Test robustness of classical Terminating Random Experiments (T-Rex) to the **location** of the active set. The support
-indices are redrawn on every Monte Carlo (MC) trial while the cardinality stays fixed. Complements
-the fixed-support study in Demo 02 and additionally tracks the dummy multiplier `L`
-and stopping time `T`.
+The demo tests the robustness of the classical Terminating-Random Experiments (T-Rex) selector to the **location** of
+the active set. The support indices are redrawn in every Monte Carlo (MC) trial while the cardinality stays fixed.
+The demo complements the fixed-support study of Demo 02 and also tracks the dummy multiplier `L` and the stopping time
+`T`.
 
-## Data-generating process
+The demo is the R port of [the C++ demo 03](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support/README.md).
+
+---
+
+## Data Generation Parameters
 
 `dgp_gauss_snr` — independent and identically distributed (i.i.d.) Gaussian design, `y = X beta + eps` calibrated
 to a signal-to-noise ratio (SNR). High-dimensional config: `n = 300`, `p = 1000`, `s = 10`, `tFDR = 0.1`. Each trial
@@ -22,10 +26,12 @@ essentially the identity:
 
 ![Design-matrix correlation of the shared i.i.d. Gaussian DGP (natural order, no clustering)](../dgp_corr_plots/trex_gauss.png)
 
-## What it computes
+---
 
-- `run_trex_03` runs the MC over the same 14 `SOLVERS_DEFAULT` base solvers as Demo 02,
-  then over SNR.
+## What It Computes
+
+- `trx_03_mc_sim_variable_support()`, switched by `run_trex_03`, runs the MC over the same 14 `SOLVERS_DEFAULT` base
+  solvers as Demo 02, then over SNR.
 - Base control: `K = 20`, `max_dummy_multiplier = 10`, `use_max_T_stop = TRUE`,
   `lloop_strategy = "HCONCAT"`, `tloop_stagnation_stop = TRUE`,
   `tloop_max_stagnant_steps = 5`.
@@ -34,6 +40,8 @@ essentially the identity:
 
 MC trials run in parallel over `num_cores` workers (first command-line argument, else
 `TREX_NUM_WORKERS`, else 8).
+
+---
 
 ## Results
 
@@ -69,13 +77,15 @@ which makes the LARS-path hump and the flat greedy band directly comparable:
 
 ![FDR and TPR versus SNR, solvers split across a 2x2 grid](simulation_results/plots/demo_trex_03_mc_sim_variable_support_trex_results_n300_p1000_stagnation_window_5_fdr_tpr_vs_snr_grouped.png)
 
-## Running
+---
+
+## Running the Demo
 
 ```bash
 Rscript R/trex_selector_methods/ad/trex_core/demo_trex_03_mc_sim_variable_support/demo_trex_03_mc_sim_variable_support.R
 ```
 
-Results are written to this demo's own `simulation_results/` folder as a `.txt` table
+Results are written to the `simulation_results/data/` folder of this demo as a `.txt` table
 and a tidy `.csv` (header `solver,metric,snr,value`, with `FDR`/`TPR`/`AvgL`/`AvgT`
 rows), stem `demo_trex_03_mc_sim_variable_support_trex_results_n300_p1000_stagnation_window_5`.
 Both files are re-saved after each completed solver (growing file), so an abort

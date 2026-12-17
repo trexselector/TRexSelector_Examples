@@ -2,33 +2,31 @@
 
 ## Purpose
 
-Demonstrate the classical Terminating Random Experiments (T-Rex) selector as a
-single-run example — correct application programming interface (API) usage and
-the resulting console/file output — in two contrasting scenarios:
+The demo shows a single run of the classical Terminating-Random Experiments (T-Rex) selector, the usage of its
+application programming interface (API) and the resulting console and file output, in two contrasting scenarios.
 
-1. **High-dimensional** ($p > n$): moderate sample, many predictors,
-2. **Low-dimensional** ($n > p$): large sample, moderate predictors.
+1. **High-dimensional** ($p > n$): a moderate sample with many predictors.
+2. **Low-dimensional** ($n > p$): a large sample with moderate predictors.
 
-This is not a Monte Carlo study, so the results come from a single random seed
-and should not be read as population averages (see Demos 02–07 for that).
-Python port of
-[cpp/trex_selector_methods/ad/trex_core/demo_trex_01_single_run](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_01_single_run/),
-using `trexselector`'s `TRexSelector`.
+This is not a Monte Carlo study. The results come from a single random seed and are no population averages (Demos
+02–07 give those). The demo is the Python port of
+[cpp/trex_selector_methods/ad/trex_core/demo_trex_01_single_run](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_01_single_run/README.md)
+and uses `TRexSelector` of `trexselector`.
 
 ---
 
 ## Data Generation Parameters
 
-Both scenarios use the shared Gaussian data-generating process (DGP) `dgp_gauss_snr`:
+Both scenarios use the shared Gaussian data-generating process (DGP) `dgp_gauss_snr`
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},
 \qquad \boldsymbol{\epsilon} \sim \mathcal{N}(\boldsymbol{0}, \sigma^2 \boldsymbol{I}_n),
 ```
 
-with an independent and identically distributed (i.i.d.) standard-normal design
-$\boldsymbol{X}$ (independent columns), so the design carries **no correlation
-structure** — the empirical column-correlation matrix is essentially the identity:
+with an independent and identically distributed (i.i.d.) standard-normal design $\boldsymbol{X}$ (independent
+columns). The design carries **no correlation structure**, and its empirical column-correlation matrix is essentially
+the identity.
 
 ![Design-matrix correlation of the shared i.i.d. Gaussian DGP (natural order, no clustering)](../dgp_corr_plots/trex_gauss.png)
 
@@ -39,9 +37,9 @@ structure** — the empirical column-correlation matrix is essentially the ident
 - Signal-to-noise ratio (SNR) $= 1.0$, target false discovery rate (FDR) level $\mathrm{tFDR} = 0.1$
 - **Scenario A — High-dimensional** ($p > n$): $n = 150$, $p = 300$ (run first, as in C++)
 - **Scenario B — Low-dimensional** ($n > p$): $n = 5{,}000$, $p = 1{,}000$
-- Seeds mirror C++ structurally (data seed `58`, selector seed `42`), but the
-  random number generator (RNG) streams differ across languages, so the drawn
-  data — and hence the exact selection — are not bit-identical to the C++ output.
+- The seeds mirror C++ (data seed `58`, selector seed `42`), but the random number generator (RNG) streams differ
+  across languages. The drawn data, and hence the exact selection, are therefore not bit-identical to the C++
+  output.
 
 ---
 
@@ -62,8 +60,8 @@ tFDR                  = 0.1        # Target FDR control level
 
 ## Output Files
 
-Dual console + file output (mirrors the C++ `print_dual` pattern). One `.txt`
-per scenario in `simulation_results/data/`, stem `d01_trex_basic_n{n}_p{p}.txt`:
+The demo writes to the console and to a file, as the C++ `print_dual` pattern does, one `.txt` per scenario in
+`simulation_results/data/` with the stem `d01_trex_basic_n{n}_p{p}.txt`.
 
 - `d01_trex_basic_n150_p300.txt` (high-dimensional)
 - `d01_trex_basic_n5000_p1000.txt` (low-dimensional)
@@ -92,9 +90,8 @@ variables:
   single false positive (index 64), for FDP $= 1/6 \approx 0.167$ on this seed.
   Being a one-shot run, FDP can exceed the target $\mathrm{tFDR} = 0.1$ on an individual
   draw, while the Monte Carlo demos show that the *average* FDR stays controlled.
-- Numbers differ from the C++ recording (which recovers three of six on its seed)
-  because NumPy's pseudo-random number generator (PRNG) produces a different
-  draw — the qualitative behaviour is the same.
+- The numbers differ from the C++ recording, which recovers four of six on its seed, because NumPy's pseudo-random
+  number generator (PRNG) produces a different draw. The qualitative behaviour is the same.
 
 ---
 
@@ -104,4 +101,4 @@ variables:
 python Python/trex_selector_methods/ad/trex_core/demo_trex_01_single_run/demo_trex_01_single_run.py
 ```
 
-Single-seed demo — no `multiprocessing`.
+The demo runs a single seed in one process, without `multiprocessing`.

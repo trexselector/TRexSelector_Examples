@@ -1,21 +1,25 @@
 # Demo 07: DA-TRex+NN (Nearest-Neighbor Dependency-Aware T-Rex) on Banded Data + AR(1) Method-Mismatch Study (Python)
 
-Monte-Carlo (MC) results for **DA-TRex+NN** — the Dependency-Aware (DA) Terminating Random Experiments (T-Rex)
-selector (DA-TRex) with the Nearest-Neighbor (NN) group design (`DAMethod.NN`) — on banded moving-average
-(MA($\kappa$)) data — the correctly-specified case — plus a **method-mismatch stress test** applying the same NN
+Monte-Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the nearest-neighbor (NN) group design, **DA-TRex+NN** (`DAMethod.NN`). It runs on banded moving-average
+(MA($\kappa$)) data, the correctly-specified case, plus a **method-mismatch stress test** that applies the same NN
 correction to first-order autoregressive (AR(1)) data.
-Common setup: $n=300$, $p=1{,}000$, $s=10$, amplitude $3.0$, target false discovery rate (FDR) $\mathrm{tFDR}=0.2$,
-$K=20$ random experiments, $\mathrm{MC}=200$ per grid point, and solvers TLARS / TAFS / TOMP plus TLARS_STAG, which
-is TLARS with the T-loop stagnation stop on (window 7). Part 1 additionally runs the classical no-DA T-Rex baseline.
+
+Common setup:
+
+- $n=300$, $p=1{,}000$, $s=10$, amplitude $3.0$,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP plus TLARS_STAG, which is TLARS with the T-loop stagnation stop on (window 7),
+- Part 1 additionally runs the classical no-DA T-Rex baseline.
 
 Python port of the C++ demo
-[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn/README.md)
-— same data-generating processes (DGPs), control parameters, sweep axes, console summaries, and result-file naming.
-The numbers below are this Python run's own results, and they agree with the C++ reference up to Monte-Carlo noise
-(independent random number generator (RNG) streams).
+[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn/README.md),
+with the same data-generating process (DGP) per part, control parameters, sweep axes, console summaries, and
+result-file naming. The numbers below are this Python run's own results. They agree with the C++ reference up to
+MC noise, because the random number generator (RNG) streams are independent.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for TLARS
-and TLARS_STAG) in every part, as in C++. TAFS runs with its adaptive forward-selection (AFS) correlation
+and TLARS_STAG) in every part, as in C++. TAFS runs with its adaptive forward stepwise (AFS) shrinkage
 parameter `rho_afs = 0.3` throughout (`0` for TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
 ---
@@ -115,12 +119,13 @@ placed by two support policies:
 python Python/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn/demo_trex_da_07_mc_sim_nn.py
 ```
 
-The three parts are toggled by the `RUN_PART_*` flags at the top of the file (all `True`, mirroring the cpp
-`if (true)` toggles). Reduce `NUM_MC` to preview. The file inserts both its own folder and the parent suite
-directory onto `sys.path` so `dgp_generators` / `da_sim_common` resolve in the demo *and* in the spawned
-workers — run it as a file, not piped via `python -`. Monte-Carlo trials run in parallel through
-`concurrent.futures.ProcessPoolExecutor` with `TREX_NUM_WORKERS` worker processes (default 8, and `0` uses every
-usable core, see `resolve_workers()` in [`../da_sim_common.py`](../da_sim_common.py)).
+- The three parts are toggled by the `RUN_PART_*` flags at the top of the file (all `True`, mirroring the C++
+  `if (true)` toggles). Reduce `NUM_MC` to preview.
+- The file inserts its own folder and the parent suite directory into `sys.path`, so `dgp_generators` /
+  `da_sim_common` resolve in the demo *and* in the spawned workers. Run it as a file, not piped via `python -`.
+- MC trials run in parallel through `concurrent.futures.ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker
+  processes (default 8, and `0` uses every usable core, see `resolve_workers()` in
+  [`../da_sim_common.py`](../da_sim_common.py)).
 
 Afterwards, regenerate the figures from the comma-separated values (CSV) files with
 [`generate_plots.sh`](generate_plots.sh), which drives the suite plotting module

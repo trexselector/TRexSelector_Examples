@@ -10,7 +10,7 @@ ridge, elastic net and lasso, including the ridge conversion used by Grouped Var
 
 1. **Low-dimensional path fitting**: paths for $\alpha \in \lbrace 0, 0.5, 1 \rbrace$ with $n = 300$, $p = 100$.
 2. **High-dimensional path fitting**: paths for $\alpha \in \lbrace 0, 1 \rbrace$ with $n = 200$, $p = 500$.
-3. **Low-dimensional cross-validation**: 10-fold CV for $\alpha \in \lbrace 0, 0.5, 1 \rbrace$ with $n = 300$,
+3. **Low-dimensional CV**: 10-fold CV for $\alpha \in \lbrace 0, 0.5, 1 \rbrace$ with $n = 300$,
    $p = 100$.
 4. **Ridge CV with the TRexGVS conversion**: 10-fold CV for $\alpha = 0$ with $n = 300$, $p = 200$, and the conversion
    of the CV pick to the `lambda_2_lars` scale used downstream.
@@ -369,7 +369,7 @@ Data: n=300, p=200, folds=10, active coefs=10
 
 ## Technical notes
 
-- `ElasticNet` uses pathwise cyclic coordinate descent with glmnet's path construction and stopping rules (the
+- `ElasticNet` uses pathwise CCD with glmnet's path construction and stopping rules (the
   optional sequential strong rule is off by default), while `n_lambda` and `lambda_min_ratio` override the grid
   defaults.
 - `ElasticNetCV` builds the $\lambda$ grid once on the full dataset and reuses it across folds, rather than rebuilding a

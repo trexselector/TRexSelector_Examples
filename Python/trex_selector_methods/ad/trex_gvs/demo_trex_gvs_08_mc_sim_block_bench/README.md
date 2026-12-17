@@ -2,17 +2,16 @@
 
 ## Purpose
 
-Quantify what **prior group knowledge is actually worth** to the Terminating Random Experiments (T-Rex) selector with
-Grouped Variable Selection
- (GVS), in short T-Rex+GVS, as a function of how easily the groups could have been discovered from the data anyway.
- Four method variants factorize the question: elastic net (EN) vs. informed elastic net (IEN), each run once with
- groups discovered by hierarchical agglomerative clustering (HAC) and once with the true ("oracle") groups from the
- data-generating process (DGP).
- The headline sweep moves the within-block correlation $\rho$ across the HAC discoverability boundary set by
- `corr_max = 0.5`. Below it the clustered methods see near-singletons and the oracle prior is the only source of
- group structure, while above it HAC rediscovers the blocks and the prior becomes redundant.
- Selection and evaluation are per variable (see
- [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+The demo quantifies what **prior group knowledge is actually worth** to the Terminating-Random Experiments (T-Rex)
+selector with Grouped Variable Selection (GVS), in short T-Rex+GVS, as a function of how easily the groups could have
+been discovered from the data anyway. Four method variants factorize the question into elastic net (EN) vs. informed
+elastic net (IEN), each run once with groups discovered by hierarchical agglomerative clustering (HAC) and once with
+the true ("oracle") groups from the data-generating process (DGP).
+
+The headline sweep moves the within-block correlation $\rho$ across the HAC discoverability boundary set by
+`corr_max = 0.5`. Below it the clustered methods see near-singletons and the oracle prior is the only source of group
+structure, while above it HAC rediscovers the blocks and the prior becomes redundant. Selection and evaluation are
+per variable (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 This is the Python port of the C++ demo
 [demo_trex_gvs_08_mc_sim_block_bench](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/),
@@ -22,7 +21,7 @@ using `trexselector`'s `TRexGVSSelector`.
 
 ## Data Generation Parameters (`dgp_block_equicorr`)
 
-We consider again the linear model:
+The demo uses the linear model:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},
@@ -37,7 +36,7 @@ We consider again the linear model:
 - $n = 200$, $p = 500$, and $s$ depends on the truth scenario below.
 
 The design matrix consists of $G = 100$ equal-size blocks of `block_size` $= 5$ variables each, drawn from the
- unit-variance equicorrelated latent-factor model:
+unit-variance equicorrelated latent-factor model:
 
 ```math
 X_{ij} = \sqrt{\rho}\, Z_{i,g(j)} + \sqrt{1-\rho}\, \xi_{ij},
@@ -71,8 +70,8 @@ cut and dissolve into singletons. One figure per DGP lives in
    no selector that aggregates evidence across correlated variables can control the coordinate-level FDR here —
    this scenario is included to show that failure mode explicitly, not as a benchmark to win.
 
-(The DGP additionally supports a REPRESENTATIVE scenario — 2–3 active variables per block — which this benchmark,
- like the C++ one, does not run.)
+(The DGP additionally supports a REPRESENTATIVE scenario with 2–3 active variables per block, which this benchmark,
+like the C++ one, does not run.)
 
 ---
 
@@ -85,22 +84,24 @@ cut and dissolve into singletons. One figure per DGP lives in
 | **M3 (IEN + HAC)** | IEN [[2]](#references) | discovered per trial via single-linkage HAC at `corr_max` |
 | **M4 (IEN + oracle)** | IEN [[2]](#references) | true `prior_groups` from the DGP |
 
-The group information enters the two solvers differently. The EN variants use it **only** to draw
- group-correlated dummy (random-experiment) columns, while IEN additionally ties the group members together
- through its group-indicator row augmentation — and those indicator rows are tiled across the dummy layers as
- well, so every variable's group-aligned dummies share its group geometry. The oracle prior can therefore
- matter more — in either direction — for IEN than for EN.
+The group information enters the two solvers differently. The EN variants use it **only** to draw group-correlated
+dummy (random-experiment) columns. IEN additionally ties the group members together through its group-indicator row
+augmentation, and those indicator rows are tiled across the dummy layers as well, so the group-aligned dummies of every
+variable share its group geometry. The oracle prior can therefore matter more, in either direction, for IEN than for
+EN.
 
-The two tracks also choose $\lambda_2$ differently. The EN variants cross-validate it on the original
- $(\boldsymbol{X}, \boldsymbol{y})$ with the ridge-shaped rule `CV_1SE_CCD`, so their penalty is identical for the
- clustered and oracle groups. The IEN variants use the IEN-geometry rule `CV_1SE_IEN_CCD`, which cross-validates
- $\lambda_2$ jointly with $\lambda_1$ on the group structure the variant is given, so the clustered and oracle runs
- get different penalties (e.g. $0.39$ vs. $0.13$ at $\rho = 0.35$, $\mathrm{SNR} = 5$). Its $\lambda_1$ path stops at
- $0.8\, n_{\mathrm{train}} = 144$ selected variables, well above the $s \le 50$ true variables here. Demos 01–07 use
- the same rule for their IEN rows, with the cap raised to $n_{\mathrm{train}} = 180$ because most of them have
- $s = 150$ (see [Demo 01](../demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md)). Here the IEN rule returns a
- boundary pick in about $8{,}300$ of the $19{,}200$ IEN selections ($43\,\%$, as in C++). The library reports such
- picks on the console and keeps them.
+The two tracks also choose $\lambda_2$ differently:
+
+- The EN variants cross-validate it on the original $(\boldsymbol{X}, \boldsymbol{y})$ with the ridge-shaped rule
+  `CV_1SE_CCD`, so their penalty is identical for the clustered and oracle groups.
+- The IEN variants use the IEN-geometry rule `CV_1SE_IEN_CCD`, which cross-validates $\lambda_2$ jointly with
+  $\lambda_1$ on the group structure the variant is given, so the clustered and oracle runs get different penalties
+  (e.g. $0.39$ vs. $0.13$ at $\rho = 0.35$, $\mathrm{SNR} = 5$). Its $\lambda_1$ path stops at
+  $0.8\, n_{\mathrm{train}} = 144$ selected variables, well above the $s \le 50$ true variables here. Demos 01–07 use
+  the same rule for their IEN rows, with the cap raised to $n_{\mathrm{train}} = 180$ because most of them have
+  $s = 150$ (see [Demo 01](../demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md)).
+- Here the IEN rule returns a boundary pick in about $8{,}300$ of the $19{,}200$ IEN selections ($43\,\%$, as in
+  C++). The library reports such picks on the console and keeps them.
 
 ---
 
@@ -140,7 +141,7 @@ draws from a distinct seed band, and all four methods see identical data within 
 ## Metrics Reported
 
 The primary metrics are the usual **coordinate-level FDR/TPR** — the quantities the T-Rex selector actually
- controls and targets. The saved tables additionally report block-level and grouping diagnostics:
+controls and targets. The saved tables additionally report block-level and grouping diagnostics:
 
 - **`blk_hit`** — share of active blocks with at least one selected variable (a block-level TPR), or
   **`full_blk`** — share of active blocks recovered in their entirety (WHOLE tables).
@@ -155,7 +156,7 @@ The primary metrics are the usual **coordinate-level FDR/TPR** — the quantitie
 > is a different quantity with its own definition of a false discovery (cf.
 > [the group-FDR discussion](../README.md#what-is-actually-measured-in-these-demos)).
 
-The grouping diagnostics come straight from the `TRexGVSResult` returned by `select()`: `num_groups`
+The grouping diagnostics come straight from the `TRexGVSResult` returned by `select()`, namely `num_groups`
 (→ `M_found`) and `assigned_groups` (per-variable cluster labels, from which `purity` is computed for HAC and
 oracle runs alike).
 
@@ -187,7 +188,7 @@ python demo_trex_gvs_08_mc_sim_block_bench.py 8     # with 8 worker processes
 ```
 
 Both scenarios run in the same invocation and print one grid table per scenario, per $\rho$ value.
-Monte Carlo trials are parallelized with `ProcessPoolExecutor`, with `TREX_NUM_WORKERS` worker processes (default 8,
+MC trials are parallelized with `ProcessPoolExecutor`, with `TREX_NUM_WORKERS` worker processes (default 8,
 and `0` uses every usable core, see `resolve_workers()` in `../gvs_sim_common.py`). The optional first
 command-line interface (CLI) argument overrides that count in the same way. For a quick smoke test, temporarily
 reduce `num_MC` and the grids at the top of the script.
@@ -198,7 +199,7 @@ reduce `num_MC` and the grids at the top of the script.
 
 The numbers and figures below are this Python run's own results (200 MC trials per cell). They agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_08_mc_sim_block_bench/README.md#simulation-results)
-up to Monte-Carlo noise — the two ports draw from independent random number generator (RNG) streams.
+up to MC noise — the two ports draw from independent random number generator (RNG) streams.
 
 ### WHOLE truth — value of the prior vs. $\rho$ (headline)
 
@@ -212,7 +213,7 @@ up to Monte-Carlo noise — the two ports draw from independent random number ge
    $M \approx 495\text{–}500$) and clustered IEN works with per-variable rows, while the oracle variant gets the true
    5-member groups. At $\rho = 0.35$ clustered IEN reaches TPR $0.099$, $0.266$ and $0.496$ at
    $\mathrm{SNR} = 1$, $2$ and $5$, against $0.061$, $0.207$ and $0.440$ for oracle IEN, a gap of more than five
-   combined Monte Carlo standard errors in each cell ($|z| \approx 5.1$, $6.1$ and $5.1$). At $\rho = 0.2$ the gap is
+   combined MC standard errors in each cell ($|z| \approx 5.1$, $6.1$ and $5.1$). At $\rho = 0.2$ the gap is
    at most $0.026$ ($0.120$ vs. $0.094$ at $\mathrm{SNR} = 2$), and at the boundary ($\rho = 0.5$, purity $0.58$,
    $M \approx 179$) at most $0.010$ ($|z| < 1.6$). From $\rho \ge 0.65$ both IEN variants are numerically identical
    because HAC recovers exactly the true blocks (purity $1.0$, $M = 100$).

@@ -2,19 +2,16 @@
 
 ## Purpose
 
-Compare the **dummy distributions** of the Terminating Random Experiments
-(T-Rex) selector — the distribution from which the injected dummy (null)
-variables are drawn — across **three base solver families** (TLARS, TOMP, TAFS),
-with the L-loop strategy fixed at STANDARD. The T-Rex false discovery rate (FDR)
-calibration rests on exchangeability between real null predictors and the
-dummies. Since dummies are centered and L2-normalized before entering the solver,
-their *scale* is immaterial. This demo probes whether the *shape* of the dummy
-distribution (tail weight, discreteness, skewness, sparsity, cross-column
-dependence) affects the achieved FDR / true positive rate (TPR) and the
-calibrated $L$ / $T$ — and whether any such effect depends on the solver family.
-Python port of
-[cpp/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions/),
-using `trexselector`.
+The demo compares the **dummy distributions** of the Terminating-Random Experiments (T-Rex) selector, the
+distributions from which the injected dummy (null) variables are drawn. It runs across **three base solver families**
+(TLARS, TOMP, TAFS), with the L-loop strategy fixed at STANDARD.
+
+The false discovery rate (FDR) calibration of the T-Rex rests on exchangeability between the real null predictors and
+the dummies. The dummies are centered and L2-normalized before they enter the solver, so their *scale* is immaterial.
+The demo probes whether the *shape* of the dummy distribution (tail weight, discreteness, skewness, sparsity,
+cross-column dependence) affects the achieved FDR and true positive rate (TPR) and the calibrated $L$ and $T$, and
+whether any such effect depends on the solver family. It is the Python port of
+[cpp/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions/README.md).
 
 ---
 
@@ -159,7 +156,7 @@ open simulation_results/plots/demo_trex_05_dummy_distributions_results_n300_p100
 
 ---
 
-## Running
+## Running the Demo
 
 ```bash
 python Python/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions/demo_trex_05_mc_sim_dummy_distributions.py

@@ -46,7 +46,7 @@ multiplies by $s_j$ and adds $c_j$ back.
 
 ## Running the demo
 
-From the repository root, with TRexSelector 1.0.0 installed in the repository virtual environment `.venv`:
+From the repository root, with the `trexselector` package 1.1.0 installed in the repository virtual environment `.venv`:
 
 ```bash
 .venv/bin/python Python/ml_methods/scaler_methods/demo_mlm_scaler_01/demo_mlm_scaler_01.py

@@ -2,30 +2,35 @@
 
 ## Purpose
 
-Compare the Terminating Random Experiments (T-Rex) **L-loop strategies** — the mechanisms by which the dummy-variable
-structure is generated/expanded across L-loop iterations — repeated across four
-base solvers (**TLARS**, **TOMP**, **TAFS** with `rho_afs = 0.3`, and **TLARS_STAG**, which is TLARS with the T-loop
-stagnation stop on). Shows how the strategy affects the false discovery rate (FDR), the true positive rate (TPR), and
-the calibrated dummy multiplier `L` / stopping time `T`, and where the fixed-budget `SKIPL` FDR overshoot under TLARS
-comes from.
+The demo compares the **L-loop strategies** of the Terminating-Random Experiments (T-Rex) selector, the mechanisms
+that generate or expand the dummy variables across L-loop iterations. It repeats the comparison across four base
+solvers: **TLARS**, **TOMP**, **TAFS** with `rho_afs = 0.3`, and **TLARS_STAG**, which is TLARS with the T-loop
+stagnation stop on. It shows how the strategy affects the false discovery rate (FDR), the true positive rate (TPR) and
+the calibrated dummy multiplier `L` and stopping time `T`, and where the fixed-budget `SKIPL` FDR overshoot under
+TLARS comes from.
 
-## Data-generating process
+The demo is the R port of [the C++ demo 04](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies/README.md).
 
-`dgp_gauss_snr` — independent and identically distributed (i.i.d.) Gaussian design, `y = X beta + eps` calibrated
-to a signal-to-noise ratio (SNR).
-High-dimensional config: `n = 300`, `p = 1000`, `s = 10`, `tFDR = 0.1`, fixed
-coefficients `beta_j = 1`. The support is a random size-`s` subset redrawn per trial
-via `make_support_random(s, p, seed = trial_seed)` (the `block_support = TRUE`
-contiguous-block variant is available but its call is commented out). SNR grid
-`seq(0.1, 2.0, by = 0.1)` plus `5.0` (21 values), `num_MC = 200` per strategy x SNR.
+---
 
-The design is the suite's shared one — independent columns, so the empirical
-column-correlation matrix is essentially the identity, and every effect below is
-attributable to the dummy machinery rather than to design correlation:
+## Data Generation Parameters
+
+`dgp_gauss_snr` draws an independent and identically distributed (i.i.d.) Gaussian design and `y = X beta + eps`
+calibrated to a signal-to-noise ratio (SNR).
+
+- High-dimensional configuration: `n = 300`, `p = 1000`, `s = 10`, `tFDR = 0.1`, fixed coefficients `beta_j = 1`.
+- The support is a random size-`s` subset redrawn per trial via `make_support_random(s, p, seed = trial_seed)`. The
+  contiguous-block variant `block_support = TRUE` is available, but its call is commented out.
+- SNR grid `seq(0.1, 2.0, by = 0.1)` plus `5.0` (21 values), `num_MC = 200` per strategy x SNR.
+
+The design is the shared one of the suite, with independent columns. Its empirical column-correlation matrix is
+essentially the identity, so every effect below comes from the dummy machinery and not from design correlation.
 
 ![Design-matrix correlation of the shared i.i.d. Gaussian DGP (natural order, no clustering)](../dgp_corr_plots/trex_gauss.png)
 
-## Strategies compared
+---
+
+## Strategies Compared
 
 `L_STRATEGIES` — **8 rows** (matches the 8-row reference study):
 
@@ -48,6 +53,8 @@ per-solver-family default, off for TLARS and on for TOMP and TAFS), except for T
 with the same window of 5. Reports averaged FDR, TPR, Avg L, Avg T per strategy
 x SNR (`track_L_T = TRUE`). Monte Carlo (MC) trials run in parallel over
 `num_cores` workers (first command-line argument, else `TREX_NUM_WORKERS`, else 8).
+
+---
 
 ## Results: the fixed-budget FDR overshoot comes from the missing stagnation stop
 
@@ -224,7 +231,9 @@ SNR 5.0 instead of rising:
 
 ![TLARS_STAG: FDR and TPR versus SNR, strategies split across a 2x2 grid](simulation_results/plots/demo_trex_04_lloop_strategies_results_n300_p1000_tlars_stag_random_support_fdr_tpr_vs_snr_grouped.png)
 
-## Running
+---
+
+## Running the Demo
 
 ```bash
 Rscript R/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies/demo_trex_04_mc_sim_lloop_strategies.R

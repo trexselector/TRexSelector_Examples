@@ -39,15 +39,19 @@ From the repository root, with the package installed in the repository's virtual
 Python/tsolvers/ad/demo_ts_perf_02_runtime_vs_dummies/generate_plots.sh                                             # figures
 ```
 
-The two optional arguments are the number of runs and of worker processes. A multiprocessing pool spreads the runs
-over the workers, and every worker sets the library to one thread, so each solver runs single-threaded inside its run
-and the times show the cost of the algorithms rather than their parallel speed. The 500 runs take 545.5 s, about 9
-minutes, on an Apple Silicon machine with 6 workers, against 545.8 s for the C++ demo with 6 OpenMP threads. The
-result files carry the number of runs in their name (`runtime_vs_dummies_mc500.csv` and `.txt`), so a short test run
-does not overwrite the full one. `generate_plots.sh` draws the figures with `Python/tsolvers/ts_plt_utils.py`, a
-byte-identical copy of the C++ plotting module, into `simulation_results/plots/`. The output below is a run against
-library b95b984 (TRexSelector 1.0.0), and its T-Stagewise rows come from a rerun of the 500 runs on library 09debc6 in a
-session of their own, with the same seeds and workers. The wall times quoted here are those of the first runs.
+- The two optional arguments are the number of runs and of worker processes. A multiprocessing pool spreads the runs
+  over the workers. The library runs single-threaded by default, so each solver runs single-threaded inside its run, and
+  the times show the cost of the algorithms rather than their parallel speed.
+- The 500 runs take 545.5 s, about 9 minutes, on an Apple Silicon machine with 6 workers, against 545.8 s for the C++
+  demo with 6 Open Multi-Processing (OpenMP) threads.
+- The result files carry the number of runs in their name (`runtime_vs_dummies_mc500.csv` and `.txt`), so a short test
+  run does not overwrite the full one.
+- `generate_plots.sh` draws the figures with `Python/tsolvers/ts_plt_utils.py`, a byte-identical copy of the C++
+  plotting module, into `simulation_results/plots/`.
+
+The output below is a run against library b95b984 (TRexSelector 1.0.0), and its T-Stagewise rows come from a rerun of
+the 500 runs on library 09debc6 in a session of their own, with the same seeds and workers. The wall times quoted here
+are those of the first runs.
 
 ---
 

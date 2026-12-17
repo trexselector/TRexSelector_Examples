@@ -2,21 +2,18 @@
 
 ## Purpose
 
-Test whether the Terminating Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in short
-T-Rex+GVS, can correctly recover an
- **active group with negative within-group correlation structure**
- while **excluding two spatially separated inactive trap groups** that share the same sign-flipped correlation
- pattern.
- This stresses the grouping logic's ability to distinguish signal from confounding correlation geometry, rather
- than just correlation strength.
- Selection and evaluation are per variable (see
- [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+The demo tests whether the Terminating-Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in
+short T-Rex+GVS, can recover an **active group with negative within-group correlation structure** while **excluding
+two spatially separated inactive trap groups** that share the same sign-flipped correlation pattern. This stresses
+the ability of the grouping to distinguish signal from confounding correlation geometry, rather than just correlation
+strength. Selection and evaluation are per variable (see
+[What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 ---
 
 ## Data Generation Parameters (`make_neg_traps_dgp`)
 
-We consider again the linear model:
+The demo uses the linear model:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},
@@ -31,7 +28,7 @@ We consider again the linear model:
 - $n = 200$, $p = 500$, $s = 100$.
 
 Each correlated group is built from a shared latent factor, with one half of the group loading **positively** and
- the other half loading **negatively** on it:
+the other half loading **negatively** on it:
 
 ```math
 X_{ij} = \pm Z_{i,\,g(j)} + \sigma_x\, \xi_{ij}, \qquad \xi_{ij} \sim \mathcal{N}(0,1),
@@ -67,9 +64,9 @@ MC = 200                        # Monte Carlo repetitions per grid point
 
 Three T-Rex+GVS solver variants: **TENET** (elastic net) [[3]](#references),
 **TENET_AUG** (row-augmented elastic net) [[1]](#references), and **TIENET_AUG** (informed
-elastic net) [[2]](#references). All use single-linkage hierarchical agglomerative clustering
+elastic net (IEN)) [[2]](#references). All use single-linkage hierarchical agglomerative clustering
 (HAC) grouping. TENET and TENET_AUG select $\lambda_2$ with `CV_1SE_CCD`, and TIENET_AUG with
-`CV_1SE_IEN_CCD`, the rule built for the informed elastic net geometry, with its support cap raised to
+`CV_1SE_IEN_CCD`, the rule built for the IEN geometry, with its support cap raised to
 $180$ variables (see [Demo 01](../demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md), Part 2).
 
 ---
@@ -121,11 +118,11 @@ For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_S
 - **TIENET_AUG** is far more conservative (FDR at most $0.051$, below TENET in all 30 cells) and its TPR collapses to
    $0.027\text{–}0.081$ in the extreme $\rho = 0.99$ column. Otherwise it behaves as in the
    uniformly-positive-correlation scenarios of Demos 01–03 — the sign-flipped halves do not by themselves trigger
-   different informed elastic net (IEN) behavior.
+   different IEN behavior.
 - The two spatially separated traps are a stronger test of false-group exclusion than a single trap. In this run
    TENET's FDR creeps up with SNR only slightly and only for $\rho \ge 0.9$, most at $\rho = 0.99$, where it rises
    from $0.085$ to $0.098$ and stays below the target. From $\mathrm{SNR} = 0.2$ to $5$ each of these rises stays
-   below $1.5$ combined Monte Carlo standard errors, and the
+   below $1.5$ combined MC standard errors, and the
    [R run](../../../../../R/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_04_mc_sim_neg_traps/README.md#simulation-results)
    shows no such trend, so this is an observation of this run. Whether one of the traps starts to be selected is not
    measured, because the data do not record which variables are false discoveries.

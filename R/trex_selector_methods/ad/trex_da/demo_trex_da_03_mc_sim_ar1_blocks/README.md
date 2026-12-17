@@ -1,27 +1,31 @@
 # Demo 03: DA-TRex+BT (Binary-Tree Dependency-Aware T-Rex) on Block-Diagonal AR(1) Data
 
-Monte Carlo (MC) results for **DA-TRex+BT**, the Dependency-Aware (DA) Terminating Random Experiments (T-Rex)
-selector (DA-TRex) with the Binary-Tree (BT) group design (`da_method = "BT"`), on a clean block-diagonal design whose
-blocks follow the first-order autoregressive (AR) model AR(1), with no white-noise padding. The demo sweeps the
-signal-to-noise ratio (SNR), $\rho$, block size $Q$, and number of blocks $M$, each across the three hierarchical
-agglomerative clustering (HAC) linkage methods (Single / Complete / Average).
-Common setup: $n=150$, amplitude $1.0$, target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random
-experiments, $\mathrm{MC}=200$ per grid point, and solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the
-T-loop stagnation stop on, window 7, see the
-[C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md)).
+Monte Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the binary tree (BT) group design, **DA-TRex+BT** (`da_method = "BT"`). The design is a clean block-diagonal design of
+first-order autoregressive (AR(1)) blocks without white-noise padding. The demo sweeps the signal-to-noise ratio
+(SNR), $\rho$, the block size $Q$ and the number of blocks $M$, each across the three hierarchical agglomerative
+clustering (HAC) linkage methods (Single / Complete / Average).
+
+Common setup:
+
+- $n=150$, amplitude $1.0$,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7, see the
+  [C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md)).
 
 R port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_da/demo_trex_da_03_mc_sim_ar1_blocks](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_03_mc_sim_ar1_blocks/README.md)
 with the same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file
 naming. Indices are 1-based (R convention). The numbers below are this R run's own results. R draws its own random
-numbers, so they differ from the C++ and Python runs within Monte Carlo noise, not exactly. A cell-by-cell comparison
-with the C++ run, with $z$ the difference divided by the combined Monte Carlo standard error of the two 200-trial
-means, finds $1$ cell with $|z| > 3$ among the 816 cells of this demo (FDR and TPR of every solver at every grid point).
+numbers, so they differ from the C++ and Python runs within MC noise, not exactly. A cell-by-cell comparison
+with the C++ run, with $z$ the difference divided by the combined MC standard error of the two 200-trial
+means, finds $1$ cell with $|z| > 3$ among the 816 cells of this demo (FDR and true positive rate (TPR) of every
+solver at every grid point).
 Over the whole DA-TRex suite 29 of 9,344 cells (0.31 %) exceed $|z| > 3$, about the rate that noise alone produces.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
-TLARS/TLARS_STAG). See `Exchangeable_Tie_Breaking_DA_TRex.md` in the TRex_Research documentation.
-TAFS additionally runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3`
+TLARS/TLARS_STAG), which the [C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md#da-trex-specific-concepts)
+explains. TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS/TLARS_STAG/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
 ---
@@ -45,7 +49,7 @@ for the full penalty formula). The **linkage method** sets the between-cluster d
 the unweighted pair group method with arithmetic mean (UPGMA). Every sweep below runs once per linkage to probe its
 influence.
 
-Each Monte Carlo trial builds the selector with `trex_da_selector()`, here for TOMP at Average linkage:
+Each MC trial builds the selector with `trex_da_selector()`, here for TOMP at Average linkage:
 
 ```r
 library(TRexSelector)
@@ -129,14 +133,17 @@ Rscript "$demo"      # full run, TREX_NUM_WORKERS workers (default 8)
 Rscript "$demo" 8    # 8 worker cores
 ```
 
-The four parts are toggled by the `RUN_PART_*` flags at the top of the script (all `TRUE`). Reduce `NUM_MC` to
-preview. Monte Carlo trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
-([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
-`TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell is appended to a cache in
-`simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the cache. The
-script also sources [`../trex_da_dgps.R`](../trex_da_dgps.R), [`../da_sim_common.R`](../da_sim_common.R), and
-[`../../../support_generators.R`](../../../support_generators.R). The recorded run (library commit `09debc6`,
-8 workers) took about 19 minutes.
+- The four parts are toggled by the `RUN_PART_*` flags at the top of the script (all `TRUE`). Reduce `NUM_MC` to
+  preview.
+- MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
+  ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
+  `TREX_NUM_WORKERS`, else 8, and `0` uses every core.
+- Every finished grid cell is appended to a cache in `simulation_results/cache/`, so a stopped run resumes where it
+  left off, and a completed run removes the cache.
+- The script also sources [`../trex_da_dgps.R`](../trex_da_dgps.R), [`../da_sim_common.R`](../da_sim_common.R), and
+  [`../../../support_generators.R`](../../../support_generators.R).
+
+The recorded run (library commit `09debc6`, 8 workers) took about 19 minutes.
 
 Afterwards, regenerate the figures from the comma-separated values (CSV) files with
 [`generate_plots.sh`](generate_plots.sh), which drives the suite's ggplot2 plotting module
@@ -154,8 +161,8 @@ Data tables are written to `simulation_results/data/` (24 files = 12 scenario st
 - `da_trex_mc_da_ar1_blocks_Q_{Single,Complete,Average}.txt` / `.csv`
 - `da_trex_mc_da_ar1_blocks_M_{Single,Complete,Average}.txt` / `.csv`
 
-Figures go to `simulation_results/plots/`. Each sweep × linkage gets one overview of the FDR and the true positive
-rate (TPR) as Portable Network Graphics (PNG) and Portable Document Format (PDF) files (the R port renders no
+Figures go to `simulation_results/plots/`. Each sweep × linkage gets one overview of the FDR and the TPR as
+Portable Network Graphics (PNG) and Portable Document Format (PDF) files (the R port renders no
 interactive `.html` page), and each sweep gets one linkage-comparison grid with Single/Complete/Average columns. The
 four grids are embedded below.
 

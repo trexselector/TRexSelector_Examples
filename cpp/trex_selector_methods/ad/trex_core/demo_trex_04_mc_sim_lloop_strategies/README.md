@@ -2,14 +2,19 @@
 
 ## Purpose
 
-Compare the **L-loop strategies** of the Terminating Random Experiments (T-Rex) Selector — the different mechanisms by
-which the dummy-variable structure is generated/expanded across L-loop iterations — and repeat the whole comparison
-across **three base solver families** (TLARS, TOMP, TAFS), plus TLARS_STAG, TLARS with the T-loop stagnation stop.
-This shows how the L-loop strategy affects control of the false discovery rate (FDR), power as measured by the true
-positive rate (TPR), and the calibrated dummy multiplier $L$ / stopping time $T$, and — crucially — where the
-fixed-budget `SKIPL` FDR overshoot seen under TLARS comes from. It could be **specific to the least-angle regression
-(LARS) path** or come from TLARS running without the stagnation stop. The demo sweeps all four, one result-file pair
-per solver, to settle that question.
+The demo compares the **L-loop strategies** of the Terminating-Random Experiments (T-Rex) Selector, the mechanisms
+that generate or expand the dummy variables across L-loop iterations. It repeats the comparison across **three base
+solver families** (TLARS, TOMP, TAFS), plus TLARS_STAG, which is TLARS with the T-loop stagnation stop.
+
+The demo shows how the L-loop strategy affects
+
+- the control of the false discovery rate (FDR),
+- the power, measured by the true positive rate (TPR),
+- the calibrated dummy multiplier $L$ and the stopping time $T$.
+
+Above all, it finds where the fixed-budget `SKIPL` FDR overshoot under TLARS comes from. It could be **specific to the
+least-angle regression (LARS) path** or come from TLARS running without the stagnation stop. The demo sweeps all four
+solvers, one result-file pair per solver, to settle that question.
 
 ---
 
@@ -26,11 +31,12 @@ per solver, to settle that question.
 - **Monte Carlo (MC) repetitions**: `num_MC = 200` trials per strategy × SNR level
 - **Data-generating process (DGP)**: $\mathbf{y} = \mathbf{X}\boldsymbol{\beta} + \boldsymbol{\epsilon}$,
   $\boldsymbol{\epsilon} \sim N(0, \sigma^2 I_n)$, Normal predictors and Normal noise
-- **Base solvers** (outer sweep, one result-file pair each): **TLARS** (equiangular LARS path, and the stagnation stop
-  AUTO-resolves to *disabled*), **TOMP** (greedy orthogonal matching pursuit, and the stagnation stop is *enabled*),
-  **TAFS** (greedy adaptive forward selection, `rho_afs = 0.3`, and the stagnation stop is *enabled*) — the same three
-  families as demo 05 — and **TLARS_STAG** (TLARS with the stagnation stop *enabled*, window 5). TAFS is the only one
-  with a non-zero `rho_afs`, so the figures label it `TAFS (rho = 0.3)`
+- **Base solvers** (outer sweep, one result-file pair each), the three families of demo 05 plus TLARS_STAG:
+  - **TLARS**, the equiangular LARS path. The stagnation stop AUTO-resolves to *disabled*.
+  - **TOMP**, greedy orthogonal matching pursuit, with the stagnation stop *enabled*.
+  - **TAFS**, greedy adaptive forward stepwise with `rho_afs = 0.3` and the stagnation stop *enabled*. It is the
+    only one with a non-zero `rho_afs`, so the figures label it `TAFS (rho = 0.3)`.
+  - **TLARS_STAG**, TLARS with the stagnation stop *enabled*, window 5.
 - **Target FDR (tFDR)**: $0.1$
 
 ---
@@ -40,10 +46,14 @@ per solver, to settle that question.
 `make_lloop_strategies()` sweeps the **six L-loop strategy types** defined by the library `LLoopStrategy` enum, with
 `SKIPL` evaluated at three fixed dummy levels (5p, 10p, 20p) — **eight rows** in total.
 
-The strategies span two orthogonal axes: **dummy source** (fresh independent draws per experiment vs one shared base
-matrix whose rows are permuted per experiment) and **storage** (*stored* strategies keep matrices in the
-`DummyGenerator` for the whole run, while *on-demand* strategies re-derive everything from the seed at each step, with
-zero persistent state):
+The strategies span two orthogonal axes.
+
+- **Dummy source**: fresh independent draws per experiment, or one shared base matrix whose rows are permuted per
+  experiment.
+- **Storage**: *stored* strategies keep matrices in the `DummyGenerator` for the whole run, while *on-demand*
+  strategies re-derive everything from the seed at each step, with zero persistent state.
+
+The six types are
 
 1. **STANDARD** — stored, with fresh independent and identically distributed (i.i.d.) dummy matrices at each L-loop
    iteration (conservative default, matches the Comprehensive R Archive Network (CRAN) R reference).
@@ -57,8 +67,6 @@ zero persistent state):
    - **SKIPL_5p** ($L = 5p$)
    - **SKIPL_10p** ($L = 10p$)
    - **SKIPL_20p** ($L = 20p$)
-
-The library enum has **no** "Doubling" or "Fixed" strategy.
 
 ---
 
@@ -142,7 +150,7 @@ comparable:
 ![FDR/TPR per base solver per L-loop strategy, 2x4 comparison grid](simulation_results/plots/demo_trex_04_lloop_strategies_grid.png)
 
 This grid exists to answer one question. **Where does the fixed-budget `SKIPL` FDR
-overshoot come from?** Read the top (FDR) row across the four
+overshoot come from?** Read the FDR row at the top across the four
 columns and check whether the `SKIPL_20p` / `SKIPL_10p` curves cross the
 `tFDR = 0.1` line under TOMP, TAFS and TLARS with the stagnation stop the way they do under TLARS. It is produced
 by the suite plotter's `grid` mode (`../trex_plt_utils.py grid --labels ... --csvs ...`), which reads all
@@ -199,7 +207,7 @@ dummies enter at very similar correlation levels and are poorly separated in the
 ordering — exactly the regime where an over-large fixed `L` biases the FDP estimate
 optimistic. A greedy-orthogonal solver (TOMP) removes the selected direction's
 component at each step, which should separate late noise from dummies more cleanly
-and blunt the effect. TAFS (greedy adaptive forward selection) is the second
+and blunt the effect. TAFS (greedy adaptive forward stepwise) is the second
 greedy check. The **TOMP** and **TAFS** columns of the grid are that test. If
 `SKIPL_20p` stays controlled under the greedy solvers, the overshoot is a property
 of the LARS path rather than of `SKIPL` in general. (Demo 05 already shows the
@@ -324,8 +332,6 @@ overnight run (15.6 hours on 8 threads, with TLARS at 5.9 hours, TOMP at 3.1, TA
   break FDR control when the T-loop runs without the stagnation stop. It is a convenience/speed knob, not a drop-in
   replacement for the calibrated L-loop, and it belongs with the stagnation stop on.
 
-This C++ demo is based on the R demo
-`R/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies/demo_trex_04_mc_sim_lloop_strategies.R`
-and mirrors it.
-Both versions sweep the same four base solvers (TLARS / TOMP / TAFS / TLARS_STAG) to find the cause of the SKIPL
-overshoot.
+The [R demo 04](../../../../../R/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies/README.md)
+and the [Python demo 04](../../../../../Python/trex_selector_methods/ad/trex_core/demo_trex_04_mc_sim_lloop_strategies/README.md)
+mirror this demo and sweep the same four base solvers (TLARS / TOMP / TAFS / TLARS_STAG).

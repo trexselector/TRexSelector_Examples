@@ -1,32 +1,39 @@
-# Demo 08: DA-TRex+EQUI on Equicorrelated (EQUI) Data — 2D SNR × ρ Sweep (Python)
+# Demo 08: DA-TRex+EQUI on Equicorrelated Data — 2D SNR × ρ Sweep (Python)
 
-Monte-Carlo (MC) results for **DA-TRex+EQUI** — the dependency-aware (DA) Terminating Random Experiments (T-Rex)
-selector (DA-TRex) with the equicorrelation (EQUI) correction — vs. the **classical (no-DA) T-Rex selector** on
+Monte-Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the equicorrelation (EQUI) correction, **DA-TRex+EQUI**, against the **classical (no-DA) T-Rex selector** on
 equicorrelated data. The demo runs one 2D sweep. For each signal-to-noise ratio (SNR) column in
 $\lbrace0.5, 1, 2, 5\rbrace$, it runs a full $\rho$ sweep over $\lbrace0, 0.025, 0.05, 0.1, 0.2, 0.4, 0.7, 0.9\rbrace$,
-dense near $0$ to locate the DA suppression cliff. Common configuration: $n=300$, $p=1{,}000$, $s=10$, amplitude
-$3.0$, target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid
-point, `Random` support with a full redraw per trial, and solvers TLARS / TAFS / TOMP with *exchangeable
-tie-breaking* (`exch_tie_alpha = 0.25` for the greedy solvers TAFS/TOMP, `0` for the path solver TLARS), plus
-TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7), each with its base (no-DA) T-Rex comparison row —
-8 method rows per grid point. TAFS additionally runs with its adaptive
-forward-selection (AFS) correlation parameter `rho_afs = 0.3` (`0` for TLARS/TOMP), which is why the figures label
-it `TAFS (rho = 0.3)`.
+dense near $0$ to locate the DA suppression cliff.
+
+Common configuration:
+
+- $n=300$, $p=1{,}000$, $s=10$, amplitude $3.0$, `Random` support with a full redraw per trial,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP with *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for the greedy solvers
+  TAFS/TOMP, `0` for the path solver TLARS), plus TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7),
+- each with its base (no-DA) T-Rex comparison row, 8 method rows per grid point.
+
+TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3` (`0` for
+TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
 Python port of the C++ demo
-[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md)
-— same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file naming (the
-folder keeps the cpp name "equi_and_bt", and the binary-tree (BT) method runs on block designs in Demos 02–05). The
-numbers below are this Python run's own results, and they agree with the C++ reference up to Monte-Carlo noise
-(independent random number generator (RNG) streams).
+[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md),
+with the same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file
+naming. The folder name "equi_and_bt" matches C++, and the binary-tree (BT) method runs on block designs in
+Demos 02–05. The numbers below are this Python run's own results. They agree with the C++ reference up to
+MC noise, because the random number generator (RNG) streams are independent.
 
 > **Purpose**: Equicorrelation is the stress case of the `trex_da` framework — every column loads
 > on one shared factor, so there is no "distance" to exploit the way the first-order autoregressive (AR(1)) model
-> has, and **individual variable selection is structurally infeasible for any method**. The 2D layout shows the three
-> facts that make this demo worth keeping: (1) the DA suppression cliff sits at very small $\rho$,
-> (2) it is SNR-independent — signal strength never rescues it, and (3) at $\rho = 0$ everything
-> works, anchoring the comparison. DA-EQUI fails *safe* (selects nothing), base T-Rex fails
-> *unsafe* (FDR far above target).
+> has, and **individual variable selection is structurally infeasible for any method**. The 2D layout shows three
+> facts:
+>
+> 1. the DA suppression cliff sits at very small $\rho$,
+> 2. it is SNR-independent, so signal strength never rescues it,
+> 3. at $\rho = 0$ everything works, which anchors the comparison.
+>
+> DA-EQUI fails *safe* (selects nothing), while base T-Rex fails *unsafe* (FDR far above target).
 
 ---
 
@@ -34,7 +41,7 @@ numbers below are this Python run's own results, and they agree with the C++ ref
 
 ### Sparse linear model and SNR control
 
-Each Monte-Carlo trial draws
+Each MC trial draws
 
 ```math
 \boldsymbol{y} = \boldsymbol{X} \boldsymbol{\beta} + \boldsymbol{\varepsilon},
@@ -130,11 +137,12 @@ wash over the *entire* matrix, with no structure to localize. Regenerate the per
 python Python/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/demo_trex_da_08_mc_sim_equi_and_bt.py
 ```
 
-Reduce `NUM_MC` to preview. The file inserts both its own folder and the parent suite directory onto
-`sys.path` so `dgp_generators` / `da_sim_common` resolve in the demo *and* in the spawned workers —
-run it as a file, not piped via `python -`. Monte-Carlo trials run in parallel through
-`concurrent.futures.ProcessPoolExecutor` with `TREX_NUM_WORKERS` worker processes (default 8, and `0` uses every
-usable core, see `resolve_workers()` in [`../da_sim_common.py`](../da_sim_common.py)).
+- Reduce `NUM_MC` to preview.
+- The file inserts its own folder and the parent suite directory into `sys.path`, so `dgp_generators` /
+  `da_sim_common` resolve in the demo *and* in the spawned workers. Run it as a file, not piped via `python -`.
+- MC trials run in parallel through `concurrent.futures.ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker
+  processes (default 8, and `0` uses every usable core, see `resolve_workers()` in
+  [`../da_sim_common.py`](../da_sim_common.py)).
 
 Afterwards, regenerate the figures from the comma-separated values (CSV) files with
 [`generate_plots.sh`](generate_plots.sh), which drives the suite plotting module
@@ -158,8 +166,8 @@ The single figure goes to `simulation_results/plots/`:
 - `da_trex_mc_da_equi_rho_snr_grid.png` / `.pdf` — a 2×4 grid with rows = FDR / true positive rate (TPR),
   columns = SNR, and x-axis = $\rho$ on a square-root scale so the dense $\text{low-}\rho$ cliff region stays
   readable.
-  (One-off per-CSV overviews can still be produced on demand via
-  `./generate_plots.sh <csv>`.)
+
+`./generate_plots.sh <csv>` renders a per-CSV overview of a single file on demand.
 
 ---
 
@@ -193,13 +201,13 @@ The single figure goes to `simulation_results/plots/`:
 - **DA-TOMP raises false alarms at high $\rho$ and low SNR.** At SNR $0.5$ its FDR is $0.17$ at $\rho = 0.7$ and
   $0.27$ at $\rho = 0.9$, while it finds essentially no true variable there (TPR $\leq 0.0025$). At $\rho = 0.9$
   the rate falls with the SNR to $0.18$, $0.145$ and $0.05$ at SNR $1$, $2$ and $5$. In all these cells the
-  per-run FDP is either $0$ or $1$, so `sd_FDR` matches $\sqrt{\mathrm{FDR}\,(1 - \mathrm{FDR})}$. The C++ README
-  explains this
+  per-run false discovery proportion (FDP) is either $0$ or $1$, so `sd_FDR` matches
+  $\sqrt{\mathrm{FDR}\,(1 - \mathrm{FDR})}$. The C++ README explains this
   [false-alarm plateau of DA-TOMP](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md#the-false-alarm-plateau-of-da-tomp)
   (a lone winner passes the EQUI correction, and exchangeable tie-breaking holds its rate near the target), and its
   [check with 1,000 runs per cell](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_08_mc_sim_equi_and_bt/README.md#check-with-1000-runs-per-cell)
   puts the plateau at about $0.21$. The $0.27$ here lies about two standard errors ($0.03$ at 200 runs) above that
-  level, so it is most likely a high Monte Carlo draw.
+  level, so it is most likely a high MC draw.
 
 Against the previous run on library commit `44cf1ab`, TAFS and TOMP lose FDR where they still select, while no TPR
 cell moves by more than two standard errors. Base TOMP falls from $0.194$ to $0.185$ on average over the $32$ cells

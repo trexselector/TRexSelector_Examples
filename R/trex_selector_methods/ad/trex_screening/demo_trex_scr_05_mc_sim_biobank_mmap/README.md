@@ -2,17 +2,15 @@
 
 ## Purpose
 
-The demo repeats the **Biobank Screen-TRex workflow** ("Algorithm 1") of [[1]](#references), see
-[Demo 04](../demo_trex_scr_04_mc_sim_biobank/README.md), with **memory-mapped dummy matrices**
-(`use_memory_mapping = TRUE`), the storage mode intended for biobank-scale problems where holding the dummy matrices
-in random-access memory (RAM) is infeasible.
-For every phenotype the selector derives two estimates of the false discovery rate (FDR) from one Screen-TRex run, one
-for the **Screen-TRex Ordinary** majority-vote rule and one for **Screen-TRex Bootstrap-CI**, whose threshold comes from
-a bootstrap confidence interval (CI). A screening result is accepted only if its estimated FDR lies in the window
-$\lbrack 0.05, 0.15\rbrack$, and if neither estimate does, the phenotype falls back to the **classical Terminating
-Random Experiments (T-Rex) selector** at a target FDR of $0.10$.
-The algorithm is unchanged, and the point of this demo is that moving the dummy matrices to disk changes the memory
-footprint and **not** the statistics.
+The demo repeats the **Biobank Screen-TRex workflow** ("Algorithm 1") of [[1]](#references), see [Demo
+04](../demo_trex_scr_04_mc_sim_biobank/README.md), with **memory-mapped dummy matrices** (`use_memory_mapping = TRUE`),
+the storage mode intended for biobank-scale problems where holding the dummy matrices in random-access memory (RAM) is
+infeasible. For every phenotype the selector derives two estimates of the false discovery rate (FDR) from one
+Screen-TRex run, one for the **Screen-TRex Ordinary** majority-vote rule and one for **Screen-TRex Bootstrap-CI**, whose
+threshold comes from a bootstrap confidence interval (CI). A screening result is accepted only if its estimated FDR lies
+in the window $\lbrack 0.05, 0.15\rbrack$, and if neither estimate does, the phenotype falls back to the **classical
+Terminating-Random Experiments (T-Rex) selector** at a target FDR of $0.10$. The algorithm is unchanged, and the point
+of this demo is that moving the dummy matrices to disk changes the memory footprint and **not** the statistics.
 Screening returns a *candidate set*, and the FDR and the true positive rate (TPR) are evaluated on the individual
 selected variables (see
 [What is actually measured](../../../../../cpp/trex_selector_methods/ad/trex_screening/README.md#what-is-actually-measured-in-these-demos)
@@ -103,14 +101,14 @@ The three routing outcomes of Algorithm 1 [[1]](#references), all with `screenin
   produces an acceptable estimate.
 
 Both estimates come from the same $K$ random experiments, because the Bootstrap-CI rule is applied to the result of
-the Ordinary run. The library then takes the decision step of Algorithm 1 (`applyDecisionLogic()` in
+the Ordinary run. The library then takes the decision step of Algorithm 1 (`apply_decision_logic()` in
 `trex_biobank_screening.cpp`):
 
 - If exactly one estimate lies in the window, that rule is used.
 - If both lie in the window, the rule with the larger estimate is used, and a tie goes to Bootstrap-CI.
 - If neither lies in the window, the phenotype goes to the T-Rex fallback.
 
-Each Monte Carlo trial of Part 2 builds the selector with `trex_biobank_screening_selector()`. The only change
+Each MC trial of Part 2 builds the selector with `trex_biobank_screening_selector()`. The only change
 against Demo 04 is `use_memory_mapping = TRUE`:
 
 ```r
@@ -176,7 +174,7 @@ Rscript "$demo"      # full run, TREX_NUM_WORKERS workers (default 8)
 Rscript "$demo" 8    # 8 worker cores
 ```
 
-Monte Carlo trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
+MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
 ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
 `TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell (one SNR level of one part) is appended
 to a cache in `simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the

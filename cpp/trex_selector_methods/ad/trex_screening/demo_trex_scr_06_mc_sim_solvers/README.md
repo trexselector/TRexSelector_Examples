@@ -2,19 +2,19 @@
 
 ## Purpose
 
-The demo asks whether the **choice of Terminating Random Experiments (T-Rex) solver backend** changes screening
+The demo asks whether the **choice of Terminating-Random Experiments (T-Rex) solver backend** changes screening
 performance, or whether it
- is merely a speed knob.
- The same independent and identically distributed (i.i.d.) Gaussian design as
- [Demo 01](../demo_trex_scr_01_mc_sim_screen_trex/README.md) is used, so the numbers here are directly comparable to
- the baseline established there.
- Three backends are swept over the signal-to-noise ratio (SNR). They are **TLARS**, the terminating form of
- least-angle regression (LARS), **TAFS** with $\rho = 0.3$ (terminating adaptive forward stepwise) and **TOMP**
- (terminating orthogonal matching pursuit), first under the Ordinary thresholding rule alone and then crossed with
- the Bootstrap-CI rule, whose threshold comes from a bootstrap confidence interval (CI).
- Screening returns a *candidate set*, and the false discovery rate (FDR) and the true positive rate (TPR) are evaluated
- on the individual selected variables
- (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+is merely a speed knob.
+The same independent and identically distributed (i.i.d.) Gaussian design as
+[Demo 01](../demo_trex_scr_01_mc_sim_screen_trex/README.md) is used, so the numbers here are directly comparable to
+the baseline established there.
+Three backends are swept over the signal-to-noise ratio (SNR). They are **TLARS**, the terminating form of
+least-angle regression (LARS), **TAFS** with $\rho = 0.3$ (terminating adaptive forward stepwise) and **TOMP**
+(terminating orthogonal matching pursuit), first under the Ordinary thresholding rule alone and then crossed with
+the Bootstrap-CI rule, whose threshold comes from a bootstrap confidence interval (CI).
+Screening returns a *candidate set*, and the false discovery rate (FDR) and the true positive rate (TPR) are evaluated
+on the individual selected variables
+(see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 ---
 
@@ -66,7 +66,7 @@ MC = 200                     # Monte Carlo repetitions per grid point
 ```
 
 Note that Screen-TRex has **no target-FDR parameter**, because unlike the classical T-Rex selector, screening
- thresholds the voting statistic instead of calibrating to a user-specified level.
+thresholds the voting statistic instead of calibrating to a user-specified level.
 
 ---
 

@@ -1,26 +1,29 @@
 # Demo 02: DA-TRex+BT (Binary-Tree Dependency-Aware T-Rex) on Block AR(1) + White-Noise Data (Python)
 
-Monte-Carlo (MC) results for **DA-TRex+BT** — the Dependency-Aware (DA) Terminating Random Experiments (T-Rex)
-selector (DA-TRex) with the Binary-Tree (BT) group design (`DAMethod.BT`) — on a block-diagonal first-order
-autoregressive (AR(1)) design diluted by a large block of independent and identically distributed (i.i.d.) white-noise
-columns, sweeping the signal-to-noise ratio (SNR), $\rho$, block size $Q$, and number of blocks $M$, each across the
-three hierarchical agglomerative clustering (HAC) linkage methods (Single / Complete / Average).
-Common setup: $n=300$, $p_{\text{total}}=1{,}000$, amplitude $1.0$, target false discovery rate (FDR)
-$\mathrm{tFDR}=0.1$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point, and solvers TLARS / TAFS / TOMP,
-plus TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7, see the
-[C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md)).
+Monte-Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the binary tree (BT) group design, **DA-TRex+BT** (`DAMethod.BT`). The design is block-diagonal first-order
+autoregressive (AR(1)), diluted by a large block of independent and identically distributed (i.i.d.) white-noise
+columns. The demo sweeps the signal-to-noise ratio (SNR), $\rho$, the block size $Q$ and the number of blocks $M$,
+each across the three hierarchical agglomerative clustering (HAC) linkage methods (Single / Complete / Average).
+
+Common setup:
+
+- $n=300$, $p_{\text{total}}=1{,}000$, amplitude $1.0$,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.1$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7, see the
+  [C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md)).
 
 Python port of the C++ demo
-[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_02_mc_sim_ar1_blocks_plus_white](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_02_mc_sim_ar1_blocks_plus_white/README.md)
-— same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file naming. The
-numbers below are this Python run's own results, and they agree with the C++ reference up to Monte-Carlo noise
-(independent random number generator (RNG) streams). Against the previous run on library commit `44cf1ab`, neither
-the FDR nor the power of any cell moves by more than two standard errors, so the rerun changes the numbers only by
-Monte Carlo noise.
+[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_02_mc_sim_ar1_blocks_plus_white](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_02_mc_sim_ar1_blocks_plus_white/README.md),
+with the same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file
+naming. The numbers below are this Python run's own results. They agree with the C++ reference up to MC
+noise, because the random number generator (RNG) streams are independent. Against the previous run on library commit
+`44cf1ab`, neither the FDR nor the power of any cell moves by more than two standard errors, so the rerun changes the
+numbers only by MC noise.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
-TLARS/TLARS_STAG). See `Exchangeable_Tie_Breaking_DA_TRex.md` in the TRex_Research documentation.
-TAFS additionally runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3`
+TLARS/TLARS_STAG), which the [C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md#da-trex-specific-concepts)
+explains. TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
 ---
@@ -43,10 +46,10 @@ variables,
 \end{cases}
 ```
 
-but — unlike the correlation-threshold group design of the nearest-neighbor (NN) variant DA-TRex+NN (Demo 07) — the
-**BT group design** obtains $\mathrm{Gr}(j)$ from a **binary tree**. Variables are clustered by hierarchical
-agglomerative clustering (HAC) on the dissimilarity $1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$,
-and the dendrogram cut defines disjoint variable groups. The **linkage method**
+but the **BT group design** obtains $\mathrm{Gr}(j)$ from a **binary tree**, unlike the correlation-threshold group
+design of the nearest-neighbor (NN) variant DA-TRex+NN (Demo 07). Variables are clustered by HAC on the dissimilarity
+$1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$, and the dendrogram cut defines disjoint variable groups.
+The **linkage method**
 (`LinkageMethod` from `trexselector.ml_methods.clustering`) sets the between-cluster distance
 during agglomeration:
 
@@ -94,7 +97,7 @@ One figure per DGP lives in [`../dgp_corr_plots/`](../dgp_corr_plots/). Regenera
 [`../generate_corr_plots.sh`](../generate_corr_plots.sh) (shared plotter
 [`../../../corr_plt_utils.py`](../../../corr_plt_utils.py)).
 
-**Support (`OnePerBlock`).** The true support draws exactly one representative per AR(1) block,
+**Support (`OnePerBlock`).** The true support takes exactly one representative per AR(1) block, its first column,
 
 ```math
 \mathcal{S} = \{s_1, \ldots, s_M\}, \qquad s_m \in \{(m-1)Q, \ldots, mQ - 1\},
@@ -118,12 +121,13 @@ $\sigma^2 = \widehat{\mathrm{Var}}(X\beta)/\mathrm{SNR}$.
 python Python/trex_selector_methods/ad/trex_da/demo_trex_da_02_mc_sim_ar1_blocks_plus_white/demo_trex_da_02_mc_sim_ar1_blocks_plus_white.py
 ```
 
-The four parts are toggled by the `RUN_PART_*` flags at the top of the file (all `True`, mirroring the
-cpp `if (true)` toggles). Reduce `NUM_MC` to preview. The file inserts both its own folder and the
-parent suite directory onto `sys.path` so `dgp_generators` / `da_sim_common` resolve in the demo *and*
-in the spawned workers — run it as a file, not piped via `python -`. Monte-Carlo trials run in
-parallel through `concurrent.futures.ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker processes (default 8, and `0`
-uses every usable core, see `resolve_workers()` in [`../da_sim_common.py`](../da_sim_common.py)).
+- The four parts are toggled by the `RUN_PART_*` flags at the top of the file (all `True`, mirroring the C++
+  `if (true)` toggles). Reduce `NUM_MC` to preview.
+- The file inserts its own folder and the parent suite directory into `sys.path`, so `dgp_generators` /
+  `da_sim_common` resolve in the demo *and* in the spawned workers. Run it as a file, not piped via `python -`.
+- MC trials run in parallel through `concurrent.futures.ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker
+  processes (default 8, and `0` uses every usable core, see `resolve_workers()` in
+  [`../da_sim_common.py`](../da_sim_common.py)).
 
 Afterwards, regenerate the figures from the comma-separated values (CSV) files with
 [`generate_plots.sh`](generate_plots.sh), which drives the suite plotting module

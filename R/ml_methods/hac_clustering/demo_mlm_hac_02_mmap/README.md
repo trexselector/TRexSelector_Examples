@@ -251,7 +251,7 @@ Cleaned up mmap file: <tmp>/trex_demo03_hac_mmap_f30d217431f7.bin
 | 2 Standardization | mean 0, unit $\ell_2$-norm, in place | 0.4 s | |
 | 3 Test A | single linkage, SLINK + LSH | 0.182 s | ARI 1.000 |
 | 3 Test B | complete linkage, WPGMA | skipped | kept to mirror the C++ skip |
-| 3 Test C | average linkage (UPGMA) | skipped | kept to mirror the C++ skip |
+| 3 Test C | average linkage, UPGMA | skipped | kept to mirror the C++ skip |
 | 3 Test D | Ward, projected 64-dimensional engine + LSH | 0.209 s | ARI 1.000 |
 
 You can compare the out-of-core behavior with the in-memory HAC examples in

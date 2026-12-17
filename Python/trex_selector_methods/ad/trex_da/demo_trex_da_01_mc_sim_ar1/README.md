@@ -1,31 +1,33 @@
 # Demo 01: DA-TRex+AR1 on AR(1) Toeplitz Data (Python)
 
-The following demo presents Monte-Carlo (MC) results for **DA-TRex+AR1** —
-the dependency-aware (DA) Terminating Random Experiments (T-Rex) selector (DA-TRex) for the first-order
-autoregressive (AR(1)) model — vs. the **classical (no-DA) T-Rex selector** on AR(1) Toeplitz data
-($n=300$, $p=1{,}000$, $s=10$, amplitude $3.0$, target false discovery rate (FDR) $\mathrm{tFDR}=0.2$,
-$K=20$ random experiments, $\mathrm{MC}=200$ per grid point, and solvers TLARS / TAFS / TOMP, plus TLARS_STAG, TLARS
-with the T-loop stagnation stop, see the [suite README](../README.md)).
+The following demo presents Monte-Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments
+(T-Rex) selector (DA-TRex) with the correction for the first-order autoregressive (AR(1)) model, **DA-TRex+AR1**. It
+compares the selector with the **classical (no-DA) T-Rex selector** on AR(1) Toeplitz data:
+
+- $n=300$, $p=1{,}000$, $s=10$, amplitude $3.0$,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP, plus TLARS_STAG, TLARS with the T-loop stagnation stop (see the
+  [suite README](../README.md)).
 
 Python port of the C++ demo
-[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1/README.md)
-— same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file naming. The
-numbers below are this Python run's own results, and they agree with the C++ reference up to Monte-Carlo noise
-(independent random number generator (RNG) streams).
+[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1/README.md),
+with the same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file
+naming. The numbers below are this Python run's own results. They agree with the C++ reference up to MC
+noise, because the random number generator (RNG) streams are independent.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for TLARS and
-TLARS_STAG). Look up `Exchangeable_Tie_Breaking_DA_TRex.md` in the TRex_Research documentation.
-TAFS additionally runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3`
+TLARS_STAG), which the [suite README](../README.md#da-trex-specific-concepts) explains.
+TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS, TLARS_STAG and TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 With this tie-breaking, **all four DA solvers are FDR-controlled across the entire $\rho$ grid and both support
-placements** — including the greedy-solver cells at $\rho = 0.9$ with power (for gap=100: TAFS $0.16$, TOMP $0.15$,
-and for Random support: TAFS $0.16$, TOMP $0.12$), where TAFS/TOMP also retain more power than DA-TLARS.
+placements**. This includes the greedy-solver cells at $\rho = 0.9$ with power (for gap=100: TAFS $0.16$, TOMP
+$0.15$, and for Random support: TAFS $0.16$, TOMP $0.12$), where TAFS/TOMP also retain more power than DA-TLARS.
 
 ---
 
 ## Setup — data generating process and selector configuration
 
-**Linear model.** Each Monte-Carlo trial draws
+**Linear model.** Each MC trial draws
 
 ```math
 y = X\beta + \varepsilon, \qquad X \in \mathbb{R}^{n \times p},\; n = 300,\; p = 1{,}000,
@@ -78,13 +80,14 @@ to assess the performance of the method.
 python Python/trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1/demo_trex_da_01_mc_sim_ar1.py
 ```
 
-The three parts are toggled by the `RUN_PART_*` flags at the top of the file (all `True`, mirroring the cpp
-`if (true)` toggles). Reduce `NUM_MC` to preview. The file inserts both its own folder and the parent suite
-directory onto `sys.path`, so the shared `dgp_generators` / `da_sim_common` modules resolve in the demo *and*
-in the spawned workers — hence the demo must be run as a file, not piped via `python -`. Monte-Carlo trials
-run in parallel through `concurrent.futures.ProcessPoolExecutor` (one persistent pool per run with
-`TREX_NUM_WORKERS` worker processes, 8 by default and every available core for `0`). Support and group indices are
-**0-based**.
+- The three parts are toggled by the `RUN_PART_*` flags at the top of the file (all `True`, mirroring the C++
+  `if (true)` toggles). Reduce `NUM_MC` to preview.
+- The file inserts its own folder and the parent suite directory into `sys.path`, so the shared `dgp_generators` /
+  `da_sim_common` modules resolve in the demo *and* in the spawned workers. Run the demo as a file, not piped via
+  `python -`.
+- MC trials run in parallel through `concurrent.futures.ProcessPoolExecutor`, with one persistent pool per
+  run of `TREX_NUM_WORKERS` worker processes (8 by default, every available core for `0`).
+- Support and group indices are **0-based**.
 
 Afterwards, regenerate the figures from the comma-separated values (CSV) files with
 [`generate_plots.sh`](generate_plots.sh), which drives the suite plotting module
@@ -130,7 +133,7 @@ $\mathrm{SNR}=0.5$ on and is largest for TLARS, peaking at $\mathrm{SNR}=1$ (DA 
 $0.46$ vs. $0.87$ Random). At $\mathrm{SNR}=2$ it is still $0.81$ vs. $1.00$ (CappedSpread) and $0.64$ vs. $0.99$ under
 Random support, where the active variables are not kept apart by construction. The greedy solvers pay less (TOMP
 $0.96$ vs. $0.98$ CappedSpread and $0.78$ vs. $0.95$ Random at $\mathrm{SNR}=2$). TLARS_STAG gives the same FDR and TPR
-as TLARS within Monte Carlo noise, in the DA rows and in the base rows.
+as TLARS within MC noise, in the DA rows and in the base rows.
 
 ---
 
@@ -180,7 +183,7 @@ by construction.
   $\kappa$-boundary is the DA correction-window threshold gap $= \lceil \log 0.02 / \log \rho \rceil$
   ($\varepsilon = 0.02$ = `rho_thresh_da`) — a property of the correction itself, identical for all four solvers.
 - **Random-support baseline (bottom row)** shows one line per method. There the TAFS FDR ends at $0.20$ at
-  $\rho = 0.9$, within one Monte Carlo standard error ($\approx 0.02$) of the target, while Part 2 measures $0.16$ for
+  $\rho = 0.9$, within one MC standard error ($\approx 0.02$) of the target, while Part 2 measures $0.16$ for
   the same setting.
 - **TPR heatmap** — the sharp $\kappa$-boundary cliff (gap $< \kappa \Rightarrow$ TPR $\approx 0$) is a structural
   property of the AR1 correction window, not a solver artifact. At $\rho = 0.9$ the mean true positive proportion

@@ -2,9 +2,10 @@
 
 ## Purpose
 
-This demo runs the terminating orthogonal matching pursuit (T-OMP) solver on its own, outside the T-Rex selector.
-Orthogonal matching pursuit adds the variable with the largest absolute correlation with the residual and then refits
-all active coefficients by least squares, so the residual is orthogonal to the active variables.
+This demo runs the terminating orthogonal matching pursuit (T-OMP) solver on its own, outside the Terminating-Random
+Experiments (T-Rex) selector. Orthogonal matching pursuit (OMP) adds the variable with the largest absolute correlation
+with the residual and then refits all active coefficients by least squares, so the residual is orthogonal to the active
+variables.
 
 The demo has five parts:
 
@@ -264,12 +265,13 @@ Path data written to:
   .../cpp/tsolvers/ad/demo_ts_06_tomp/simulation_results/data/tomp_terminated_paths_actions.csv
 ```
 
-Orthogonal matching pursuit (OMP) adds the variable most correlated with the residual and then refits all active
-coefficients by least squares. A variable therefore jumps to its full size in the step it enters, and the five true
-coefficients reach 0.85 to 1.05 at $T = 1$ against 0.54 to 0.80 for T-LARS. The refits pull them down slightly as more
-noise variables enter, to 0.67 to 1.01 at $T = 5$. Only two false variables enter before the first dummy, so the false
-discovery proportion (FDP) at $T = 1$ is 0.286. The later steps admit eight more noise variables, and the FDP reaches
-0.667 at $T = 5$, while the TPP stays at 1. T-Stepwise and T-AFS with $\rho = 1$ follow the same path to the last digit.
+OMP adds the variable most correlated with the residual and then refits all active coefficients by least squares. A
+variable therefore jumps to its full size in the step it enters, and the five true coefficients reach 0.85 to 1.05 at
+$T = 1$ against 0.54 to 0.80 for T-LARS. The refits pull them down slightly as more noise variables enter, to 0.67 to
+1.01 at $T = 5$. Only two false variables enter before the first dummy, so the FDP at $T = 1$ is 0.286. The later steps
+admit eight more noise variables, and the FDP reaches 0.667 at $T = 5$, while the TPP stays at 1. T-Stepwise and T-AFS
+with $\rho = 1$ follow the same path to the last digit.
+
 The figure shows the three snapshots. Original variables are black, dummies red and dashed, a red vertical line marks
 each included dummy, and the top axis names the variable that enters at each step.
 

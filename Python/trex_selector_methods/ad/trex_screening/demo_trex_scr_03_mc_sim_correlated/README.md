@@ -3,16 +3,16 @@
 ## Purpose
 
 The demo measures what **predictor correlation does to Screen-TRex**, and whether the **dependency-aware (DA)**
- variants repair the damage.
- Three correlation structures are put in front of the screener — first-order autoregressive (AR(1)),
- equicorrelated, and block-equicorrelated — and in each case the plain Ordinary rule and the Bootstrap-CI rule,
- built on a bootstrap confidence interval (CI), are compared against their DA counterparts, which deflate the
- vote share of every variable that resembles a correlated neighbour.
- Demo 01 established the independent and identically distributed (i.i.d.) baseline that the results here are
- read against.
- Screening returns a *candidate set*, and the false discovery rate (FDR) and the true positive rate (TPR) are
- evaluated on the individual selected variables
- (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+variants repair the damage.
+Three correlation structures are put in front of the screener — first-order autoregressive (AR(1)),
+equicorrelated, and block-equicorrelated — and in each case the plain Ordinary rule and the Bootstrap-CI rule,
+built on a bootstrap confidence interval (CI), are compared against their DA counterparts, which deflate the
+vote share of every variable that resembles a correlated neighbour.
+Demo 01 established the independent and identically distributed (i.i.d.) baseline that the results here are
+read against.
+Screening returns a *candidate set*, and the false discovery rate (FDR) and the true positive rate (TPR) are
+evaluated on the individual selected variables
+(see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 This is the Python port of the C++ demo
 [demo_trex_scr_03_mc_sim_correlated](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_03_mc_sim_correlated/README.md),
@@ -53,8 +53,8 @@ x_j = \sqrt{\rho}\, z + \sqrt{1 - \rho}\, w_j
 ```
 
 **Block-equicorrelated**, the same construction but with one latent factor $z_k$ per block, so columns
- correlate at $\rho$ *within* a block and are independent across blocks. Five contiguous blocks of 200
- columns each are used.
+correlate at $\rho$ *within* a block and are independent across blocks. Five contiguous blocks of 200
+columns each are used.
 
 - All columns are **standardised to zero mean and unit variance** after generation, which leaves the column
    correlations, and so the meaning of $\rho$, unchanged.
@@ -69,7 +69,7 @@ x_j = \sqrt{\rho}\, z + \sqrt{1 - \rho}\, w_j
 
 ![Design-matrix correlation — block-equicorrelated, 5 blocks, rho = 0.9](../dgp_corr_plots/scr_block_equi.png)
 
-Empirical Pearson correlation of exemplary designs from the three data-generating processes (DGPs) with
+Empirical Pearson correlation of exemplary designs, one per data-generating process (DGP), with
 $n=300$, $p=1{,}000$ and seed 2026, in **natural variable order — no hierarchical clustering**. The AR(1) panel
 is cropped to the first 150 columns so the narrow decaying band around the diagonal stays visible at print size.
 The equicorrelated panel is uniformly correlated everywhere (one shared factor), and the block panel shows the
@@ -91,23 +91,23 @@ solver = TLARS               # T-Rex solver backend
 MC = 200                     # Monte Carlo repetitions per grid point
 ```
 
-Note that Screen-TRex has **no target-FDR parameter**, because unlike the classical Terminating Random Experiments
+Note that Screen-TRex has **no target-FDR parameter**, because unlike the classical Terminating-Random Experiments
 (T-Rex) selector, screening
- thresholds the voting statistic instead of calibrating to a user-specified level.
+thresholds the voting statistic instead of calibrating to a user-specified level.
 
 ---
 
 ## Methods Compared
 
-Every part compares four methods — the two thresholding rules of Demo 01, plain and dependency-aware
- [[1]](#references):
+Every part compares four methods — the two thresholding rules of Demo 01, plain and DA
+[[1]](#references):
 
 - **Screen-TRex Ordinary: TLARS** — majority vote $\lbrace j : \Phi_j > 0.5 \rbrace$, no correlation handling
    (`ScreeningMethod.TREX`).
 - **Screen-TRex Bootstrap-CI: TLARS** — bootstrap confidence band around the estimated FDR curve
    (`R_boot = 1000` replicates), no correlation handling.
 - **Screen-TRex Ordinary+DA / Bootstrap-CI+DA: TLARS** — the same two rules on top of a
-   **dependency-aware** adjustment (`ScreeningMethod.TREX_DA_AR1`, `.TREX_DA_EQUI`, or
+   **DA** adjustment (`ScreeningMethod.TREX_DA_AR1`, `.TREX_DA_EQUI`, or
    `.TREX_DA_BLOCK_EQUI`), defined below.
 
 The DA adjustment deflates each vote share before the threshold is applied,
@@ -117,14 +117,14 @@ The DA adjustment deflates each vote share before the threshold is applied,
 ```
 
 where the neighbourhood $\mathcal{N}(j)$ holds the variables within the AR(1) window, all variables (EQUI), or
- the variables of the same block (BLOCK-EQUI). A variable whose vote share matches a correlated neighbour's is
- divided by up to 2, so a cluster of near-duplicate predictors cannot inflate the selection on its own. The
- EQUI and BLOCK-EQUI adjustments are skipped when the estimated correlation does not exceed `rho_thresh_da = 0.02`,
- while for AR1 the threshold sets the window half-width $\kappa = \lceil \log 0.02 / \log \hat\rho \rceil$.
+the variables of the same block (BLOCK-EQUI). A variable whose vote share matches a correlated neighbour's is
+divided by up to 2, so a cluster of near-duplicate predictors cannot inflate the selection on its own. The
+EQUI and BLOCK-EQUI adjustments are skipped when the estimated correlation does not exceed `rho_thresh_da = 0.02`,
+while for AR1 the threshold sets the window half-width $\kappa = \lceil \log 0.02 / \log \hat\rho \rceil$.
 
 The DA variant is always matched to the design that generated the data — this demo therefore reports the
- **best case for DA**, not a misspecification study. All methods also report an **estimated FDR**
- alongside the realized FDR/TPR. Under correlation the gap between the two becomes the main story.
+**best case for DA**, not a misspecification study. All methods also report an **estimated FDR**
+alongside the realized FDR/TPR. Under correlation the gap between the two becomes the main story.
 
 ---
 
@@ -139,8 +139,8 @@ The DA variant is always matched to the design that generated the data — this 
 | 5 | Block-equicorrelated (5 blocks) | SNR $= 1$ | $\rho \in \lbrace0.1, \dots, 0.9\rbrace$ | DA-BLOCK-EQUI |
 
 Parts 1–2 ask *how much signal is needed at a fixed correlation level*, while Parts 3–5 ask *how much
- correlation the screener survives at a fixed signal level*. 200 MC trials per grid point throughout,
- with per-cell trial seeds following the C++ source (`base_seed = 42 + idx * 1000`).
+correlation the screener survives at a fixed signal level*. 200 MC trials per grid point throughout,
+with per-cell trial seeds following the C++ source (`base_seed = 42 + idx * 1000`).
 
 ---
 
@@ -168,7 +168,7 @@ python demo_trex_scr_03_mc_sim_correlated.py   # full run (~20 min with 8 worker
 ./generate_plots.sh                            # render the figures below from the saved CSVs
 ```
 
-Monte Carlo trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
+MC trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
 (default 8, capped at the usable cores, and `0` uses all of them).
 This is the longest of the four non-biobank demos, with five parts $\times$ four
 methods $\times$ 8–9 grid points $\times$ 200 trials.

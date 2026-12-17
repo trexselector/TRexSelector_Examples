@@ -59,16 +59,18 @@ From the repository root, with the package installed in the repository's virtual
 Python/tsolvers/ad/demo_ts_perf_03_memory_vs_np/generate_plots.sh                                        # figure
 ```
 
-The two optional arguments are the number of runs and of worker processes. A multiprocessing pool spreads the runs
-over the workers, and every worker sets the library to one thread, so each solver runs single-threaded inside its run,
-as in [demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md). The report depends only on the data and the seed
-of a run, and a test with different numbers of workers gave a byte-identical `.csv` file. The 500 runs below took
-330.2 s with 6 workers on an Apple Silicon machine. The result files carry the number of runs in their name
-(`memory_vs_np_mc500.csv` and `.txt`), so a short test run does not overwrite the full one, and `generate_plots.sh`
-takes the `.csv` file of such a run as an optional argument. It draws the figure with
-`Python/tsolvers/ts_plt_utils.py`, a byte-identical copy of the C++ plotting module. The output below is a run against
-library 44cf1ab (TRexSelector 1.0.0). The T-Stagewise rows come from a rerun of that solver alone on library
-09debc6, with the same seeds.
+- The two optional arguments are the number of runs and of worker processes. A multiprocessing pool spreads the runs
+  over the workers. The library runs single-threaded by default, so each solver runs single-threaded inside its run, as
+  in [demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md).
+- The report depends only on the data and the seed of a run, and a test with different numbers of workers gave a
+  byte-identical `.csv` file.
+- The 500 runs below took 330.2 s with 6 workers on an Apple Silicon machine.
+- The result files carry the number of runs in their name (`memory_vs_np_mc500.csv` and `.txt`), so a short test run
+  does not overwrite the full one, and `generate_plots.sh` takes the `.csv` file of such a run as an optional argument.
+  It draws the figure with `Python/tsolvers/ts_plt_utils.py`, a byte-identical copy of the C++ plotting module.
+
+The output below is a run against library 44cf1ab (TRexSelector 1.0.0). The T-Stagewise rows come from a rerun of that
+solver alone on library 09debc6, with the same seeds.
 
 ---
 

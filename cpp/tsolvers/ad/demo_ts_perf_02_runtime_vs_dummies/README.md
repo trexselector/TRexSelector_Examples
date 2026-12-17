@@ -34,13 +34,16 @@ cpp/build/release/bin/tsolvers/ad/demo_ts_perf_02_runtime_vs_dummies/demo_ts_per
 cpp/tsolvers/ad/demo_ts_perf_02_runtime_vs_dummies/generate_plots.sh                                          # figures
 ```
 
-The two optional arguments are the number of runs and of threads. The runs are spread over the threads, and each
-solver runs single-threaded inside its run, so the times show the cost of the algorithms rather than their parallel
-speed. The 500 runs take about 9 minutes on an Apple Silicon machine with 6 threads. The result files carry the number
-of runs in their name (`runtime_vs_dummies_mc500.csv` and `.txt`), so a short test run does not overwrite the full
-one. The output below is a run against library b95b984, and its T-Stagewise rows come from a rerun of the 500 runs on
-library 09debc6 in a session of their own, with the same seeds and threads. The wall time in the output is that of
-the first run.
+- The two optional arguments are the number of runs and of threads. The runs are spread over the threads, and each
+  solver runs single-threaded inside its run, so the times show the cost of the algorithms rather than their parallel
+  speed.
+- The 500 runs take about 9 minutes on an Apple Silicon machine with 6 threads.
+- The result files carry the number of runs in their name (`runtime_vs_dummies_mc500.csv` and `.txt`), so a short test
+  run does not overwrite the full one.
+
+The output below is a run against library b95b984, and its T-Stagewise rows come from a rerun of the 500 runs on library
+09debc6 in a session of their own, with the same seeds and threads. The wall time in the output is that of the first
+run.
 
 ---
 
@@ -145,12 +148,11 @@ Gradient pursuit (T-GP) and approximate conjugate gradient pursuit (T-ACGP) were
 (2008) as cheaper alternatives to OMP, and these short paths show no such saving. Every greedy step scans the
 correlations of all $p + L$ columns, which costs $O(n(p + L))$. T-OMP adds an incremental Cholesky update for its
 least-squares refit, which costs $O(nk + k^2)$ for $k$ active columns and stays small while the path holds 20 to 30
-variables. The gradient pursuits replace that update by one gradient step, but their residual is no longer orthogonal
-to the active columns, and T-GP needs one step more than T-OMP at every $L$ (21 instead of 20 at $L = 20p$). With
-the same time per step (4.06, 4.11 and 4.09 ms at $L = 20p$), T-GP and T-ACGP finish within a few percent of T-OMP,
-mostly a little later (87.6 and 85.9 ms against 83.4 ms at $L = 20p$), which lies inside the run-to-run noise of the
-medians noted below. Their saving appears only on long paths, where
-$k$ approaches $n$ and the Cholesky update dominates, as
+variables. The gradient pursuits replace that update by one gradient step, but their residual is no longer orthogonal to
+the active columns, and T-GP needs one step more than T-OMP at every $L$ (21 instead of 20 at $L = 20p$). With the same
+time per step (4.06, 4.11 and 4.09 ms at $L = 20p$), T-GP and T-ACGP finish within a few percent of T-OMP, mostly a
+little later (87.6 and 85.9 ms against 83.4 ms at $L = 20p$), which lies inside the run-to-run noise of the medians
+noted below. Their saving appears only on long paths, where $k$ approaches $n$ and the Cholesky update dominates, as
 [demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md) shows along $T$.
 
 ### Warm start

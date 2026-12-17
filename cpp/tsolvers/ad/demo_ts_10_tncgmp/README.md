@@ -3,9 +3,9 @@
 ## Purpose
 
 This demo runs the terminating norm-corrective generalized matching pursuit (T-NCGMP) solver on its own, outside the
-T-Rex selector. It comes in two variants. The line-search variant takes one step per selection like matching pursuit,
-and the fully corrective variant refits the active set like orthogonal matching pursuit. Parts 1 to 4 use the
-line-search variant, and Part 5 draws both.
+Terminating-Random Experiments (T-Rex) selector. It comes in two variants. The line-search variant takes one step per
+selection like matching pursuit (MP), and the fully corrective variant refits the active set like orthogonal matching
+pursuit (OMP). Parts 1 to 4 use the line-search variant, and Part 5 draws both.
 
 The demo has five parts:
 
@@ -307,15 +307,17 @@ Path data written to:
 ```
 
 Norm-corrective generalized matching pursuit (NCGMP) comes in two variants. For the least-squares loss, the line-search
-variant reduces exactly to matching pursuit (MP) and the fully corrective variant to orthogonal matching pursuit (OMP).
-The paths of the two runs equal the T-MP path of [demo_ts_09_tmp](../demo_ts_09_tmp/README.md) and the T-OMP path of
-[demo_ts_06_tomp](../demo_ts_06_tomp/README.md) to the last digit. In the line-search variant each coefficient is set
-once, when its variable enters, and then stays flat. In the fully corrective variant all active coefficients are refit
-by least squares after each entry. The FDP at $T = 5$ is 0.500 for the line-search and 0.667 for the fully corrective
-variant, and the TPP stays at 1 in both. The library keeps the class for non-quadratic losses such as a planned logistic
-model, where the norm-corrective updates really differ from MP and OMP. The figure shows both paths at $T = 5$, where
-the red lines also mark where the runs to $T = 1$ and $T = 2$ ended. Original variables are black, dummies red and
-dashed, a red vertical line marks each included dummy, and the top axis names the variable that enters at each step.
+variant reduces exactly to MP and the fully corrective variant to OMP. The paths of the two runs equal the T-MP path of
+[demo_ts_09_tmp](../demo_ts_09_tmp/README.md) and the T-OMP path of [demo_ts_06_tomp](../demo_ts_06_tomp/README.md) to
+the last digit. In the line-search variant each coefficient is set once, when its variable enters, and then stays flat.
+In the fully corrective variant all active coefficients are refit by least squares after each entry. The FDP at $T = 5$
+is 0.500 for the line-search and 0.667 for the fully corrective variant, and the TPP stays at 1 in both. The library
+keeps the class for non-quadratic losses such as a planned logistic model, where the norm-corrective updates really
+differ from MP and OMP.
+
+The figure shows both paths at $T = 5$, where the red lines also mark where the runs to $T = 1$ and $T = 2$ ended.
+Original variables are black, dummies red and dashed, a red vertical line marks each included dummy, and the top axis
+names the variable that enters at each step.
 
 ![T-NCGMP paths at T = 5 for both variants](simulation_results/plots/tncgmp_terminated_paths_variants.png)
 

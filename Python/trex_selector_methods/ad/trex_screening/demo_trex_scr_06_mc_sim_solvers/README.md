@@ -2,19 +2,19 @@
 
 ## Purpose
 
-The demo asks whether the **choice of Terminating Random Experiments (T-Rex) solver backend** changes screening
+The demo asks whether the **choice of Terminating-Random Experiments (T-Rex) solver backend** changes screening
 performance, or whether it
- is merely a speed knob.
- The same independent and identically distributed (i.i.d.) Gaussian design as
- [Demo 01](../demo_trex_scr_01_mc_sim_screen_trex/README.md) is used, so the numbers here are directly comparable to
- the baseline established there.
- Three backends are swept over the signal-to-noise ratio (SNR). They are **TLARS**, the terminating form of
- least-angle regression (LARS), **TAFS** with $\rho = 0.3$ (terminating adaptive forward stepwise) and **TOMP**
- (terminating orthogonal matching pursuit), first under the Ordinary thresholding rule alone and then crossed with
- the Bootstrap-CI rule, whose threshold comes from a bootstrap confidence interval (CI).
- Screening returns a *candidate set*, and the false discovery rate (FDR) and the true positive rate (TPR) are
- evaluated on the individual selected variables
- (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+is merely a speed knob.
+The same independent and identically distributed (i.i.d.) Gaussian design as
+[Demo 01](../demo_trex_scr_01_mc_sim_screen_trex/README.md) is used, so the numbers here are directly comparable to
+the baseline established there.
+Three backends are swept over the signal-to-noise ratio (SNR). They are **TLARS**, the terminating form of
+least-angle regression (LARS), **TAFS** with $\rho = 0.3$ (terminating adaptive forward stepwise) and **TOMP**
+(terminating orthogonal matching pursuit), first under the Ordinary thresholding rule alone and then crossed with
+the Bootstrap-CI rule, whose threshold comes from a bootstrap confidence interval (CI).
+Screening returns a *candidate set*, and the false discovery rate (FDR) and the true positive rate (TPR) are
+evaluated on the individual selected variables
+(see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 This is the Python port of the C++ demo
 [demo_trex_scr_06_mc_sim_solvers](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_06_mc_sim_solvers/README.md),
@@ -79,7 +79,7 @@ MC = 200                     # Monte Carlo repetitions per grid point
 ```
 
 Note that Screen-TRex has **no target-FDR parameter**, because unlike the classical T-Rex selector, screening
- thresholds the voting statistic instead of calibrating to a user-specified level.
+thresholds the voting statistic instead of calibrating to a user-specified level.
 
 ---
 
@@ -139,7 +139,7 @@ python demo_trex_scr_06_mc_sim_solvers.py   # full run (~7 min with 8 workers)
 ./generate_plots.sh                         # render the figures below from the saved CSVs
 ```
 
-Monte Carlo trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
+MC trials are parallelized with `ProcessPoolExecutor` over `TREX_NUM_WORKERS` worker processes
 (default 8, capped at the usable cores, and `0` uses all of them).
 
 ---

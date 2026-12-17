@@ -2,9 +2,10 @@
 
 ## Purpose
 
-This demo runs the terminating approximate conjugate gradient pursuit (T-ACGP) solver on its own, outside the T-Rex
-selector. It refines gradient pursuit with a search direction that is conjugate to the previous one, which comes close
-to the least-squares refit of orthogonal matching pursuit at the cost of a gradient step.
+This demo runs the terminating approximate conjugate gradient pursuit (T-ACGP) solver on its own, outside the
+Terminating-Random Experiments (T-Rex) selector. It refines gradient pursuit with a search direction that is conjugate
+to the previous one, which comes close to the least-squares refit of orthogonal matching pursuit at the cost of a
+gradient step.
 
 The demo has five parts:
 
@@ -267,8 +268,10 @@ Approximate conjugate gradient pursuit (ACGP) replaces the plain gradient step o
 conjugate-gradient step. In this run it takes the same entry order as T-GP in
 [demo_ts_07_tgp](../demo_ts_07_tgp/README.md), and the coefficients of the two paths differ by at most 0.074. The five
 true coefficients reach 0.78 to 1.02 at $T = 5$. The FDP is 0.375 at $T = 1$ and 0.545 at $T = 5$, and the TPP stays
-at 1. The figure shows the three snapshots. Original variables are black, dummies red and dashed, a red vertical line
-marks each included dummy, and the top axis names the variable that enters at each step.
+at 1.
+
+The figure shows the three snapshots. Original variables are black, dummies red and dashed, a red vertical line marks
+each included dummy, and the top axis names the variable that enters at each step.
 
 ![T-ACGP terminated solution paths for T = 1, 2 and 5](simulation_results/plots/tacgp_terminated_paths.png)
 

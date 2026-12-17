@@ -2,10 +2,10 @@
 
 ## Purpose
 
-This demo runs the terminating forward stepwise regression (T-Stepwise) solver on its own, outside the T-Rex selector.
-Forward stepwise regression adds the variable with the largest absolute correlation with the residual and refits the
-active set by least squares, which makes it equivalent to orthogonal matching pursuit. T-Stepwise computes this full
-step with the T-LARS machinery and never removes a variable.
+This demo runs the terminating forward stepwise regression (T-Stepwise) solver on its own, outside the
+Terminating-Random Experiments (T-Rex) selector. Forward stepwise regression adds the variable with the largest absolute
+correlation with the residual and refits the active set by least squares, which makes it equivalent to orthogonal
+matching pursuit. T-Stepwise computes this full step with the T-LARS machinery and never removes a variable.
 
 The demo has five parts:
 
@@ -268,10 +268,11 @@ Forward stepwise regression adds the variable most correlated with the residual 
 by least squares. A variable therefore jumps to its full size in the step it enters, instead of growing gradually as in
 T-LARS, and the five true coefficients reach 0.85 to 1.05 at $T = 1$ against 0.54 to 0.80 for T-LARS. Only two false
 variables enter before the first dummy, so the FDP at $T = 1$ is 0.286. The later steps admit eight more noise
-variables, and the FDP reaches 0.667 at $T = 5$, while the true positive proportion (TPP) stays at 1. The path equals
-the T-OMP path of [demo_ts_06_tomp](../demo_ts_06_tomp/README.md) to the last digit. The figure shows the three
-snapshots. Original variables are black, dummies red and dashed, a red vertical line marks each included dummy, and the
-top axis names the variable that enters at each step.
+variables, and the FDP reaches 0.667 at $T = 5$, while the TPP stays at 1. The path equals the T-OMP path of
+[demo_ts_06_tomp](../demo_ts_06_tomp/README.md) to the last digit.
+
+The figure shows the three snapshots. Original variables are black, dummies red and dashed, a red vertical line marks
+each included dummy, and the top axis names the variable that enters at each step.
 
 ![T-Stepwise terminated solution paths for T = 1, 2 and 5](simulation_results/plots/tstepwise_terminated_paths.png)
 

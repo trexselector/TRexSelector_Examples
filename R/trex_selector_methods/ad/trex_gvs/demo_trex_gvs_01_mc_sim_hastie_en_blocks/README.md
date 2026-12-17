@@ -2,22 +2,24 @@
 
 ## Purpose
 
-The following demo presents the Terminating Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS),
+The demo presents the Terminating-Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in short
 T-Rex+GVS, according to [[1]](#references) and [[2]](#references). It evaluates grouped-signal recovery under strong
-equicorrelation, using the classical three-group design of Zou & Hastie (2005) [[3]](#references). All variables
-within an active group are themselves active, so the task is recovering all of them on an individual-variable basis
-rather than with a group-level selection method. See
-[What is actually measured](../../../../../cpp/trex_selector_methods/ad/trex_gvs/README.md#what-is-actually-measured-in-these-demos).
-For details on grouped variable selection and false discovery rate (FDR) control see [[4]](#references).
+equicorrelation on the classical three-group design of Zou & Hastie (2005) [[3]](#references).
 
-R port of the C++ demo
+All variables within an active group are themselves active. The task is to recover all of them, on an
+individual-variable basis rather than with a group-level selection method (see
+[What is actually measured](../../../../../cpp/trex_selector_methods/ad/trex_gvs/README.md#what-is-actually-measured-in-these-demos)).
+For details on GVS and false discovery rate (FDR) control see [[4]](#references).
+
+This is the R port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_blocks](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md)
 with the same data-generating process (DGP), control parameters, sweep grids and result-file naming, built on the
-`trex_gvs_selector()` of `TRexSelector`. Indices are 1-based (R convention). The numbers below are this R run's
-own results. R draws its own random numbers, so they differ from the C++ and
+`trex_gvs_selector()` of `TRexSelector`. Indices are 1-based (R convention).
+
+The numbers below are this R run's own results. R draws its own random numbers, so they differ from the C++ and
 [Python](../../../../../Python/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md)
 runs within Monte Carlo (MC) noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference
-divided by the combined Monte Carlo standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the
+divided by the combined MC standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the
 216 cells of this demo (FDR and true positive rate (TPR) of every method at every grid point of the four parts). Over
 the whole T-Rex+GVS suite no cell of 1,710 has $|z| > 3$.
 
@@ -87,7 +89,7 @@ pair of variables with an absolute correlation above $0.98$, whatever the linkag
 
 ## Selector Setup in R
 
-Each Monte Carlo trial builds the selector with `trex_gvs_selector()`, here for TENET in Part 1:
+Each MC trial builds the selector with `trex_gvs_selector()`, here for TENET in Part 1:
 
 ```r
 library(TRexSelector)
@@ -116,12 +118,12 @@ the cross-validation fold seed are the trial seed, so every cell is reproducible
 
 Three T-Rex+GVS solver variants, set per row of `GVS_METHODS` at the top of the script:
 
-- **TENET** — terminating elastic net pathwise solver (`gvs_type = "EN"`, `solver_type = "TENET"`) derived on the idea
-  of a pathwise solver introduced in [[3]](#references).
-- **TENET_AUG** — terminating elastic net solver based on row-augmented data to solve via a terminating lasso
-  (`gvs_type = "EN"`, `solver_type = "TENET_AUG"`) as proposed in [[1]](#references).
--  **TIENET_AUG** — terminating elastic net solver based on row-augmented data to solve via a terminating lasso the
-  informed elastic net (IEN) proposed in [[2]](#references) (`gvs_type = "IEN"`, `solver_type = "TIENET_AUG"`). The row
+- **TENET** — terminating pathwise solver of the elastic net (EN), based on the idea of a pathwise solver introduced
+  in [[3]](#references) (`gvs_type = "EN"`, `solver_type = "TENET"`).
+- **TENET_AUG** — terminating EN solver based on row-augmented data to solve via a terminating lasso
+  (`gvs_type = "EN"`, `solver_type = "TENET_AUG"`), as proposed in [[1]](#references).
+- **TIENET_AUG** — terminating solver based on row-augmented data to solve the informed elastic net (IEN) proposed in
+  [[2]](#references) via a terminating lasso (`gvs_type = "IEN"`, `solver_type = "TIENET_AUG"`). The row
   sets `lambda2_method = "CV_1SE_IEN_CCD"` and `cv_dfmax_ratio = 1.0` (see [Four Parts](#four-parts)).
 
 ---
@@ -135,15 +137,17 @@ Three T-Rex+GVS solver variants, set per row of `GVS_METHODS` at the top of the 
    raised to `cv_dfmax_ratio = 1.0` (see Part 2 of the results).
 2. $\lambda_2$**-method comparison** — `CV_1SE_SVD` vs. `CV_1SE_CCD` for TENET, and the two rules built for the IEN
    geometry, `CV_1SE_TIK_SVD` vs. `CV_1SE_IEN_CCD`, for TIENET_AUG, at the fixed operating point $\mathrm{SNR}=2$,
-   $\rho=0.7$. The elastic net (EN) path does not accept the IEN rules.
+   $\rho=0.7$. The EN path does not accept the IEN rules.
 3. **HAC linkage comparison** — Single / Complete / Average / weighted pair group method with arithmetic mean (WPGMA)
    linkage at the same fixed operating point (TENET with `CV_1SE_CCD`, TIENET_AUG with `CV_1SE_IEN_CCD`).
 4. **Clustering-cut comparison** — TENET and TIENET_AUG at the same fixed operating point (`CV_1SE_CCD` for TENET,
-   `CV_1SE_IEN_CCD` for TIENET_AUG, single linkage) under three groupings. These are the fixed cut
-   `corr_max = 0.98` of Parts 1–3, the Bonferroni noise floor (`corr_max` = 0.346 here, the absolute correlation
-   that independent columns exceed with probability at most $0.05$ over all $p(p-1)/2$ column pairs, via the
-   Fisher $z$ transform) and the oracle groups of the design. Besides the variable-level FDR and TPR it reports
-   group-level rates.
+   `CV_1SE_IEN_CCD` for TIENET_AUG, single linkage) under three groupings:
+   - the fixed cut `corr_max = 0.98` of Parts 1–3,
+   - the Bonferroni noise floor (`corr_max` = 0.346 here), the absolute correlation that independent columns exceed
+     with probability at most $0.05$ over all $p(p-1)/2$ column pairs, via the Fisher $z$ transform,
+   - the oracle groups of the design.
+
+   Besides the variable-level FDR and TPR it reports group-level rates.
 
 Parts 2–3 are supplementary robustness checks over the $\lambda_2$-selection and linkage implementation choices.
 Part 4 shows what real groups do to the two solver families, while Parts 1–3 keep the fixed cut.
@@ -191,16 +195,20 @@ Rscript "$dir/demo_trex_gvs_01_mc_sim_hastie_en_blocks.R" 8    # 8 worker cores
 "$dir/generate_plots.sh"                                       # render the figures below from the saved CSVs
 ```
 
-The environment variable `TREX_GVS_PARTS` selects the parts (default `1234`, and `TREX_GVS_PARTS=4` runs only Part 4).
-For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the methods. Monte Carlo
-trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
-([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
-`TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell is appended to a cache in
-`simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the cache. The
-script also sources [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R), [`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R)
-(2-D sweep driver and result writers), [`../../../simulation_utils.R`](../../../simulation_utils.R) (the
-`.run_mc_hastie()` and `.run_mc_hastie_cut()` runners and the `.gvs_select()` adapter) and
-[`../../../support_generators.R`](../../../support_generators.R). Parts 1–3 of the recorded run (library commit
+- The environment variable `TREX_GVS_PARTS` selects the parts (default `1234`, and `TREX_GVS_PARTS=4` runs only
+  Part 4).
+- For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the methods.
+- MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
+  ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
+  `TREX_NUM_WORKERS`, else 8, and `0` uses every core.
+- Every finished grid cell is appended to a cache in `simulation_results/cache/`, so a stopped run resumes where it
+  left off, and a completed run removes the cache.
+- The script also sources [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R),
+  [`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R) (2-D sweep driver and result writers),
+  [`../../../simulation_utils.R`](../../../simulation_utils.R) (the `.run_mc_hastie()` and `.run_mc_hastie_cut()`
+  runners and the `.gvs_select()` adapter) and [`../../../support_generators.R`](../../../support_generators.R).
+
+Parts 1–3 of the recorded run (library commit
 `44cf1ab`, 8 workers) took about 3.2 hours, and Part 4 (library commit `61fd84c`) took 8 minutes. The TIENET_AUG rows of
 all four parts come from a rerun of that solver alone on library commit `09debc6`, with the same trial seeds.
 
@@ -214,7 +222,7 @@ suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_util
 
 The numbers and figures below are this R run's own results (200 MC trials per grid point). They agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_01_mc_sim_hastie_en_blocks/README.md#simulation-results)
-up to Monte Carlo noise (see [Purpose](#purpose)).
+up to MC noise (see [Purpose](#purpose)).
 
 ### Part 1 — 2-D SNR $\times$ $\rho$ sweep
 
@@ -267,7 +275,7 @@ $\mathrm{tFDR} = 0.1$ target would be outlined in cyan.
   $\mathrm{SNR}=2$, $\rho=0.7$ exactly, because every part runs the same trial seeds.
 
 Grouped bar charts at the fixed operating point $\mathrm{SNR} = 2$, $\rho = 0.7$. Error bars show
-$\pm 1$ Monte Carlo standard deviation.
+$\pm 1$ MC standard deviation.
 
 ![lambda2 selection comparison](simulation_results/plots/gvs_Hastie_lambda2_method.png)
 
@@ -285,8 +293,7 @@ $\pm 1$ Monte Carlo standard deviation.
   depend on the ridge-shaped $\lambda_2$-selection backend (`CV_1SE_SVD` or `CV_1SE_CCD`), and no result depends on
   the linkage rule. TIENET_AUG, in contrast, depends on its IEN rule.
 
-Grouped bar charts at the same fixed operating point as Part 2. Error bars show $\pm 1$ Monte
-Carlo standard deviation.
+Grouped bar charts at the same fixed operating point as Part 2. Error bars show $\pm 1$ MC standard deviation.
 
 ![HAC linkage comparison](simulation_results/plots/gvs_Hastie_hc_linkage.png)
 
@@ -319,7 +326,7 @@ Carlo standard deviation.
 
 Grouped bar charts at the same fixed operating point as Parts 2 and 3. The top row shows the variable-level TPR and
 FDR, and the bottom row shows the full-group recovery and the group FDR, which carries no target. Error bars show
-$\pm 1$ Monte Carlo standard deviation.
+$\pm 1$ MC standard deviation.
 
 ![Clustering-cut comparison](simulation_results/plots/gvs_Hastie_cut.png)
 
@@ -340,4 +347,4 @@ $\pm 1$ Monte Carlo standard deviation.
    [DOI-Link](https://doi.org/10.1111/j.1467-9868.2005.00503.x)
 4. Dai, R., & Barber, R. F., "The knockoff filter for FDR control in group-sparse and multitask regression."
    Proceedings of the 33rd International Conference on Machine Learning (ICML), vol. 48, pp. 1851–1859, 2016.
-   [DOI-Link](http://proceedings.mlr.press/v48/daia16.pdf)
+   [DOI-Link](https://proceedings.mlr.press/v48/daia16.pdf)

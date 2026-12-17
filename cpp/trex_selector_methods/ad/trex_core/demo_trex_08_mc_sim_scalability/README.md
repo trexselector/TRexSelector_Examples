@@ -2,15 +2,15 @@
 
 ## Purpose
 
-Characterize **Terminating Random Experiments (T-Rex) selector runtime and memory usage** as $n$ and $p$ scale to
-large sizes, and demonstrate that the selector goes **high-dimensional and
-out-of-core**, into data volumes that exceed physical random-access memory
-(RAM). Everything runs on the **fully memory-mapped pipeline**. Every Monte Carlo
-(MC) trial generates its $\mathbf{X}/\mathbf{y}$ into memory-mapped (mmap) backing files
-(`SyntheticDataMapped` over `memmap::MemoryMappedMatrix`, $\mathbf{X}$ never
-materialized in RAM), and `use_memory_mapping = true` additionally memory-maps the
-internal dummy matrices $\mathbf{D}$ and serializes solver warm-start state to
-disk. The benchmark reports:
+The demo characterizes the **runtime and memory usage of the Terminating-Random Experiments (T-Rex) selector** as $n$
+and $p$ scale to large sizes. It shows that the selector goes **high-dimensional and out-of-core**, into data volumes
+that exceed the physical random-access memory (RAM).
+
+Everything runs on the **fully memory-mapped pipeline**. Every Monte Carlo (MC) trial generates its
+$\mathbf{X}/\mathbf{y}$ into memory-mapped (mmap) backing files (`SyntheticDataMapped` over
+`memmap::MemoryMappedMatrix`), so $\mathbf{X}$ is never materialized in RAM. `use_memory_mapping = true` also
+memory-maps the internal dummy matrices $\mathbf{D}$ and serializes the solver warm-start state to disk. The benchmark
+reports
 
 - **Runtime scaling** — wall-clock per phase (data generation, `select()`,
   $\text{per-}T\text{-iteration}$) as a function of $n$ and $p$
@@ -172,7 +172,7 @@ Three base solvers spanning the least-angle regression (LARS) path and greedy fa
 
 - **TLARS** — terminating LARS, an equiangular path that stops on its own
 - **TOMP** — terminating orthogonal matching pursuit (OMP), a greedy solver
-- **TAFS** — terminating adaptive forward selection (AFS), `rho_afs = 0.3` (TLARS/TOMP take `0`)
+- **TAFS** — terminating adaptive forward stepwise (AFS), `rho_afs = 0.3` (TLARS/TOMP take `0`)
 
 ---
 
@@ -289,7 +289,7 @@ earlier thread setting, and a rerun on the current code is pending. FDR and TPR 
   $p = 150{,}000$ with $0.108$, a mean over only 10 trials. Averaged over $n$, the FDR per $p$ and solver is at most
   $0.045$.
 - **Power is complete from $n = 1{,}000$ on and vanishes at $n = 300$ for large $p$.** Every point with
-  $n \ge 1{,}000$ has a true positive rate (TPR) of $1.00$ with $L$ at about 1. At $n = 300$ the TPR falls from
+  $n \ge 1{,}000$ has a TPR of $1.00$ with $L$ at about 1. At $n = 300$ the TPR falls from
   $0.71\text{–}0.83$ at $p = 1{,}000$ to $0.43\text{–}0.65$ at $p = 10{,}000$, $0.03\text{–}0.18$ at $p = 100{,}000$ and
   $150{,}000$, and $0.00\text{–}0.01$ at $p = 1{,}000{,}000$, while $L$ climbs to 4–6. The ratio $n / (s \ln p)$ orders
   these points, unlike $n / p$. The power is complete from about 8.4 on (every $n \ge 1{,}000$) and drops between

@@ -1,29 +1,39 @@
 # Demo 04: DA-TRex+BT (Binary-Tree Dependency-Aware T-Rex) on Heavy-Tailed Block Data
 
-Monte Carlo (MC) results for **DA-TRex+BT**, the Dependency-Aware (DA) Terminating Random Experiments (T-Rex)
-selector (DA-TRex) with the Binary-Tree (BT) group design (`da_method = "BT"`), on a **heavy-tailed** block-diagonal
-Toeplitz design. The predictors always follow a multivariate $\text{Student-}t(\nu{=}3)$ law, and the response noise
-is either Gaussian (**s1_Gauss**) or $t(\nu{=}3)$ (**s2_Heavy**). Five ceteris-paribus sweeps (signal-to-noise ratio
-(SNR), $\rho$, block size $Q$, number of blocks $M$, target false discovery rate (FDR)) plus a dedicated linkage sweep
-are each run under both noise scenarios and the three hierarchical agglomerative clustering (HAC) linkage methods
-(Single / Complete / Average).
-Common setup: $n=150$, amplitude $1.0$, $\rho=0.8$, $\nu=3$, $\mathrm{tFDR}=0.2$, $K=20$ random
-experiments, $\mathrm{MC}=200$ per grid point, and solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the
-T-loop stagnation stop on, window 7, see the
-[C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md)).
+Monte Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the binary tree (BT) group design, **DA-TRex+BT** (`da_method = "BT"`), on a **heavy-tailed** block-diagonal Toeplitz
+design. The predictors always follow a multivariate $\text{Student-}t(\nu{=}3)$ law, and the response noise is either
+Gaussian (**s1_Gauss**) or $t(\nu{=}3)$ (**s2_Heavy**).
+
+The demo asks how much heavy tails cost in false discovery rate (FDR) control and power. It runs five
+ceteris-paribus sweeps plus a dedicated linkage sweep, each under both noise scenarios and the three hierarchical
+agglomerative clustering (HAC) linkage methods (Single / Complete / Average). The sweeps vary
+
+- the signal-to-noise ratio (SNR),
+- the correlation $\rho$,
+- the block size $Q$,
+- the number of blocks $M$,
+- the target FDR (tFDR).
+
+Common setup:
+
+- $n=150$, amplitude $1.0$, $\rho=0.8$, $\nu=3$,
+- $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7, see the
+  [C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md)).
 
 R port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_da/demo_trex_da_04_mc_sim_ht_blocks](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_04_mc_sim_ht_blocks/README.md)
 with the same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file
 naming. Indices are 1-based (R convention). The numbers below are this R run's own results. R draws its own random
-numbers, so they differ from the C++ and Python runs within Monte Carlo noise, not exactly. A cell-by-cell comparison
-with the C++ run, with $z$ the difference divided by the combined Monte Carlo standard error of the two 200-trial
-means, finds $5$ cells with $|z| > 3$ among the 2,160 cells of this demo (FDR and TPR of every solver at every grid
-point). Over the whole DA-TRex suite 29 of 9,344 cells (0.31 %) exceed $|z| > 3$, about the rate that noise alone
-produces.
+numbers, so they differ from the C++ and Python runs within MC noise, not exactly. A cell-by-cell comparison
+with the C++ run, with $z$ the difference divided by the combined MC standard error of the two 200-trial
+means, finds $5$ cells with $|z| > 3$ among the 2,160 cells of this demo (FDR and true positive rate (TPR) of every
+solver at every grid point). Over the whole DA-TRex suite 29 of 9,344 cells (0.31 %) exceed $|z| > 3$, about the
+rate that noise alone produces.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
-TLARS and TLARS_STAG) in every part, as in C++. TAFS runs with its adaptive forward-selection (AFS) correlation
+TLARS and TLARS_STAG) in every part, as in C++. TAFS runs with its adaptive forward stepwise (AFS) shrinkage
 parameter `rho_afs = 0.3` throughout (`0` for TLARS, TLARS_STAG and TOMP), which is why the figures label it
 `TAFS (rho = 0.3)`.
 
@@ -48,7 +58,7 @@ for the full penalty formula). The **linkage method** sets the between-cluster d
 the unweighted pair group method with arithmetic mean (UPGMA). Because heavy-tailed data make the sample correlations
 that drive HAC noisier, every sweep is run once per linkage and Part 6 probes linkage directly.
 
-Each Monte Carlo trial builds the selector with `trex_da_selector()`, here for TOMP at Average linkage:
+Each MC trial builds the selector with `trex_da_selector()`, here for TOMP at Average linkage:
 
 ```r
 library(TRexSelector)
@@ -154,15 +164,18 @@ Rscript "$demo"      # full run, TREX_NUM_WORKERS workers (default 8)
 Rscript "$demo" 8    # 8 worker cores
 ```
 
-The six parts are toggled by the `RUN_PART_*` flags at the top of the script (all `TRUE`), and every non-linkage
-part loops scenario × linkage. Reduce `NUM_MC` to preview. Monte Carlo trials run in parallel on a parallel socket
-(PSOCK) cluster of spawned R worker processes ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is
-the first command-line argument, else `TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell is
-appended to a cache in `simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run
-removes the cache. The script also sources [`../trex_da_dgps.R`](../trex_da_dgps.R),
-[`../da_sim_common.R`](../da_sim_common.R), and [`../../../support_generators.R`](../../../support_generators.R). The
-recorded run (5 sweeps × 2 scenarios × 3 linkages plus the linkage sweep, library commit `09debc6`, 8 workers) took
-about 47 minutes.
+- The six parts are toggled by the `RUN_PART_*` flags at the top of the script (all `TRUE`), and every non-linkage
+  part loops scenario × linkage. Reduce `NUM_MC` to preview.
+- MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
+  ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
+  `TREX_NUM_WORKERS`, else 8, and `0` uses every core.
+- Every finished grid cell is appended to a cache in `simulation_results/cache/`, so a stopped run resumes where it
+  left off, and a completed run removes the cache.
+- The script also sources [`../trex_da_dgps.R`](../trex_da_dgps.R), [`../da_sim_common.R`](../da_sim_common.R), and
+  [`../../../support_generators.R`](../../../support_generators.R).
+
+The recorded run (5 sweeps × 2 scenarios × 3 linkages plus the linkage sweep, library commit `09debc6`, 8 workers)
+took about 47 minutes.
 
 Afterwards, regenerate the figures from the comma-separated values (CSV) files with
 [`generate_plots.sh`](generate_plots.sh), which drives the suite's ggplot2 plotting module
@@ -181,7 +194,7 @@ the dedicated linkage sweep's 2 stems
 since linkage itself is the swept variable).
 
 Figures go to `simulation_results/plots/` as Portable Network Graphics (PNG) and Portable Document Format (PDF) files
-(the R port renders no interactive `.html` page). Each CSV gets an overview of the FDR and the true positive rate
+(the R port renders no interactive `.html` page). Each CSV gets an overview of the FDR and the TPR
 (TPR), each (sweep × scenario) gets a linkage-comparison grid, and each sweep gets one **Gaussian-vs-heavy scenario
 grid** at Average linkage, embedded below. The scenario grid is the figure for this demo's core question, namely how
 much heavy tails cost in FDR control and power. The numbers quoted in Parts 1 to 5 are read at Average linkage unless
@@ -305,12 +318,11 @@ where Single trails by $0.21\text{–}0.35$ TPR at $\rho \le 0.2$ and by up to $
 TLARS_STAG (TLARS with the T-loop stagnation stop) matches TLARS in every sweep. Averaged over a sweep's cells, TPR
 changes by at most $0.004$ and FDR by at most $0.002$, and no single cell loses more than $0.026$ TPR. The two also
 agree at the loosest targets of the tFDR sweep. At $\mathrm{tFDR} = 0.4\text{–}0.5$ under Complete and Average linkage
-TLARS_STAG differs from TLARS by at most $0.015$ in both FDR and TPR, because the corrected estimate of Part 5 closed
-the gap of the previous run. Its mean T-loop length is at most $7.2$ steps, while TLARS runs to a median of $32$ and
-up to $45$ steps. It exceeds the target by more than two standard errors in $12$ cells, against $13$ for TLARS, all in
-the same regions
-($\rho = 0.9$, $M = 15\text{–}20$ and $\mathrm{tFDR} = 0.05$). TAFS and TOMP never exceed it by that margin. The
-figures draw TLARS_STAG dashed in the TLARS colour.
+TLARS_STAG differs from TLARS by at most $0.015$ in both FDR and TPR. Its mean T-loop length is at most $7.2$ steps,
+while TLARS runs to a median of $32$ and up to $45$ steps. It exceeds the target by more than two standard errors in
+$12$ cells, against $13$ for TLARS, all in the same regions ($\rho = 0.9$, $M = 15\text{–}20$ and
+$\mathrm{tFDR} = 0.05$). TAFS and TOMP never exceed it by that margin. The figures draw TLARS_STAG dashed in the TLARS
+colour.
 
 ---
 

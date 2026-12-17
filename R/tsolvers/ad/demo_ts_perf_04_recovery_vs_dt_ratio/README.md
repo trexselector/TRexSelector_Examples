@@ -63,18 +63,18 @@ macOS, Linux and Windows alike and keep the thread setting, while the Open Multi
 thread count in a forked child, as the technical notes of [demo_ts_perf_01](../demo_ts_perf_01_fdr_tpr_vs_T/README.md)
 explain.
 
-With 6 workers on an Apple Silicon machine, Part 1 takes about 4.7 minutes (279.1 s) and Part 2 about 3.4 minutes
-(203.4 s), against 144.1 s and 276.6 s for the C++ demo and 92.0 s and 72.8 s for the Python one. R thus needs 1.9
-times the C++ time in Part 1 and 0.74 times in Part 2, and 3.0 and 2.8 times the Python time. The solvers cost in R
-about what they cost in C++, as demo_ts_perf_01 shows, so the differences most likely come from the code around them,
-such as drawing and scaling the data of every task. This demo does not time the solvers and the drawing of the data on
-their own, so this reason is not proven.
+- With 6 workers on an Apple Silicon machine, Part 1 takes about 4.7 minutes (279.1 s) and Part 2 about 3.4 minutes
+  (203.4 s), against 144.1 s and 276.6 s for the C++ demo and 92.0 s and 72.8 s for the Python one. R thus needs 1.9
+  times the C++ time in Part 1 and 0.74 times in Part 2, and 3.0 and 2.8 times the Python time. The solvers cost in R
+  about what they cost in C++, as demo_ts_perf_01 shows, so the differences most likely come from the code around them,
+  such as drawing and scaling the data of every task. This demo does not time the solvers and the drawing of the data on
+  their own, so this reason is not proven.
+- The result files carry the number of runs in their name (`recovery_vs_dt_ratio_mc500` and `phase_transition_mc500`,
+  each as `.csv` and `.txt`), so a short test run does not overwrite the full one, and `generate_plots.sh 5` draws the
+  figures of a 5-run test. It draws them with the ggplot2 module [`ts_plt_utils.R`](../../ts_plt_utils.R), and its
+  `.pdf` files carry no creation date (`pdf(timestamp = FALSE)`), so a redraw of the same results gives the same bytes.
 
-The result files carry the number of runs in their name (`recovery_vs_dt_ratio_mc500` and `phase_transition_mc500`,
-each as `.csv` and `.txt`), so a short test run does not overwrite the full one, and `generate_plots.sh 5` draws the
-figures of a 5-run test. It draws them with the ggplot2 module [`ts_plt_utils.R`](../../ts_plt_utils.R), and its `.pdf`
-files carry no creation date (`pdf(timestamp = FALSE)`), so a redraw of the same results gives the same bytes. The
-output below is a run against library b95b984 (TRexSelector 2.0.0).
+The output below is a run against library b95b984 (TRexSelector 2.0.0).
 
 ---
 

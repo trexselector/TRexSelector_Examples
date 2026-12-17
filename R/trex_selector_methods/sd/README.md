@@ -1,6 +1,6 @@
-# T-Rex Selector Methods: Sparse Dummies (SD)
+# T-Rex Selector Methods: Sparse Dummies
 
-This folder is reserved for R demos of the sparse-dummy (SD) variant of the Terminating Random Experiments (T-Rex)
+This folder is reserved for R demos of the sparse-dummy (SD) variant of the Terminating-Random Experiments (T-Rex)
 selector. It calibrates the selector on the SD terminating solvers of [tsolvers/sd/](../../tsolvers/sd/), which race the
 variables against sparse balanced Rademacher dummies instead of a dense dummy matrix.
 

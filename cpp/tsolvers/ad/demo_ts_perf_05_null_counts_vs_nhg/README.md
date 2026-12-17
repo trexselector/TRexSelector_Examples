@@ -2,10 +2,10 @@
 
 ## Purpose
 
-The false discovery rate (FDR) control of the Terminating Random Experiments (T-Rex) selector rests on the number of
+The false discovery rate (FDR) control of the Terminating-Random Experiments (T-Rex) selector rests on the number of
 null variables that enter a solution path before it is terminated. When the null variables and the dummies are
-exchangeable, a terminated path draws them like a sample without replacement, and the number $V$ of null variables
-that enter before the $T$-th dummy follows the negative hypergeometric (NHG) distribution
+exchangeable, a terminated path draws them like a sample without replacement, and the number $V$ of null variables that
+enter before the $T$-th dummy follows the negative hypergeometric (NHG) distribution
 
 ```math
 P(V = v) = \frac{\binom{v + T - 1}{v} \binom{p_0 + L - v - T}{p_0 - v}}{\binom{p_0 + L}{p_0}},
@@ -65,9 +65,10 @@ $demo 4 2             # 4 runs, 2 threads
 cpp/tsolvers/ad/demo_ts_perf_05_null_counts_vs_nhg/generate_plots.sh          # figures
 ```
 
-The optional arguments are the number of runs and the number of threads. The runs are spread over the threads, and
-each solver runs single-threaded inside its run. The result files carry the number of runs in their name
-(`null_counts_vs_nhg_mc500.csv` and `.txt`), so a short test run does not overwrite the full one.
+- The optional arguments are the number of runs and the number of threads. The runs are spread over the threads, and
+  each solver runs single-threaded inside its run.
+- The result files carry the number of runs in their name (`null_counts_vs_nhg_mc500.csv` and `.txt`), so a short test
+  run does not overwrite the full one.
 
 The console prints two tables.
 
@@ -114,13 +115,13 @@ T-AFS (rho 0.5)          19.58    6.00   0.004   100.0 %
 T-AFS (rho 1)            19.48    6.03   0.013   100.0 %
 ```
 
-Every experiment reached $T = 20$ dummies, and all 15 configurations follow the NHG. Their means lie between
-19.48 and 19.77 against 19.60, their standard deviations between 5.94 and 6.15 against 6.01, and their Kolmogorov
-distances are at most 0.014. The 5 % critical value of the Kolmogorov test is 0.061 for 500 independent counts and
-0.014 for 10,000, so the distances pass even the stricter reference. The solvers build their paths in very different
-ways, yet the count matches the NHG for all of them. The null variables and the dummies are independent standard
-normal columns that are independent of $\mathbf{y}$, so a solver that treats all columns alike admits them in random
-order relative to each other, as assumption A-I requires.
+Every experiment reached $T = 20$ dummies, and all 15 configurations follow the NHG. Their means lie between 19.48 and
+19.77 against 19.60, their standard deviations between 5.94 and 6.15 against 6.01, and their Kolmogorov distances are at
+most 0.014. The 5% critical value of the Kolmogorov test is 0.061 for 500 independent counts and 0.014 for 10,000, so
+the distances pass even the stricter reference. The solvers build their paths in very different ways, yet the count
+matches the NHG for all of them. The null variables and the dummies are independent standard normal columns that are
+independent of $\mathbf{y}$, so a solver that treats all columns alike admits them in random order relative to each
+other, as assumption A-I requires.
 
 T-Stagewise follows the NHG, with a mean of 19.76, a standard deviation of 6.15 and a distance of 0.010. Its
 non-negative least squares (NNLS) step removes variables from the active set and keeps their coefficients frozen, so

@@ -2,17 +2,17 @@
 
 ## Overview
 
-This folder contains C++ example programs for the classical **Terminating Random Experiments Selector
+This folder contains C++ example programs for the classical **Terminating-Random Experiments Selector
 (T-Rex Selector)**.
 
-The demos are designed to help first-time users understand three things:
+The demos help first-time users understand three things:
 
 1. how to generate synthetic regression data,
 2. how to run the classical T-Rex Selector in different settings,
 3. how to interpret the resulting variable selections and simulation summaries.
 
-If you are new to this folder, start with **Demo 01** for a basic single run and then
-continue with **Demo 02** for a Monte Carlo (MC) study across several signal-to-noise ratios.
+New users start with **Demo 01** for a basic single run and continue with **Demo 02** for a Monte Carlo (MC) study
+across several signal-to-noise ratios.
 
 ---
 
@@ -23,20 +23,21 @@ The examples study sparse variable selection in Gaussian linear regression in bo
 - **low-dimensional settings**, where $(n > p)$,
 - **high-dimensional settings**, where $(p > n)$.
 
-Across the demos, we vary:
+Across the demos, the following settings vary:
 
-- the sparsity pattern of the true coefficient vector,
-- the signal strength,
-- the support construction,
-- and the computational strategy (standard in-memory or memory-mapped workflows).
+- the sparsity pattern of the true coefficient vector and the support construction,
+- the signal strength, the target false discovery rate (FDR) and the sample size,
+- the design (redrawn per trial or fixed) and the noise distribution,
+- the base solver, the L-loop strategy and the dummy distribution,
+- the computational strategy (in-memory or memory-mapped workflows, threads).
 
-The main statistical goal is to recover the active variables while controlling the false discovery rate (FDR).
+The main statistical goal is to recover the active variables while controlling the FDR.
 
 ---
 
 ## Statistical model and notation
 
-We work with the classical Gaussian linear model
+The demos work with the classical Gaussian linear model
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\varepsilon},
@@ -73,8 +74,8 @@ The linear signal-to-noise ratio (SNR) is defined as
 \mathrm{SNR} = \frac{\mathrm{Var}(\boldsymbol{X}\boldsymbol{\beta})}{\mathrm{Var}(\boldsymbol{\varepsilon})}.
 ```
 
-For a fixed design matrix $\boldsymbol{X}$ and coefficient vector $\boldsymbol{\beta}$,
- the noise variance $\sigma^2$ is adjusted to match a desired target SNR.
+For a fixed design matrix $\boldsymbol{X}$ and coefficient vector $\boldsymbol{\beta}$, the noise variance
+$\sigma^2$ is adjusted to match a desired target SNR.
 
 Typical SNR values used in the demos are
 
@@ -90,7 +91,7 @@ which range from weak to strong signal settings.
 
 The selector aims to identify relevant variables while controlling false discoveries.
 
-### False Discovery Rate (FDR)
+### False Discovery Rate
 
 ```math
 \mathrm{FDR}
@@ -108,7 +109,7 @@ In the simulations, the target level is called the **target FDR (tFDR)**, typica
 \alpha = 0.1.
 ```
 
-### True Positive Rate (TPR)
+### True Positive Rate
 
 ```math
 \mathrm{TPR}
@@ -122,8 +123,8 @@ In the simulations, the target level is called the **target FDR (tFDR)**, typica
 
 Informally:
 
-- **FDR** expected proportion of false discoveries among all discoveries on average.
-- **True positive rate (TPR)** expected proportion of true positives among all true signals on average.
+- the **FDR** is the expected proportion of false discoveries among all discoveries,
+- the **true positive rate (TPR)** is the expected proportion of true positives among all true signals.
 
 A good procedure keeps FDR below the target level while achieving high TPR.
 
@@ -133,15 +134,15 @@ A good procedure keeps FDR below the target level while achieving high TPR.
 
 For first use, the following order is recommended:
 
-1. **Demo 01 — Single Run**  
+1. **Demo 01 — Single Run**
    Best starting point. Shows the basic workflow in one low-dimensional and one high-dimensional example.
 
 2. **Demo 02 — Monte Carlo, Fixed Support**
    Shows how performance changes across SNR values and provides aggregated FDR/TPR output.
 
-3. **Demo 06 — Memory-Mapped Single Run**  
-   Useful if you are interested in large-data workflows or settings with limited random-access memory (RAM). To reveal
-   its full power, we recommend using a solid-state drive (SSD).
+3. **Demo 06 — Memory-Mapped Single Run**
+   Useful for large-data workflows or settings with limited random-access memory (RAM). A solid-state drive (SSD)
+   shows its full power.
 
 ---
 
@@ -173,14 +174,14 @@ each demo self-contained and easier to inspect independently.
 | **04** | MC: L-loop Strategies | Compares the 6 L-loop strategy types across 4 base solvers (TLARS/TOMP/TAFS and TLARS_STAG, TLARS with the stagnation stop) | Moderate dimension, random support | $n = 300$, $p = 1{,}000$, $s = 10$, 21-point SNR grid, tFDR = 0.1, MC = 200, 8 strategy rows (incl. SKIPL 5p/10p/20p) × 4 solvers (one file pair each) |
 | **05** | MC: Dummy Distributions | Compares dummy distribution shapes across 3 base solvers (TLARS/TOMP/TAFS, STANDARD L-loop fixed) | Moderate dimension, random support | $n = 300$, $p = 1{,}000$, $s = 10$, SNR $\in \lbrace0.1, 0.2, 0.5, 0.6, 1, 2, 5\rbrace$, tFDR = 0.1, MC = 200, 12 distribution rows (Normal … UnifSphere_d5) × 3 solvers (one file pair each) |
 | **06** | Memory-Mapped Single Run | Demonstrates memory-mapped (mmap) workflows | Larger data and reduced RAM usage | Two scenarios ($n=5{,}000,p=1{,}000$ and $n=1{,}000,p=5{,}000$): in-memory X + D mmap, and full X+D mmap pipeline |
-| **07** | MC: Memory-Mapped | Studies FDR/TPR under memory-mapped execution (TLARS) | Moderate dimension, mmap pipeline | $n = 300$, $p = 1{,}000$, $s = 10$, SNR $\in \lbrace0.1,0.5,1,2,5\rbrace$, MC = 200 (Demo C and Demo D), mmap storage on disk |
+| **07** | MC: Memory-Mapped | Studies FDR/TPR of TLARS under memory-mapped execution | Moderate dimension, mmap pipeline | $n = 300$, $p = 1{,}000$, $s = 10$, SNR $\in \lbrace0.1,0.5,1,2,5\rbrace$, MC = 200 (Demo C and Demo D), mmap storage on disk |
 | **08** | MC: Scalability | Measures runtime and memory as $n$ and $p$ grow, up to designs larger than RAM (TLARS/TOMP/TAFS) | Fully memory-mapped pipeline, out-of-core | Base block $n \in \lbrace300, \ldots, 5{,}000\rbrace$, $p \in \lbrace1{,}000, \ldots, 150{,}000\rbrace$ (dummy cap 10) and large-p block $n = 300$, $p \in \lbrace100{,}000, 1{,}000{,}000\rbrace$ (dummy cap 5), $s = 10$, SNR = 1, tFDR = 0.1, MC = 10 sequential trials per grid point |
 | **09** | MC: Target FDR | Measures the achieved FDR and TPR as the target FDR is swept (TLARS/TOMP/TAFS) | Moderate dimension, variable support indices, paired data along tFDR | $n = 300$, $p = 1{,}000$, $s = 10$, SNR $\in \lbrace0.5, 1, 2, 5\rbrace$, tFDR $\in \lbrace0.01, \ldots, 0.5\rbrace$ (11 values), MC = 200 |
 | **10** | MC: Sample-Size Ratio | Measures FDR and TPR against $n / (s \ln p)$ at tFDR = 0.1 (TLARS/TOMP/TAFS) | Varying $n$ for two $p$, variable support indices | $p \in \lbrace1{,}000, 10{,}000\rbrace$, $n = \operatorname{round}(c \, s \ln p)$ with $c \in \lbrace1, \ldots, 10\rbrace$ (10 values), $s = 10$, SNR $\in \lbrace0.5, 1, 2\rbrace$, MC = 200 |
-| **11** | Thread Speed-up | Times one selection serially and with each thread option at 4 and 8 threads, and 24 MC trials on 1, 4 and 8 workers (TLARS) | Moderate dimension, fixed random support | $n = 300$, $p = 1{,}000$, $s = 10$ (fixed, random indices, seed 24), SNR = 0.5, tFDR = 0.1, MC = 24 |
+| **11** | Thread Speed-up | Times one selection serially and with each thread option at 4 and 8 threads, and 24 MC trials on 1, 4 and 8 workers, with TLARS | Moderate dimension, fixed random support | $n = 300$, $p = 1{,}000$, $s = 10$ (fixed, random indices, seed 24), SNR = 0.5, tFDR = 0.1, MC = 24 |
 | **12** | MC: Global Null | Measures the FDR, here the share of trials with any selection, and the mean number of selected variables when $\boldsymbol{y}$ is pure noise (TLARS/TOMP/TAFS) | Moderate dimension, no active variable, paired data along tFDR | $n = 300$, $p = 1{,}000$, $s = 0$, $\boldsymbol{y} \sim \mathcal{N}(0, I_n)$ independent of $\boldsymbol{X}$, tFDR $\in \lbrace0.01, \ldots, 0.5\rbrace$ (11 values), MC = 200 |
-| **13** | MC: Fixed Design | Studies FDR/TPR over an SNR range on one design matrix that stays fixed while only the noise varies (TLARS/TOMP/TAFS) | Moderate dimension, one fixed design, fixed random support | $n = 300$, $p = 1{,}000$, $s = 10$ (fixed, random indices, seed 24, as in demo 02), design seed 700024, SNR $\in \lbrace0.1, 0.5, 1, 2, 5\rbrace$, tFDR = 0.1, MC = 200 |
-| **14** | MC: Ten Fixed Designs | Studies FDR/TPR per design over an SNR range on ten fixed designs and reports the mean and the min-max over the designs (TLARS/TOMP/TAFS) | Moderate dimension, ten fixed designs, fixed random support | $n = 300$, $p = 1{,}000$, $s = 10$ (fixed, random indices, seed 24, as in demo 02), design seeds 700024 to 700033, SNR $\in \lbrace0.1, 0.5, 1, 2, 5\rbrace$, tFDR = 0.1, 10 designs × 100 noise draws |
+| **13** | MC: Fixed Design | Studies FDR/TPR over an SNR range on one design matrix that stays fixed while only the noise varies (TLARS/TOMP/TAFS) | Moderate dimension, one fixed design, fixed random support | $n = 300$, $p = 1{,}000$, $s = 10$ (fixed, random indices, seed 24, as in demo 02), design seed `700024`, SNR $\in \lbrace0.1, 0.5, 1, 2, 5\rbrace$, tFDR = 0.1, MC = 200 |
+| **14** | MC: Ten Fixed Designs | Studies FDR/TPR per design over an SNR range on ten fixed designs and reports the mean and the min-max over the designs (TLARS/TOMP/TAFS) | Moderate dimension, ten fixed designs, fixed random support | $n = 300$, $p = 1{,}000$, $s = 10$ (fixed, random indices, seed 24, as in demo 02), design seeds `700024` to `700033`, SNR $\in \lbrace0.1, 0.5, 1, 2, 5\rbrace$, tFDR = 0.1, 10 designs × 100 noise draws |
 | **15** | MC: Noise Types | Studies FDR/TPR over an SNR range under Gaussian, Student t(3) and AR(1) noise of equal variance (TLARS/TOMP/TAFS) | Moderate dimension, fixed random support, new design per trial | $n = 300$, $p = 1{,}000$, $s = 10$ (fixed, random indices, seed 24, as in demo 02), SNR $\in \lbrace0.1, 0.5, 1, 2, 5\rbrace$, AR(1) coefficient 0.5, tFDR = 0.1, MC = 200 |
 
 ---
@@ -193,6 +194,7 @@ trex_core/
   ├── CMakeLists.txt
   ├── trex_sim_utils.hpp                <- shared MC / output helpers (C++)
   ├── trex_plt_utils.py                 <- shared plotting module (all tidy-CSV demos)
+  ├── merge_result_files.py             <- merges the tables of a TREX_SOLVERS run into the full tables
   │
   ├── demo_trex_01_single_run/
   │   ├── demo_trex_01_single_run.cpp
@@ -321,7 +323,7 @@ while gaining power as signal strength increases.
 
 ## Building the demos
 
-From the C++ workspace root:
+From the C++ workspace root, or with the presets of [cpp/README.md](../../../README.md):
 
 ```bash
 cd TRexSelector_Examples/cpp
@@ -346,9 +348,16 @@ For example, to run Demo 02:
 ./build/debug/bin/trex_selector_methods/ad/trex_core/demo_trex_02_mc_sim_fixed_support/demo_trex_02_mc_sim_fixed_support
 ```
 
-The program writes its output to the console and also stores result files in the corresponding demo folder.
-From here the results can be used in a graphics library of choice, such as Python's `matplotlib`, R's `ggplot2`,
-Cpp's `matplot++` or any other plotting tool.
+The program writes its output to the console and stores result files in its demo folder. Any graphics library can
+plot them, such as Python's `matplotlib`, R's `ggplot2` or C++'s `matplot++`.
+
+Two environment variables control the Monte Carlo demos.
+
+- `TREX_NUM_WORKERS` sets the number of Open Multi-Processing (OpenMP) threads of the trial loops (default 8, `0`
+  uses every processor).
+- `TREX_NUM_MC` replaces the number of trials of demos 02, 03 and 11–15 for a short smoke run. It enters the cache
+  fingerprint, so a smoke run never restores the cells of a full run. Demos 09 and 10 take the number of trials as
+  their first command-line argument instead, and demo 08 has its own command-line interface (see its README).
 
 Example output location:
 
@@ -383,5 +392,7 @@ Each demo's `simulation_results/` folder holds machine-generated artifacts only:
 
 ## References
 
-- The main T-Rex Selector implementation and methodological background are documented in the parent project.
-- See [TRexSelector/README.md](../../../../README.md) for architecture, dependencies, and package-level information.
+- The main T-Rex Selector implementation and its methodological background are documented in the
+  [TRexSelector](https://github.com/trexselector/TRexSelector) library, whose README covers the architecture, the
+  dependencies and the packages.
+- The [repository README](../../../../README.md) gives an overview of all demo suites.

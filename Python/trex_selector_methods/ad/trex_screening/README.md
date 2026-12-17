@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Python example programs for **Screen-TRex**, the Terminating Random Experiments (T-Rex) Selector extended with a
+Python example programs for **Screen-TRex**, the Terminating-Random Experiments (T-Rex) Selector extended with a
 variable-**screening** step for ultra-high-dimensional data, according to
 [[1]](#references). Screen-TRex is built for the regime where `p` is so large
 that running the classical T-Rex selector directly is impractical (genome- or
@@ -53,14 +53,15 @@ results[0].selected_indices   # per-phenotype 0-based selected indices
 
 The suite mirrors the C++ demos in
 [cpp/trex_selector_methods/ad/trex_screening/](../../../../cpp/trex_selector_methods/ad/trex_screening/README.md)
-one-to-one — same data-generating processes (DGPs), same grids, same Monte Carlo
-counts, same output file names and comma-separated values (CSV) schemas, and the
+one-to-one, with the same data-generating process (DGP) per demo, the same grids, MC
+counts, output file names and comma-separated values (CSV) schemas, and the
 same plotting module. Support sets and selected indices are **0-based** in Python
 (matching the C++ sources, while the R suite is 1-based).
 
 The `ScreeningMethod` values that the demos pass to `TRexScreeningControl.screening_method`
 are `tsn.ScreeningMethod.TREX` (ordinary voting-based screening), `.TREX_DA_AR1`,
-`.TREX_DA_EQUI`, and `.TREX_DA_BLOCK_EQUI` (dependency-aware variants).
+`.TREX_DA_EQUI`, and `.TREX_DA_BLOCK_EQUI` (DA variants). The enum also holds `.TREX_DA_NN`, which no
+demo uses.
 
 ---
 
@@ -68,16 +69,18 @@ are `tsn.ScreeningMethod.TREX` (ordinary voting-based screening), `.TREX_DA_AR1`
 
 - **Baseline screening** (Demos 01–02): Ordinary vs. Bootstrap-CI on an independent and identically
    distributed (i.i.d.) Gaussian design, in memory and memory-mapped.
-- **Correlation robustness** (Demo 03): plain screening vs. the dependency-aware variants under first-order
+- **Correlation robustness** (Demo 03): plain screening vs. the DA variants under first-order
    autoregressive (AR(1)), equicorrelated, and block-equicorrelated designs, swept over both signal-to-noise
    ratio (SNR) and correlation strength.
 - **Multi-phenotype biobank screening** (Demos 04–05): Algorithm 1's adaptive routing applied to several
    phenotypes sharing one design matrix, in memory and memory-mapped.
 - **Solver sensitivity** (Demo 06): whether the T-Rex backend (TLARS, TAFS, TOMP) changes screening
    performance.
+- **Thread speed-up** (Demos 07–08): the thread options of one Ordinary screening on the Demo 01 design (Demo 07)
+   and of one biobank selection over five phenotypes (Demo 08), each also with 24 MC trials on 1, 4 and 8 workers.
 
 If you are new to this folder, start with **Demo 01** for the baseline comparison, then **Demo 03** for the
- correlation results, then **Demo 04** for the biobank workflow.
+correlation results, then **Demo 04** for the biobank workflow.
 
 ---
 
@@ -99,7 +102,8 @@ All demos use the same Gaussian linear model as the classical T-Rex selector:
 - $\boldsymbol{X} \in \mathbb{R}^{n \times p}$: design matrix, $\boldsymbol{y} \in \mathbb{R}^n$: response.
 - $\mathcal{A} = \lbrace j : \beta_j \neq 0 \rbrace$: true active support, $\widehat{\mathcal{A}}$: selected set.
 - $\Phi_j$: dummy-based voting proportion for variable $j$ — the evidence T-Rex accumulates internally.
-- $\rho$: correlation strength (AR(1) lag-1, equicorrelation, or within-block equicorrelation).
+- $\rho$: correlation strength, the lag-1 correlation of AR(1), the equicorrelation, or the within-block
+  equicorrelation.
 - $\sigma_{\varepsilon}^2$: noise variance, calibrated to a target SNR.
 
 ### Correlation models
@@ -119,9 +123,9 @@ One correlation heatmap per DGP is rendered into [dgp_corr_plots/](dgp_corr_plot
 ### Signal-to-noise ratio
 
 As elsewhere in this project,
- $\mathrm{SNR} = \mathrm{Var}(\boldsymbol{X}\boldsymbol{\beta}) / \mathrm{Var}(\boldsymbol{\varepsilon})$,
- with $\sigma_{\varepsilon}$ calibrated to hit a target SNR for a fixed $(\boldsymbol{X}, \boldsymbol{\beta})$
- — in code, `sigma = sqrt(||X beta||^2 / (n * SNR))`.
+$\mathrm{SNR} = \mathrm{Var}(\boldsymbol{X}\boldsymbol{\beta}) / \mathrm{Var}(\boldsymbol{\varepsilon})$,
+with $\sigma_{\varepsilon}$ calibrated to hit a target SNR for a fixed $(\boldsymbol{X}, \boldsymbol{\beta})$
+— in code, `sigma = sqrt(||X beta||^2 / (n * SNR))`.
 
 ### False discovery rate and true positive rate
 
@@ -152,13 +156,13 @@ As elsewhere in this project,
 ## Screen-TRex specific concepts
 
 - **`ScreeningMethod`** — the screening variant: `TREX` (ordinary voting-based screening, with or without
-   the bootstrap rule) and the dependency-aware variants `TREX_DA_AR1`, `TREX_DA_EQUI`,
-   `TREX_DA_BLOCK_EQUI` (Demo 03).
+   the bootstrap rule) and the DA variants `TREX_DA_AR1`, `TREX_DA_EQUI`,
+   `TREX_DA_BLOCK_EQUI` (Demo 03) and `TREX_DA_NN`, which no demo uses.
 - **Ordinary vs. Bootstrap-CI** (`TRexScreeningControl.use_bootstrap_ci`) — the **Ordinary** rule
    thresholds at $\Phi_j > 0.5$, while the **Bootstrap-CI** rule builds a bootstrap confidence band
    (`R_boot = 1000` replicates, grid granularity `ci_grid_step = 0.001`) around the estimated FDR curve and
    picks its threshold from that band.
-- **Dependency-aware (DA) screening** (`rho_thresh_da`, `n_blocks`) — deflates each voting proportion by its
+- **DA screening** (`rho_thresh_da`, `n_blocks`) — deflates each voting proportion by its
    distance to the nearest one among its correlated neighbours (the AR(1) window, all variables, or the
    variables of the same block), so redundant correlated variables cannot pass the vote together. Screen-TRex
    runs a single step, so the proportions are coarse, and under (block-)equicorrelation many of them tie. A
@@ -223,14 +227,14 @@ trex_screening/
 
 ## Demos
 
-Each demo folder has its own `README.md` with its data-generating process, control parameters, recorded
+Each demo folder has its own `README.md` with its DGP, control parameters, recorded
 results and figures.
 
 | # | Folder | Description | cpp counterpart | Key classes and fields |
 | --- | --- | --- | --- | --- |
-| 01 | [demo_trex_scr_01_mc_sim_screen_trex/](demo_trex_scr_01_mc_sim_screen_trex/) | In-memory Ordinary vs. Bootstrap-CI screening: an 8-point SNR-sweep Monte Carlo reporting FDR / TPR / Estimated FDR | [demo_trex_scr_01_mc_sim_screen_trex/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_01_mc_sim_screen_trex/) | `TRexScreeningSelector`, `TRexScreeningControl.use_bootstrap_ci` |
+| 01 | [demo_trex_scr_01_mc_sim_screen_trex/](demo_trex_scr_01_mc_sim_screen_trex/) | In-memory Ordinary vs. Bootstrap-CI screening: an 8-point SNR-sweep MC reporting FDR / TPR / Estimated FDR | [demo_trex_scr_01_mc_sim_screen_trex/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_01_mc_sim_screen_trex/) | `TRexScreeningSelector`, `TRexScreeningControl.use_bootstrap_ci` |
 | 02 | [demo_trex_scr_02_mc_sim_screen_trex_mmap/](demo_trex_scr_02_mc_sim_screen_trex_mmap/) | The same SNR sweep with `use_memory_mapping=True` (dummy matrices on disk), equivalent to Demo 01 at a lower memory footprint | [demo_trex_scr_02_mc_sim_screen_trex_mmap/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_02_mc_sim_screen_trex_mmap/) | `TRexScreeningControl.use_memory_mapping` |
-| 03 | [demo_trex_scr_03_mc_sim_correlated/](demo_trex_scr_03_mc_sim_correlated/) | Ordinary/Bootstrap vs. DA screening on correlated designs: 5 MC sweeps (AR(1)/equi SNR sweeps and AR(1)/equi/block-equi rho sweeps) | [demo_trex_scr_03_mc_sim_correlated/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_03_mc_sim_correlated/) | `ScreeningMethod.TREX_DA_*`, `corr_coef_used` |
+| 03 | [demo_trex_scr_03_mc_sim_correlated/](demo_trex_scr_03_mc_sim_correlated/) | Ordinary/Bootstrap vs. DA screening on correlated designs: 5 MC sweeps, SNR sweeps on AR(1)/equi data and rho sweeps on AR(1)/equi/block-equi data | [demo_trex_scr_03_mc_sim_correlated/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_03_mc_sim_correlated/) | `ScreeningMethod.TREX_DA_*`, `corr_coef_used` |
 | 04 | [demo_trex_scr_04_mc_sim_biobank/](demo_trex_scr_04_mc_sim_biobank/) | Biobank "Algorithm 1" (in-memory): MC SNR sweeps (single and multi-phenotype) reporting per-method Usage % / FDR / TPR / Est. FDR | [demo_trex_scr_04_mc_sim_biobank/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_04_mc_sim_biobank/) | `TRexBiobankScreeningSelector`, `TRexBiobankScreeningControl` |
 | 05 | [demo_trex_scr_05_mc_sim_biobank_mmap/](demo_trex_scr_05_mc_sim_biobank_mmap/) | The same biobank MC sweeps with `use_memory_mapping=True` | [demo_trex_scr_05_mc_sim_biobank_mmap/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_05_mc_sim_biobank_mmap/) | `TRexBiobankScreeningSelector` + D-mmap |
 | 06 | [demo_trex_scr_06_mc_sim_solvers/](demo_trex_scr_06_mc_sim_solvers/) | Solver-backend comparison under screening: SNR sweep for TLARS / TAFS(rho_afs=0.3) / TOMP, Part 1 Ordinary only (3 series), Part 2 x {Ordinary, Bootstrap-CI} (6 series) | [demo_trex_scr_06_mc_sim_solvers/](../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_06_mc_sim_solvers/) | `TRexScreeningControl.solver_type`, `solver_params.rho_afs` |
@@ -248,13 +252,13 @@ the parent (suite) directory, so the shared modules import cleanly from the
 nested demo location and — because the pools use the `spawn` start method —
 from every `ProcessPoolExecutor` child.
 
-- [trex_scr_common.py](trex_scr_common.py) — DGPs (`dgp_iid_snr`, `dgp_ar1`,
+- [trex_scr_common.py](trex_scr_common.py) — DGP functions (`dgp_iid_snr`, `dgp_ar1`,
   `dgp_equi`, `dgp_block_equi`, `make_beta`), flat-dict control builders
   (`_build_trex_ctrl`, `_build_screen_ctrl`, `default_scr_methods`), the
   module-level ProcessPoolExecutor worker `_screen_trial_worker`, the parallel
-  Monte Carlo runner `run_mc_screen`, the shared worker pool
+  MC runner `run_mc_screen`, the shared worker pool
   (`resolve_workers`, `_get_executor`), and the table writer
-  `save_and_print_scr_mc` (console + `.txt` + tidy pandas `.csv`). All DGPs use
+  `save_and_print_scr_mc` (console + `.txt` + tidy pandas `.csv`). Every DGP uses
   SNR-calibrated noise, `sigma = sqrt(||X beta||^2 / (n * SNR))`.
 - [trex_scr_bb_common.py](trex_scr_bb_common.py) — Biobank helpers: the control
   builder `_build_biobank_ctrl`, the module-level workers
@@ -270,7 +274,7 @@ Both runners follow the suite convention, in which workers are module-level func
 that receive only picklable flat dicts. The `trexselector` enums and controls
 are rebuilt inside each worker and never sent across a process boundary. Every
 trial constructs its selector with `seed = -1` (hardware entropy per trial),
-which the library requires for valid Monte Carlo FDR estimates.
+which the library requires for valid MC FDR estimates.
 
 ---
 
@@ -314,13 +318,13 @@ generator (RNG) streams. The mirrored seeds are therefore labels only, and each
 trial's selector is additionally constructed with `seed = -1`.
 
 For a quick smoke test, reduce `_NUM_MC` and the sweep grids at the top of the
-demo you are running.
+demo you are running. Demos 07 and 08 run 24 trials in Part 2, and `TREX_NUM_MC` sets another count.
 
 ---
 
 ## Parallelism and worker budget
 
-Monte Carlo trials run in a `ProcessPoolExecutor` shared across a demo's parts.
+MC trials run in a `ProcessPoolExecutor` shared across a demo's parts.
 The worker count defaults to `min(8, usable CPUs)` — matching the C++ demos'
 default of 8 threads so runtimes stay comparable across the ports — and each
 worker pins its own Open Multi-Processing (OpenMP) pool to a single thread, so a

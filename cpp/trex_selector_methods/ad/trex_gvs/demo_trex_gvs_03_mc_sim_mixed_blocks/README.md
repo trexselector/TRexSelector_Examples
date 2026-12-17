@@ -2,21 +2,18 @@
 
 ## Purpose
 
-Evaluate the Terminating Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in short T-Rex+GVS,
-on a more realistic grouped design:
- four contiguous equicorrelated blocks of unequal size,
- placed in **random order** with **random noise gaps** between and around them, and including one **inactive
- equicorrelated trap block**.
- The design stresses whether the pipeline can recover the active groups while correctly rejecting a null block that
- shares their correlation structure.
- Selection and evaluation are per variable (see
- [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+The demo evaluates the Terminating-Random Experiments (T-Rex) selector with Grouped Variable Selection (GVS), in short
+T-Rex+GVS, on a more realistic grouped design. Four contiguous equicorrelated blocks of unequal size are placed in
+**random order** with **random noise gaps** between and around them, and one of them is an **inactive equicorrelated
+trap block**. The design stresses whether the pipeline can recover the active groups while rejecting a null block
+that shares their correlation structure. Selection and evaluation are per variable (see
+[What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 ---
 
 ## Data Generation Parameters (`make_mixed_blocks_dgp`)
 
-We consider again the linear model:
+The demo uses the linear model:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},

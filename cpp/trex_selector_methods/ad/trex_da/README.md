@@ -2,35 +2,41 @@
 
 ## Overview
 
-This folder contains C++ example programs for **DA-TRex**, the Terminating Random Experiments (T-Rex) Selector extended
-with **dependency-aware (DA) correction** for correlated/dependent design matrices. Where the classical T-Rex selector
-(see [../trex_core/](../trex_core/README.md)) assumes exchangeable, weakly correlated predictors, DA-TRex explicitly
-models the correlation structure among nearby or grouped variables so that a single true signal does not get "smeared"
-into false discoveries among its correlated neighbors.
+This folder contains the C++ demos of the dependency-aware Terminating-Random Experiments (T-Rex) selector
+(DA-TRex). DA-TRex extends the T-Rex selector with a dependency-aware (DA) correction for correlated design matrices.
+The classical T-Rex selector (see [../trex_core/](../trex_core/README.md)) assumes exchangeable, weakly correlated
+predictors. DA-TRex models the correlation among nearby or grouped variables, so that a single true signal does not
+get "smeared" into false discoveries among its correlated neighbors.
 
-The demos cover four dependency structures and their matching DA methods: **first-order autoregressive (AR(1))**
-(Toeplitz decay), **equicorrelation (EQUI)**, **banded nearest-neighbor (NN)**, and **binary-tree (BT)**, a
-dendrogram-based hierarchical block detection via hierarchical agglomerative clustering (HAC).
+The demos cover five dependency structures, each with its matching DA method:
+
+- **first-order autoregressive (AR(1))** correlation with Toeplitz decay (`AR1`),
+- **equicorrelation** (`EQUI`),
+- **banded nearest-neighbor (NN)** correlation (`NN`),
+- **blocks found by a binary tree (BT)**, the dendrogram of a hierarchical agglomerative clustering (HAC) (`BT`),
+- **a priori known groups** on several levels (`PRIOR_GROUPS`).
 
 ---
 
 ## What this folder covers
 
-- **AR(1) Toeplitz correlation** (Demo 01): the classical case DA-TRex was designed for — correlation decays
-  geometrically with column distance.
+- **AR(1) Toeplitz correlation** (Demo 01): the classical case DA-TRex was designed for. The correlation decays
+  geometrically with the column distance.
 - **Block-diagonal AR(1) designs**, with and without appended white-noise columns (Demos 03 and 02), using BT
   aggregation with a sweep over HAC linkage methods.
 - **Heavy-tailed (Student-t) block designs** (Demos 04–05): testing DA-TRex robustness when predictors and/or noise
   depart from Gaussianity.
 - **Multi-level nested group structures** (Demo 06): three-level hierarchical latent factors with a non-exchangeable
   Toeplitz leaf layer.
-- **Banded/nearest-neighbor correlation** plus a **method-mismatch stress test** (Demo 07: NN data, and the NN
+- **Banded NN correlation** plus a **method-mismatch stress test** (Demo 07: NN data, and the NN
   correction applied to AR(1) data).
 - **Equicorrelation** (Demo 08): compound-symmetry correlation via a single shared latent factor.
+- **Thread speed-up** (Demo 09): which thread option of the DA selector parallelizes what, on the Demo 02 design.
 
-A correctness diagnostic comparing the BT clustering pipeline step-by-step against an R reference implementation lives
-in the TRexSelector library test suite (`TRexSelector/cpp/tests/validation/trex_selector_methods/ad/trex_da/`), not in
-this demo suite.
+A correctness diagnostic compares the BT clustering pipeline step by step against an R reference implementation. It
+lives in the test suite of the [TRexSelector library](https://github.com/trexselector/TRexSelector)
+(`cpp/tests/validation/trex_selector_methods/ad/trex_da/`), not in this demo suite. It compares C++ and R dendrogram
+heights, group memberships and selection results on one fixed dataset and measures no error rates.
 
 ---
 
@@ -53,7 +59,7 @@ structures:
   across all columns.
 - **Banded / moving-average (MA($\kappa$))**: $X_{i,j} = \sum_{l=0}^{\kappa} \theta_l\, \eta_{i,j+l}$, with
   $\theta_l \propto \rho^l$ normalized to unit variance — only the $\kappa$ nearest neighboring columns are correlated.
-- **Binary-tree / two-level block**, requiring $\rho_{\text{within}} > \rho_{\text{between}}$:
+- **BT / two-level block**, requiring $\rho_{\text{within}} > \rho_{\text{between}}$:
 
 ```math
 X_{i,j} = \sqrt{\rho_{\text{between}}}\, f_0 + \sqrt{\rho_{\text{within}} - \rho_{\text{between}}}\, f_{\text{block}(j)} + \sqrt{1-\rho_{\text{within}}}\,\eta_{i,j}
@@ -76,30 +82,40 @@ $\mathrm{SNR} = \mathrm{Var}(\boldsymbol{X}\boldsymbol{\beta})/\mathrm{Var}(\bol
 - **BT linkage method** (`hac::LinkageMethod`) — for the `BT` method, variables are grouped via hierarchical
   agglomerative clustering, and several demos sweep **Single**, **Complete**, and **Average** linkage to study
   sensitivity to this choice.
-- **Support placement policies** (`SupportPolicy`): `CappedSpread` (deterministic, evenly spaced with a capped gap —
-  used to probe how spacing interacts with a correction window), `Random` (redrawn per trial), `Clustered` (stochastic
-  small groups), `OnePerBlock` (one active variable per block — the natural choice for block-structured data-generating
-  processes (DGPs)).
-- **Base T-Rex comparison row**: several demos additionally run the *classical* T-Rex selector (no DA correction) side
-  by side with DA-TRex on the same correlated data, to directly show the benefit for false discovery rate (FDR) control,
-  or the cost in true positive rate (TPR), of the dependency-aware correction.
+- **Support placement policies** (`SupportPolicy`):
+  - `CappedSpread`: deterministic, evenly spaced with a capped gap, to probe how the spacing interacts with a
+    correction window,
+  - `Random`: redrawn per trial,
+  - `Clustered`: stochastic small groups,
+  - `OnePerBlock`: one active variable per block, the natural choice for a block-structured data-generating process
+    (DGP).
+- **Base T-Rex comparison row**: several demos also run the *classical* T-Rex selector (no DA correction) side by side
+  with DA-TRex on the same correlated data. The pair shows the gain in false discovery rate (FDR) control and the cost
+  in true positive rate (TPR) of the DA correction.
 - **Exchangeable tie-breaking for greedy solvers** (`exch_tie_alpha`): the DA deflation
   $\delta_j = 2 - \min_k |\Phi_j - \Phi_k|$ suppresses collinear shadows only when exchangeable cluster members end up
-  with *similar occurrence values within a trial*. Path solvers of the least-angle regression (LARS) type produce that
-  spread naturally, while greedy solvers (TOMP/TAFS) are winner-take-all — the in-sample cluster winner is a
-  deterministic function of $(X, y)$, so the deflation degenerates to the identity and shadows that beat their active
-  in-sample survive as false positives (realized FDR $\approx$ the intrinsic shadow-win rate, e.g. $\approx 34\,\%$ per
-  cluster at $\rho = 0.9$, above the target FDR (tFDR) of $\mathrm{tFDR} = 0.2$). `default_solvers()` therefore sets
-  `exch_tie_alpha = 0.25` for TAFS/TOMP, so statistically indistinguishable top candidates within highly correlated
-  clusters are picked uniformly at random per random experiment, which restores the occurrence spread the DA correction
-  relies on. TLARS keeps `0` (unneeded). See the `exch_tie_alpha` entry in `HISTORY.md` of the TRexSelector repository
-  for details and validation.
-- **TAFS' adaptive forward-selection (AFS) correlation parameter** (`rho_afs = 0.3`): `default_solvers()` runs TAFS with
-  `rho_afs = 0.3`, the correlation threshold of its AFS step, while TLARS and TOMP take `0` (unused). Because it is a
-  defining part of the method rather than an incidental tuning knob, the plotting module annotates every legend entry as
-  `TAFS (rho = 0.3)` (`TAFS_RHO` in `trex_da_plt_utils.py` — keep it in sync with `default_solvers()` in
-  `trex_da_sim_common.hpp`). The comma-separated values (CSV) files keep the raw `TREX-DA...: TAFS` label the demo
-  binaries write, so the annotation is applied at plot time and needs no re-run.
+  with *similar occurrence values within a trial*.
+  - Path solvers of the least-angle regression (LARS) type produce that spread naturally.
+  - Greedy solvers (TOMP/TAFS) are winner-take-all. The in-sample cluster winner is a deterministic function of
+    $(X, y)$, so the deflation degenerates to the identity, and shadows that beat their active in-sample survive as
+    false positives. The realized FDR then approaches the intrinsic shadow-win rate, e.g. $\approx 34\,\%$ per cluster
+    at $\rho = 0.9$, above the target FDR (tFDR) of $\mathrm{tFDR} = 0.2$.
+  - `default_solvers()` therefore sets `exch_tie_alpha = 0.25` for TAFS/TOMP. Statistically indistinguishable top
+    candidates within highly correlated clusters are then picked uniformly at random per random experiment, which
+    restores the occurrence spread the DA correction relies on. TLARS keeps `0` (not needed).
+  - The DA selector of the library applies the same band of 0.25 to greedy solvers by default
+    (`exch_tie_alpha = -1`), and path solvers ignore it. The class comment in
+    [trex_da.hpp](https://github.com/trexselector/TRexSelector/blob/main/cpp/src/trex_selector_methods/ad/trex_da/trex_da.hpp)
+    gives the validation.
+- **TAFS' adaptive forward stepwise (AFS) shrinkage parameter** (`rho_afs = 0.3`): `default_solvers()` runs TAFS with
+  `rho_afs = 0.3`, the shrinkage step of AFS (`1` is plain forward stepwise), while TLARS and TOMP take `0`
+  (unused).
+  - The value is a defining part of the method rather than an incidental tuning knob, so the plotting module labels
+    every legend entry `TAFS (rho = 0.3)`.
+  - The label comes from `TAFS_RHO` in `trex_da_plt_utils.py`, which has to match `default_solvers()` in
+    `trex_da_sim_common.hpp`.
+  - The comma-separated values (CSV) files keep the raw `TREX-DA...: TAFS` label of the demo binaries, so the label is
+    applied at plot time and needs no re-run.
 - **TLARS_STAG, TLARS with the stagnation stop**: `default_solvers()` runs TLARS without the T-loop stagnation stop,
   because its monotone path needs none, and in correlated designs its T-loop then often runs far, up to the cap of
   $T = 150$. The fourth pool entry TLARS_STAG is the same TLARS with the stop on (window 7), on the same data and seeds.
@@ -133,38 +149,31 @@ Same FDR/TPR definitions as throughout this project:
 \right].
 ```
 
-The TRexSelector library test suite (`TRexSelector/cpp/tests/validation/trex_selector_methods/ad/trex_da/`) holds a
-**correctness diagnostic** — not a statistical-power study — that compares C++ and R dendrogram heights, group
-memberships, and selection results on one identical dataset to check they agree, rather than measuring FDR/TPR over many
-trials.
-
 ---
 
 ## Start here
 
-1. **Demo 01 — AR(1)**: the foundational scenario, including a direct DA-TRex vs. base-T-Rex comparison and a "gap ×
-   rho" sweep showing when correlated neighbors start hurting the classical selector.
-2. **Demo 03 — BT on block AR(1)**: introduces the `BT` method and HAC linkage sweep on a clean block-diagonal design.
+1. **Demo 01 — AR(1)**: the foundational scenario, with a direct DA-TRex vs. base-T-Rex comparison and a "gap ×
+   rho" sweep that shows when correlated neighbors start hurting the classical selector.
+2. **Demo 03 — BT on block AR(1)**: introduces the `BT` method and the HAC linkage sweep on a clean block-diagonal
+   design.
 3. **Demo 06 — Prior groups**: the most structurally rich DGP (three nested levels of correlation).
-4. **The BT diagnostic** in the library test suite
-   (`TRexSelector/cpp/tests/validation/trex_selector_methods/ad/trex_da/`) — if you want to verify the BT clustering
-   pipeline itself against an R reference on one fixed dataset.
 
 ---
 
 ## Demo descriptions
 
 | # | Name | DA Method | DGP | Key parameters | Status |
-|---|------|-----------|-----|-----------------|--------|
-| **01** | AR(1) | `AR1` | `dgp_ar1` | $n=300,p=1{,}000,s=10,\rho=0.7$, with SNR & $\rho$ sweeps + 2D gap × $\rho$ | Real data |
-| **02** | BT + white noise | `BT` | `dgp_ar1_block_white` | $n=300,p_{\text{total}}=1{,}000,M=5,Q=5(p_{ar}=25),\rho=0.7$, with linkage × {SNR, $\rho$,Q,M} sweeps | Real data |
-| **03** | BT | `BT` | `dgp_ar1_block` | $n=150,M=5,Q=5(p=25,s=5),\rho=0.7$, with linkage × {SNR, $\rho$,Q,M} sweeps | Real data |
-| **04** | BT, heavy-tailed | `BT` | `dgp_block_toeplitz_hvt` | $n=150,M=5,Q=5,\rho=0.8,\nu=3$, with Gauss/Heavy × linkage × {SNR, $\rho$, Q, M,tFDR} | Real data |
-| **05** | BT, heavy-tailed + white | `BT` | `dgp_ht_block_white` | $n=150,p_{\text{total}}=500,M=5,Q=5,\rho=0.8,\nu=3$, with Gauss/Heavy × linkage × {SNR, $\rho$, Q, M,tFDR} | Real data |
-| **06** | Prior groups (AKG) | `PRIOR_GROUPS` (a priori known groups) | `dgp_groups_toeplitz_leaf` | $n=300,p=1{,}000,s=10$, with 3-level groups $\lbrace10,50,250\rbrace$, $\rho=\lbrace0.55,0.25,0.10\rbrace$, $\phi=0.5$ | Real data |
-| **07** | NN + mismatch test | `NN` | `dgp_nn`, `dgp_ar1` | $n=300,p=1{,}000,\kappa=3,\rho=0.7$, with SNR sweep + 2D $\kappa\times\rho$ + 2D SNR × $\rho$ on AR(1) data (NN misspecified) | Real data |
-| **08** | Equi | `EQUI` | `dgp_equi` | $n=300,p=1{,}000,s=10$, with $\rho$ sweep × SNR $\in\lbrace0.5,1,2,5\rbrace$ | Real data |
-| **09** | Thread speed-up | `BT` | `dgp_ar1_block_white` | $n=300,p_{\text{total}}=1{,}000,M=5,Q=5,\rho=0.7$, SNR = 2, one selection serially and with each thread option at 4 and 8 threads, 24 trials on 1, 4 and 8 workers | Timing pending |
+| --- | --- | --- | --- | --- | --- |
+| **01** | [AR(1)](demo_trex_da_01_mc_sim_ar1/README.md) | `AR1` | `dgp_ar1` | $n=300,p=1{,}000,s=10,\rho=0.7$, with SNR & $\rho$ sweeps + 2D gap × $\rho$ | Results committed |
+| **02** | [BT + white noise](demo_trex_da_02_mc_sim_ar1_blocks_plus_white/README.md) | `BT` | `dgp_ar1_block_white` | $n=300,p_{\text{total}}=1{,}000,M=5,Q=5(p_{ar}=25),\rho=0.7$, with linkage × {SNR, $\rho$,Q,M} sweeps | Results committed |
+| **03** | [BT](demo_trex_da_03_mc_sim_ar1_blocks/README.md) | `BT` | `dgp_ar1_block` | $n=150,M=5,Q=5(p=25,s=5),\rho=0.7$, with linkage × {SNR, $\rho$,Q,M} sweeps | Results committed |
+| **04** | [BT, heavy-tailed](demo_trex_da_04_mc_sim_ht_blocks/README.md) | `BT` | `dgp_block_toeplitz_hvt` | $n=150,M=5,Q=5,\rho=0.8,\nu=3$, with Gauss/Heavy × linkage × {SNR, $\rho$, Q, M,tFDR} | Results committed |
+| **05** | [BT, heavy-tailed + white](demo_trex_da_05_mc_sim_ht_blocks_plus_white/README.md) | `BT` | `dgp_ht_block_white` | $n=150,p_{\text{total}}=500,M=5,Q=5,\rho=0.8,\nu=3$, with Gauss/Heavy × linkage × {SNR, $\rho$, Q, M,tFDR} | Results committed |
+| **06** | [Prior groups (AKG)](demo_trex_da_06_mc_sim_groups/README.md) | `PRIOR_GROUPS` (a priori known groups) | `dgp_groups_toeplitz_leaf` | $n=300,p=1{,}000,s=10$, with 3-level groups $\lbrace10,50,250\rbrace$, $\rho=\lbrace0.55,0.25,0.10\rbrace$, $\phi=0.5$ | Results committed |
+| **07** | [NN + mismatch test](demo_trex_da_07_mc_sim_nn/README.md) | `NN` | `dgp_nn`, `dgp_ar1` | $n=300,p=1{,}000,\kappa=3,\rho=0.7$, with SNR sweep + 2D $\kappa\times\rho$ + 2D SNR × $\rho$ on AR(1) data (NN misspecified) | Results committed |
+| **08** | [Equi](demo_trex_da_08_mc_sim_equi_and_bt/README.md) | `EQUI` | `dgp_equi` | $n=300,p=1{,}000,s=10$, with $\rho$ sweep × SNR $\in\lbrace0.5,1,2,5\rbrace$ | Results committed |
+| **09** | [Thread speed-up](demo_trex_da_09_thread_speedup/README.md) | `BT` | `dgp_ar1_block_white` | $n=300,p_{\text{total}}=1{,}000,M=5,Q=5,\rho=0.7$, SNR = 2, one selection serially and with each thread option at 4 and 8 threads, 24 trials on 1, 4 and 8 workers | Timing pending |
 
 ---
 
@@ -189,26 +198,28 @@ trex_da/
   └── demo_trex_da_09_thread_speedup/
 ```
 
-(Each demo subfolder above also contains its own `.cpp` file, `README.md`, a
-`generate_plots.sh`, and `simulation_results/` split into `data/` — the `.txt` /
-`.csv` written by the demo binary — and `plots/` — the figures rendered from
-those CSVs. Demo 09 has no `generate_plots.sh` and no `plots/`.)
+Each demo subfolder holds its `.cpp` file, a `README.md`, a `generate_plots.sh` and a `simulation_results/` folder.
+That folder splits into `data/`, the `.txt` and `.csv` files the demo binary writes, and `plots/`, the figures rendered
+from those CSV files. Demo 09 has no `generate_plots.sh` and no `plots/`.
 
 ---
 
 ## What to expect
 
-Every demo ships with real committed data, and a consistent pattern emerges. DA-TRex's FDR stays much closer to
-well-controlled than the classical (no-DA) T-Rex selector on the same correlated data — for example, in Demo 01 at
-$\mathrm{SNR}=2.0$, DA-TRex achieves $\mathrm{FDR}\approx0.04$ vs. base T-Rex's $\mathrm{FDR}\approx0.29$ at the same
-TPR ballpark — at some cost in TPR, largest around $\mathrm{SNR} = 1$ and under `Random` support. With exchangeable
-tie-breaking (see *DA-TRex specific concepts* above), Demo 01's DA rows are FDR-controlled for **all four solvers across
-the full $\rho$ grid and both support placements**, including the greedy-solver cells at $\rho=0.9$ with power, where
-the greedy DA solvers also retain *more* power than DA-TLARS. Heavy-tailed predictors cost power more than FDR control
-(Demo 04 against the Gaussian Demo 03 at the same $\rho$). Heavy-tailed noise raises the FDR in Demo 05 (mean over the
-DA cells $0.118$ against $0.074$ with Gaussian noise) without costing power, while in Demo 04 the two noise models give
-the same averages ($0.094$ / $0.096$). The multi-level grouped design of Demo 06 pushes DA-TLARS above the
-$\mathrm{tFDR}$ target (FDR $0.33\text{–}0.38$ from $\mathrm{SNR}=0.5$ on), while TAFS and TOMP stay below it.
+Demos 01–08 ship with committed results, and a consistent pattern emerges.
+
+- DA-TRex keeps the FDR much closer to the target than the classical (no-DA) T-Rex selector on the same correlated
+  data. In Demo 01 at $\mathrm{SNR}=2.0$, for example, DA-TRex achieves $\mathrm{FDR}\approx0.04$ against
+  $\mathrm{FDR}\approx0.29$ for base T-Rex in the same TPR range.
+- The correction costs some TPR, most around $\mathrm{SNR} = 1$ and under `Random` support.
+- With exchangeable tie-breaking (see *DA-TRex specific concepts* above), Demo 01's DA rows are FDR-controlled for
+  **all four solvers across the full $\rho$ grid and both support placements**. This includes the greedy-solver cells
+  at $\rho=0.9$ with power, where the greedy DA solvers also retain *more* power than DA-TLARS.
+- Heavy-tailed predictors cost power more than FDR control (Demo 04 against the Gaussian Demo 03 at the same $\rho$).
+- Heavy-tailed noise raises the FDR in Demo 05 (mean over the DA cells $0.118$ against $0.074$ with Gaussian noise)
+  without costing power, while in Demo 04 the two noise models give the same averages ($0.094$ / $0.096$).
+- The multi-level grouped design of Demo 06 pushes DA-TLARS above the $\mathrm{tFDR}$ target (FDR
+  $0.33\text{–}0.38$ from $\mathrm{SNR}=0.5$ on), while TAFS and TOMP stay below it.
 
 ---
 
@@ -216,24 +227,26 @@ $\mathrm{tFDR}$ target (FDR $0.33\text{–}0.38$ from $\mathrm{SNR}=0.5$ on), wh
 
 ```bash
 cd TRexSelector_Examples/cpp
-cmake -S . -B build/debug -DCMAKE_BUILD_TYPE=Debug \
+cmake -S . -B build/release -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_PREFIX_PATH="<path-to-TRexSelector>/cpp/install"
-cmake --build build/debug
+cmake --build build/release
 ```
+
+The `release` preset of [cpp/README.md](../../../README.md) builds the same tree.
 
 ---
 
 ## Running a demo
 
 ```bash
-./build/debug/bin/trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1/demo_trex_da_01_mc_sim_ar1
+./build/release/bin/trex_selector_methods/ad/trex_da/demo_trex_da_01_mc_sim_ar1/demo_trex_da_01_mc_sim_ar1
 ```
 
-(Each demo's binary mirrors the source tree:
-`./build/debug/bin/trex_selector_methods/ad/trex_da/<demo_folder>/<demo_name>`.)
+Each binary mirrors the source tree:
+`./build/release/bin/trex_selector_methods/ad/trex_da/<demo_folder>/<demo_name>`.
 
-Most demos write both `.txt` and `.csv` files per scenario into their local `simulation_results/` folder, following the
-naming pattern `da_trex_mc_{scenario_tag}.{txt,csv}`.
+Demos 01–08 write a `.txt` and a `.csv` file per scenario into their local `simulation_results/data/` folder, named
+`da_trex_mc_{scenario_tag}.{txt,csv}`. Demo 09 writes `da_trex_thread_speedup_n300_p1000.{txt,csv}`.
 
 ---
 
@@ -282,13 +295,11 @@ matching x-axis. It offers four figure patterns:
 - Use **Demos 02–05** to explore the `BT` method and HAC linkage sensitivity on block-structured designs, including
   heavy-tailed robustness.
 - Use **Demo 06** for the richest hierarchical dependency structure.
-- See the BT diagnostic in the library test suite
-  (`TRexSelector/cpp/tests/validation/trex_selector_methods/ad/trex_da/`) if you need to debug or verify the BT
-  clustering pipeline itself against the R reference.
-- Cross-check against the R implementation in `R/trex_selector_methods/ad/trex_da/` (one folder per demo, plus the
-  shared `da_sim_common.R` and `trex_da_dgps.R`). The shared `simulation_utils.R` and `support_generators.R` helpers
-  live one level up, in `R/trex_selector_methods/`. The R and Python suites use the same demo folders and numbers as
-  this one.
+- Use **Demo 09** to choose the thread options for a large DA selection.
+- Cross-check against the [Python](../../../../Python/trex_selector_methods/ad/trex_da/README.md) and
+  [R](../../../../R/trex_selector_methods/ad/trex_da/README.md) suites, which use the same demo folders and numbers as
+  this one. The R suite shares `da_sim_common.R` and `trex_da_dgps.R`, and its `support_generators.R` and
+  `mc_runtime.R` helpers live one level up, in `R/trex_selector_methods/`.
 
 ---
 

@@ -2,20 +2,20 @@
 
 ## Overview
 
-This folder introduces the sparse principal component analysis (SPCA) version of the Terminating Random
- Experiments (T-Rex) selector, the **T-Rex SPCA** according to [[1]](#references).
-A sparse principal component analysis method built on the elastic-net machinery of T-Rex+GVS, the T-Rex selector for
- grouped variable selection (GVS) (see [../trex_gvs/](../trex_gvs/README.md)), according to [[2]](#references).
+This folder introduces the sparse principal component analysis (SPCA) version of the Terminating-Random Experiments
+(T-Rex) selector, the **T-Rex SPCA** of [[1]](#references). It is built on the elastic-net machinery of the T-Rex
+selector for grouped variable selection (GVS), **T-Rex+GVS** in short (see [../trex_gvs/](../trex_gvs/README.md) and
+[[2]](#references)).
 
 Instead of selecting sparse *variables* in a regression model, T-Rex SPCA selects sparse *loadings* for each
- principal component. The T-Rex+GVS selector is applied per component to control the false discovery rate (FDR) of
- the estimated loading support. The result is a principal component analysis (PCA) whose components are supported on
- a small, FDR-controlled set of variables rather than on all $p$ of them.
+principal component. The T-Rex+GVS selector is applied per component to control the false discovery rate (FDR) of
+the estimated loading support. The result is a principal component analysis (PCA) whose components are supported on
+a small, FDR-controlled set of variables rather than on all $p$ of them.
 
 The demos are the Python counterparts of the C++ suite in
- [`cpp/trex_selector_methods/ad/trex_spca/`](../../../../cpp/trex_selector_methods/ad/trex_spca/README.md)
- (and the R suite in `R/trex_selector_methods/ad/trex_spca/`), using the `trexselector` root-level
- `tsn.TRexSPCASelector`. They are designed to help users understand:
+[`cpp/trex_selector_methods/ad/trex_spca/`](../../../../cpp/trex_selector_methods/ad/trex_spca/README.md)
+(and the R suite in [R/trex_selector_methods/ad/trex_spca/](../../../../R/trex_selector_methods/ad/trex_spca/README.md)), using the `trexselector` root-level
+`tsn.TRexSPCASelector`. They are designed to help users understand:
 
 1. whether the FDR of the estimated loading support is actually held at the target,
 2. what that control costs in explained variance, measured against ordinary PCA and an oracle that is told
@@ -34,7 +34,8 @@ The demos are the Python counterparts of the C++ suite in
    PCA** (no sparsity) and **oracle-thresholded PCA** (knows the true support size).
 - A sweep over the signal-to-noise ratio (SNR) **in decibels**, the scale this suite reports on throughout
    (demo 01), plus sweeps over the number of extracted principal components (PCs), the number of true active loadings
-   and the target FDR (demo 02).
+   and the target FDR (tFDR) (demo 02).
+- The speed-up of one selection on 4 and 8 threads and of the Monte Carlo trials on 1, 4 and 8 workers (demo 03).
 
 ---
 
@@ -78,20 +79,20 @@ Both the tables and the figures use this decibel axis directly, and it is never 
 ```
 
 The FDR and the true positive rate (TPR) are evaluated on the **first PC only**, and FDR control is assumed only
- there, because the factor supports are drawn from a shared pool and overlap, so the plug-in PCs that supervise
- the later components' selectors already blend several factors' supports — beyond PC1 there is no unambiguous
- per-component ground truth to control against. (Demo 01's union-FDR section covers what *can* be measured
- beyond PC1.)
+there, because the factor supports are drawn from a shared pool and overlap, so the plug-in PCs that supervise
+the later components' selectors already blend several factors' supports — beyond PC1 there is no unambiguous
+per-component ground truth to control against. (Demo 01's union-FDR section covers what *can* be measured
+beyond PC1.)
 
 The **proportion of explained variance (PEV)** — computed cumulatively across all $M$ components — is the
- quantity the sparsity is bought against, and the place where the cost of FDR control becomes visible.
+quantity the sparsity is bought against, and the place where the cost of FDR control becomes visible.
 
 Classically the explained variance (EV) is the plain EV of the estimated components,
- $\mathrm{EV} = \mathrm{tr}(\widehat{\boldsymbol{Z}}^\top \widehat{\boldsymbol{Z}}) / (n-1)$. Sparse loading vectors
- are not orthogonal, however, and correlated components double-count shared variance under that trace —
- Zou, Hastie & Tibshirani [[3]](#references) therefore correct it with the **adjusted** EV, which takes an
- orthogonal-triangular (QR) decomposition of the estimated score matrix, whose diagonal carries each component's
- *incremental* contribution,
+$\mathrm{EV} = \mathrm{tr}(\widehat{\boldsymbol{Z}}^\top \widehat{\boldsymbol{Z}}) / (n-1)$. Sparse loading vectors
+are not orthogonal, however, and correlated components double-count shared variance under that trace —
+Zou, Hastie & Tibshirani [[3]](#references) therefore correct it with the **adjusted** EV, which takes an
+orthogonal-triangular (QR) decomposition of the estimated score matrix, whose diagonal carries each component's
+*incremental* contribution,
 
 ```math
 \mathrm{EV}_{\mathrm{adj}} = \frac{1}{n-1} \sum_{m=1}^{M} r_{mm}^2,
@@ -107,11 +108,11 @@ Classically the explained variance (EV) is the plain EV of the estimated compone
 ```
 
 It answers "how much of what is in front of us did the $M$ components reproduce", and it is **bounded by 1** by
- construction — no set of $M$ components can explain more variance than $\boldsymbol{X}$ contains.
+construction — no set of $M$ components can explain more variance than $\boldsymbol{X}$ contains.
 
 **The reference paper's reading** (Definition 1 of [[1]](#references)) divides by the **Signal + Mixed EV of
- the data**: the variance carried by the true active variables, with
- $\mathcal{A}$ the union of the factor supports,
+the data**: the variance carried by the true active variables, with
+$\mathcal{A}$ the union of the factor supports,
 
 ```math
 \mathrm{PEV}_{\mathrm{sig}} = \frac{\mathrm{EV}_{\mathrm{adj}}}
@@ -119,31 +120,31 @@ It answers "how much of what is in front of us did the $M$ components reproduce"
 ```
 
 The denominator is **fixed per dataset and shared by all methods** — that is what lets the metric compare
- methods on a common scale, and what the paper's Fig. 3 requires, because its curves *rise* with SNR from far below
- $100\%$, which no method-specific (self-normalized) denominator can produce. This active-column convention
- reproduces the rise of the published Fig. 3(b) from about $40\%$. No constructible denominator reproduces all
- published anchors of Fig. 3. Normalizing each method by its *own* Signal + Mixed EV ("Definition 1 as printed")
- instead is structurally $\geq 100\%$ for null-capturing methods and inverts the SNR trend, so the published curves
- are unreachable under it — see the
- [cpp demo-02 README](../../../../cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/README.md)
- for the full account.
+methods on a common scale, and what the paper's Fig. 3 requires, because its curves *rise* with SNR from far below
+$100\%$, which no method-specific (self-normalized) denominator can produce. This active-column convention
+reproduces the rise of the published Fig. 3(b) from about $40\%$. No constructible denominator reproduces all
+published anchors of Fig. 3. Normalizing each method by its *own* Signal + Mixed EV ("Definition 1 as printed")
+instead is structurally $\geq 100\%$ for null-capturing methods and inverts the SNR trend, so the published curves
+are unreachable under it — see the
+[cpp demo-02 README](../../../../cpp/trex_selector_methods/ad/trex_spca/demo_trex_spca_02_mc_sim_pev/README.md)
+for the full account.
 
 The consequence is the whole point of the metric. It is **not capped**. A method that spends loadings on null
- variables accumulates variance the denominator does not contain, so its PEV climbs past $100\%$ — and, as
- [[1]](#references) puts it, exceeding $100\%$ "indicates an inferior performance of the respective method".
- Ordinary PCA, using all $p$ loadings, overshoots hardest. The T-Rex variants stay below $100\%$ in every sweep
- of demos 01 and 02. The gap to $100\%$ is variance on the active columns that the $M$ sparse components do not
- capture, and at high SNR it is larger for `ACTIVE_SET` than for `THRESHOLDED` (demo 01, $81.4\text{–}81.6\%$ vs.
- $95.9\%$ at $+10$ dB).
+variables accumulates variance the denominator does not contain, so its PEV climbs past $100\%$ — and, as
+[[1]](#references) puts it, exceeding $100\%$ "indicates an inferior performance of the respective method".
+Ordinary PCA, using all $p$ loadings, overshoots hardest. The T-Rex variants stay below $100\%$ in every sweep
+of demos 01 and 02. The gap to $100\%$ is variance on the active columns that the $M$ sparse components do not
+capture, and at high SNR it is larger for `ACTIVE_SET` than for `THRESHOLDED` (demo 01, $81.4\text{–}81.6\%$ vs.
+$95.9\%$ at $+10$ dB).
 
 A third reading, the metric `PEVsigmix`, reports a method's *own* Signal + Mixed part — its raw EV
- minus the Null EV of its loadings, split by variable — over the same shared denominator. Read for ordinary
- PCA it is the paper's **"Ordinary PCA (Sig + Mix)"** reference curve, which levels off near $108\%$ once all
- components are extracted ($108.0\%$ at 40 and $107.8\%$ at 49 components in demo 02), while plain ordinary PCA
- keeps climbing on Null EV.
+minus the Null EV of its loadings, split by variable — over the same shared denominator. Read for ordinary
+PCA it is the paper's **"Ordinary PCA (Sig + Mix)"** reference curve, which levels off near $108\%$ once all
+components are extracted ($108.0\%$ at 40 and $107.8\%$ at 49 components in demo 02), while plain ordinary PCA
+keeps climbing on Null EV.
 
 Keeping all readings is what makes the trade-off legible. The first prices the sparsity, and the second exposes
- where a non-sparse method's apparent advantage actually comes from.
+where a non-sparse method's apparent advantage actually comes from.
 
 ---
 
@@ -209,26 +210,26 @@ trex_spca/
 ```
 
 The layout mirrors the C++ suite one-to-one.
- [trex_spca_sim_utils.py](trex_spca_sim_utils.py) is the suite-level shared module:
- `generate_sparse_factor_model()` (numpy `default_rng`), `center_columns()`, `evaluate_spca()` (PC1 TPR/FDR
- plus the three PEV readings `PEV`/`PEVsig`/`PEVsigmix`), the parallel Monte Carlo (MC) loops `run_mc_trials_pca()` /
- `run_mc_trials_oracle_pca()` / `run_mc_trials_trex_spca()` (`ProcessPoolExecutor`, worker count from
- `resolve_workers()`, default 8), and `save_and_print_spca_sweep_results()` (console + `.txt` table with
- per-sweep-column axis precision, plus a tidy pandas comma-separated values (CSV) file
- `method,metric,<sweep_col>,value`) with the SNR convenience wrapper `save_and_print_spca_mc_results()`.
- [generate_corr_plots.sh](generate_corr_plots.sh) renders the design-correlation heatmap of the factor DGP
- into [dgp_corr_plots/](dgp_corr_plots/) via the category-level plotter
- [../../corr_plt_utils.py](../../corr_plt_utils.py). The heatmap is embedded in the demo-01 README alongside the
- DGP description. [run_overnight.sh](run_overnight.sh) runs demos 01 and 02 back to back and then the heatmap,
- logging into `_overnight_logs/`.
+[trex_spca_sim_utils.py](trex_spca_sim_utils.py) is the suite-level shared module:
+`generate_sparse_factor_model()` (numpy `default_rng`), `center_columns()`, `evaluate_spca()` (PC1 TPR/FDR
+plus the three PEV readings `PEV`/`PEVsig`/`PEVsigmix`), the parallel Monte Carlo (MC) loops `run_mc_trials_pca()` /
+`run_mc_trials_oracle_pca()` / `run_mc_trials_trex_spca()` (`ProcessPoolExecutor`, worker count from
+`resolve_workers()`, default 8), and `save_and_print_spca_sweep_results()` (console + `.txt` table with
+per-sweep-column axis precision, plus a tidy pandas comma-separated values (CSV) file
+`method,metric,<sweep_col>,value`) with the SNR convenience wrapper `save_and_print_spca_mc_results()`.
+[generate_corr_plots.sh](generate_corr_plots.sh) renders the design-correlation heatmap of the factor DGP
+into [dgp_corr_plots/](dgp_corr_plots/) via the category-level plotter
+[../../corr_plt_utils.py](../../corr_plt_utils.py). The heatmap is embedded in the demo-01 README alongside the
+DGP description. [run_overnight.sh](run_overnight.sh) runs demos 01 and 02 back to back and then the heatmap,
+logging into `_overnight_logs/`.
 
 Correctness probes for the individual pipeline stages — TENET vs. TENET_AUG equivalence, scaling
- comparisons, step-by-step C++/R diffs, and a dump of the GVS selector's internal calibration matrices —
- live in the library's test suite under
- `TRexSelector/cpp/tests/validation/trex_selector_methods/ad/trex_spca/`. The C++ and R counterparts of these
- demos run the identical simulation and can be used to cross-check the numbers (on their own random number
- generator (RNG) streams, numpy's permuted congruential generator (PCG64) vs. C++ `std::mt19937`, so exact
- per-trial matches across languages are impossible).
+comparisons, step-by-step C++/R diffs, and a dump of the GVS selector's internal calibration matrices —
+live in the library's test suite under
+`TRexSelector/cpp/tests/validation/trex_selector_methods/ad/trex_spca/`. The C++ and R counterparts of these
+demos run the identical simulation and can be used to cross-check the numbers (on their own random number
+generator (RNG) streams, numpy's permuted congruential generator (PCG64) vs. C++ `std::mt19937`, so exact
+per-trial matches across languages are impossible).
 
 ---
 

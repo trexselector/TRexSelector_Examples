@@ -2,8 +2,8 @@
 
 ## Purpose
 
-The Terminating Random Experiments (T-Rex) selector controls the false discovery rate (FDR) at a target level
-$\mathrm{tFDR}$ that the user chooses. This demo sweeps $\mathrm{tFDR}$ and records the achieved FDR, the mean false
+The Terminating-Random Experiments (T-Rex) selector controls the false discovery rate (FDR) at a target FDR (tFDR)
+that the user chooses. This demo sweeps $\mathrm{tFDR}$ and records the achieved FDR, the mean false
 discovery proportion over the trials, and the true positive rate (TPR) for three base solvers and four
 signal-to-noise ratios (SNR). FDR control shows as an FDR curve on or below the diagonal $\mathrm{FDR} = \mathrm{tFDR}$,
 and the TPR curve shows how much power each level of control costs.
@@ -79,8 +79,8 @@ bin=build/release/bin/trex_selector_methods/ad/trex_core/demo_trex_09_mc_sim_tar
 trex_selector_methods/ad/trex_core/demo_trex_09_mc_sim_target_fdr/generate_plots.sh
 ```
 
-The trials of a cell run in parallel on `TREX_NUM_WORKERS` OpenMP threads (default 8). The full run takes about three
-hours on 8 threads.
+The trials of a cell run in parallel on `TREX_NUM_WORKERS` Open Multi-Processing (OpenMP) threads (default 8). The
+full run takes about three hours on 8 threads.
 
 ---
 

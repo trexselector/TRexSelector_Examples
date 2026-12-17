@@ -1,16 +1,21 @@
 # Demo 07: DA-TRex+NN (Nearest-Neighbor Dependency-Aware T-Rex) on Banded Data + AR(1) Method-Mismatch Study
 
-Monte-Carlo (MC) results for **DA-TRex+NN** — the Nearest-Neighbor (NN) Dependency-Aware (DA) Terminating Random
-Experiments (T-Rex) selector (`DAMethod::NN`) — on banded moving-average (MA($\kappa$)) data — the correctly-specified
-case — plus a **method-mismatch stress test** applying the same NN correction to first-order autoregressive (AR(1))
-data. Common setup: $n=300$, $p=1{,}000$, $s=10$, amplitude $3.0$, target false discovery rate (FDR)
-$\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point, and solvers TLARS / TAFS / TOMP, plus
-TLARS_STAG (TLARS with the T-loop stagnation stop, see the [suite README](../README.md)). Part 1 additionally runs the
-classical no-DA T-Rex baseline.
+Monte-Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the nearest-neighbor (NN) method, **DA-TRex+NN** (`DAMethod::NN`). It runs on banded moving-average (MA($\kappa$))
+data, the correctly-specified case, plus a **method-mismatch stress test** that applies the same NN correction to
+first-order autoregressive (AR(1)) data.
 
-The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for TLARS).
-See `Exchangeable_Tie_Breaking_DA_TRex.md` in the TRex_Research documentation.
-TAFS additionally runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3`
+Common setup:
+
+- $n=300$, $p=1{,}000$, $s=10$, amplitude $3.0$,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop, see the
+  [suite README](../README.md)),
+- Part 1 additionally runs the classical no-DA T-Rex baseline.
+
+The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for TLARS), which the
+[suite README](../README.md#da-trex-specific-concepts) explains.
+TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
 ---
@@ -157,7 +162,7 @@ cyan.
   $\rho = 0.9$, and is essentially flat elsewhere.
 - TLARS_STAG gives the same heatmaps as TLARS (mean FDR and TPR changes below $0.002$).
 
-Against the previous run on library commit `44cf1ab`, DA-TAFS and DA-TOMP lose FDR beyond Monte Carlo noise in all
+Against the previous run on library commit `44cf1ab`, DA-TAFS and DA-TOMP lose FDR beyond MC noise in all
 three parts while their TPR stays flat. Over their $204$ cells the mean FDR drops from $0.086$ to $0.070$ for TAFS and
 from $0.072$ to $0.055$ for TOMP, most on this $\kappa \times \rho$ grid ($0.103$ to $0.077$ and $0.084$ to $0.057$),
 while the mean TPR moves from $0.655$ to $0.657$ and stays at $0.661$. DA-TLARS and TLARS_STAG move much less

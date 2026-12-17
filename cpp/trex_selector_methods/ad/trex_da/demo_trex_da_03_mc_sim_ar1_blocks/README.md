@@ -1,18 +1,25 @@
 # Demo 03: DA-TRex+BT (Binary-Tree Dependency-Aware T-Rex) on Block-Diagonal AR(1) Data
 
-Monte-Carlo (MC) results for **DA-TRex+BT** — the Binary-Tree (BT) Dependency-Aware (DA) Terminating Random Experiments
-(T-Rex) selector (`DAMethod::BT`) — on a clean block-diagonal first-order autoregressive (AR(1)) design (no white-noise
-padding), sweeping the signal-to-noise ratio (SNR), $\rho$, block size $Q$, and number of blocks $M$, each across the
-three hierarchical agglomerative clustering (HAC) linkage methods (Single / Complete / Average). Common setup: $n=150$,
-amplitude $1.0$, target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per
-grid point, and solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop, see the
-[suite README](../README.md)). The R and Python versions live in the folders of the same name
+Monte-Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the binary tree (BT) method, **DA-TRex+BT** (`DAMethod::BT`). The design is a clean block-diagonal first-order
+autoregressive (AR(1)) design without white-noise padding. The demo sweeps the signal-to-noise ratio (SNR), $\rho$,
+the block size $Q$ and the number of blocks $M$, each across the three hierarchical agglomerative clustering (HAC)
+linkage methods (Single / Complete / Average).
+
+Common setup:
+
+- $n=150$, amplitude $1.0$,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop, see the
+  [suite README](../README.md)).
+
+The R and Python versions live in the folders of the same name
 ([R](../../../../../R/trex_selector_methods/ad/trex_da/demo_trex_da_03_mc_sim_ar1_blocks/),
 [Python](../../../../../Python/trex_selector_methods/ad/trex_da/demo_trex_da_03_mc_sim_ar1_blocks/)).
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
-TLARS). See `Exchangeable_Tie_Breaking_DA_TRex.md` in the TRex_Research documentation.
-TAFS additionally runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3`
+TLARS), which the [suite README](../README.md#da-trex-specific-concepts) explains.
+TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
 ---
@@ -28,13 +35,15 @@ variable group,
 ```
 
 where the **BT group design** obtains the groups $\mathrm{Gr}(j)$ from a **binary tree**. Variables
-are clustered by hierarchical agglomerative clustering (HAC) on the dissimilarity
-$1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$ and the dendrogram cut defines disjoint
-groups (see [Demo 02](../demo_trex_da_02_mc_sim_ar1_blocks_plus_white/README.md) for the full penalty
-formula). The **linkage method** sets the between-cluster distance during agglomeration —
-**Single** ($\min$, prone to chaining), **Complete** ($\max$, compact clusters), **Average**
-(mean, unweighted pair group method with arithmetic mean (UPGMA)) — and every sweep below runs once per linkage to probe
-its influence.
+are clustered by HAC on the dissimilarity $1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$, and the
+dendrogram cut defines disjoint groups (see [Demo 02](../demo_trex_da_02_mc_sim_ar1_blocks_plus_white/README.md) for
+the full penalty formula). The **linkage method** sets the between-cluster distance during agglomeration:
+
+- **Single** ($\min$, prone to chaining),
+- **Complete** ($\max$, compact clusters),
+- **Average** (mean, unweighted pair group method with arithmetic mean (UPGMA)).
+
+Every sweep below runs once per linkage to probe its influence.
 
 ## Setup — data generating process (`dgp_ar1_block`)
 

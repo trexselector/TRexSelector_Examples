@@ -2,19 +2,17 @@
 
 ## Purpose
 
-Test whether spatially **scattering** the members of a correlated group across the design matrix — rather than
- keeping them contiguous — affects the group recovery of the Terminating Random Experiments (T-Rex) selector with
- Grouped Variable Selection (GVS), in short T-Rex+GVS. This isolates the effect of column layout from the effect of
- correlation strength, since the underlying group
-  structure is otherwise identical to Demo 01.
- Selection and evaluation are per variable (see
- [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
+The demo tests whether **scattering** the members of a correlated group across the design matrix, rather than keeping
+them contiguous, affects the group recovery of the Terminating-Random Experiments (T-Rex) selector with Grouped
+Variable Selection (GVS), in short T-Rex+GVS. The group structure is otherwise identical to Demo 01, so the demo
+isolates the effect of the column layout from the effect of the correlation strength. Selection and evaluation are
+per variable (see [What is actually measured](../README.md#what-is-actually-measured-in-these-demos)).
 
 ---
 
 ## Data Generation Parameters (`make_scattered_grouped_dgp`)
 
-We consider again the linear model:
+The demo uses the linear model:
 
 ```math
 \boldsymbol{y} = \boldsymbol{X}\boldsymbol{\beta} + \boldsymbol{\epsilon},
@@ -113,8 +111,8 @@ For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_S
 - Scattering the group members leaves the FDR and TPR pattern very close to Demo 01's contiguous-block results. Over
    the 120 distinct cells (FDR and TPR of TENET and TIENET_AUG at every grid point) the largest gap is
    $|z| = 2.27$ (TENET's FDR at $\mathrm{SNR} = 1$, $\rho = 0.7$, $0.072$ here against $0.081$), with $z$ the
-   difference divided by the combined Monte Carlo standard error of the two 200-trial means. Only 3 of the 120 cells
-   exceed $|z| = 2$, fewer than the share that Monte Carlo noise alone produces.
+   difference divided by the combined MC standard error of the two 200-trial means. Only 3 of the 120 cells
+   exceed $|z| = 2$, fewer than the share that MC noise alone produces.
 - HAC clusters on the distance $1 - |\mathrm{corr}|$, which does not depend on column order. Below $\rho = 0.99$ the
    fixed cut at `corr_max = 0.98` lies above the within-group correlation, so it leaves every variable in its own
    cluster, and only the $\rho = 0.99$ column, which the cut splits into groups, tests group *discovery*. There the

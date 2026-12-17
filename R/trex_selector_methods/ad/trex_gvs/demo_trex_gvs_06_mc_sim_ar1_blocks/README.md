@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Evaluate the Terminating Random Experiments (T-Rex) selector with grouped variable selection (GVS), T-Rex+GVS, when
+Evaluate the Terminating-Random Experiments (T-Rex) selector with grouped variable selection (GVS), T-Rex+GVS, when
 the within-block correlation follows a **first-order autoregressive (AR(1)) time-series structure** instead of
 equicorrelation. The demo uses the four-block active/trap geometry of
 [Demo 03](../demo_trex_gvs_03_mc_sim_mixed_blocks/README.md), but replaces its shared-latent-factor equicorrelated
@@ -153,16 +153,18 @@ Rscript "$demo"      # full run, TREX_NUM_WORKERS workers (default 8)
 Rscript "$demo" 8    # 8 worker cores
 ```
 
-Monte Carlo trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
-([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
-`TREX_NUM_WORKERS`, else 8, and `0` uses every core. Every finished grid cell is appended to a cache in
-`simulation_results/cache/`, so a stopped run resumes where it left off, and a completed run removes the cache. The
-script also sources [`../../../support_generators.R`](../../../support_generators.R),
-[`../../../simulation_utils.R`](../../../simulation_utils.R), [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R) and
-[`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R). The recorded run (library commit `44cf1ab`, 8 workers) took
-about 3.1 hours. The TIENET_AUG rows come from a rerun of that solver alone on library commit `09debc6`, with the same
-trial seeds. For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the
-methods.
+- For a shorter run, set `TREX_NUM_MC` (for example `TREX_NUM_MC=25`), and `TREX_SOLVERS` selects the methods.
+- MC trials run in parallel on a parallel socket (PSOCK) cluster of spawned R worker processes
+  ([`../../../mc_runtime.R`](../../../mc_runtime.R)). The worker count is the first command-line argument, else
+  `TREX_NUM_WORKERS`, else 8, and `0` uses every core.
+- Every finished grid cell is appended to a cache in `simulation_results/cache/`, so a stopped run resumes where it left
+  off, and a completed run removes the cache.
+- The script also sources [`../../../support_generators.R`](../../../support_generators.R),
+  [`../../../simulation_utils.R`](../../../simulation_utils.R), [`../trex_gvs_dgps.R`](../trex_gvs_dgps.R) and
+  [`../trex_gvs_sim_common.R`](../trex_gvs_sim_common.R).
+
+The recorded run (library commit `44cf1ab`, 8 workers) took about 3.1 hours. The TIENET_AUG rows come from a rerun of
+that solver alone on library commit `09debc6`, with the same trial seeds.
 
 Afterwards, regenerate the figure from the CSV file with [`generate_plots.sh`](generate_plots.sh), which drives the
 suite's ggplot2 plotting module [`../trex_gvs_plt_utils.R`](../trex_gvs_plt_utils.R) through `Rscript` (set `RSCRIPT`
@@ -178,8 +180,8 @@ so the results agree with the
 [C++ reference](../../../../../cpp/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_06_mc_sim_ar1_blocks/README.md#simulation-results)
 and the
 [Python port](../../../../../Python/trex_selector_methods/ad/trex_gvs/demo_trex_gvs_06_mc_sim_ar1_blocks/README.md#simulation-results)
-up to Monte Carlo noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference divided by
-the combined Monte Carlo standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the 180 cells
+up to MC noise, not exactly. A cell-by-cell comparison with the C++ run, with $z$ the difference divided by
+the combined MC standard error of the two 200-trial means, finds no cell with $|z| > 3$ among the 180 cells
 of this demo (FDR and TPR of every solver at every grid point). Over the whole T-Rex+GVS suite no cell of 1,710 has
 $|z| > 3$.
 

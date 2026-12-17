@@ -2,16 +2,15 @@
 
 ## Overview
 
-This folder introduces the sparse principal component analysis (SPCA) version of the Terminating Random Experiments
-(T-Rex) selector, the
- **T-Rex SPCA** according to [[1]](#references).
-A sparse principal component analysis method built on the elastic-net machinery of T-Rex+GVS, the T-Rex selector for
- grouped variable selection (GVS) (see [../trex_gvs/](../trex_gvs/README.md)), according to [[2]](#references).
+This folder introduces the sparse principal component analysis (SPCA) version of the Terminating-Random Experiments
+(T-Rex) selector, the **T-Rex SPCA** of [[1]](#references). It is built on the elastic-net machinery of the T-Rex
+selector for grouped variable selection (GVS), **T-Rex+GVS** in short (see [../trex_gvs/](../trex_gvs/README.md) and
+[[2]](#references)).
 
 Instead of selecting sparse *variables* in a regression model, T-Rex SPCA selects sparse *loadings* for each
- principal component. The T-Rex+GVS selector is applied per component to control the false discovery rate (FDR) of
- the estimated loading support. The result is a principal component analysis (PCA) whose components are supported on
- a small, FDR-controlled set of variables rather than on all $p$ of them.
+principal component. The T-Rex+GVS selector is applied per component to control the false discovery rate (FDR) of
+the estimated loading support. The result is a principal component analysis (PCA) whose components are supported on
+a small, FDR-controlled set of variables rather than on all $p$ of them.
 
 The demos in this folder are designed to help users understand:
 
@@ -32,7 +31,9 @@ The demos in this folder are designed to help users understand:
    PCA** (no sparsity) and **oracle-thresholded PCA** (knows the true support size).
 - A sweep over the signal-to-noise ratio (SNR) **in decibels**, the scale this suite reports on throughout
    (demo 01), plus sweeps over the number of extracted principal components (PCs), the number of true active loadings
-   and the target FDR (demo 02).
+   and the target FDR (tFDR) (demo 02).
+- The speed-up of one selection on 4 and 8 threads and of the Monte Carlo (MC) trials on 1, 4 and 8 workers
+  (demo 03).
 
 ---
 
@@ -76,19 +77,19 @@ Both the tables and the figures use this decibel axis directly, and it is never 
 ```
 
 Both are evaluated on the **first PC only**, and FDR control is assumed only there, because the factor supports are
- drawn from a shared pool and overlap, so the plug-in PCs that supervise the later components' selectors
- already blend several factors' supports — beyond PC1 there is no unambiguous per-component ground truth to
- control against.
+drawn from a shared pool and overlap, so the plug-in PCs that supervise the later components' selectors
+already blend several factors' supports — beyond PC1 there is no unambiguous per-component ground truth to
+control against.
 
 The **proportion of explained variance (PEV)** — computed cumulatively across all $M$ components — is the
- quantity the sparsity is bought against, and the place where the cost of FDR control becomes visible.
+quantity the sparsity is bought against, and the place where the cost of FDR control becomes visible.
 
 Classically the explained variance (EV) is the plain EV of the estimated components,
- $\mathrm{EV} = \mathrm{tr}(\widehat{\boldsymbol{Z}}^\top \widehat{\boldsymbol{Z}}) / (n-1)$. Sparse loading vectors
- are not orthogonal, however, and correlated components double-count shared variance under that trace —
- Zou, Hastie & Tibshirani [[3]](#references) therefore correct it with the **adjusted** EV, which takes an
- orthogonal-triangular (QR) decomposition of the estimated score matrix, whose diagonal carries each component's
- *incremental* contribution,
+$\mathrm{EV} = \mathrm{tr}(\widehat{\boldsymbol{Z}}^\top \widehat{\boldsymbol{Z}}) / (n-1)$. Sparse loading vectors
+are not orthogonal, however, and correlated components double-count shared variance under that trace —
+Zou, Hastie & Tibshirani [[3]](#references) therefore correct it with the **adjusted** EV, which takes an
+orthogonal-triangular (QR) decomposition of the estimated score matrix, whose diagonal carries each component's
+*incremental* contribution,
 
 ```math
 \mathrm{EV}_{\mathrm{adj}} = \frac{1}{n-1} \sum_{m=1}^{M} r_{mm}^2,
@@ -104,12 +105,12 @@ Classically the explained variance (EV) is the plain EV of the estimated compone
 ```
 
 It answers "how much of what is in front of us did the $M$
- components reproduce", and it is **bounded by 1** by construction — no set of $M$ components can explain more
- variance than $\boldsymbol{X}$ contains.
+components reproduce", and it is **bounded by 1** by construction — no set of $M$ components can explain more
+variance than $\boldsymbol{X}$ contains.
 
 **The reference paper's reading** (Definition 1 of [[1]](#references)) divides by the **Signal + Mixed EV of
- the data**, meaning the variance carried by the true active variables, with
- $\mathcal{A}$ the union of the factor supports,
+the data**, meaning the variance carried by the true active variables, with
+$\mathcal{A}$ the union of the factor supports,
 
 ```math
 \mathrm{PEV}_{\mathrm{sig}} = \frac{\mathrm{EV}_{\mathrm{adj}}}
@@ -117,34 +118,34 @@ It answers "how much of what is in front of us did the $M$
 ```
 
 The denominator is **fixed per dataset and shared by all methods** — that is what lets the metric compare methods on a
- common scale, and what the paper's Fig. 3 requires, because its curves *rise* with SNR from far below $100\%$, which no
- method-specific (self-normalized) denominator can produce. This active-column convention reproduces the rise of the
- published Fig. 3(b) from about $40\%$. No constructible denominator reproduces all published anchors of Fig. 3 (see the
- demo-02 README). Normalizing each method by its *own* Signal + Mixed EV instead ("Definition 1 as printed") is
- structurally $\geq 100\%$ for null-capturing methods and inverts the SNR trend. The demo-02 README gives the full
- account.
+common scale, and what the paper's Fig. 3 requires, because its curves *rise* with SNR from far below $100\%$, which no
+method-specific (self-normalized) denominator can produce. This active-column convention reproduces the rise of the
+published Fig. 3(b) from about $40\%$. No constructible denominator reproduces all published anchors of Fig. 3 (see the
+demo-02 README). Normalizing each method by its *own* Signal + Mixed EV instead ("Definition 1 as printed") is
+structurally $\geq 100\%$ for null-capturing methods and inverts the SNR trend. The demo-02 README gives the full
+account.
 
 The goal, in the words of [[1]](#references), is *"to explain the signal and mixed EV with few PCs and sparse
- loadings to allow for interpretability of the obtained PCs"*. Non-sparse PCA methods, or methods that do not
- provide accurate estimates of $\widehat{\boldsymbol{V}}$, are prone to a high Null EV — the variance they
- capture merely corresponds to null (non-active) variables.
+loadings to allow for interpretability of the obtained PCs"*. Non-sparse PCA methods, or methods that do not
+provide accurate estimates of $\widehat{\boldsymbol{V}}$, are prone to a high Null EV — the variance they
+capture merely corresponds to null (non-active) variables.
 
 The consequence is the whole point of the metric. It is **not capped**. A method that spends loadings on null
- variables accumulates variance the denominator does not contain, so its PEV climbs past $100\%$ — and, as
- [[1]](#references) puts it, exceeding $100\%$ "indicates an inferior performance of the respective method".
- Ordinary PCA, using all $p$ loadings, overshoots hardest. The T-Rex variants stay below $100\%$ in every sweep
- of demos 01 and 02. The gap to $100\%$ is variance on the active columns that the $M$ sparse components do not
- capture, and at high SNR it is larger for `ACTIVE_SET` than for `THRESHOLDED` (demo 01, $80.6\text{–}80.8\%$ vs.
- $95.7\%$ at $+10$ dB).
+variables accumulates variance the denominator does not contain, so its PEV climbs past $100\%$ — and, as
+[[1]](#references) puts it, exceeding $100\%$ "indicates an inferior performance of the respective method".
+Ordinary PCA, using all $p$ loadings, overshoots hardest. The T-Rex variants stay below $100\%$ in every sweep
+of demos 01 and 02. The gap to $100\%$ is variance on the active columns that the $M$ sparse components do not
+capture, and at high SNR it is larger for `ACTIVE_SET` than for `THRESHOLDED` (demo 01, $80.6\text{–}80.8\%$ vs.
+$95.7\%$ at $+10$ dB).
 
 A third reading, the metric `PEVsigmix`, reports a method's *own* Signal + Mixed part — its raw EV
- minus the Null EV of its loadings, split by variable — over the same shared denominator. Read for ordinary
- PCA it is the paper's **"Ordinary PCA (Sig + Mix)"** reference curve, which levels off near $108\%$ once all
- components are extracted ($108.1\%$ at 40 and $107.8\%$ at 49 components in demo 02), while plain ordinary PCA
- keeps climbing on Null EV.
+minus the Null EV of its loadings, split by variable — over the same shared denominator. Read for ordinary
+PCA it is the paper's **"Ordinary PCA (Sig + Mix)"** reference curve, which levels off near $108\%$ once all
+components are extracted ($108.1\%$ at 40 and $107.8\%$ at 49 components in demo 02), while plain ordinary PCA
+keeps climbing on Null EV.
 
 Keeping all readings is what makes the trade-off legible. The first prices the sparsity, and the second exposes
- where a non-sparse method's apparent advantage actually comes from.
+where a non-sparse method's apparent advantage actually comes from.
 
 ---
 
@@ -168,6 +169,16 @@ Keeping all readings is what makes the trade-off legible. The first prices the s
 - **`lambda2`** — the ridge penalty. A negative value selects it by $k$-fold cross-validation, $0$ disables
    the ridge term, and a positive value fixes it.
 - **`tFDR`** — the target FDR handed to the per-component T-Rex selector.
+
+---
+
+## Demo descriptions
+
+| # | Name | Purpose | Setting | Main parameters |
+| --- | --- | --- | --- | --- |
+| **01** | MC Sim | Compare T-Rex SPCA (2 solvers × 2 modes) against OrdPCA/OraclePCA, plus the union-support FDR per PC | Sparse 3-factor model, $n=50$, $p=100$ | $p_1=5$, `overlap_pool_size=30`, $\mathrm{tFDR}=0.10$, SNR $\in \lbrace-10, \ldots, 10\rbrace$ dB (9 points), MC = 200 |
+| **02** | MC Sim PEV | Cumulative PEV under four sweeps (Fig. 3) and heatmaps of the FDR and the true positive rate (TPR) over target FDR $\times$ SNR | Sparse 3-factor model, $n=50$, $p=100$ | $p_1=10$, sweeps over the number of components, SNR, $p_1$ and target FDR, $11 \times 9$ heatmap grid, MC = 200 |
+| **03** | Thread Speed-up | Time one selection serially and with each thread option at 4 and 8 threads, and 24 MC trials on 1, 4 and 8 workers | Sparse 3-factor model, $n=50$, $p=100$ | $p_1=5$, `overlap_pool_size=30`, $\mathrm{tFDR}=0.10$, SNR = 0 dB, $M=3$ components, MC = 24 |
 
 ---
 
@@ -204,11 +215,11 @@ trex_spca/
 ```
 
 Correctness probes for the individual pipeline stages — TENET vs. TENET_AUG equivalence, scaling
- comparisons, step-by-step C++/R diffs, and a dump of the GVS selector's internal calibration matrices —
- live in the library's test suite under
- `TRexSelector/cpp/tests/validation/trex_selector_methods/ad/trex_spca/`, built via its `build_diagnostics`
- target. The R and Python counterparts of this demo run the identical simulation and can be used to
- cross-check the numbers.
+comparisons, step-by-step C++/R diffs, and a dump of the GVS selector's internal calibration matrices —
+live in the library's test suite under
+`TRexSelector/cpp/tests/validation/trex_selector_methods/ad/trex_spca/`, built via its `build_diagnostics`
+target. The R and Python counterparts of this demo run the identical simulation and can be used to
+cross-check the numbers.
 
 ---
 
@@ -241,8 +252,8 @@ The demo writes a human-readable `.txt` summary and a tidy `.csv` table into its
 `simulation_results/data/` folder.
 
 Note that only the data is seeded deterministically, while each trial's dummies are drawn from hardware entropy by
- design, which is what makes the Monte Carlo FDR estimate valid. A re-run therefore reproduces the reported
- behaviour to within Monte Carlo noise rather than exactly.
+design, which is what makes the Monte Carlo FDR estimate valid. A re-run therefore reproduces the reported
+behaviour to within Monte Carlo noise rather than exactly.
 
 ### Figures
 
@@ -255,7 +266,7 @@ cd demo_trex_spca_01_mc_sim
 ./generate_plots.sh
 ```
 
-Three figures are rendered. The first shows the true positive rate (TPR) and FDR, the latter against the target FDR
+Three figures are rendered. The first shows the TPR and FDR, the latter against the target FDR
 (tFDR), over the decibel sweep axis — support recovery only. The second, written with a `_union_fdr` suffix, shows the
 union-support FDR and the support size per PC. The third — written with a `_pev` suffix — puts the two
 PEV normalizations side by side, with the 100 % line drawn in the right panel. It is only produced when the CSV carries

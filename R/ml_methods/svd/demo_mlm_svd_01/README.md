@@ -18,7 +18,7 @@ The R version replaces the Eigen matrices with ordinary double-storage R matrice
 
 ## Mathematical setup
 
-For a matrix $\mathbf{X} \in \mathbb{R}^{n \times p}$, the singular value decomposition is
+For a matrix $\mathbf{X} \in \mathbb{R}^{n \times p}$, the SVD is
 $\mathbf{X} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^\top$ with singular values $s_1 \ge s_2 \ge \dots \ge 0$.
 Keeping the top $M$ of them gives the truncated decomposition
 

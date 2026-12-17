@@ -1,25 +1,27 @@
 # Demo 06: DA-TRex+AKG (A Priori Known Groups) on Multi-Level Nested Data (Python)
 
-Monte-Carlo (MC) results for **DA-TRex+AKG** — the dependency-aware (DA) Terminating Random Experiments (T-Rex)
-selector (DA-TRex) with **a priori known groups (AKG)**, where the true group structure is supplied to the selector
-as a hard **constraint** on its dependency tree (constrained sub-clustering), instead of letting hierarchical
-agglomerative clustering (HAC) discover the structure from scratch.
-The data-generating process (DGP) is a three-level nested latent-factor model with a non-exchangeable
-Toeplitz leaf layer.
-Common setup: $n=300$, $p=1{,}000$, $s=10$, `Random` support, amplitude $3.0$, target false discovery rate (FDR)
-$\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point, solvers TLARS / TAFS / TOMP plus
-TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7), and a signal-to-noise ratio (SNR) sweep
-$\mathrm{SNR} \in \lbrace0.1, 0.2, 0.5, 1, 2, 5\rbrace$.
+Monte-Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+**a priori known groups (AKG)**, **DA-TRex+AKG**. The true group structure is supplied to the selector as a hard
+**constraint** on its dependency tree (constrained sub-clustering), instead of letting hierarchical agglomerative
+clustering (HAC) discover the structure from scratch. The data-generating process (DGP) is a three-level nested
+latent-factor model with a non-exchangeable Toeplitz leaf layer.
+
+Common setup:
+
+- $n=300$, $p=1{,}000$, $s=10$, `Random` support, amplitude $3.0$,
+- target false discovery rate (FDR) $\mathrm{tFDR}=0.2$, $K=20$ random experiments, $\mathrm{MC}=200$ per grid point,
+- solvers TLARS / TAFS / TOMP plus TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7),
+- a signal-to-noise ratio (SNR) sweep $\mathrm{SNR} \in \lbrace0.1, 0.2, 0.5, 1, 2, 5\rbrace$.
 
 Python port of the C++ demo
-[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_06_mc_sim_groups](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_06_mc_sim_groups/README.md)
-— same DGP, control parameters, sweep axis, console summaries, and result-file naming. The numbers
-below are this Python run's own results, and they agree with the C++ reference up to Monte-Carlo noise
-(independent random number generator (RNG) streams).
+[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_06_mc_sim_groups](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_06_mc_sim_groups/README.md),
+with the same DGP, control parameters, sweep axis, console summaries, and result-file naming. The numbers below are
+this Python run's own results. They agree with the C++ reference up to MC noise, because the random number
+generator (RNG) streams are independent.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
-TLARS). See `Exchangeable_Tie_Breaking_DA_TRex.md` in the TRex_Research documentation.
-TAFS additionally runs with its adaptive forward-selection (AFS) correlation parameter `rho_afs = 0.3`
+TLARS), which the [C++ suite README](../../../../../cpp/trex_selector_methods/ad/trex_da/README.md#da-trex-specific-concepts)
+explains. TAFS additionally runs with its adaptive forward stepwise (AFS) shrinkage parameter `rho_afs = 0.3`
 (`0` for TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
 
 ---
@@ -27,7 +29,7 @@ TAFS additionally runs with its adaptive forward-selection (AFS) correlation par
 ## Setup — the DA-TRex+AKG selector (constrained sub-clustering)
 
 The known three-level hierarchy is passed via `da_control.prior_groups` (when non-empty, the
-`method` field is ignored). The `PRIOR_GROUPS` method treats these labels as
+`da_method` field is ignored). The `PRIOR_GROUPS` method treats these labels as
 **merge constraints**, not as deflation neighbourhoods:
 
 1. the **finest common refinement** of the supplied levels (here the groups of 10) partitions the
@@ -50,8 +52,7 @@ nearest-partner penalty
 $\Psi_j = 1/(2 - \min_{j' \in \mathrm{Gr}(j)} |\Phi_j - \Phi_{j'}|)$ presumes tight, near-exchangeable
 neighbourhoods. Inside a 10/50/250-member group nearly every variable has *some*
 member with an almost identical occurrence, so the denominator of $\Psi_j$ tends to $2$ uniformly and the
-shadow/active ranking is left invariant. The full analysis is in
-`TRex_Research/documentation/Prior_Groups_Deflation_Mismatch_DA_TRex.md` (§1–§8 the mismatch, §9 this resolution).
+shadow/active ranking is left invariant.
 
 **Relation to BT.** The method is exactly "BT, tightened by prior knowledge". It uses the same
 machinery, but the tree can never merge across known group boundaries, so actives are never deflated against
@@ -102,11 +103,12 @@ Regenerate the per-DGP figures with [`../generate_corr_plots.sh`](../generate_co
 python Python/trex_selector_methods/ad/trex_da/demo_trex_da_06_mc_sim_groups/demo_trex_da_06_mc_sim_groups.py
 ```
 
-Reduce `NUM_MC` to preview. The file inserts both its own folder and the parent suite directory onto
-`sys.path` so `dgp_generators` / `da_sim_common` resolve in the demo *and* in the spawned workers —
-run it as a file, not piped via `python -`. Monte-Carlo trials run in parallel through
-`concurrent.futures.ProcessPoolExecutor` with `TREX_NUM_WORKERS` worker processes (default 8, and `0` uses every
-usable core, see `resolve_workers()` in [`../da_sim_common.py`](../da_sim_common.py)).
+- Reduce `NUM_MC` to preview.
+- The file inserts its own folder and the parent suite directory into `sys.path`, so `dgp_generators` /
+  `da_sim_common` resolve in the demo *and* in the spawned workers. Run it as a file, not piped via `python -`.
+- MC trials run in parallel through `concurrent.futures.ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker
+  processes (default 8, and `0` uses every usable core, see `resolve_workers()` in
+  [`../da_sim_common.py`](../da_sim_common.py)).
 
 Afterwards, regenerate the figure from the comma-separated values (CSV) file with
 [`generate_plots.sh`](generate_plots.sh), which drives the suite plotting module
@@ -138,7 +140,7 @@ The figure (Portable Network Graphics (PNG) and Portable Document Format (PDF), 
   $\mathrm{SNR}=0.5$ TAFS realizes $0.217$ (above the $\mathrm{tFDR}=0.2$ target, standard deviation (sd) $0.213$)
   and TOMP $0.162$, with TPR still only $0.26\text{–}0.34$ there. With so few selections per trial the false
   discovery proportion (FDP) takes coarse values, although it is not near-binary (sd $0.213$ / $0.234$ against
-  $0.41$ / $0.37$ for a 0/1 FDP with the same mean). These cells carry a Monte-Carlo standard error of
+  $0.41$ / $0.37$ for a 0/1 FDP with the same mean). These cells carry an MC standard error of
   $0.015\text{–}0.017$, several times that at $\mathrm{SNR} \geq 2$ (the C++ reference run lands at $0.185$ /
   $0.138$ in the same cells).
 - **TLARS remains the outlier of the suite**: FDR $\approx 0.36\text{–}0.38$ from $\mathrm{SNR}=0.5$ on
@@ -150,7 +152,7 @@ The figure (Portable Network Graphics (PNG) and Portable Document Format (PDF), 
 
 Against the previous run on library commit `44cf1ab`, TAFS and TOMP lose $0.011\text{–}0.019$ of FDR at
 $\mathrm{SNR}=2$ and $5$ while their TPR stays flat. All three language trees show the same drop, so it is more than
-Monte Carlo noise. The corrected FDP estimate of library commit `415484d` causes it, because it is the only library
+MC noise. The corrected FDP estimate of library commit `415484d` causes it, because it is the only library
 change on the path of the two solvers. Both stop their T-loop on stagnation, so the larger estimate raises the voting
 threshold instead of shortening the loop.
 
@@ -184,14 +186,16 @@ occurrence profile:
   is consistent with a structural leak. Shadows inherit signal through the shared group factors and rise
   together with the actives.
 - Together with Demo 01 this brackets the design space. *Mutual deflation* handles the
-  near-collinear regime (where LARS naturally produces ties — and the greedy solvers needed the
-  `exch_tie_alpha` fix), while *winner-take-all* handles the moderate-correlation regime (where
+  near-collinear regime (where LARS naturally produces ties, and the greedy solvers need the exchangeable
+  tie-breaking), while *winner-take-all* handles the moderate-correlation regime (where
   LARS's graded credit-sharing defeats the deflation). TLARS on moderate multi-level correlation
-  falls into the gap between the two mechanisms — with or without prior knowledge (the run without prior groups
-  is the BT reference run in the C++ README, since the Python port has none).
+  falls into the gap between the two mechanisms, with or without prior knowledge. The run without prior groups
+  is the BT reference run in the C++ README, since the Python port has none.
 
-**Follow-ups worth running**: (a) an *asymmetric* penalty (gap-to-leader instead of
-nearest-partner) — the one §7 candidate the constrained sub-clustering does not subsume,
-(b) sweep the finest mass $\rho_0$ toward $0.9$ — TLARS should *recover* as the fine groups approach
-exchangeability and mutual deflation kicks in, and (c) log per-trial occurrence histograms per solver
-to verify the "intermediate shadow occurrence" picture directly.
+**Follow-ups worth running**:
+
+- an *asymmetric* penalty (gap-to-leader instead of nearest-partner), which the constrained sub-clustering does not
+  subsume,
+- a sweep of the finest mass $\rho_0$ toward $0.9$, where TLARS should *recover* as the fine groups approach
+  exchangeability and mutual deflation kicks in,
+- per-trial occurrence histograms per solver, to verify the "intermediate shadow occurrence" picture directly.

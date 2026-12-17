@@ -1,24 +1,31 @@
 # Demo 05: DA-TRex+BT (Binary-Tree Dependency-Aware T-Rex) on Heavy-Tailed Block + White-Noise Data (Python)
 
-Monte-Carlo (MC) results for **DA-TRex+BT** — the Dependency-Aware (DA) Terminating Random Experiments (T-Rex) selector
-(DA-TRex) with the Binary-Tree (BT) group design (`DAMethod.BT`) — on the "combined effects" design of heavy-tailed
-(multivariate $t_{\nu}$) first-order autoregressive (AR(1)) Toeplitz blocks embedded in a larger design padded with
-independent and identically distributed (i.i.d.) $\text{Student-}t$ white-noise columns. It merges Demo 02's white-noise
-dilution with Demo 04's heavy-tailed robustness study, sweeping the signal-to-noise ratio (SNR), $\rho$, block size $Q$,
-number of blocks $M$, and the target false discovery rate (FDR) level $\mathrm{tFDR}$ — each across two noise scenarios
-(Gaussian vs. heavy-tailed response noise) and the three hierarchical agglomerative clustering (HAC) linkage methods.
-Common setup: $n=150$, $p_{\text{total}}=500$, amplitude $1.0$, $\nu=3$, $\mathrm{tFDR}=0.2$ (except the target FDR
-(tFDR) sweep), $K=20$ random experiments, $\mathrm{MC}=200$ per grid point, and solvers TLARS / TAFS / TOMP, plus
-TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7, see the [suite README](../README.md)).
+Monte-Carlo (MC) results for the dependency-aware (DA) Terminating-Random Experiments (T-Rex) selector (DA-TRex) with
+the binary tree (BT) group design, **DA-TRex+BT** (`DAMethod.BT`). The "combined effects" design embeds heavy-tailed
+(multivariate $t_{\nu}$) first-order autoregressive (AR(1)) Toeplitz blocks in a larger design, padded with
+independent and identically distributed (i.i.d.) $\text{Student-}t$ white-noise columns. It merges Demo 02's
+white-noise dilution with Demo 04's heavy-tailed robustness study.
+
+The demo sweeps the signal-to-noise ratio (SNR), $\rho$, the block size $Q$, the number of blocks $M$ and the target
+false discovery rate (FDR), $\mathrm{tFDR}$. Each sweep runs across two noise scenarios (Gaussian vs. heavy-tailed
+response noise) and the three hierarchical agglomerative clustering (HAC) linkage methods.
+
+Common setup:
+
+- $n=150$, $p_{\text{total}}=500$, amplitude $1.0$, $\nu=3$,
+- $\mathrm{tFDR}=0.2$ (except in the target FDR (tFDR) sweep), $K=20$ random experiments, $\mathrm{MC}=200$ per grid
+  point,
+- solvers TLARS / TAFS / TOMP, plus TLARS_STAG (TLARS with the T-loop stagnation stop on, window 7, see the
+  [suite README](../README.md)).
 
 Python port of the C++ demo
-[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white/README.md)
-— same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file naming. The
-numbers below are this Python run's own results, and they agree with the C++ reference up to Monte-Carlo noise
-(independent random number generator (RNG) streams).
+[cpp/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white/README.md),
+with the same data-generating process (DGP), control parameters, sweep axes, console summaries, and result-file
+naming. The numbers below are this Python run's own results. They agree with the C++ reference up to MC
+noise, because the random number generator (RNG) streams are independent.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for
-TLARS and TLARS_STAG) in every part, as in C++. TAFS runs with its adaptive forward-selection (AFS) correlation
+TLARS and TLARS_STAG) in every part, as in C++. TAFS runs with its adaptive forward stepwise (AFS) shrinkage
 parameter `rho_afs = 0.3` throughout (`0` for TLARS, TLARS_STAG and TOMP), which is why the figures label it
 `TAFS (rho = 0.3)`.
 
@@ -28,8 +35,8 @@ parameter `rho_afs = 0.3` throughout (`0` for TLARS, TLARS_STAG and TOMP), which
 
 The selector deflates each variable's ordinary relative occurrence $\Phi_{T,L}(j)$ by the penalty
 $\Psi_{T,L}^{\mathrm{BT}}(j) \in [1/2, 1]$ built from its most similar competitor within its
-variable group, with the groups obtained from a **binary tree**: HAC clustering on the dissimilarity
-$1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$, dendrogram cut into disjoint groups
+variable group. The groups come from a **binary tree**. HAC clusters the variables on the dissimilarity
+$1 - |\mathrm{corr}(\boldsymbol x_j, \boldsymbol x_{j'})|$, and the dendrogram cut defines disjoint groups
 (see [Demo 02](../demo_trex_da_02_mc_sim_ar1_blocks_plus_white/README.md) for the full penalty
 formula). Every sweep runs across the three HAC **linkage methods** (Single / Complete / Average).
 For heavy-tailed data the *sample* correlations feeding the clustering are themselves noisier, so
@@ -95,13 +102,15 @@ seed $2026$.
 python Python/trex_selector_methods/ad/trex_da/demo_trex_da_05_mc_sim_ht_blocks_plus_white/demo_trex_da_05_mc_sim_ht_blocks_plus_white.py
 ```
 
-The five parts are toggled by the `RUN_PART_*` flags at the top of the file (all `True`, mirroring the
-cpp `if (true)` toggles), and every part loops scenario × linkage. Reduce `NUM_MC` to preview. The file
-inserts both its own folder and the parent suite directory onto `sys.path` so `dgp_generators` /
-`da_sim_common` resolve in the demo *and* in the spawned workers — run it as a file, not piped via
-`python -`. Monte-Carlo trials run in parallel through `concurrent.futures.ProcessPoolExecutor`
-with `TREX_NUM_WORKERS` worker processes (default 8, and `0` uses every usable core, see `resolve_workers()` in
-[`../da_sim_common.py`](../da_sim_common.py)). A full run takes about 3.2 hours on 8 workers.
+- The five parts are toggled by the `RUN_PART_*` flags at the top of the file (all `True`, mirroring the C++
+  `if (true)` toggles), and every part loops scenario × linkage. Reduce `NUM_MC` to preview.
+- The file inserts its own folder and the parent suite directory into `sys.path`, so `dgp_generators` /
+  `da_sim_common` resolve in the demo *and* in the spawned workers. Run it as a file, not piped via `python -`.
+- MC trials run in parallel through `concurrent.futures.ProcessPoolExecutor` on `TREX_NUM_WORKERS` worker
+  processes (default 8, and `0` uses every usable core, see `resolve_workers()` in
+  [`../da_sim_common.py`](../da_sim_common.py)).
+
+A full run takes about 3.2 hours on 8 workers.
 
 Afterwards, regenerate the figures from the comma-separated values (CSV) files with
 [`generate_plots.sh`](generate_plots.sh), which drives the suite plotting module
@@ -212,7 +221,7 @@ $0.942$, and no single cell of the demo moves by more than two standard errors i
 
 TLARS_STAG (TLARS with the T-loop stagnation stop) matches TLARS in every sweep. Averaged over a sweep's cells, TPR
 changes by at most $0.001$ and FDR by at most $0.002$. The largest single-cell difference is $+0.033$ in FDR at a cell
-where both T-loops stop early ($M=15$, heavy noise, Complete linkage, $5.0$ against $5.4$ steps), which is Monte Carlo
+where both T-loops stop early ($M=15$, heavy noise, Complete linkage, $5.0$ against $5.4$ steps), which is MC
 noise. Its mean T-loop length is at most $7.1$ steps, while TLARS runs to a median of $11$ and up to $38$ steps. No
 solver exceeds the target by more than two standard errors in any cell.
 
