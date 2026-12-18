@@ -2,7 +2,7 @@
 
 This repository holds runnable examples, demos and Monte Carlo (MC) simulation studies for the
 [TRexSelector](https://github.com/trexselector/TRexSelector) library, a C++20 implementation of the Terminating-Random
-Experiments (T-Rex) selector family with R and Python bindings. It is the first stop for new users.
+Experiments (T-Rex) selector family with R and Python bindings.
 
 Each demo is a small, self-contained program or script. It generates its data, runs a selector or a building block
 and explains the output. The C++, Python and R versions of a demo share its name, its data-generating process and its
@@ -87,12 +87,27 @@ release C++ 1.1.0, R 2.1.0 and Python 1.1.0. Install the library from a checkout
   R CMD INSTALL --preclean <library>/R/TRexSelector
   ```
 
+  Alternatively, install the [TRexSelector](https://CRAN.R-project.org/package=TRexSelector) package and the plotting
+  packages from the Comprehensive R Archive Network (CRAN).
+
+  ```r
+  install.packages("TRexSelector")
+  install.packages(c("ggplot2", "patchwork"))
+  ```
+
 - **Python**: create a virtual environment at the repository root, where the runners and the `generate_plots.sh`
   scripts look for it.
 
   ```bash
   python3 -m venv .venv
   .venv/bin/pip install <library>/Python/trexselector pandas matplotlib plotly
+  ```
+
+  Alternatively, install the [trexselector](https://pypi.org/project/trexselector/) package and the plotting packages
+  from the Python Package Index (PyPI).
+
+  ```bash
+  pip install trexselector pandas matplotlib plotly
   ```
 
 ---
