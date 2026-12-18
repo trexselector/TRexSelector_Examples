@@ -56,14 +56,13 @@ unknown string stops `trex_screening_control()` with an error that lists the acc
 
 Screen-TRex returns a set of variable indices, so every rate is evaluated on individual variables. A false discovery
 is a selected variable that is not truly active. The figures plot the estimated FDR (dashed) against the realized FDR
-(solid), because the two can diverge. The estimate mostly lies above the realized FDR on independent designs and is
-far too optimistic under equicorrelation (demo 03). An empty selection has an estimated FDR of $1$ (the estimator
-$1/\max(1, R)$ of the screening paper, with $R$ selected variables), so the mean estimate approaches $1$ where most
-trials select nothing, at a low signal-to-noise ratio (SNR) and for the Bootstrap-CI selection.
+(solid), because the two can diverge. The estimate lies above the realized FDR on independent designs once signal is
+present and is far too optimistic under equicorrelation (demo 03).
 
 In the biobank demos 04 and 05, the FDR and the true positive rate (TPR) of each rule are averaged **only over the
-cases routed to that rule**, next to the unconditional **Usage** share. A rule that handled few cases at an SNR
-point therefore gives a noisy average, and a rule that handled none gives an average over an empty set.
+cases routed to that rule**, next to the unconditional **Usage** share. A rule that handled few cases at a
+signal-to-noise ratio (SNR) point therefore gives a noisy average, and a rule that handled none gives an average over
+an empty set.
 
 ---
 
@@ -150,7 +149,8 @@ Python suite.
   acceptable-FDR window for Algorithm 1, the screening settings and the base settings in one control. Per
   phenotype, one Screen-TRex run yields an Ordinary and a Bootstrap-CI estimated FDR. A rule whose estimate lies in
   the window is used, and if both do, the larger estimate wins (a tie goes to Bootstrap-CI). If neither does, the
-  classical T-Rex selector runs as the fallback, at the target FDR `tFDR` of the control.
+  classical T-Rex selector runs as the fallback, at the target FDR `tFDR` of the control, and so it does when the
+  accepted rule selected nothing.
 
 The biobank `select()` returns **one record for a vector `Y`** (single phenotype) or **a plain list of records for a
 matrix `Y`** (one per phenotype). Each record is a named list with the fields `phenotype_index`,
@@ -180,22 +180,25 @@ bit-identical.
 ## Recorded results
 
 The committed results of demos 01–06 come from a reduced run with 25 trials per grid point on library commit
-f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demos is 200 (8 workers, 12 minutes in
+a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demos is 200 (8 workers, 13 minutes in
 total). R draws its own data from the mirrored seeds, so its cells agree with C++ and Python up to MC noise, not
 exactly.
 
 The result tables carry no standard deviations, so the comparison with C++ measures the size of the gaps and sets it
-against the gaps between Python and C++. Over the 552 FDR and TPR cells of demos 01–03 and 06, the mean gap is 0.035
-between R and C++ and 0.031 between Python and C++. Over the 92 FDR and TPR cells of the biobank demos in which every
-port routed at least one case, it is 0.019 against 0.024. The 28 cells left out are the screening rules at SNR 0.1,
-where only R routes a single case (to Bootstrap-CI in the multi-phenotype table of demo 04), and the fallback from
-SNR 1 on, where R routes no case and C++ and Python one or two. The routing shares agree within binomial noise
-except in one cell of demo 04 (Bootstrap-CI at SNR 1, 60.0% in R against 24.0% in C++), where the C++ run of demo 05
-on the same datasets reads 40.0%.
+against the gaps between Python and C++. Over the 552 FDR and TPR cells of demos 01–03 and 06, the mean gap is 0.034
+between R and C++ and 0.028 between Python and C++. Over the 94 FDR and TPR cells of the biobank demos in which every
+port routed at least one case, it is 0.021 against 0.031. The 26 cells left out are the screening rules at SNR 0.1,
+where no port routes a case, the single-phenotype fallback at SNR 2 and 5, where no port routes a case either, and
+the fallback at SNR 1 in demo 04, where R and Python route no case and C++ two. Five of the 60 Usage
+cells reach a binomial z above 2 against C++, at two grid points of demo 05 and one of demo 04. At SNR 1 in the
+single-phenotype table of demo 05 the C++ run routes 84.0% to Ordinary and 12.0% to Bootstrap-CI, against 48.0% and
+44.0% in R and 52.0% and 40.0% in C++ demo 04 on the same datasets. At SNR 0.5 in the multi-phenotype tables R routes
+a single case to Ordinary in both demos (0.8% against 5.6% and 6.4% in C++), and demo 05 sends 92.8% to the
+fallback against 82.4%.
 
 Within one port, all series of a sweep share the same 25 datasets per grid point, so a gap at one grid point repeats
-in every series. R's FDR at SNR 0.1 and below in demos 01, 02 and 06 is such a case. It lies above C++ in most series,
-by up to 0.28. With almost no true selections the false discovery proportion of a trial is close to 0 or 1, so a
+in every series. R's FDR at SNR 0.1 and below in demos 01, 02 and 06 is such a case. It lies above C++ in every series,
+by up to 0.20. With almost no true selections the false discovery proportion of a trial is close to 0 or 1, so a
 mean over 25 trials moves by about 0.1 from one set of datasets to the next. The gap is of the size the draw of R's
 datasets alone produces, so it is no evidence of a difference between the ports.
 
@@ -225,7 +228,7 @@ Runtimes of the recorded reduced run (25 trials per grid point) at 8 workers:
 
 | Demo | 01 | 02 | 03 | 04 | 05 | 06 | total |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Runtime | 17 s | 19 s | 3 min 35 s | 3 min 13 s | 3 min 47 s | 1 min 16 s | 12 min 27 s |
+| Runtime | 18 s | 19 s | 3 min 33 s | 3 min 27 s | 3 min 40 s | 1 min 16 s | 12 min 33 s |
 
 Each demo writes into its own `simulation_results/` subfolder:
 

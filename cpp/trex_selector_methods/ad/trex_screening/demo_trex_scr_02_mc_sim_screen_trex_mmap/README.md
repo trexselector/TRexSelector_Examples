@@ -106,31 +106,31 @@ produced by `./generate_plots.sh`.
 
 ## Simulation Results
 
-The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit f4424a5f (C++ 1.1.0,
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit a4c623c8 (C++ 1.1.0,
 R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
 
 - **Memory mapping changes the memory footprint, not the statistical behaviour.** Across the sweep the
    memory-mapped curves track the in-memory Demo 01 curves. For $\mathrm{SNR} \ge 0.5$ the Ordinary rule's TPR and
-   the FDR of both rules differ by at most $0.02$. The Bootstrap-CI TPR, the noisiest series of both demos, differs
-   by up to $0.12$ ($0.836$ here vs. $0.720$ in Demo 01 at $\mathrm{SNR} = 2$). It is the same procedure on the
+   the FDR of both rules differ by at most $0.023$. The Bootstrap-CI TPR, the noisiest series of both demos, differs
+   by up to $0.15$ ($0.116$ here vs. $0.268$ in Demo 01 at $\mathrm{SNR} = 0.5$). It is the same procedure on the
    same statistics — only the D matrices live on disk.
 - **Exact equality is not expected.** Both demos screen the same datasets (same trial seeds) but use
    nondeterministic selector seeds (the library resolves `seed = -1` via `std::random_device`), so the two runs
    draw different random experiments. The tables carry no standard deviations, so the gaps cannot be tested
    against MC noise, but at their size they give no sign of a discrepancy in the memory-mapped path.
 - **The baseline conclusions carry over unchanged.** Screening does not keep the FDR at the target at low SNR — at
-   $\mathrm{SNR} \le 0.2$ the realized FDR runs between $0.20$ and $0.42$ with TPR $\le 0.116$ — and both
-   rules become reliable from $\mathrm{SNR} \ge 0.5$, where the Ordinary rule's FDR falls to $0.11\text{–}0.13$
-   and settles around $0.04\text{–}0.09$ while its TPR climbs $0.452 \to 1.000$.
+   $\mathrm{SNR} \le 0.2$ the realized FDR runs between $0.30$ and $0.40$ with TPR $\le 0.128$ — and both
+   rules become reliable from $\mathrm{SNR} \ge 0.5$, where the Ordinary rule's FDR falls to $0.12\text{–}0.13$
+   and settles around $0.05\text{–}0.08$ while its TPR climbs $0.460 \to 1.000$.
 - **Bootstrap-CI remains the conservative rule, with lower FDR and clearly less power.** Its FDR stays at or below
-   $0.059$ for $\mathrm{SNR} \ge 0.5$, about half the Ordinary rule's or less up to $\mathrm{SNR} = 1$ and about
-   three quarters of it at $\mathrm{SNR} = 2$ and $5$, paid for with TPR $0.840$ vs. $1.000$ at
-   $\mathrm{SNR} = 5$ and a wide mid-sweep gap ($0.236$ vs. $0.836$ at $\mathrm{SNR} = 1$).
-- **The internal FDR estimate lies above the realized FDR here.** It does so at every SNR point for both rules
-   (e.g. $0.110$ vs. $0.088$ for Ordinary at $\mathrm{SNR} = 1$). The gap is widest at the lowest SNR points
-   ($0.93$ vs. $0.36$ for Ordinary at $\mathrm{SNR} = 0.01$). An empty selection has an estimated FDR of $1$ (the
-   estimator $1/\max(1, R)$ of the screening paper, with $R$ selected variables), so the mean estimate approaches
-   $1$ where most trials select nothing, at low SNR and for the Bootstrap-CI selection.
+   $0.051$ for $\mathrm{SNR} \ge 0.5$, less than half the Ordinary rule's up to $\mathrm{SNR} = 2$ and close to it
+   at $\mathrm{SNR} = 5$ ($0.049$ vs. $0.055$). It pays for this with a wide mid-sweep TPR gap ($0.212$ vs. $0.828$
+   at $\mathrm{SNR} = 1$), while at $\mathrm{SNR} = 5$ both rules recover all ten active variables.
+- **The internal FDR estimate lies above the realized FDR once signal is present.** From $\mathrm{SNR} = 0.2$ on it
+   does so for both rules (e.g. $0.113$ vs. $0.080$ for Ordinary at $\mathrm{SNR} = 1$), with the widest gap at
+   $\mathrm{SNR} = 0.2$ ($0.447$ vs. $0.300$ for Ordinary). At $\mathrm{SNR} = 0.01$ it lies just below the realized
+   FDR for both rules ($0.353$ vs. $0.360$ and $0.313$ vs. $0.320$), and so does the Bootstrap-CI estimate at
+   $\mathrm{SNR} = 0.1$ ($0.313$ vs. $0.347$).
 
 TPR (left) and FDR (right) vs. SNR, one line per thresholding rule. On the FDR panel the solid
 line is the realized FDR and the dashed line the procedure's own estimated FDR.

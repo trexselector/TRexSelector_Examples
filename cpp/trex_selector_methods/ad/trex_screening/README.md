@@ -21,7 +21,8 @@ The demos in this folder are designed to help users understand:
 2. how screening degrades under **correlated designs**, and how far the **dependency-aware (DA)** variants
     can correct it,
 3. how the **Biobank** workflow ("Algorithm 1") routes each of many phenotypes to the Ordinary or the
-    Bootstrap-CI selection, or to a classical T-Rex fallback when neither estimate is acceptable,
+    Bootstrap-CI selection, or to a classical T-Rex fallback when neither estimate is acceptable or the accepted
+    selection is empty,
 4. how the choice of underlying T-Rex **solver backend** (TLARS, TAFS, TOMP) shifts the power/FDR operating
     point,
 5. which **thread options** speed up one screening and one biobank selection, and what spreading the trials over
@@ -104,10 +105,8 @@ with $\sigma_{\varepsilon}$ calibrated to hit a target SNR for a fixed $(\boldsy
 >
 > Screen-TRex additionally reports an **estimated FDR** — its own internal assessment of the selection's
 > error rate. Every figure in this folder plots it (dashed) against the realized FDR (solid), because the
-> two can diverge severely. The estimate lies above the realized FDR on i.i.d. designs but is wildly optimistic
-> under equicorrelation (Demo 03). An empty selection has an estimated FDR of $1$ (the estimator $1/\max(1, R)$ of
-> the screening paper, with $R$ selected variables), so the mean estimate approaches $1$ where most trials select
-> nothing, at low SNR and for the Bootstrap-CI selection.
+> two can diverge severely. The estimate lies above the realized FDR on i.i.d. designs once signal is present but
+> is wildly optimistic under equicorrelation (Demo 03).
 >
 > In the biobank demos, the FDR and the true positive rate (TPR) are accumulated **conditionally** on which method a
 > phenotype was routed to, alongside the unconditional **Usage %**. A conditional rate over a route that handled no
@@ -134,8 +133,8 @@ with $\sigma_{\varepsilon}$ calibrated to hit a target SNR for a fixed $(\boldsy
    against one shared design matrix**. Per phenotype, one Screen-TRex run yields an Ordinary and a
    Bootstrap-CI estimated FDR. A rule whose estimate lies in `[lower_bound_FDR, upper_bound_FDR]` is used, and
    if both do, the larger estimate wins (a tie goes to Bootstrap-CI). If neither does, the classical T-Rex
-   selector runs as the fallback at `tFDR`. The share routed to each method is reported as
-   **Usage %**.
+   selector runs as the fallback at `tFDR`, and so it does when the accepted rule selected nothing. The share
+   routed to each method is reported as **Usage %**.
 
 ---
 
@@ -183,7 +182,7 @@ trex_screening/
 
 Demos 01–06 are MC studies (200 repetitions per grid point), and demos 07 and 08 measure the thread
 speed-up. Every result in this folder was produced by the committed sources. The recorded results of demos 01–06
-come from a reduced run with 25 repetitions per grid point on library commit f4424a5f (C++ 1.1.0, R 2.1.0,
+come from a reduced run with 25 repetitions per grid point on library commit a4c623c8 (C++ 1.1.0, R 2.1.0,
 Python 1.1.0).
 
 ---

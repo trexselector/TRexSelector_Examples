@@ -144,10 +144,8 @@ with $\sigma_{\varepsilon}$ calibrated to hit a target SNR for a fixed $(\boldsy
 >
 > Screen-TRex additionally reports an **estimated FDR** — its own internal assessment of the selection's
 > error rate. Every figure in this folder plots it (dashed) against the realized FDR (solid), because the
-> two can diverge severely. The estimate lies above the realized FDR on i.i.d. designs but is wildly optimistic
-> under equicorrelation (Demo 03). An empty selection has an estimated FDR of $1$ (the estimator $1/\max(1, R)$ of
-> the screening paper, with $R$ selected variables), so the mean estimate approaches $1$ where most trials select
-> nothing, at low SNR and for the Bootstrap-CI selection.
+> two can diverge severely. The estimate lies above the realized FDR on i.i.d. designs once signal is present but
+> is wildly optimistic under equicorrelation (Demo 03).
 >
 > In the biobank demos, the FDR and the true positive rate (TPR) are accumulated **conditionally** on which
 > method a phenotype was routed to, alongside the unconditional **Usage %**. A conditional rate over a route
@@ -174,8 +172,8 @@ with $\sigma_{\varepsilon}$ calibrated to hit a target SNR for a fixed $(\boldsy
    against one shared design matrix**. Per phenotype, one Screen-TRex run yields an Ordinary and a
    Bootstrap-CI estimated FDR. A rule whose estimate lies in `[lower_bound_FDR, upper_bound_FDR]` is used, and
    if both do, the larger estimate wins (a tie goes to Bootstrap-CI). If neither does, the classical T-Rex
-   selector runs as the fallback at `tFDR`. The share routed to each method is reported as
-   **Usage %**.
+   selector runs as the fallback at `tFDR`, and so it does when the accepted rule selected nothing. The share
+   routed to each method is reported as **Usage %**.
 
 ---
 
@@ -314,7 +312,7 @@ phenotype in the same shape.
 Demos 01–06 use the **C++ reference counts**: `num_MC = 200` per grid point
 (biobank `num_MC_multi = 200`) and `R_boot = 1000` bootstrap replicates. The
 recorded results come from a reduced run with 25 trials per grid point on library
-commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), in all three ports alike, so
+commit a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0), in all three ports alike, so
 they are noisier than a full run. Results are statistically comparable to the C++/R reference,
 **not** bit-identical, because the three ports use different random number
 generator (RNG) streams. The mirrored seeds are therefore labels only, and each
@@ -369,7 +367,7 @@ workers:
 
 | Demo | 01 | 02 | 03 | 04 | 05 | 06 | total |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Runtime | 16 s | 17 s | 3 min 14 s | 2 min 59 s | 3 min 26 s | 1 min 10 s | 11 min 22 s |
+| Runtime | 16 s | 17 s | 3 min 13 s | 2 min 50 s | 3 min 14 s | 1 min 10 s | 11 min 0 s |
 
 Each demo writes into its own `simulation_results/` subfolder:
 

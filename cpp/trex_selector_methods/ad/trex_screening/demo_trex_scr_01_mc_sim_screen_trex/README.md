@@ -101,27 +101,26 @@ produced by `./generate_plots.sh`.
 
 ## Simulation Results
 
-The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit f4424a5f (C++ 1.1.0,
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit a4c623c8 (C++ 1.1.0,
 R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
 
 - **Screening does not keep the FDR at the target at low SNR.** At $\mathrm{SNR} \le 0.2$ the realized FDR runs between
-   $0.20$ and $0.41$ for both rules, while the TPR stays at or below $0.13$. Screening has no target level that
+   $0.17$ and $0.42$ for both rules, while the TPR stays at or below $0.13$. Screening has no target level that
    would hold the FDR down when almost no signal can be recovered.
 - **Both rules become reliable once signal is present.** At $\mathrm{SNR} = 0.5$ and $0.6$ the Ordinary rule's
-   FDR drops to $0.12$ and settles around $0.04\text{–}0.07$ from $\mathrm{SNR} = 1$ on, while its TPR climbs
-   $0.47 \to 1.00$. All ten active variables are recovered at $\mathrm{SNR} = 5$.
-- **Bootstrap-CI is the conservative rule, with lower FDR and clearly less power.** Its FDR stays below $0.08$ for
-   $\mathrm{SNR} \ge 0.5$, between a third and three quarters of the Ordinary rule's ($0.023$ vs. $0.069$ at
-   $\mathrm{SNR} = 1$). It pays for this with TPR $0.88$ vs. $1.00$ at $\mathrm{SNR} = 5$ and a much
-   wider gap mid-sweep ($0.27$ vs. $0.82$ at $\mathrm{SNR} = 1$). Choose it when false discoveries are costlier
+   FDR drops to $0.13\text{–}0.14$ and settles around $0.05\text{–}0.08$ from $\mathrm{SNR} = 1$ on, while its TPR
+   climbs $0.46 \to 1.00$. All ten active variables are recovered at $\mathrm{SNR} = 5$.
+- **Bootstrap-CI is the conservative rule, with lower FDR and clearly less power.** Its FDR stays at or below $0.06$
+   for $\mathrm{SNR} \ge 0.5$, between two fifths and three quarters of the Ordinary rule's ($0.033$ vs. $0.077$ at
+   $\mathrm{SNR} = 1$). It pays for this with TPR $0.92$ vs. $1.00$ at $\mathrm{SNR} = 5$ and a much
+   wider gap mid-sweep ($0.34$ vs. $0.82$ at $\mathrm{SNR} = 1$). Choose it when false discoveries are costlier
    than missed ones.
-- **The internal FDR estimate lies above the realized FDR here.** It does so at every SNR point for both rules
-   (e.g. $0.118$ vs. $0.069$ for Ordinary at $\mathrm{SNR} = 1$). The gap is widest at the lowest SNR points
-   ($0.93$ vs. $0.36$ for Ordinary at $\mathrm{SNR} = 0.01$) and for the Bootstrap-CI rule mid-sweep ($0.72$ vs.
-   $0.02$ at $\mathrm{SNR} = 1$). An empty selection has an estimated FDR of $1$ (the estimator $1/\max(1, R)$ of
-   the screening paper, with $R$ selected variables), so the mean estimate approaches $1$ where most trials select
-   nothing, at low SNR and for the Bootstrap-CI selection. Demo 03 shows this same estimate failing far more
-   dramatically under correlation.
+- **The internal FDR estimate lies above the realized FDR once signal is present.** From $\mathrm{SNR} = 0.2$ on it
+   does so for both rules (e.g. $0.116$ vs. $0.077$ for Ordinary at $\mathrm{SNR} = 1$), with the widest gap at
+   $\mathrm{SNR} = 0.2$ ($0.463$ vs. $0.357$ for Ordinary, $0.305$ vs. $0.174$ for Bootstrap-CI). At
+   $\mathrm{SNR} = 0.01$ it falls below the realized FDR for both rules ($0.267$ vs. $0.320$), and so does the
+   Bootstrap-CI estimate at $\mathrm{SNR} = 0.1$ ($0.353$ vs. $0.360$). Demo 03 shows this same estimate failing far
+   more dramatically under correlation.
 
 TPR (left) and FDR (right) vs. SNR, one line per thresholding rule. On the FDR panel the solid
 line is the realized FDR and the dashed line the procedure's own estimated FDR.

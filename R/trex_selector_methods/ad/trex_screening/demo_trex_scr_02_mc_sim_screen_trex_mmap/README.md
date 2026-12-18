@@ -169,44 +169,45 @@ to use another R installation).
 ## Simulation Results
 
 The numbers and figure below are this R run's own results. They come from a reduced run with 25 MC trials per grid
-point on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. R
+point on library commit a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. R
 draws its own random numbers, so they agree with the
 [C++
 reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_02_mc_sim_screen_trex_mmap/README.md#simulation-results) up to MC noise, not exactly. The screening tables store only the 25-trial means, without standard
-deviations, so agreement is judged by size. The mean absolute difference from the C++ run is $0.034$ in the FDR,
-$0.030$ in the TPR and $0.035$ in the estimated FDR, against $0.036$, $0.039$ and $0.058$ between the Python and C++
+deviations, so agreement is judged by size. The mean absolute difference from the C++ run is $0.048$ in the FDR,
+$0.024$ in the TPR and $0.037$ in the estimated FDR, against $0.033$, $0.036$ and $0.038$ between the Python and C++
 runs. Both rules screen the same 25 datasets per SNR point, so a deviation at one point repeats in both series and
 stems from one dataset realization.
 
 - **Memory mapping changes the memory footprint, not the statistical behaviour.** Across the sweep the memory-mapped
   curves track the in-memory Demo 01 curves of this port. For $\mathrm{SNR} \ge 0.5$ the largest FDR difference is
-  $0.050$ (Bootstrap-CI at $\mathrm{SNR} = 2$, $0.042$ here against $0.092$ in Demo 01), and the Ordinary rule's TPR
-  curves agree within $0.040$ ($0.824$ against $0.784$ at $\mathrm{SNR} = 1$, and $1.000$ in both at
+  $0.030$ (Ordinary at $\mathrm{SNR} = 0.6$, $0.118$ here against $0.088$ in Demo 01), and the Ordinary rule's TPR
+  curves agree within $0.008$ ($0.796$ against $0.804$ at $\mathrm{SNR} = 1$, and $1.000$ in both at
   $\mathrm{SNR} = 5$). It is the same procedure on the same statistics, only the D matrices live on disk.
 - **Exact equality is not expected.** The two demos screen identical datasets, but both use nondeterministic selector
   seeds (`seed = -1L` draws from hardware entropy), so they draw different random experiments. The residual gaps fit
   the selectors' own randomness and give no sign of a problem in the memory-mapped path. For $\mathrm{SNR} \ge 0.5$
-  the Bootstrap-CI rule shows the widest of them (TPR $0.756$ here against $0.916$ in Demo 01 at $\mathrm{SNR} = 2$,
-  and $0.228$ against $0.300$ at $\mathrm{SNR} = 0.6$). A plausible reading is that its threshold is itself a
+  the Bootstrap-CI rule shows the widest of them (TPR $0.960$ here against $0.840$ in Demo 01 at $\mathrm{SNR} = 5$,
+  and $0.292$ against $0.176$ at $\mathrm{SNR} = 0.6$). A plausible reading is that its threshold is itself a
   bootstrap estimate and adds a second layer of sampling variability.
 - **The baseline conclusions carry over unchanged.** Screening does not keep the FDR at the target at low SNR. At
-  $\mathrm{SNR} \le 0.2$ the realized FDR runs between $0.20$ and $0.47$ with a TPR at or below $0.128$. Both rules
-  become reliable from $\mathrm{SNR} = 0.5$, where the Ordinary rule's FDR falls to $0.086\text{–}0.090$ and lies at
-  $0.056\text{–}0.098$ for $\mathrm{SNR} \ge 1$, while its TPR climbs from $0.436$ to $1.000$.
+  $\mathrm{SNR} \le 0.2$ the realized FDR runs between $0.12$ and $0.52$ with a TPR at or below $0.124$. Both rules
+  become reliable from $\mathrm{SNR} = 0.5$, where the Ordinary rule's FDR falls to $0.087\text{–}0.118$ and lies at
+  $0.049\text{–}0.087$ for $\mathrm{SNR} \ge 1$, while its TPR climbs from $0.452$ to $1.000$.
 - **The low-SNR points are noisy.** At $\mathrm{SNR} \le 0.1$ the FDR of both rules lies up to $0.12$ above the C++
-  run (Bootstrap-CI at $\mathrm{SNR} = 0.01$, $0.440$ against $0.320$). With almost no true selections the false
+  run (Ordinary at $\mathrm{SNR} = 0.1$, $0.519$ against $0.400$). With almost no true selections the false
   discovery proportion of a trial is close to $0$ or $1$, so a mean over 25 trials moves by about $0.1$ from one set
   of datasets to the next, and the gap is no evidence of a method difference.
 - **Bootstrap-CI remains the conservative rule, with lower FDR and clearly less power.** Its FDR stays at or below
-  $0.042$ for $\mathrm{SNR} \ge 0.5$, less than half the Ordinary rule's up to $\mathrm{SNR} = 2$ ($0.012$ against
-  $0.056$ at $\mathrm{SNR} = 1$). The price is a TPR of $0.880$ against $1.000$ at $\mathrm{SNR} = 5$ and a wide
-  mid-sweep gap ($0.352$ against $0.824$ at $\mathrm{SNR} = 1$).
-- **The internal FDR estimate lies above the realized FDR here.** It does so for both rules at every SNR point
-  except for the Ordinary rule at $\mathrm{SNR} = 2$ ($0.091$ against $0.098$), for example $0.117$ against $0.056$
-  for Ordinary at $\mathrm{SNR} = 1$. The gap is widest at the lowest SNR points ($0.913$ against $0.420$ for
-  Ordinary at $\mathrm{SNR} = 0.01$). An empty selection has an estimated FDR of $1$ (the estimator
-  $1/\max(1, R)$ of the screening paper, with $R$ selected variables), so the mean estimate approaches $1$ where
-  most trials select nothing, at low SNR and for the Bootstrap-CI selection.
+  $0.049$ for $\mathrm{SNR} \ge 0.5$, less than half the Ordinary rule's up to $\mathrm{SNR} = 1$ ($0.000$ against
+  $0.050$ at $\mathrm{SNR} = 1$), about half at $\mathrm{SNR} = 2$ and equal to it at $\mathrm{SNR} = 5$ ($0.049$).
+  The price is a TPR of $0.960$ against $1.000$ at $\mathrm{SNR} = 5$ and a wide mid-sweep gap ($0.188$ against
+  $0.796$ at $\mathrm{SNR} = 1$).
+- **The internal FDR estimate lies above the realized FDR once signal is present.** It does so for both rules at
+  every SNR point from $\mathrm{SNR} = 0.2$ on, and for Ordinary also at $\mathrm{SNR} = 0.1$, for example $0.125$
+  against $0.050$ for Ordinary at $\mathrm{SNR} = 1$. The gap is widest at $\mathrm{SNR} = 0.5$ ($0.228$ against
+  $0.087$ for Ordinary). At $\mathrm{SNR} = 0.01$ it falls below the realized FDR for both rules ($0.413$ against
+  $0.460$ and $0.373$ against $0.380$), and the Bootstrap-CI estimate at $\mathrm{SNR} = 0.1$ lies just below it
+  ($0.458$ against $0.459$).
 
 TPR (left) and FDR (right) against SNR, one line per thresholding rule. On the FDR panel the solid line is the
 realized FDR and the dashed line the procedure's own estimated FDR. The dotted line at $0.1$ is a visual reference

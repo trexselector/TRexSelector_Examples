@@ -148,33 +148,32 @@ took 1 min 10 s with 8 workers.
 ## Simulation Results
 
 The numbers and figures below are this Python run's own results. They come from a reduced run with 25 MC trials per
-grid point on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
+grid point on library commit a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
 The two ports draw their data from independent RNG streams (NumPy here, the C++ engine there), so they are not
 expected to match the
 [C++
 reference](../../../../../cpp/trex_selector_methods/ad/trex_screening/demo_trex_scr_06_mc_sim_solvers/README.md#simulation-results) exactly. The tables carry no standard deviations, so the agreement is described by size. The mean absolute
-difference to C++ is $0.044$ for the FDR and $0.011$ for the TPR in Part 1, and $0.039$ and $0.038$ in Part 2. From
-$\mathrm{SNR} = 0.5$ on the largest differences are the Bootstrap-CI TPR values of TAFS-0.3 at $\mathrm{SNR} = 2$
-and $5$, $0.560$ and $0.640$ against $0.880$.
+difference to C++ is $0.044$ for the FDR and $0.012$ for the TPR in Part 1, and $0.036$ and $0.035$ in Part 2. From
+$\mathrm{SNR} = 0.5$ on the largest differences are the Bootstrap-CI TPR values of TLARS at $\mathrm{SNR} = 1$
+and $5$, $0.400$ and $0.960$ against $0.204$ and $0.760$.
 
 ### Part 1 — Three Solvers, Ordinary Screening
 
 - **The solver is not a pure speed knob.** At mid SNR the greedier backends are markedly more powerful than
-   TLARS at comparable FDR. At $\mathrm{SNR} = 1$ the TPR is $0.960$ (TAFS-0.3) and $0.964$ (TOMP) against
-   $0.812$ (TLARS), while the realized FDR is $0.054$, $0.052$, and $0.066$ respectively. The gap is already
-   visible at $\mathrm{SNR} = 0.5\text{–}0.6$ ($0.512/0.512$ vs. $0.428$, and $0.568/0.600$ vs. $0.488$).
+   TLARS at comparable FDR. At $\mathrm{SNR} = 1$ the TPR is $0.948$ (TAFS-0.3) and $0.972$ (TOMP) against
+   $0.820$ (TLARS), while the realized FDR is $0.049$, $0.061$, and $0.057$ respectively. The gap is already
+   visible at $\mathrm{SNR} = 0.5\text{–}0.6$ ($0.528/0.556$ vs. $0.428$, and $0.600/0.604$ vs. $0.492$).
 - **All three converge at high SNR.** By $\mathrm{SNR} = 2$ TAFS-0.3 and TOMP reach TPR $1.000$ and
-   TLARS $0.988$, and at $\mathrm{SNR} = 5$ all three recover every active variable at FDR
-   $0.060\text{–}0.072$. The choice of backend therefore only matters where the signal is neither absent nor
+   TLARS $0.992$, and at $\mathrm{SNR} = 5$ all three recover every active variable at FDR
+   $0.064\text{–}0.084$. The choice of backend therefore only matters where the signal is neither absent nor
    obvious.
 - **At very low SNR the backends are indistinguishable, and none keeps the FDR low.** For $\mathrm{SNR} \le 0.2$
-   the realized FDR runs $0.205\text{–}0.500$ for all three with TPR $\le 0.144$, reproducing the Demo 01 finding
+   the realized FDR runs $0.168\text{–}0.393$ for all three with TPR $\le 0.148$, reproducing the Demo 01 finding
    that screening does not keep the FDR at the target when there is no recoverable signal.
-- **The internal FDR estimate behaves the same way for every backend.** It is highest at $\mathrm{SNR} = 0.01$
-   ($0.94\text{–}0.98$), falls with the SNR and settles at $0.093\text{–}0.094$ for all three at $\mathrm{SNR} = 5$,
-   sitting *above* the realized FDR at every SNR point. An empty selection has an estimated FDR of $1$ (the estimator
-   $1/\max(1, R)$ of the screening paper, with $R$ selected variables), so the mean estimate approaches $1$ where most
-   trials select nothing, at low SNR.
+- **The internal FDR estimate behaves the same way for every backend.** It peaks at $\mathrm{SNR} = 0.1\text{–}0.2$
+   ($0.50\text{–}0.58$), falls with the SNR and settles at $0.092\text{–}0.094$ for all three at $\mathrm{SNR} = 5$.
+   From $\mathrm{SNR} = 0.1$ on it sits *above* the realized FDR for every backend, while at $\mathrm{SNR} = 0.01$
+   it lies below it for all three ($0.313\text{–}0.360$ against $0.380\text{–}0.387$).
 
 TPR (left) and FDR (right) vs. SNR, one line per solver backend. On the FDR panel the solid line
 is the realized FDR and the dashed line the procedure's own estimated FDR.
@@ -184,24 +183,24 @@ is the realized FDR and the dashed line the procedure's own estimated FDR.
 ### Part 2 — Three Solvers × Two Thresholding Rules
 
 - **Under Bootstrap-CI the backend matters far more than under the Ordinary rule.** At $\mathrm{SNR} = 1$
-   the bootstrap TPR spans $0.344$ (TLARS), $0.400$ (TAFS-0.3), and $0.952$ (TOMP) — more than half the
-   achievable power — against a spread of roughly $0.17$ for the same three backends under the Ordinary
-   rule ($0.804$ / $0.948$ / $0.972$).
-- **TLARS and TAFS-0.3 are the conservative backends under Bootstrap-CI.** Both keep FDR at or below $0.062$ from
-   $\mathrm{SNR} = 0.5$ onwards. TLARS gives up the most power around $\mathrm{SNR} = 1$ (TPR $0.34$ vs. $0.40$ for
-   TAFS-0.3) but recovers at high SNR, where its TPR reaches $0.840$ at $\mathrm{SNR} = 5$. TOMP under
+   the bootstrap TPR spans $0.400$ (TLARS), $0.624$ (TAFS-0.3), and $0.900$ (TOMP) — half the
+   achievable power — against a spread of roughly $0.18$ for the same three backends under the Ordinary
+   rule ($0.804$ / $0.960$ / $0.980$).
+- **TLARS and TAFS-0.3 are the conservative backends under Bootstrap-CI.** Both keep FDR at or below $0.070$ from
+   $\mathrm{SNR} = 0.5$ onwards. TLARS gives up the most power around $\mathrm{SNR} = 1$ (TPR $0.40$ vs. $0.62$ for
+   TAFS-0.3) but recovers at high SNR, where its TPR reaches $0.960$ at $\mathrm{SNR} = 5$. TOMP under
    Bootstrap-CI, in contrast, behaves almost like Ordinary screening. At $\mathrm{SNR} = 1$ its TPR is
-   $0.952$ vs. $0.972$ ordinary, at FDR $0.077$ vs. $0.056$.
+   $0.900$ vs. $0.980$ ordinary, at FDR $0.062$ vs. $0.058$.
 - **Bootstrap-CI with TLARS and TAFS-0.3 stops short of full power.** From $\mathrm{SNR} = 2$ on TAFS-0.3 reaches
-   only TPR $0.56\text{–}0.64$ and TLARS $0.72\text{–}0.84$, while every Ordinary series reaches $1.000$ and TOMP
+   only TPR $0.64$ and TLARS $0.80\text{–}0.96$, while every Ordinary series reaches $1.000$ and TOMP
    under Bootstrap-CI reaches $1.000$ at $\mathrm{SNR} = 5$.
 - **The low-SNR regime is unaffected by either choice.** For $\mathrm{SNR} \le 0.2$ all six series have
-   TPR $\le 0.140$ and FDR between $0.127$ and $0.480$. Neither the backend nor the thresholding rule
+   TPR $\le 0.156$ and FDR between $0.137$ and $0.480$. Neither the backend nor the thresholding rule
    rescues screening when there is nothing to find.
 - **Practical takeaway.** Under the Ordinary rule TOMP and TAFS-0.3 buy substantial power over TLARS at mid SNR
    at a comparable error rate. Under Bootstrap-CI TLARS and TAFS-0.3 keep the lowest FDR, while TOMP keeps most of
-   the power. At $\mathrm{SNR} = 1$ the backend moves the Bootstrap-CI TPR by $0.608$, more than switching
-   TLARS from Ordinary to Bootstrap-CI ($0.804 \to 0.344$), so there the solver matters as much as the rule.
+   the power. At $\mathrm{SNR} = 1$ the backend moves the Bootstrap-CI TPR by $0.500$, more than switching
+   TLARS from Ordinary to Bootstrap-CI ($0.804 \to 0.400$), so there the solver matters as much as the rule.
 
 TPR (left) and FDR (right) vs. SNR, one line per solver × rule combination. On the FDR panel the
 solid line is the realized FDR and the dashed line the procedure's own estimated FDR.
