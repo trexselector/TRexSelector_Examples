@@ -111,4 +111,30 @@ example `_tlars`.
 
 ## Simulation Results
 
-The numbers follow from a full run that is still to come.
+The recorded numbers come from a reduced run with 25 noise draws on each of the ten designs on library commit
+a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 100 draws per design. The reduced
+run took 23 min 26 s on 8 workers.
+
+![FDR and TPR against the SNR on ten fixed designs, mean and min-max band per solver](simulation_results/plots/demo_trex_14_mc_sim_fixed_designs_trex_results_n300_p1000_stagnation_window_7_fdr_tpr_vs_snr_grouped.png)
+
+- All three solvers keep the FDR at or below the target on every design at every SNR, in all 150 design cells. The
+  highest FDR of a single design is 0.066 (TLARS on design 6 at SNR 1).
+- The mean FDR over the designs is 0.010 to 0.043 for TLARS, 0.008 to 0.024 for TOMP and 0.010 to 0.030 for TAFS. The
+  mean TPR is 0.21 to 0.25 at SNR 0.5, 0.75 to 0.88 at SNR 1 and 0.99 to 1.00 at SNR 2, and every design reaches 1.00
+  at SNR 5.
+- The widest FDR band is 0.007 to 0.059 (TLARS at SNR 0.5). With 25 draws per design the standard error of one
+  design's FDR is twice the value for 100 draws given above, about 0.006 to 0.022, so ten designs with the same FDR
+  would already spread over up to about 0.07.
+- Between the designs the TPR spans 0.18 to 0.30 (TLARS), 0.18 to 0.26 (TOMP) and 0.22 to 0.30 (TAFS) at SNR 0.5, and
+  0.61 to 0.83, 0.85 to 0.91 and 0.82 to 0.92 at SNR 1.
+- Design 1 repeats the trials of [demo 13](../demo_trex_13_mc_sim_fixed_design/README.md) and gives its numbers. At
+  SNR 0.5 it has the lowest TPR of the ten designs for TOMP and TAFS.
+
+`./generate_plots.sh` also writes an overview with the three solvers in one FDR and one TPR panel.
+
+### Agreement with C++
+
+Each language draws its own ten designs. The means over the designs differ from the
+[C++ run](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_14_mc_sim_fixed_designs/README.md) by at
+most 0.008 in the FDR (TAFS at SNR 2) and 0.041 in the TPR (TLARS at SNR 1), and both runs keep the FDR at or below
+the target on every design.

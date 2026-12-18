@@ -1,0 +1,23 @@
+======================================================================
+Demo: Screen-TRex thread speed-up
+======================================================================
+Data: i.i.d. Gaussian, n = 300, p = 1000, 10 active, SNR = 1; Ordinary Screen-TRex, TLARS, K = 20
+Threads: 1, 4, 8 (12 processors); workers x inner threads stay within the cores (8 on the reference machine)
+
+Part 1: one selection, median of 3 runs after one warm-up run
+  option               threads   time [s]   speed-up   selection
+  --------------------------------------------------------------------
+  serial                     1      0.239       1.00   reference
+  max_inner_threads          4      0.086       2.78   same selection
+  max_inner_threads          8      0.074       3.23   same selection
+  max_outer_threads          4      0.221       1.08   same selection
+  max_outer_threads          8      0.219       1.09   same selection
+  outer + inner              4      0.067       3.57   same selection
+  outer + inner              8      0.051       4.69   same selection
+
+Part 2: 24 Monte Carlo trials, the selector single-threaded in each worker
+  workers   time [s]   speed-up   mean FDP   mean TPP
+  ---------------------------------------------------
+        1      6.258       1.00     0.0714     0.8208
+        4      1.603       3.90     0.0714     0.8208
+        8      0.954       6.56     0.0714     0.8208

@@ -77,4 +77,41 @@ Written to `simulation_results/data/`:
 
 ## Simulation Results
 
-The timings come from a run on an idle machine, so this section has no numbers yet.
+The timings come from a run on library commit a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0) on an idle machine with 8
+performance cores.
+
+### Part 1 — One Selection
+
+| Option | Threads | Time [s] | Speed-up | Selection |
+| --- | ---: | ---: | ---: | --- |
+| serial | 1 | 0.240 | 1.00 | reference |
+| `max_inner_threads` | 4 | 0.136 | 1.77 | same selection |
+| `max_inner_threads` | 8 | 0.149 | 1.61 | same selection |
+| `max_outer_threads` | 4 | 0.227 | 1.06 | same selection |
+| `max_outer_threads` | 8 | 0.227 | 1.06 | same selection |
+| outer + inner | 4 | 0.124 | 1.93 | same selection |
+| outer + inner | 8 | 0.119 | 2.02 | same selection |
+
+- `max_inner_threads` speeds the selection up 1.77 times on 4 threads and 1.61 times on 8 threads, so 8 threads
+  run slower than 4 here.
+- `max_outer_threads` alone gains 6 % (1.06 on 4 and 8 threads), because the experiments are short next to the
+  drawing of the dummy matrices.
+- Both options together are the fastest setting, with 1.93 on 4 threads and 2.02 on 8 threads.
+- Every threaded run selects the same variables as the serial run.
+
+### Part 2 — Trial Workers
+
+| Workers | Time [s] | Speed-up | Mean FDP | Mean TPP |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 5.907 | 1.00 | 0.063 | 0.813 |
+| 4 | 1.516 | 3.90 | 0.063 | 0.813 |
+| 8 | 0.881 | 6.71 | 0.063 | 0.813 |
+
+- 4 workers run the 24 trials 3.90 times and 8 workers 6.71 times as fast as one worker.
+- The mean FDP of 0.063 and the mean TPP of 0.813 are the same on every worker count.
+
+### Across the Languages
+
+- In Part 1 Python and R gain more than C++. On 8 threads both options together reach 2.02 in C++, 4.71 in Python
+  and 4.69 in R, and `max_inner_threads` alone reaches 1.61, 3.31 and 3.23.
+- In Part 2 the three agree. 8 trial workers reach 6.71 in C++, 6.72 in Python and 6.56 in R.

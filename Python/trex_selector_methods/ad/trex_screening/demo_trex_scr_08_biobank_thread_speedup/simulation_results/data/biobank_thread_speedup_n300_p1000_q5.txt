@@ -1,0 +1,23 @@
+Demo: biobank Screen-TRex thread speed-up
+n = 300, p = 1000, q = 5 phenotypes sharing X, s = 5, SNR = 1, K = 20, R_boot = 1000, TLARS, STANDARD L-loop
+Thread counts 1, 4 and 8 (OpenMP can run 8 threads here)
+Rule: workers x inner threads <= cores (8 performance cores on the reference machine)
+
+Part 1: one selection of 5 phenotypes, median of 3 runs after one warm-up run
+  option               threads   time [s]   speed-up   selection
+  --------------------------------------------------------------------
+  serial                     1       4.65       1.00   reference
+  max_inner_threads          4       1.67       2.79   same selection
+  max_inner_threads          8       1.17       3.98   same selection
+  max_outer_threads          4       4.30       1.08   same selection
+  max_outer_threads          8       4.27       1.09   same selection
+  outer + inner              4       1.31       3.54   same selection
+  outer + inner              8       0.82       5.67   same selection
+  Routes at 1 thread: 5 x T-Rex (fallback)
+
+Part 2: 24 Monte Carlo trials of 5 phenotypes, the selector single-threaded in each worker
+  workers   time [s]   speed-up   mean FDP   mean TPP
+  ---------------------------------------------------
+        1     102.93       1.00     0.0610     1.0000
+        4      27.86       3.69     0.0610     1.0000
+        8      15.25       6.75     0.0610     1.0000

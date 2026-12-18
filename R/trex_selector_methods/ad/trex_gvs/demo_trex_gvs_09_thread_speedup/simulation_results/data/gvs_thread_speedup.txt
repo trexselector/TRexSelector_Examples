@@ -1,0 +1,22 @@
+Demo: T-Rex+GVS thread speed-up
+Hastie DGP n = 200, p = 500, s = 150, SNR = 2, rho = 0.99, tFDR = 0.1, K = 20, TENET + CV_1SE_CCD, corr_max = 0.98
+Thread counts 1, 4 and 8 (OpenMP can run 8 threads here)
+Rule: workers x inner threads <= cores (8 performance cores on the reference machine)
+
+Part 1: one selection, median of 3 runs after one warm-up run
+  option               threads   time [s]   speed-up   selection
+  --------------------------------------------------------------------
+  serial                     1       0.80       1.00   reference
+  max_inner_threads          4       0.80       1.00   same selection
+  max_inner_threads          8       0.79       1.02   same selection
+  max_outer_threads          4       0.58       1.39   same selection
+  max_outer_threads          8       0.57       1.40   same selection
+  outer + inner              4       0.58       1.38   same selection
+  outer + inner              8       0.56       1.42   same selection
+
+Part 2: 24 Monte Carlo trials, the selector single-threaded in each worker
+  workers   time [s]   speed-up   mean FDP   mean TPP
+  ---------------------------------------------------
+        1      19.65       1.00     0.0655     1.0000
+        4       6.48       3.03     0.0655     1.0000
+        8       4.71       4.17     0.0655     1.0000

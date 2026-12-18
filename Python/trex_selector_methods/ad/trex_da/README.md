@@ -75,9 +75,9 @@ cover five dependency structures, each with its matching DA method:
   because its monotone path needs none, and in correlated designs its T-loop then often runs far, up to the cap of
   $T = 150$ (Demo 08). The fourth pool entry TLARS_STAG is the same TLARS with the stop on (window 7), on the same data.
   In every demo it matches TLARS within Monte Carlo (MC) noise (averaged over a demo's cells, the true positive rate
-  (TPR) changes by at most $0.003$, and the FDR rises by at most $0.001$ and falls by at most $0.009$). It breaks the
-  target in about as many cells as TLARS (56 against 57 DA cells over all demos), and the cells where only one of the
-  two crosses the target lie within $0.02$ of it. Its T-loop stops after at most $8.0$ steps on average in the DA
+  (TPR) changes by at most $0.010$, and the FDR rises by at most $0.005$ and falls by at most $0.002$). It ends above
+  the target in about as many cells as TLARS (63 against 64 DA cells over all demos), and the cells where only one of
+  the two crosses the target lie within $0.10$ of it. Its T-loop stops after at most $8.1$ steps on average in the DA
   rows. The `TREX: TLARS_STAG` base
   rows of Demos 01, 07 and 08 match `TREX: TLARS` in the same way. The figures draw TLARS_STAG dashed in TLARS' colour.
 
@@ -219,11 +219,12 @@ matching x-axis. It offers four figure patterns:
 ## What to expect
 
 Demos 01–08 ship with committed data and figures, and the pattern matches the C++ reference throughout. The
-random number generator (RNG) streams are independent, so cells agree up to MC noise. The numbers below come from a
-reduced run of demos 01, 03–06 and 08 with 25 MC trials per grid point on library commit `f4424a5f` (C++ 1.1.0,
-R 2.1.0, Python 1.1.0), while the full setting of these demos is 200. Of their 6,800 FDR and TPR cells, 18 (0.26 %)
-lie more than three combined MC standard errors from C++, about the rate noise alone produces, and the mean gap
-$|P - C|$ is $0.036$.
+random number generator (RNG) streams are independent, so cells agree up to MC noise. The numbers below come from
+reduced runs of demos 01–08 with 25 MC trials per grid point, on library commit `f4424a5f` for demos 01, 03–06 and 08
+and on `a4c623c8` for demos 02 and 07 (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of these demos is
+200. Of their 9,344 FDR and TPR cells, 23 (0.25 %) lie more than three combined MC standard errors from C++, about the
+rate noise alone produces, and the mean gap $|P - C|$ is $0.032$. The timings of Demo 09 come from a run on library
+commit `a4c623c8` on an idle machine with 8 performance cores.
 
 - DA-TRex keeps the FDR far closer to the target than the classical (no-DA) T-Rex selector on the same correlated
   data. In Demo 01 at $\mathrm{SNR}=2$, DA-TRex realizes $\mathrm{FDR}\approx 0.01\text{–}0.04$ against
@@ -232,6 +233,10 @@ $|P - C|$ is $0.036$.
 - The greedy DA solvers (TAFS/TOMP) keep the FDR at or below the target across the full $\rho$ grid and both support
   placements, through the exchangeable tie-breaking, and they generally outperform DA-TLARS on block designs.
 - TLARS_STAG tracks DA-TLARS in FDR and TPR in every demo while cutting its long T-loops short.
+- With $975$ white-noise columns, Demo 02 keeps the FDR far below its stricter target of $0.1$ outside the $M$
+  stress sweep (at most $0.058$), while Single linkage costs power where the block structure is weak or large.
+- In Demo 09 `max_inner_threads` speeds one selection up $2.80$ times at 8 threads, and $3.68$ times together with
+  `max_outer_threads`, while `max_outer_threads` alone gives $1.11$. The selection stays the same.
 
 The demo READMEs document the known rough edges.
 
@@ -241,7 +246,8 @@ The demo READMEs document the known rough edges.
 - Heavy-tailed noise raises the FDR in Demo 05 (mean over the DA cells $0.108$ against $0.070$ with Gaussian noise)
   without costing power, while in Demo 04 the two noise models give about the same averages.
 - Against the Gaussian Demo 03, the heavy-tailed predictors of Demo 04 cost some power, not FDR control.
-- The NN correction breaks down when applied to AR(1) data at $\rho \geq 0.8$ (Demo 07).
+- The NN correction does not keep the FDR at the target when applied to AR(1) data at $\rho \geq 0.8$ (Demo 07, FDR
+  up to $0.662$ for TLARS at $\rho = 0.9$).
 - Equicorrelation suppresses the DA selector entirely from $\rho = 0.025$ on (Demo 08).
 
 ---

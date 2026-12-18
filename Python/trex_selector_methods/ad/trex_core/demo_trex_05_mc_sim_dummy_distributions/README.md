@@ -106,25 +106,36 @@ are directly comparable:
 
 ![FDR/TPR per base solver per dummy distribution, 2x3 comparison grid](simulation_results/plots/demo_trex_05_dummy_distributions_grid.png)
 
-The dummy distribution's **shape** barely moves the statistics. At SNR 1.0
-(`num_MC = 200`) the entire twelve-distribution mean-FDR spread is tiny within
-each solver family — TLARS spans only $\approx 0.044\text{–}0.054$ (min Logistic
-$0.0439$, max Normal $0.0540$), TOMP $\approx 0.019\text{–}0.027$ (min Normal
-$0.0187$, max Uniform $0.0268$), and TAFS $\approx 0.030\text{–}0.036$ (min
-Uniform $0.0297$, max SparseRad_s0.1 $0.0362$) — all well under `tFDR = 0.1`. The
-TPR curves are equally indistinguishable at SNR 1.0 (TLARS $\approx 0.708\text{–}0.744$,
-TOMP $\approx 0.859\text{–}0.875$, TAFS $\approx 0.854\text{–}0.875$) and every distribution
-reaches $1.0$ by SNR 5.0. The *level* is solver-dependent — TLARS shows the
-familiar FDR hump near SNR 0.5–1, while the greedy TOMP / TAFS stay flatter and
-lower — but even the dependent **UnifSphere_d5** rows show no systematic deviation.
-Together this gives the demo's conclusion. After centering + L2 normalization,
-the dummy distribution is effectively a free parameter (the Normal default is
-justified), and that holds across all three solver families.
+The recorded numbers come from a reduced run with 25 Monte Carlo trials per cell on library commit a4c623c8
+(C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. The reduced run took 54 min on
+8 workers.
+
+The dummy distribution's **shape** moves the statistics little. At SNR 1.0 the twelve rows span an FDR of 0.039
+(Gumbel) to 0.052 (Normal) under TLARS, 0.004 (StudentT_df3) to 0.021 (StudentT_df5) under TOMP and 0.017 (Logistic)
+to 0.042 (SparseRad_s0.1) under TAFS, all under `tFDR = 0.1`. The TPR at SNR 1.0 spans 0.70 to 0.75 (TLARS), 0.80 to
+0.85 (TOMP) and 0.80 to 0.84 (TAFS), and every distribution reaches 1.00 at SNR 5.0. The highest FDR of a row is
+0.077 (StudentT_df5 under TLARS at SNR 0.5), and at SNR 0.1 and 0.2 no row of any solver makes a false selection.
+The *level* depends on the solver. Averaged over the twelve rows, TLARS is highest at SNR 0.5 (0.066), while TOMP
+stays at or below 0.024 and TAFS at or below 0.036 at every SNR. The dependent **UnifSphere_d5** rows stay inside the
+spread of the other rows, with a mean FDR over the seven SNR values of 0.028 (TLARS), 0.013 (TOMP) and 0.017 (TAFS).
+Together this gives the demo's conclusion. After centering + L2 normalization the dummy distribution moves neither
+the FDR above the target nor the power (the Normal default is justified), and that holds across all three solver
+families.
 
 This grid is produced by the suite plotter's `grid` mode
 ([`../trex_plt_utils.py`](../trex_plt_utils.py)
 `grid --labels TLARS TOMP TAFS --csvs ...`), which reads all three solver CSVs at
 once and renders them on a shared scale.
+
+### Agreement with C++
+
+The rows of one SNR share their 25 data sets in both languages, so a data set with a false selection moves all twelve
+rows of an SNR together. Per solver the FDR differs from the
+[C++ run](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions/README.md) by
+0.015 to 0.023 on average over the 84 cells and the TPR by 0.020 to 0.026. The mean FDR over all cells of a solver is
+lower here, 0.027, 0.012 and 0.020 against 0.038, 0.022 and 0.029 for TLARS, TOMP and TAFS. Part of this gap lies at
+SNR 0.1 and 0.2, where the Python rows make no false selection and the C++ rows average 0.023 to 0.043. The two
+languages draw different data sets from the same seeds.
 
 ### Per-solver figure sets
 

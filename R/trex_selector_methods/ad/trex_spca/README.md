@@ -20,13 +20,15 @@ suite one-to-one.
 
 - A **sparse M-factor data-generating process** $X = ZV^\top + E$, where the loading matrix $V$ has exactly `p1`
   nonzero entries per factor, drawn from a shared overlap pool so factor supports can partially coincide.
--  Four **T-Rex SPCA** solver/mode combinations (elastic-net solver `TENET` vs. `TENET_AUG`, and loading-assembly mode
+- Four **T-Rex SPCA** solver/mode combinations (elastic-net solver `TENET` vs. `TENET_AUG`, and loading-assembly mode
   `ACTIVE_SET` vs. `THRESHOLDED`) benchmarked against **ordinary PCA** (no sparsity) and **oracle-thresholded PCA**
   (knows the true support size). The PCA baselines use `ml_pca()` of the library.
 - The cumulative proportion of explained variance under the reference paper's Definition 1, swept over four axes as in
   its Fig. 3, and the realized error rate and power of the first component's support over a grid of target levels and
   noise levels (demo 02).
 - The speed-up of one selection on 4 and 8 threads and of the Monte Carlo trials on 1, 4 and 8 workers (demo 03).
+  No thread option speeds one selection up more than 1.25 times on 8 threads, while 8 workers run the trials 5.55
+  times as fast as one.
 
 ---
 
@@ -191,6 +193,9 @@ against the gaps between Python and C++. Over the 951 FDR and TPR cells of demos
 explained-variance cells differ by 0.005–0.007 on average between R and C++ and by 0.004–0.009 between Python and
 C++. The signed bias of R against C++ stays within 0.004 in every table except demo 01's union-FDR table (0.017 over
 27 cells).
+
+The timings of demo 03 come from a run on library commit a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0) on an idle
+machine with 8 performance cores.
 
 ---
 

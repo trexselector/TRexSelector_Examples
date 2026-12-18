@@ -84,4 +84,40 @@ Written to `simulation_results/data/`:
 
 ## Simulation Results
 
-The timings come from a run on an idle machine, so this section has no numbers yet.
+The timings come from a run on library commit a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0) on an idle machine with 8
+performance cores.
+
+### Part 1 — One Selection
+
+| Option | Threads | Time [s] | Speed-up | Selection |
+| --- | ---: | ---: | ---: | --- |
+| serial | 1 | 0.34 | 1.00 | reference |
+| `max_inner_threads` | 4 | 0.34 | 1.00 | same selection |
+| `max_inner_threads` | 8 | 0.34 | 1.00 | same selection |
+| `max_outer_threads` | 4 | 0.31 | 1.09 | same selection |
+| `max_outer_threads` | 8 | 0.31 | 1.10 | same selection |
+| outer + inner | 4 | 0.31 | 1.09 | same selection |
+| outer + inner | 8 | 0.31 | 1.10 | same selection |
+
+- No thread option speeds the selection up by more than 10 %, because the CV and the dummy draws run serially.
+  `max_outer_threads` reaches 1.09 on 4 threads and 1.10 on 8 threads, both options together the same.
+- `max_inner_threads` alone gains nothing (1.00 on 4 and 8 threads).
+- Every threaded run selects the same sets for all components as the serial run.
+
+### Part 2 — Trial Workers
+
+| Workers | Time [s] | Speed-up | Mean FDP | Mean TPP | Mean PEV |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 9.19 | 1.00 | 0.053 | 1.000 | 0.472 |
+| 4 | 2.45 | 3.75 | 0.053 | 1.000 | 0.472 |
+| 8 | 1.57 | 5.86 | 0.053 | 1.000 | 0.472 |
+
+- 4 worker processes run the 24 trials 3.75 times and 8 workers 5.86 times as fast as one worker, so the gain of
+  this selector comes from the workers.
+- The mean FDP of 0.053, the mean TPP of 1.000 and the mean PEV of 0.472 are the same on every worker count.
+
+### Across the Languages
+
+- The best thread option of Part 1 reaches 1.14 in C++, 1.10 in Python and 1.25 in R, and the Python and R
+  speed-ups differ from the C++ ones by 0.13 at most.
+- 8 trial workers reach 5.87 in C++, 5.86 in Python and 5.55 in R.

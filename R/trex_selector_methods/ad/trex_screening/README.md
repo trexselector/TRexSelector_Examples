@@ -202,6 +202,10 @@ by up to 0.20. With almost no true selections the false discovery proportion of 
 mean over 25 trials moves by about 0.1 from one set of datasets to the next. The gap is of the size the draw of R's
 datasets alone produces, so it is no evidence of a difference between the ports.
 
+The timings of demos 07 and 08 come from a run on library commit a4c623c8 on an idle machine with 8 performance
+cores. On 8 threads `max_inner_threads` together with `max_outer_threads` speeds one screening up 4.69 times and one
+biobank selection 5.55 times, and 8 workers run the trials 6.56 and 6.52 times as fast as one.
+
 ---
 
 ## Running and outputs

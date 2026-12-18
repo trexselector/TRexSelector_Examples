@@ -174,10 +174,10 @@ four grids are embedded below.
 ## Part 1 — SNR sweep ($\mathrm{SNR} \in \lbrace0.1, 0.2, 0.5, 0.6, 1, 2, 5\rbrace$)
 
 - **FDR stays under the $\mathrm{tFDR}=0.2$ target at every SNR** (worst cell $0.153$, TLARS_STAG at
-  $\mathrm{SNR}=0.2$ under Complete linkage). It runs above the white-noise-diluted Demo 02, which works at its
-  stricter target of $0.1$ and twice the sample size, so the gap reflects the target and $n$ as well as the null
-  structure. There most null variables are independent white-noise columns, while here every null variable shares a
-  correlated block with a signal variable.
+  $\mathrm{SNR}=0.2$ under Complete linkage). It runs above the white-noise-diluted Demo 02 in $80$ of the $84$
+  shared cells. Demo 02 stays at or below $0.060$ over its SNR sweep, at its stricter target of $0.1$ and twice the
+  sample size, so the gap reflects the target and $n$ as well as the null structure. There most null variables are
+  independent white-noise columns, while here every null variable shares a correlated block with a signal variable.
 - TOMP has the highest TPR from $\mathrm{SNR}=1$ on ($0.93\text{–}1.00$ from $\mathrm{SNR}=2$), while TLARS and
   TLARS_STAG reach $0.77\text{–}0.92$ at $\mathrm{SNR}=2\text{–}5$. TAFS peaks at $\mathrm{SNR}=1\text{–}2$
   ($0.86\text{–}0.90$) and then *declines* to $0.77\text{–}0.81$ at $\mathrm{SNR}=5$.
@@ -214,8 +214,9 @@ four grids are embedded below.
   $Q=35$) even as the design crosses into the high-dimensional regime ($p = 250 > n = 150$ at $Q=50$).
 - Complete/Average linkage handle growing blocks well (TOMP $0.94\text{–}0.99$, TAFS $0.85\text{–}0.98$, TLARS and
   TLARS_STAG $0.74\text{–}0.94$ throughout), while **Single linkage loses power once blocks grow**. From $Q = 10$ on
-  it trails them by $0.03\text{–}0.14$ TPR in the four-solver mean (TOMP $0.80\text{–}0.95$, TAFS
-  $0.71\text{–}0.86$, TLARS and TLARS_STAG $0.62\text{–}0.86$). Demo 02's $Q$ sweep shows the same fragility.
+  it trails them by $0.03\text{–}0.13$ TPR in the four-solver mean (TOMP $0.80\text{–}0.95$, TAFS
+  $0.71\text{–}0.86$, TLARS and TLARS_STAG $0.62\text{–}0.86$). Demo 02's $Q$ sweep shows the same fragility, where
+  Single trails by up to $0.265$ in the four-solver mean ($Q = 35$).
 
 ![Q sweep across HAC linkage](simulation_results/plots/da_trex_mc_da_ar1_blocks_Q_linkage_grid.png)
 
@@ -251,9 +252,10 @@ TLARS_STAG dashed in the TLARS colour.
 ## Interpretation
 
 - Read this demo against **Demo 02**, which adds $975$ white-noise columns (at its base point) to the same block
-  AR(1) core and runs at $n=300$ with the stricter target $\mathrm{tFDR}=0.1$. Here the realized FDR is higher. The
-  pure block design at half the sample size is the harder problem, although the two demos differ in more than the
-  white padding.
+  AR(1) core and runs at $n=300$ with the stricter target $\mathrm{tFDR}=0.1$. Here the realized FDR is higher in
+  $366$ of the $408$ cells the two demos share, and the TPR is lower in $315$ of them, with TAFS on the $Q$ sweep as
+  the main exception. The pure block design at half the sample size is the harder problem, although the two demos
+  differ in more than the white padding.
 - The linkage story is consistent across both demos. Here Complete and Average agree within $0.12$ TPR and $0.05$
   FDR in every cell, while Single linkage has a lower TPR than their mean in $120$ of the $136$ solver × grid-point
   comparisons. At the base point it costs TLARS and TLARS_STAG up to $0.10\text{–}0.12$ TPR and TAFS and TOMP at

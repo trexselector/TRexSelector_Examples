@@ -110,4 +110,23 @@ The draws of a cell run in parallel on `TREX_NUM_WORKERS` Open Multi-Processing 
 
 ## Simulation Results
 
-The numbers follow from a full run that is still to come.
+The recorded numbers come from a reduced run with 25 noise draws on each of the ten designs on library commit
+a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 100 draws per design. The reduced
+run took 22 min 43 s on 8 threads.
+
+![FDR and TPR against the SNR on ten fixed designs, mean and min-max band per solver](simulation_results/plots/demo_trex_14_mc_sim_fixed_designs_trex_results_n300_p1000_stagnation_window_7_fdr_tpr_vs_snr_grouped.png)
+
+- All three solvers keep the FDR at or below the target on every design at every SNR, in all 150 design cells. The
+  highest FDR of a single design is 0.074 (TLARS on design 3 at SNR 0.5).
+- The mean FDR over the designs is 0.012 to 0.042 for TLARS, 0.012 to 0.029 for TOMP and 0.012 to 0.033 for TAFS. The
+  mean TPR is 0.21 to 0.26 at SNR 0.5, 0.71 to 0.87 at SNR 1 and 0.97 to 1.00 at SNR 2, and every design reaches 1.00
+  at SNR 5.
+- The widest FDR band is 0.007 to 0.074 (TLARS at SNR 0.5). With 25 draws per design the standard error of one
+  design's FDR is twice the value for 100 draws given above, about 0.006 to 0.022, so ten designs with the same FDR
+  would already spread over up to about 0.07.
+- Between the designs the TPR spans 0.19 to 0.37 (TLARS), 0.17 to 0.29 (TOMP) and 0.22 to 0.35 (TAFS) at SNR 0.5, and
+  0.61 to 0.81, 0.75 to 0.95 and 0.83 to 0.92 at SNR 1.
+- Design 1 repeats the trials of [demo 13](../demo_trex_13_mc_sim_fixed_design/README.md) and gives its numbers. At
+  SNR 0.5 it has the highest TPR of the ten designs for all three solvers.
+
+`./generate_plots.sh` also writes an overview with the three solvers in one FDR and one TPR panel.

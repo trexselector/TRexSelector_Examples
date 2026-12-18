@@ -104,17 +104,17 @@ distribution across the 7 SNR columns. The row label is the distribution name (N
 
 ```text
 ======================================================================
-=== T-Rex Results (averaged over 200 Monte Carlo runs) ===
+=== T-Rex Results (averaged over 25 Monte Carlo runs) ===
 ======================================================================
 
   SNR                          0.10      0.20      0.50      0.60      1.00      2.00      5.00
 -----------------------------------------------------------------------------------------------
 
 Normal
-  FDR                        0.0125    0.0013    0.0415    0.0411    0.0457    0.0350    0.0234
-  TPR                        0.0010    0.0205    0.2550    0.3475    0.7395    0.9780    1.0000
-  Avg L                      2.4750    4.2150    5.9850    5.3300    2.9950    1.8250    1.1350
-  Avg T                      3.9750    5.3800    5.3000    5.2300    5.9400    5.3250    5.1150
+  FDR                        0.0400    0.0533    0.0200    0.0565    0.0618    0.0352    0.0206
+  TPR                        0.0000    0.0240    0.2200    0.3720    0.7680    0.9840    1.0000
+  Avg L                      1.6400    5.3200    6.1200    4.9200    3.2000    1.6400    1.2000
+  Avg T                      4.3600    3.2000    4.6400    5.1200    5.8400    5.2400    4.9600
 
 Uniform
 ...
@@ -146,14 +146,14 @@ are directly comparable:
 
 ![FDR/TPR per base solver per dummy distribution, 2x3 comparison grid](simulation_results/plots/demo_trex_05_dummy_distributions_grid.png)
 
-*Top row, FDR:* the twelve distributions stay bunched together and well under
-`tFDR = 0.1` within each solver, so the dummy distribution's **shape** barely
-moves FDR — but the *level* is solver-dependent (TLARS shows the familiar hump
-near SNR 0.5–1, while the greedy TOMP / TAFS stay flatter and lower). *Bottom row,
-TPR:* the distribution curves are indistinguishable — they overlap almost
-perfectly — so the injected-dummy law does not affect power. Together this is the
-demo's conclusion. After centering + L2 normalization, the dummy distribution is
-effectively a free parameter, and that holds across all three solver families.
+*Top row, FDR:* within each solver the twelve distributions stay under `tFDR = 0.1`, at most 0.080 (TOMP and TAFS at
+SNR 0.2). One trial with only false selections moves a cell of this reduced run by 0.04, so the curves cross each
+other at low SNR. The *level* depends on the solver. Averaged over the twelve rows, TLARS is highest at SNR 0.6 and 1
+(0.052 and 0.047), while TOMP stays at or below 0.033 at every SNR. *Bottom row, TPR:* the distribution curves
+overlap. At SNR 1 the twelve rows span 0.75 to 0.78 under TLARS, 0.84 to 0.90 under TOMP and 0.88 to 0.91 under TAFS,
+and every row reaches 1.00 at SNR 5. Together this is the demo's conclusion. After centering + L2 normalization the
+dummy distribution moves neither the FDR above the target nor the power, and that holds across all three solver
+families.
 
 This grid is produced by the suite plotter's `grid` mode (`../trex_plt_utils.py
 grid --labels TLARS TOMP TAFS --csvs ...`), which reads all three solver comma-separated
@@ -200,8 +200,8 @@ three per-solver sets plus the comparison grid:
 ./build/debug/bin/trex_selector_methods/ad/trex_core/demo_trex_05_mc_sim_dummy_distributions/demo_trex_05_mc_sim_dummy_distributions
 ```
 
-The sweep runs 3 solvers × 12 distributions × 7 SNR values × 200 trials. The committed results took about 7 hours on
-6 threads.
+The sweep runs 3 solvers × 12 distributions × 7 SNR values × 200 trials. The reduced run with 25 trials took 72 min
+on 8 threads.
 
 ---
 
@@ -240,13 +240,15 @@ The sweep runs 3 solvers × 12 distributions × 7 SNR values × 200 trials. The 
 - Systematic deviations for the dependent UnifSphere rows would illustrate why the exchangeability requirement in
   `utils_dummygen.hpp` matters.
 
-**Recorded results** (`simulation_results/`, `num_MC = 200`, TLARS + TOMP + TAFS). The FDR-equivalence pattern
-replicates across all three solver families. For every solver, all twelve distribution rows behave equivalently. The
-per-distribution mean FDR spans only 0.028–0.032 under TLARS, 0.017–0.020 under TOMP and 0.023–0.026 under TAFS, no
-row exceeds an FDR of 0.056 at any SNR, and the TPR curves are indistinguishable and reach 1.0 at SNR 5.0. Even the
-dependent UnifSphere_d5 rows show no systematic deviation. They have the highest mean FDR under TAFS (0.026 against
-0.024 over all rows) but sit in the lower half under TLARS and TOMP, and their Avg L matches the i.i.d. rows. At this
-($n$, $p$, dim) the within-group sphere dependence is too weak to break the calibration after L2 normalization. The
-greedy TOMP and TAFS runs (stagnation stop enabled) are more conservative than TLARS (mean FDR ≈ 0.019 and ≈ 0.024
-against ≈ 0.030), while the stopping times are similar (Avg T within 3.8–6.3 for TLARS, 4.9–6.2 for TOMP and 3.7–6.1
-for TAFS).
+**Recorded results** (`simulation_results/`, TLARS + TOMP + TAFS). The recorded numbers come from a reduced run with 25
+Monte Carlo trials per cell on library commit f4424a5f (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of
+the demo is 200. For every solver all twelve distribution rows keep the FDR at or below the target at every SNR, no
+row exceeds an FDR of 0.080, and the TPR curves overlap and reach 1.00 at SNR 5. The per-distribution mean FDR over
+the seven SNR values spans 0.030 to 0.044 under TLARS, 0.014 to 0.033 under TOMP and 0.022 to 0.041 under TAFS. The
+dependent UnifSphere_d5 rows sit in the lower half under TLARS (mean FDR 0.035) and have the second-highest mean FDR
+under TOMP and TAFS (0.033 and 0.039). Their highest cell, 0.080 at SNR 0.2 under TOMP and TAFS, is reached by
+i.i.d. rows as well (Logistic under TOMP, StudentT_df3 and Mammen under TAFS), and their Avg L lies inside the range of
+the i.i.d. rows in 20 of the 21 solver and SNR cells (TAFS at SNR 0.1 has 1.64 against 1.68 to 1.92). At this ($n$,
+$p$, dim) the sphere dependence does not push the FDR above the target. The greedy TOMP and TAFS runs (stagnation stop
+enabled) have a lower mean FDR than TLARS (0.022 and 0.029 against 0.038), while the stopping times overlap (Avg T
+from 3.16 to 8.40 for TLARS, 4.32 to 6.92 for TOMP and 3.36 to 7.04 for TAFS).

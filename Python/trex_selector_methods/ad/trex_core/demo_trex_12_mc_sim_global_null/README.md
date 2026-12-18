@@ -75,12 +75,9 @@ $\sqrt{\mathrm{tFDR}(1 - \mathrm{tFDR})/200}$, which is 0.021 at $\mathrm{tFDR} 
 0.01. That is small enough to tell an FWER at the target from one well below it for $\mathrm{tFDR} \ge 0.05$, while
 the lowest targets allow only a few false alarms in 200 trials.
 
-Without a signal the L-loop usually stops at $L \le 2$, and in smoke runs on a busy machine a trial took 0.5 to 1.6 s
-in one worker process. A data set with a strong chance correlation can drive $L$ up to its cap of 10 at the smallest
-targets. Each L-loop step reruns the $K$ random experiments with $L p$ fresh dummies, so such a trial takes many times
-longer (13 to 19 s in the R smoke runs). The full run should take about 15 min on 8 workers when few data sets make
-the L-loop climb, and up to about 40 min when many do. The `.txt` table reports the measured seconds per trial of
-every cell.
+Without a signal the L-loop usually stops at $L \le 2$. A data set with a strong chance correlation can drive $L$ up
+to its cap of 10 at the smallest targets. Each L-loop step reruns the $K$ random experiments with $L p$ fresh dummies,
+so such a trial takes many times longer. The `.txt` table reports the measured seconds per trial of every cell.
 
 ---
 
@@ -119,4 +116,21 @@ processes (default 8, see `resolve_workers()` in [`../trex_sim_common.py`](../tr
 
 ## Simulation Results
 
-The numbers follow from the full run with 200 trials per cell, which is still to come.
+The recorded numbers come from a reduced run with 25 Monte Carlo trials per cell on library commit a4c623c8
+(C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. The reduced run took 45 s on
+8 workers.
+
+![FDR and NSEL against the target FDR under the global null](simulation_results/plots/demo_trex_12_mc_sim_global_null.png)
+
+- No solver selects a variable in any of the 25 trials at any target, so the FDR and NSEL are 0 in all 33 cells. One
+  false alarm in 25 trials would give an FDR of 0.04.
+- The mean calibrated $L$ is 1.24 at every target. The mean stopping time is 4.16 for TLARS, 5.52 for TOMP and 4.88
+  for TAFS, and a trial took 0.36 to 0.37 s.
+
+### Agreement with C++
+
+The [C++ run](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_12_mc_sim_global_null/README.md) selects
+in 4 of the 33 cells, TLARS at tFDR 0.4 and 0.5 and TOMP and TAFS at 0.5, with one or two false alarms in 25 trials.
+The FDR of the two languages therefore differs by at most 0.08 and NSEL by at most 0.60 (TLARS at tFDR 0.5), and both
+keep the FDR at or below the target. The mean $L$ is 1.28 to 1.32 in C++ against 1.24 here. The two languages draw
+different data sets from the same seeds.

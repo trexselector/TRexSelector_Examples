@@ -116,8 +116,6 @@ TREX_SOLVERS=TOMP,TAFS_rho_0.3 "$bin"     # only these solvers, tables with a su
 ```
 
 The trials of a cell run in parallel on `TREX_NUM_WORKERS` Open Multi-Processing (OpenMP) threads (default 8).
-A smoke run on a busy machine took 1.7 s per trial for TLARS, 2.2 s for TOMP and 1.8 s for TAFS_rho_0.3 on one
-thread, so the full run of 9,000 selections should take about 40 minutes on 8 threads.
 
 A run with `TREX_SOLVERS` writes its tables with a suffix (for example `_tlars`), and [`../merge_result_files.py`](../merge_result_files.py) puts them into the full tables.
 
@@ -125,6 +123,16 @@ A run with `TREX_SOLVERS` writes its tables with a suffix (for example `_tlars`)
 
 ## Simulation Results
 
-The numbers follow from the full run with 200 trials per cell, which is still to come. The demo then answers two
-questions. Does the FDR stay below $\mathrm{tFDR} = 0.1$ under heavy-tailed and serially correlated noise? And how
-much power does each noise type cost against the Gaussian reference at the same SNR?
+The recorded numbers come from a reduced run with 25 Monte Carlo trials per cell on library commit a4c623c8
+(C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. The reduced run took 6 min 47 s on
+8 threads.
+
+![FDR and TPR against the SNR under Gaussian, Student t(3) and AR(1) noise](simulation_results/plots/demo_trex_15_mc_sim_noise_types_fdr_tpr_vs_snr.png)
+
+- All three solvers keep the FDR at or below the target under all three noise types at every SNR, in all 45 cells.
+  The highest FDR is 0.089 (TLARS under AR(1) noise at SNR 0.5). Over the 15 cells of a noise type the mean FDR is
+  0.025 for Gaussian, 0.021 for t3 and 0.030 for AR(1) noise.
+- At SNR 0.5 the t3 noise gives a higher TPR than the Gaussian noise for all three solvers (0.27 to 0.33 against
+  0.14 to 0.21), while the AR(1) noise stays close to the Gaussian (0.16 to 0.24).
+- From SNR 1 on the noise type moves the TPR of a solver by at most 0.06 (0.69 to 0.87 at SNR 1), and from SNR 2 on
+  the TPR is at least 0.97 under every noise type.

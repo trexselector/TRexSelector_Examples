@@ -46,7 +46,8 @@ correlation results, then **Demo 04** for the biobank workflow.
   performance.
 - **Thread speed-up** (Demos 07–08): the thread options of one Ordinary screening on the Demo 01 design (Demo 07)
   and of one biobank selection over five phenotypes (Demo 08), each also with 24 Monte Carlo (MC) trials on 1, 4 and
-  8 workers.
+  8 workers. On 8 threads `max_inner_threads` together with `max_outer_threads` speeds one screening up 2.02 times
+  and one biobank selection 4.46 times, and 8 workers run the trials 6.71 and 6.75 times as fast as one.
 
 ---
 
@@ -183,7 +184,8 @@ trex_screening/
 Demos 01–06 are MC studies (200 repetitions per grid point), and demos 07 and 08 measure the thread
 speed-up. Every result in this folder was produced by the committed sources. The recorded results of demos 01–06
 come from a reduced run with 25 repetitions per grid point on library commit a4c623c8 (C++ 1.1.0, R 2.1.0,
-Python 1.1.0).
+Python 1.1.0). The timings of demos 07 and 08 come from a run on the same commit on an idle machine with 8
+performance cores.
 
 ---
 

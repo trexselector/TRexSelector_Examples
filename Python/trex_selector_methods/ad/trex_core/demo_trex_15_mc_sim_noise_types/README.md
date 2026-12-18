@@ -110,9 +110,6 @@ TREX_SOLVERS=TOMP,TAFS_rho_0.3 python "$demo"   # only these solvers, tables wit
 
 The trials of a cell run on `TREX_NUM_WORKERS` spawned worker processes (default 8, see `resolve_workers()` in
 [`../trex_sim_common.py`](../trex_sim_common.py)).
-A smoke run on a busy machine took 2.4 s per TLARS trial on one worker. TOMP and TAFS_rho_0.3 took 27 % and 8 %
-longer than TLARS in the C++ smoke run, so the full run of 9,000 selections should take about 50 minutes on 8
-workers.
 
 A run with `TREX_SOLVERS` writes its tables with a suffix (for example `_tlars`), and `merge_result_files.py` of the C++
 suite puts them into the full tables.
@@ -121,6 +118,24 @@ suite puts them into the full tables.
 
 ## Simulation Results
 
-The numbers follow from the full run with 200 trials per cell, which is still to come. The demo then answers two
-questions. Does the FDR stay below $\mathrm{tFDR} = 0.1$ under heavy-tailed and serially correlated noise? And how
-much power does each noise type cost against the Gaussian reference at the same SNR?
+The recorded numbers come from a reduced run with 25 Monte Carlo trials per cell on library commit a4c623c8
+(C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. The reduced run took 6 min 37 s on
+8 workers.
+
+![FDR and TPR against the SNR under Gaussian, Student t(3) and AR(1) noise](simulation_results/plots/demo_trex_15_mc_sim_noise_types_fdr_tpr_vs_snr.png)
+
+- All three solvers keep the FDR at or below the target under all three noise types at every SNR, in all 45 cells.
+  The highest FDR is 0.067 (TOMP under AR(1) noise at SNR 0.5). Over the 15 cells of a noise type the mean FDR is
+  0.022 for Gaussian, 0.028 for t3 and 0.026 for AR(1) noise.
+- At SNR 0.5 the t3 noise gives a higher TPR than the Gaussian noise for all three solvers (0.32 to 0.34 against
+  0.19 to 0.28), while the AR(1) noise stays close to the Gaussian (0.19 to 0.24).
+- At SNR 1 the TPR lies between 0.75 and 0.92 under every noise type. At SNR 2 the t3 noise gives 0.94 to 0.96, while
+  the Gaussian and AR(1) noise give 0.99 to 1.00, and at SNR 5 every cell reaches 1.00.
+
+### Agreement with C++
+
+The [C++ run](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_15_mc_sim_noise_types/README.md) gives
+the same picture at SNR 0.5, where the t3 noise leads in TPR for all three solvers in both languages. Over the 45
+cells the FDR differs by 0.017 on average and by at most 0.062 (TLARS under Gaussian noise at SNR 0.5, 0.062 against
+0), and the TPR by 0.019 on average and at most 0.068 (the same cell). The t3 TPR at SNR 2 is 0.94 to 0.96 here and
+0.99 to 1.00 in C++. The two languages draw different data sets from the same seeds.

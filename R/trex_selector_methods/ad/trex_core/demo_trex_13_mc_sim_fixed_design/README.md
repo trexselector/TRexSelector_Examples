@@ -88,12 +88,34 @@ TREX_SOLVERS=TLARS,TOMP Rscript "$demo"  # a subset of the solvers
 
 The trials of a cell run in parallel on `TREX_NUM_WORKERS` worker processes (default 8, the first command-line
 argument overrides it), each running the selector single-threaded. A `TREX_SOLVERS` selection writes its tables to
-files with the suffix of the selected names, for example `_tlars`. A smoke run on a busy machine took about 4 s per
-trial on one worker, so the full run of 3,000 trials should take about 25 minutes on 8 workers. The script sources
-`../../../mc_runtime.R`, `../../../support_generators.R`, `../../../simulation_utils.R` and `../trex_sim_utils.R`.
+files with the suffix of the selected names, for example `_tlars`. The script sources `../../../mc_runtime.R`,
+`../../../support_generators.R`, `../../../simulation_utils.R` and `../trex_sim_utils.R`.
 
 ---
 
 ## Simulation Results
 
-The numbers follow from a full run that is still to come.
+The recorded numbers come from a reduced run with 25 Monte Carlo trials per cell on library commit a4c623c8
+(C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. The reduced run took 2 min 23 s on
+8 workers.
+
+![FDR and TPR against the SNR on one fixed design](simulation_results/plots/demo_trex_13_mc_sim_fixed_design_trex_results_n300_p1000_stagnation_window_7_fdr_tpr_vs_snr.png)
+
+- All three solvers keep the FDR at or below the target at every SNR. The highest FDR is 0.068 (TLARS at SNR 1).
+- At SNR 0.1 the solvers select almost nothing (TPR 0.004, FDR 0.04). The TPR is 0.20 to 0.22 at SNR 0.5, 0.70 to
+  0.89 at SNR 1 and 1.00 at SNR 2 and 5.
+- Design 1 of [demo 14](../demo_trex_14_mc_sim_fixed_designs/README.md) is this design and repeats these trials, so the
+  ten designs there show where this one stands. Its TPR lies inside the range of the ten designs at every SNR, at
+  SNR 1 with 0.70 against a mean of 0.72 for TLARS, 0.89 against 0.86 for TOMP and 0.86 against 0.88 for TAFS. Its
+  TLARS FDR at SNR 1 and 2 is the highest of the ten designs (0.068 and 0.053, while the means over the designs stay
+  below 0.04).
+
+`./generate_plots.sh` also writes a grouped view with one column per solver next to this figure.
+
+### Agreement with C++
+
+Each language draws its own fixed design, so the gaps contain the difference between two designs as well as the
+Monte Carlo noise. The FDR differs from the
+[C++ run](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_13_mc_sim_fixed_design/README.md) by at
+most 0.047 (TOMP at SNR 0.5). The TPR differs by up to 0.17 at SNR 0.5, where the C++ design gives the highest TPR
+of its ten designs in demo 14 (TLARS, 0.20 against 0.37), and by up to 0.10 at SNR 1 (TLARS, 0.70 against 0.80).

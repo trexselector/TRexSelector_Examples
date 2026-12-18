@@ -1,0 +1,11 @@
+part,option,threads,time_s,speedup,selection,mean_fdp,mean_tpp
+1,serial,1,0.2396,1.00,reference,,
+1,max_inner_threads,4,0.0852,2.81,same selection,,
+1,max_inner_threads,8,0.0723,3.31,same selection,,
+1,max_outer_threads,4,0.2193,1.09,same selection,,
+1,max_outer_threads,8,0.2150,1.11,same selection,,
+1,outer + inner,4,0.0672,3.57,same selection,,
+1,outer + inner,8,0.0508,4.71,same selection,,
+2,trial workers,1,5.6293,1.00,,0.052470,0.804167
+2,trial workers,4,1.4455,3.89,,0.052470,0.804167
+2,trial workers,8,0.8383,6.72,,0.052470,0.804167

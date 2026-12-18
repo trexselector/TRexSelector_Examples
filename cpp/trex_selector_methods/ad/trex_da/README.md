@@ -119,9 +119,10 @@ $\mathrm{SNR} = \mathrm{Var}(\boldsymbol{X}\boldsymbol{\beta})/\mathrm{Var}(\bol
 - **TLARS_STAG, TLARS with the stagnation stop**: `default_solvers()` runs TLARS without the T-loop stagnation stop,
   because its monotone path needs none, and in correlated designs its T-loop then often runs far, up to the cap of
   $T = 150$. The fourth pool entry TLARS_STAG is the same TLARS with the stop on (window 7), on the same data and seeds.
-  In every demo it matches TLARS within Monte Carlo (MC) noise (mean TPR change at most $0.002$, mean FDR change at most
-  $+0.007$). It breaks the target about as often, e.g. in demo 04 in $33$ cells above the target for both and in $3$
-  cells more than two standard errors above it for both. Its T-loop stops after at most $8$ steps in the DA rows. The
+  In every demo it matches TLARS within Monte Carlo (MC) noise (averaged over a demo's DA cells, the TPR changes by at
+  most $0.005$ and the FDR by at most $+0.015$, the latter in Demo 06). It ends above the target about as often as
+  TLARS ($83$ against $82$ DA cells over all demos), e.g. in demo 04 in $33$ cells for both and in $3$ cells more than
+  two standard errors above it for both. Its T-loop stops after at most $8$ steps on average in the DA rows. The
   figures draw it dashed in TLARS' colour. A single solver can be rerun with `TREX_SOLVERS=TLARS_STAG` and merged into
   the tables with [merge_result_files.py](merge_result_files.py).
 
@@ -173,7 +174,7 @@ Same FDR/TPR definitions as throughout this project:
 | **06** | [Prior groups (AKG)](demo_trex_da_06_mc_sim_groups/README.md) | `PRIOR_GROUPS` (a priori known groups) | `dgp_groups_toeplitz_leaf` | $n=300,p=1{,}000,s=10$, with 3-level groups $\lbrace10,50,250\rbrace$, $\rho=\lbrace0.55,0.25,0.10\rbrace$, $\phi=0.5$ | Results committed |
 | **07** | [NN + mismatch test](demo_trex_da_07_mc_sim_nn/README.md) | `NN` | `dgp_nn`, `dgp_ar1` | $n=300,p=1{,}000,\kappa=3,\rho=0.7$, with SNR sweep + 2D $\kappa\times\rho$ + 2D SNR × $\rho$ on AR(1) data (NN misspecified) | Results committed |
 | **08** | [Equi](demo_trex_da_08_mc_sim_equi_and_bt/README.md) | `EQUI` | `dgp_equi` | $n=300,p=1{,}000,s=10$, with $\rho$ sweep × SNR $\in\lbrace0.5,1,2,5\rbrace$ | Results committed |
-| **09** | [Thread speed-up](demo_trex_da_09_thread_speedup/README.md) | `BT` | `dgp_ar1_block_white` | $n=300,p_{\text{total}}=1{,}000,M=5,Q=5,\rho=0.7$, SNR = 2, one selection serially and with each thread option at 4 and 8 threads, 24 trials on 1, 4 and 8 workers | Timing pending |
+| **09** | [Thread speed-up](demo_trex_da_09_thread_speedup/README.md) | `BT` | `dgp_ar1_block_white` | $n=300,p_{\text{total}}=1{,}000,M=5,Q=5,\rho=0.7$, SNR = 2, one selection serially and with each thread option at 4 and 8 threads, 24 trials on 1, 4 and 8 workers | Results committed |
 
 ---
 
@@ -206,9 +207,10 @@ from those CSV files. Demo 09 has no `generate_plots.sh` and no `plots/`.
 
 ## What to expect
 
-Demos 01–08 ship with committed results, and a consistent pattern emerges. The numbers below come from a reduced run
-of demos 01, 03–06 and 08 with 25 MC trials per grid point on library commit `f4424a5f` (C++ 1.1.0, R 2.1.0,
-Python 1.1.0), while the full setting of these demos is 200.
+Demos 01–08 ship with committed results, and a consistent pattern emerges. The numbers below come from reduced runs
+of demos 01–08 with 25 MC trials per grid point, on library commit `f4424a5f` for demos 01 and 03–08 and on
+`a4c623c8` for demo 02 (C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of these demos is 200. The timings
+of Demo 09 come from a run on library commit `a4c623c8` on an idle machine with 8 performance cores.
 
 - DA-TRex keeps the FDR much closer to the target than the classical (no-DA) T-Rex selector on the same correlated
   data. In Demo 01 at $\mathrm{SNR}=2.0$, for example, DA-TRex achieves $\mathrm{FDR}\approx0.03\text{–}0.06$ against
@@ -218,11 +220,19 @@ Python 1.1.0), while the full setting of these demos is 200.
   target for **all four solvers across the full $\rho$ sweep and both support placements** (the gap × $\rho$ study has
   two cells just above it, within MC noise). This includes the greedy-solver cells at $\rho=0.9$ with power, where
   the greedy DA solvers also retain *more* power than DA-TLARS.
+- With $975$ white-noise columns, Demo 02 keeps the FDR far below its stricter target of $0.1$ outside the $M$
+  stress sweep (at most $0.053$). Single linkage costs power where the block structure is weak or large (TPR
+  $0.58\text{–}0.68$ at $\rho \leq 0.1$ against $0.96\text{–}0.98$ for Complete and Average linkage).
 - Heavy-tailed predictors cost some power (Demo 04 against the Gaussian Demo 03 at the same $\rho$).
 - Heavy-tailed noise raises the FDR in Demo 05 (mean over the DA cells $0.120$ against $0.079$ with Gaussian noise)
   without costing power, while in Demo 04 the two noise models give the same averages ($0.092$ / $0.093$).
 - The multi-level grouped design of Demo 06 pushes DA-TLARS above the $\mathrm{tFDR}$ target (FDR
   $0.27\text{–}0.43$ from $\mathrm{SNR}=0.5$ on), while TAFS and TOMP stay below it.
+- The NN correction keeps the FDR at or below the target on banded data except in the wide and strong corner
+  ($\kappa \geq 7$, $\rho \geq 0.8$), and it does not keep the FDR at the target when applied to AR(1) data at
+  $\rho \geq 0.8$ (Demo 07, FDR up to $0.673$ for TLARS at $\rho = 0.9$).
+- In Demo 09 `max_inner_threads` speeds one selection up $3.57$ times at 8 threads, and $4.12$ times together with
+  `max_outer_threads`, while `max_outer_threads` alone gives $1.07$. The selection stays the same.
 
 ---
 

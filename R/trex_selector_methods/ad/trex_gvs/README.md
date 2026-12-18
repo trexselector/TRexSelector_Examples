@@ -133,6 +133,10 @@ compared with C++, none lies more than three MC standard errors away (largest $|
 demo 08 agrees in all 384 compared cells (largest $|z| = 2.82$), and its IEN rows pick $\lambda_2$ with the IEN rule
 at the same order of magnitude as in C++ and Python.
 
+The timings of demo 09 come from a run on library commit a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0) on an idle
+machine with 8 performance cores. On 8 threads `max_outer_threads` speeds one selection up 1.40 times, and 8 workers
+run the trials 4.17 times as fast as one.
+
 ---
 
 ## Running

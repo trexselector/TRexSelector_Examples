@@ -86,6 +86,29 @@ Each demo folder has its own `README.md`.
 
 ---
 
+## Recorded results of demos 05 and 11–15
+
+Demos 12–15 come from reduced runs on library commit a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0) with 25 Monte Carlo
+trials per cell (25 noise draws per design in demo 14), while their full settings are 200 trials (100 draws per
+design). Demo 05 comes from a reduced run with 25 trials per cell on library commit f4424a5f, and the timings of
+demo 11 from a run on library commit a4c623c8 on an idle machine with 8 performance cores.
+
+- **Demo 05.** TLARS, TOMP and TAFS keep the FDR at or below the target with all twelve dummy distributions at every
+  SNR (at most 0.065), and the TPR curves of the distributions overlap.
+- **Demo 11.** `max_inner_threads` speeds one selection up 6.4 times on 8 threads with the same selection, while
+  `max_outer_threads` alone gives no speed-up (1.0).
+- **Demo 12.** Under the global null the three solvers keep the FDR, the share of trials with any selection, at or
+  below the target at all 11 targets. They select from tFDR 0.05 on, in one of the 25 trials at tFDR 0.05.
+- **Demo 13.** On one fixed design the solvers keep the FDR at or below the target at every SNR (at most 0.068), and
+  the TPR of this design lies inside the range of the ten designs of demo 14 at every SNR.
+- **Demo 14.** The solvers keep the FDR at or below the target on all ten fixed designs at every SNR (at most 0.068 on
+  a single design), while the TLARS TPR at SNR 0.5 ranges from 0.14 to 0.37 between the designs.
+- **Demo 15.** The solvers keep the FDR at or below the target under Gaussian, Student t(3) and AR(1) noise (at most
+  0.060), and at SNR 0.5 the t(3) noise gives a higher TPR than the Gaussian noise (0.24 to 0.29 against 0.19 to
+  0.20).
+
+---
+
 ## Shared utilities: `trex_sim_utils.R`
 
 [trex_sim_utils.R](trex_sim_utils.R) holds the suite-level MC and data-generating process (DGP) helpers. It mirrors the

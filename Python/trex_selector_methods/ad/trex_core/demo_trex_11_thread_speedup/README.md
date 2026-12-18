@@ -84,4 +84,40 @@ machine, because other processes on the cores distort the timings.
 
 ## Simulation Results
 
-The timings come from a run on an idle machine with 8 performance cores, which is still pending.
+The timings come from a run on library commit a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0) on an idle machine with 8
+performance cores.
+
+### Part 1 — One Selection
+
+| Option | Threads | Time [s] | Speed-up | Selection |
+| --- | ---: | ---: | ---: | --- |
+| serial | 1 | 12.15 | 1.00 | reference |
+| `max_inner_threads` | 4 | 3.52 | 3.45 | same selection |
+| `max_inner_threads` | 8 | 1.90 | 6.39 | same selection |
+| `max_outer_threads` | 4 | 11.79 | 1.03 | same selection |
+| `max_outer_threads` | 8 | 11.76 | 1.03 | same selection |
+| outer + inner | 4 | 3.33 | 3.65 | same selection |
+| outer + inner | 8 | 1.87 | 6.51 | same selection |
+
+- `max_inner_threads` speeds the selection up 3.45 times on 4 threads and 6.39 times on 8 threads.
+- `max_outer_threads` alone gains about 3 % (1.03 on 4 and 8 threads), because it splits only the solver paths
+  while the dummy draws of the `STANDARD` L-loop stay on the inner budget.
+- Both options together are the fastest setting, with 3.65 on 4 threads and 6.51 on 8 threads.
+- Every threaded run selects the same variables as the serial run.
+
+### Part 2 — Trial Workers
+
+| Workers | Time [s] | Speed-up | Mean FDP | Mean TPP |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 142.90 | 1.00 | 0.063 | 0.317 |
+| 4 | 43.14 | 3.31 | 0.063 | 0.317 |
+| 8 | 24.99 | 5.72 | 0.063 | 0.317 |
+
+- 4 worker processes run the 24 trials 3.31 times and 8 workers 5.72 times as fast as one worker.
+- The mean FDP of 0.063 and the mean TPP of 0.317 are the same on every worker count.
+
+### Across the Languages
+
+- The Python and R speed-ups of Part 1 differ from the C++ ones by 0.15 at most. On 8 threads both options together
+  reach 6.66 in C++, 6.51 in Python and 6.59 in R.
+- 8 trial workers reach 6.49 in C++, 5.72 in Python and 5.59 in R.

@@ -1,0 +1,23 @@
+Demo: DA-TRex+BT thread speed-up
+n = 300, p = 1000 (5 AR(1) blocks, 25 columns, rho = 0.7, plus 975 white-noise columns), s = 5, SNR = 2
+tFDR = 0.1, K = 20, TLARS, STANDARD L-loop, BT with average linkage
+Thread counts 1, 4 and 8 (OpenMP can run 8 threads here)
+Rule: workers x inner threads <= cores (8 performance cores on the reference machine)
+
+Part 1: one selection, median of 3 runs after one warm-up run
+  option               threads   time [s]   speed-up   selection
+  --------------------------------------------------------------------
+  serial                     1       0.80       1.00   reference
+  max_inner_threads          4       0.36       2.24   same selection
+  max_inner_threads          8       0.31       2.61   same selection
+  max_outer_threads          4       0.71       1.12   same selection
+  max_outer_threads          8       0.71       1.13   same selection
+  outer + inner              4       0.27       2.96   same selection
+  outer + inner              8       0.22       3.56   same selection
+
+Part 2: 24 Monte Carlo trials, the selector single-threaded in each worker
+  workers   time [s]   speed-up   mean FDP   mean TPP
+  ---------------------------------------------------
+        1      29.90       1.00     0.0069     0.9083
+        4       8.04       3.72     0.0069     0.9083
+        8       5.17       5.79     0.0069     0.9083

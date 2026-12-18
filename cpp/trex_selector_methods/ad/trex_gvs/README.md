@@ -41,7 +41,8 @@ cluster into groups:
    against known ("oracle") group labels, sweeping the within-block correlation across the HAC discoverability
    boundary,
 - **thread speed-up** (Demo 09): one selection on 1, 4 and 8 threads and MC trials on 1, 4 and 8 workers,
-   on one grid point of the Demo 01 design.
+   on one grid point of the Demo 01 design. On 8 threads `max_outer_threads` speeds one selection up 1.53 times,
+   and 8 workers run the trials 6.54 times as fast as one.
 
 | # | Demo | Scenario | Output stem |
 | --- | --- | --- | --- |

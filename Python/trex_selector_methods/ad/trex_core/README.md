@@ -86,6 +86,28 @@ trex_core/
 
 ---
 
+## Recorded Results of Demos 05 and 11–15
+
+Demos 05 and 12–15 come from reduced runs on library commit a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0) with
+25 Monte Carlo trials per cell (25 noise draws per design in demo 14), while their full settings are 200 trials
+(100 draws per design). The timings of demo 11 come from a run on the same commit on an idle machine with
+8 performance cores.
+
+- **Demo 05.** TLARS, TOMP and TAFS keep the FDR at or below the target with all twelve dummy distributions at every
+  SNR (at most 0.077), and the TPR curves of the distributions overlap.
+- **Demo 11.** `max_inner_threads` speeds one selection up 6.4 times on 8 threads with the same selection, while
+  `max_outer_threads` alone gives no speed-up (1.0).
+- **Demo 12.** Under the global null no solver selects a variable at any of the 11 targets, so the FDR is 0.
+- **Demo 13.** On one fixed design the solvers keep the FDR at or below the target at every SNR (at most 0.045), and
+  at SNR 0.5 this design lies at the low end of the ten designs of demo 14 in TPR.
+- **Demo 14.** The solvers keep the FDR at or below the target on all ten fixed designs at every SNR (at most 0.066 on
+  a single design), while the TLARS TPR at SNR 0.5 ranges from 0.18 to 0.30 between the designs.
+- **Demo 15.** The solvers keep the FDR at or below the target under Gaussian, Student t(3) and AR(1) noise (at most
+  0.067), and at SNR 0.5 the t(3) noise gives a higher TPR than the Gaussian noise (0.32 to 0.34 against 0.19 to
+  0.28).
+
+---
+
 ## Helper Modules
 
 | Module | Contents |

@@ -144,9 +144,10 @@ below.
 ## Part 1 — SNR sweep ($\mathrm{SNR} \in \lbrace0.1, 0.2, 0.5, 0.6, 1, 2, 5\rbrace$)
 
 - **FDR stays under the $\mathrm{tFDR}=0.2$ target at every SNR** (worst cell $0.134$, TLARS at
-  $\mathrm{SNR}=0.6$ under Single linkage) — but visibly higher than in the white-noise-diluted Demo 02. Demo 02
-  runs at its stricter target of $0.1$ and twice the sample size, so the gap reflects the target and $n$ as well as
-  the null structure. In an all-block design every false discovery candidate is a correlated shadow.
+  $\mathrm{SNR}=0.6$ under Single linkage) — but visibly higher than in the white-noise-diluted Demo 02
+  ($\leq 0.040$ over its SNR sweep). Demo 02 runs at its stricter target of $0.1$ and twice the sample size, so the
+  gap reflects the target and $n$ as well as the null structure. In an all-block design every false discovery
+  candidate is a correlated shadow.
 - In TPR, TOMP is the strongest from $\mathrm{SNR}=1$ on ($0.98\text{–}0.99$ from $\mathrm{SNR}=2$), while TLARS and
   TLARS_STAG reach $0.74\text{–}0.84$ at $\mathrm{SNR}=2\text{–}5$. TAFS peaks at $\mathrm{SNR}=1$
   ($0.89\text{–}0.95$) and then *declines* to $0.65\text{–}0.70$ at $\mathrm{SNR}=5$ — the same non-monotonicity
@@ -184,7 +185,8 @@ below.
 - Complete/Average linkage handle growing blocks well (TOMP $0.87\text{–}1.00$, TAFS $0.83\text{–}0.98$, TLARS and
   TLARS_STAG $0.77\text{–}0.94$ throughout), while **Single linkage loses power once blocks grow**. From $Q = 20$ on
   it sits $0.06\text{–}0.17$ TPR below them in the four-solver mean (TOMP $0.79\text{–}0.98$,
-  TLARS $0.58\text{–}0.81$) — the same fragility as in Demo 02's $Q$ sweep.
+  TLARS $0.58\text{–}0.81$) — the same fragility as in Demo 02's $Q$ sweep, where Single trails by up to $0.25$ in
+  the four-solver mean.
 
 ![Q sweep across HAC linkage](simulation_results/plots/da_trex_mc_da_ar1_blocks_Q_linkage_grid.png)
 
@@ -222,7 +224,8 @@ The figures draw TLARS_STAG dashed in the TLARS colour.
 
 - Read this demo against **Demo 02** (same block AR(1) core plus $975$ white-noise columns,
   $n=300$, stricter target $\mathrm{tFDR}=0.1$). The pure block design at half the sample size shows a higher
-  realized FDR, culminating in the TLARS values at $\rho=0.9$. So the pure block design is the harder problem,
+  realized FDR in $356$ of the $408$ shared cells, culminating in the TLARS values at $\rho=0.9$, and a lower TPR in
+  $341$ of them, with TAFS on the $Q$ sweep as the main exception. So the pure block design is the harder problem,
   although the two demos differ in more than the white padding.
 - The linkage story is consistent across both demos. Linkage matters less at the well-correlated base point,
   but **Single linkage is the fragile choice** at low $\rho$ and large $Q$, so Complete or Average are

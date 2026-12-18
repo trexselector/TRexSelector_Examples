@@ -16,11 +16,17 @@ Python port of the C++ demo
 [cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn](../../../../../cpp/trex_selector_methods/ad/trex_da/demo_trex_da_07_mc_sim_nn/README.md),
 with the same data-generating process (DGP) per part, control parameters, sweep axes, console summaries, and
 result-file naming. The numbers below are this Python run's own results. They agree with the C++ reference up to
-MC noise, because the random number generator (RNG) streams are independent.
+MC noise, because the random number generator (RNG) streams are independent. Over the 1,728 FDR and true positive
+rate (TPR) cells of the four result tables the mean gap $|P - C|$ to the C++ run is $0.020$. The largest gap is
+$0.187$ (DA-TOMP FDR at $\mathrm{SNR}=0.5$, $\rho=0.8$, Random support, Part 3), and 4 cells differ by more than
+three combined MC standard errors.
 
 The greedy solvers use *exchangeable tie-breaking* (`exch_tie_alpha = 0.25` for TAFS/TOMP, `0` for TLARS
 and TLARS_STAG) in every part, as in C++. TAFS runs with its adaptive forward stepwise (AFS) shrinkage
 parameter `rho_afs = 0.3` throughout (`0` for TLARS/TOMP), which is why the figures label it `TAFS (rho = 0.3)`.
+
+The recorded numbers come from a reduced run with 25 MC trials per grid point on library commit `a4c623c8` (C++ 1.1.0,
+R 2.1.0, Python 1.1.0), while the full setting of the demo is 200.
 
 ---
 
@@ -152,21 +158,23 @@ plotter's `sweep2d` mode.
 
 DA-TRex+NN vs. base T-Rex over $\mathrm{SNR} \in \lbrace0.1, 0.2, 0.5, 1, 2, 5\rbrace$, CappedSpread vs. Random support:
 
-- All four DA solvers stay below $\mathrm{tFDR}=0.2$ at every SNR (worst cell $0.108$, DA-TLARS at
-  $\mathrm{SNR}=5$, CappedSpread), while base T-Rex TLARS violates from $\mathrm{SNR}=1$ on (FDR
-  $\approx 0.22\text{–}0.26$) and with Random support already at $\mathrm{SNR}=0.5$ ($0.213$). Base TLARS_STAG
-  behaves the same ($0.21\text{–}0.26$ from $\mathrm{SNR}=0.5$ on), and base TAFS comes closest to the target at
-  $\mathrm{SNR}=5$ ($0.16\text{–}0.18$).
-- From $\mathrm{SNR}=2$ on, the DA cost in true positive rate (TPR) is modest and concentrates in DA-TLARS (e.g.
-  $0.89$ vs. base $0.99$ at $\mathrm{SNR}=2$, CappedSpread), while DA-TAFS/TOMP reach $\approx 0.94\text{–}1.00$ from
-  $\mathrm{SNR}=2$ on. Below that the cost is large, for every solver at $\mathrm{SNR}=0.5$ (DA $0.08\text{–}0.12$
-  against base $0.29\text{–}0.42$) and for DA-TLARS at $\mathrm{SNR}=1$ ($0.55\text{–}0.62$ against
+- All four DA solvers stay below $\mathrm{tFDR}=0.2$ at every SNR (worst cell $0.117$, DA-TLARS at
+  $\mathrm{SNR}=2$, CappedSpread), while base T-Rex TLARS does not keep the FDR at the target from $\mathrm{SNR}=0.5$
+  on (FDR $0.205\text{–}0.253$), except at $\mathrm{SNR}=1$ with CappedSpread ($0.195$). Base TLARS_STAG behaves
+  similarly (six cells from $\mathrm{SNR}=0.5$ on at $0.214\text{–}0.257$), while base TAFS and TOMP stay below the
+  target (at most $0.177$ at $\mathrm{SNR}=5$ and $0.180$ at $\mathrm{SNR}=0.2$).
+- From $\mathrm{SNR}=2$ on, the DA cost in TPR is modest and concentrates in DA-TLARS (e.g.
+  $0.88$ vs. base $1.00$ at $\mathrm{SNR}=2$, CappedSpread), while DA-TAFS/TOMP reach $0.92\text{–}1.00$ from
+  $\mathrm{SNR}=2$ on. Below that the cost is large, for every solver at $\mathrm{SNR}=0.5$ (DA $0.03\text{–}0.13$
+  against base $0.30\text{–}0.44$) and for DA-TLARS at $\mathrm{SNR}=1$ ($0.53\text{–}0.67$ against
   $0.84\text{–}0.87$).
-- DA-TLARS runs its T-loop almost to the cap ($T \approx 129\text{–}144$ of $150$), while TLARS_STAG stops after
-  about $8$ steps with the same FDR and TPR.
-- The two support placements behave nearly identically. The CappedSpread actives (spacing 20) sit far outside each
-  other's bands of width $\kappa=3$, and Random placements give only about $5\,\%$ of the actives a second active
-  within that distance.
+- DA-TLARS runs its T-loop almost to the cap ($T \approx 120\text{–}150$ of $150$), while TLARS_STAG stops after
+  about $8$ steps with nearly the same FDR and TPR (within $0.018$ and $0.044$ per cell).
+- The two support placements give the same FDR within $0.05$ for the DA rows. In TPR, Random support trails by up to
+  $0.15$ at $\mathrm{SNR}=1$ (DA-TOMP $0.72$ vs. $0.87$), a gap of $2.5$ combined MC standard errors that the C++ and
+  R runs show only up to $0.07$ and $0.08$. The CappedSpread actives (spacing 20) sit far outside each other's bands
+  of width $\kappa=3$, and Random placements give only about $5\,\%$ of the actives a second active within that
+  distance.
 
 ![SNR sweep by support placement](simulation_results/plots/da_trex_mc_da_nn_snr_support_grid.png)
 
@@ -178,28 +186,18 @@ Per-solver TPR/FDR heatmaps over $\kappa \in \lbrace1,2,3,5,7,10,15\rbrace$ (ban
 $\rho \in \lbrace0.1, 0.3, 0.5, 0.7, 0.8, 0.9\rbrace$ (filter common ratio). FDR cells above the target are outlined
 in cyan.
 
-- **FDR control holds almost everywhere**. Violations appear only in the top-right corner ($\rho \geq 0.8$ *and*
-  $\kappa \geq 7$), where the effective correlation neighborhood is both wide and strong, and only TLARS and
-  TLARS_STAG violate. TLARS is hit hardest ($0.36\text{–}0.37$ at $\kappa=15$, $\rho=0.9$), while TAFS and TOMP stay
-  controlled everywhere (at most $0.19$ and $0.17$).
+- **The FDR stays at or below the target almost everywhere**. The excesses lie only in the top-right corner
+  ($\rho \geq 0.8$ *and* $\kappa \geq 7$), where the effective correlation neighborhood is both wide and strong, and
+  almost all of them are TLARS and TLARS_STAG cells. TLARS is hit hardest ($0.358\text{–}0.397$ at $\kappa=15$,
+  $\rho=0.9$), TAFS exceeds the target once ($0.203$ at $\kappa=15$, $\rho=0.9$, CappedSpread), and TOMP stays below
+  it everywhere (at most $0.181$).
 - Group sizes grow with $\kappa$, so once the band is wide *and* strongly correlated the residual shadow
   discoveries accumulate — the NN analogue of Demo 01's gap-vs-window story, but entering through the band
   width rather than the support spacing.
-- **TPR degrades gracefully** toward the same corner, down to $0.61\text{–}0.71$ for every solver at
-  $\kappa = 15$, $\rho = 0.9$, and is essentially flat elsewhere.
-- TLARS_STAG gives the same heatmaps as TLARS (mean FDR and TPR changes below $0.002$) and violates in the same six
-  cells.
-
-Against the previous run on library commit `44cf1ab`, DA-TAFS and DA-TOMP lose FDR in all three parts while their
-TPR stays flat, and all three language trees show the same drop. Over the $204$ DA cells of the four tables, the mean
-FDR falls from $0.087$ to $0.071$ for TAFS and from $0.074$ to $0.057$ for TOMP, and $87$ and $90$ of these cells move
-by more than three standard errors. The mean TPR goes from $0.654$ to $0.656$ for TAFS and stays at $0.660$ for TOMP.
-The drop is largest in this $\kappa \times \rho$ sweep, where the means fall from $0.101$ to $0.075$ (TAFS) and from
-$0.084$ to $0.057$ (TOMP). The base TAFS and TOMP rows of Part 1 lose FDR as well ($0.107$ to $0.097$ and $0.087$ to
-$0.071$), while DA-TLARS and TLARS_STAG move much less ($0.112$ to $0.105$ and $0.110$ to $0.104$). Library commit
-`415484d` removed the lower clamp $\Phi' \geq 0$ from the false discovery proportion (FDP) estimate, which makes the
-estimate larger. It is the only library change on the path of TAFS and TOMP, and both stop their T-loop on
-stagnation, so the larger estimate raises the voting threshold instead of shortening the loop.
+- **TPR degrades gracefully** toward the same corner, down to $0.60\text{–}0.70$ for every solver at
+  $\kappa = 15$, $\rho = 0.9$, and stays at or above $0.876$ for $\rho \leq 0.5$.
+- TLARS_STAG gives the same heatmaps as TLARS (mean FDR and TPR changes below $0.001$) and exceeds the target in the
+  same seven cells.
 
 ![kappa x rho, CappedSpread support](simulation_results/plots/da_trex_mc_da_nn_kappa_rho_capped.png)
 
@@ -213,14 +211,15 @@ The same DA-TRex+NN selector applied to AR(1) data over $\mathrm{SNR} \in \lbrac
 $\rho \in \lbrace0.1, \ldots, 0.9\rbrace$:
 
 - **Up to $\rho \approx 0.7$ the mismatch is benign**. FDR stays at or below target for all solvers and SNRs
-  (worst cell $0.15$) — the NN groups capture enough of the (rapidly decaying) AR(1) neighborhood to deflate
-  the nearby shadows.
-- **At $\rho = 0.8\text{–}0.9$ control breaks down sharply** (up to $0.61$ for TLARS at $\mathrm{SNR}=0.5$,
-  $\rho=0.9$, CappedSpread, with TAFS $0.44$ and TOMP $0.40$ in the same cell). AR(1) correlation beyond the effective
-  NN window leaks through as false discoveries, exactly the failure mode the finite-range group design cannot see (a
-  plausible reading the data do not test directly).
-  TOMP recovers fastest as SNR grows (at most $0.20$ from $\mathrm{SNR}=2$ on and $0.11$ at $\mathrm{SNR}=5$,
-  $\rho=0.9$) while TLARS stays at $0.38\text{–}0.46$ there. TLARS_STAG violates in the same $14$ cells as TLARS.
+  (worst cell $0.180$, TLARS at $\mathrm{SNR}=5$, $\rho=0.7$, Random support) — the NN groups capture enough of the
+  (rapidly decaying) AR(1) neighborhood to deflate the nearby shadows.
+- **At $\rho = 0.8\text{–}0.9$ the FDR rises far above the target** (up to $0.662$ for TLARS at $\mathrm{SNR}=0.5$,
+  $\rho=0.9$, CappedSpread, with TAFS $0.467$ and TOMP $0.373$ in the same cell). AR(1) correlation beyond the
+  effective NN window leaks through as false discoveries, exactly the failure mode the finite-range group design
+  cannot see (a plausible reading the data do not test directly).
+  TOMP recovers fastest as SNR grows (at most $0.205$ from $\mathrm{SNR}=2$ on and $0.097\text{–}0.114$ at
+  $\mathrm{SNR}=5$, $\rho=0.9$) while TLARS stays at $0.33\text{–}0.47$ there. TLARS_STAG exceeds the target in the
+  same $14$ cells as TLARS plus one ($\mathrm{SNR}=0.1$, $\rho=0.9$, CappedSpread).
 - Read this against **Demo 01** (same AR(1) data, correctly-specified `AR1` correction, with the FDR at or below the
   target over the full $\rho$ grid). The gap between the two quantifies the price of the wrong dependency model —
   negligible at moderate correlation, large in the strong-correlation regime.

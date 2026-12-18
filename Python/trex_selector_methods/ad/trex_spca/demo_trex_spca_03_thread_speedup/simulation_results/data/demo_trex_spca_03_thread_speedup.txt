@@ -1,0 +1,23 @@
+Demo: T-Rex SPCA selector thread speed-up
+n = 50, p = 100, M = 3 factors and components, p1 = 5, SNR = 0 dB, tFDR = 0.1
+Selector: K = 20, TENET_AUG, lambda2 by CV_1SE_CCD over 1000 values, ACTIVE_SET
+Thread counts 1, 4 and 8 (OpenMP can run 8 threads here)
+Rule: workers x inner threads <= cores (8 performance cores on the reference machine)
+
+Part 1: one selection, median of 3 runs after one warm-up run
+  option               threads   time [s]   speed-up   selection
+  --------------------------------------------------------------------
+  serial                     1       0.34       1.00   reference
+  max_inner_threads          4       0.34       1.00   same selection
+  max_inner_threads          8       0.34       1.00   same selection
+  max_outer_threads          4       0.31       1.09   same selection
+  max_outer_threads          8       0.31       1.10   same selection
+  outer + inner              4       0.31       1.09   same selection
+  outer + inner              8       0.31       1.10   same selection
+
+Part 2: 24 Monte Carlo trials, the selector single-threaded in each worker
+  workers   time [s]   speed-up   mean FDP   mean TPP   mean PEV
+  --------------------------------------------------------------
+        1       9.19       1.00     0.0532     1.0000     0.4724
+        4       2.45       3.75     0.0532     1.0000     0.4724
+        8       1.57       5.86     0.0532     1.0000     0.4724

@@ -75,12 +75,9 @@ $\sqrt{\mathrm{tFDR}(1 - \mathrm{tFDR})/200}$, which is 0.021 at $\mathrm{tFDR} 
 0.01. That is small enough to tell an FWER at the target from one well below it for $\mathrm{tFDR} \ge 0.05$, while
 the lowest targets allow only a few false alarms in 200 trials.
 
-Without a signal the L-loop usually stops at $L \le 2$, and in smoke runs on a busy machine such a trial took 0.4 to
-1.7 s in one worker process. A data set with a strong chance correlation can drive $L$ up to its cap of 10 at the
-smallest targets. Each L-loop step reruns the $K$ random experiments with $L p$ fresh dummies, so such a trial takes
-many times longer. One of the two smoke data sets drove $L$ to 9 or 10 at $\mathrm{tFDR} \le 0.05$, and its trials
-took 13 to 19 s there. The full run should take 15 to 45 min on 8 workers, depending on how many data sets make the
-L-loop climb. The `.txt` table reports the measured seconds per trial of every cell.
+Without a signal the L-loop usually stops at $L \le 2$. A data set with a strong chance correlation can drive $L$ up
+to its cap of 10 at the smallest targets. Each L-loop step reruns the $K$ random experiments with $L p$ fresh dummies,
+so such a trial takes many times longer. The `.txt` table reports the measured seconds per trial of every cell.
 
 ---
 
@@ -120,4 +117,25 @@ suite adds the tables of such a run to the full ones. The script sources `../../
 
 ## Simulation Results
 
-The numbers follow from the full run with 200 trials per cell, which is still to come.
+The recorded numbers come from a reduced run with 25 Monte Carlo trials per cell on library commit a4c623c8
+(C++ 1.1.0, R 2.1.0, Python 1.1.0), while the full setting of the demo is 200. The reduced run took 4 min on
+8 workers.
+
+![FDR and NSEL against the target FDR under the global null](simulation_results/plots/demo_trex_12_mc_sim_global_null.png)
+
+- All three solvers keep the FDR, here the share of the 25 trials with a non-empty selection, at or below the target
+  in all 33 cells. One false alarm in 25 trials gives an FDR of 0.04.
+- No solver selects anything at tFDR 0.01 and 0.025. From tFDR 0.05 on, one trial selects (FDR 0.04 up to tFDR 0.1),
+  two trials at tFDR 0.15 to 0.3 (FDR 0.08) and three at 0.4 (FDR 0.12). At tFDR 0.5 the FDR is 0.12 for TOMP and
+  0.16 for TLARS and TAFS. Up to tFDR 0.4 the three solvers show the same FDR and NSEL.
+- NSEL stays at or below 0.20 up to tFDR 0.4 and reaches 0.44 for TLARS at tFDR 0.5.
+- The mean calibrated $L$ rises from 1.32 at tFDR 0.5 to 2.04 to 2.08 at tFDR 0.05 and below, and the mean time of a
+  trial grows with it from about 0.41 s to 1.3 to 1.4 s.
+
+### Agreement with C++
+
+The [C++ run](../../../../../cpp/trex_selector_methods/ad/trex_core/demo_trex_12_mc_sim_global_null/README.md) selects
+in 4 of the 33 cells, only at tFDR 0.4 and 0.5, while the R run selects in 27 cells from tFDR 0.05 on. The FDR of the
+two languages differs by at most 0.12 (TOMP at tFDR 0.4, 0.12 against 0) and NSEL by at most 0.20, and both keep the
+FDR at or below the target. The mean $L$ of the C++ run stays at 1.28 to 1.32 at every target. The two languages draw
+different data sets from the same seeds.

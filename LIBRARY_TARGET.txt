@@ -2,9 +2,9 @@ Library:        TRexSelector, https://github.com/trexselector/TRexSelector (C++ 
                 2.1.0, Python package trexselector 1.1.0)
 Pinned commit:  a4c623c8 (2026-12-17), branch dev_beyond: the release C++ 1.1.0, R 2.1.0 and Python 1.1.0
                 (f4424a5f) plus the fix that an empty screening selection reports the FDR estimate 0. Outside the
-                screening only a Windows error text, workflows and tests differ, so 26 demos keep the results of
-                their reduced reruns (25 trials) on f4424a5f. The screening demos 01-06 show f4424a5f results until
-                their rerun, the others come from c150a21 and earlier commits.
+                screening only a Windows error text, workflows and tests differ, so results of reduced reruns
+                (25 trials) on f4424a5f stand next to those on a4c623c8, and each README names its commit. The
+                demos without a rerun show results of c150a21 and earlier commits.
 Install:        cpp    -> in <library>/cpp: cmake --preset local-install && cmake --build --preset local-install-build
                           && cmake --install build/release-portable (move an old cpp/install away first; the
                           Examples presets expect the install at ../../TRexSelector-beyond/cpp/install)
@@ -12,8 +12,8 @@ Install:        cpp    -> in <library>/cpp: cmake --preset local-install && cmak
                           of an earlier build first)
                 Python -> at the repository root: python3 -m venv .venv
                           && .venv/bin/pip install <library>/Python/trexselector pandas matplotlib plotly
-Pending:        the reduced reruns of trex_screening 01-06, trex_core 04, 05, 10, trex_da 02, 07 and trex_gvs 08 in
-                C++, Python and R, the timing runs of the six thread speed-up demos, the first runs of trex_core
-                12-15, trex_core 08, demo_ts_01-12 Parts 1, 2 and 4, C++ scaler_01 Demo 4, C++ hac_01, and the
-                console blocks of the quick demos (ml_methods, memory_mapping, demo_ts Parts 3 and 5)
+Pending:        the reduced reruns of trex_core 04 (C++, Python, R), trex_core 10 (C++, Python) and trex_gvs 08 (R),
+                whose finished runs wait for them, trex_core 08, demo_ts_01-12 Parts 1, 2 and 4, C++ scaler_01
+                Demo 4, C++ hac_01, and the console blocks of the quick demos (ml_methods, memory_mapping, demo_ts
+                Parts 3 and 5)
 History:        HISTORY.md of the library lists the changes per library version

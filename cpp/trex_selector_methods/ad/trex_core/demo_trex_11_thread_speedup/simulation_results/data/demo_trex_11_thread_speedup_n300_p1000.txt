@@ -1,0 +1,23 @@
+Demo: T-Rex Selector thread speed-up
+n = 300, p = 1000, s = 10, SNR = 0.5, tFDR = 0.1, K = 20, TLARS, STANDARD L-loop
+True support: 123 129 145 192 207 343 356 401 418 899
+Thread counts 1, 4 and 8 (OpenMP can run 8 threads here)
+Rule: workers x inner threads <= cores (8 performance cores on the reference machine)
+
+Part 1: one selection, median of 3 runs after one warm-up run
+  option               threads   time [s]   speed-up   selection
+  --------------------------------------------------------------------
+  serial                     1       9.73       1.00   reference
+  max_inner_threads          4       2.75       3.53   same selection
+  max_inner_threads          8       1.49       6.53   same selection
+  max_outer_threads          4       9.57       1.02   same selection
+  max_outer_threads          8       9.53       1.02   same selection
+  outer + inner              4       2.66       3.66   same selection
+  outer + inner              8       1.46       6.66   same selection
+
+Part 2: 24 Monte Carlo trials, the selector single-threaded in each worker
+  workers   time [s]   speed-up   mean FDP   mean TPP
+  ---------------------------------------------------
+        1     124.42       1.00     0.0386     0.2250
+        4      33.90       3.67     0.0386     0.2250
+        8      19.17       6.49     0.0386     0.2250

@@ -74,4 +74,41 @@ after one untimed warm-up run and is the reference of both. Part 2 reports per w
 and the mean false discovery proportion (FDP) and true positive proportion (TPP), which do not change with the worker
 count.
 
-The timings follow from a run on an idle machine, which is still to come.
+The timings come from a run on library commit a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0) on an idle machine with 8
+performance cores.
+
+### Part 1 — One Selection
+
+| Option | Threads | Time [s] | Speed-up | Selection |
+| --- | ---: | ---: | ---: | --- |
+| serial | 1 | 0.67 | 1.00 | reference |
+| `max_inner_threads` | 4 | 0.68 | 0.98 | same selection |
+| `max_inner_threads` | 8 | 0.66 | 1.00 | same selection |
+| `max_outer_threads` | 4 | 0.47 | 1.41 | same selection |
+| `max_outer_threads` | 8 | 0.45 | 1.50 | same selection |
+| outer + inner | 4 | 0.47 | 1.42 | same selection |
+| outer + inner | 8 | 0.45 | 1.50 | same selection |
+
+- `max_outer_threads` speeds the selection up 1.41 times on 4 threads and 1.50 times on 8 threads. Adding the inner
+  budget changes little (1.42 and 1.50).
+- `max_inner_threads` alone gains nothing (0.98 and 1.00), because a solver pass at this size stays below a million
+  entries.
+- The speed-up stays below 2, the limit that the serial CV of $\lambda_2$ sets.
+- Every threaded run selects the same variables as the serial run.
+
+### Part 2 — Trial Workers
+
+| Workers | Time [s] | Speed-up | Mean FDP | Mean TPP |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 15.47 | 1.00 | 0.070 | 1.000 |
+| 4 | 4.09 | 3.79 | 0.070 | 1.000 |
+| 8 | 2.35 | 6.57 | 0.070 | 1.000 |
+
+- 4 worker processes run the 24 trials 3.79 times and 8 workers 6.57 times as fast as one worker.
+- The mean FDP of 0.070 and the mean TPP of 1.000 are the same on every worker count.
+
+### Across the Languages
+
+- In Part 1 the Python and R speed-ups differ from the C++ ones by 0.13 at most. On 8 threads `max_outer_threads`
+  reaches 1.53 in C++, 1.50 in Python and 1.40 in R.
+- In Part 2 C++ and Python agree, with 6.54 and 6.57 on 8 workers, while R reaches 4.17 (3.03 on 4 workers).

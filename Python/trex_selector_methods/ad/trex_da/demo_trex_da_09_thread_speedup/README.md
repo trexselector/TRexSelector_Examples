@@ -56,8 +56,8 @@ The data follow [Demo 02](../demo_trex_da_02_mc_sim_ar1_blocks_plus_white/README
 - Trial $m = 0, \ldots, 23$ of Part 2 uses the seed $2026 + m$ for its data and its selector, and Part 1 runs trial 0.
 
 The data come from NumPy, so the numbers differ from the C++ demo while the scenario and the seeds are the same. The
-size is the largest one of the suite, and the demo does not grow it. One serial selection takes about 1 s (measured
-under load), most of it in the dummy draws, and the gain of 4 and 8 threads already shows at this size.
+size is the largest one of the suite, and the demo does not grow it. One serial selection takes 0.77 s (Part 1 of the
+results), most of it in the dummy draws, and the gain of 4 and 8 threads already shows at this size.
 
 ---
 
@@ -87,4 +87,41 @@ Written to `simulation_results/data/`:
 
 ## Simulation Results
 
-The timings come from a run on an idle machine with 8 performance cores, which is still pending.
+The timings come from a run on library commit a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0) on an idle machine with 8
+performance cores.
+
+### Part 1 — One Selection
+
+| Option | Threads | Time [s] | Speed-up | Selection |
+| --- | ---: | ---: | ---: | --- |
+| serial | 1 | 0.77 | 1.00 | reference |
+| `max_inner_threads` | 4 | 0.32 | 2.44 | same selection |
+| `max_inner_threads` | 8 | 0.28 | 2.80 | same selection |
+| `max_outer_threads` | 4 | 0.71 | 1.09 | same selection |
+| `max_outer_threads` | 8 | 0.70 | 1.11 | same selection |
+| outer + inner | 4 | 0.26 | 3.00 | same selection |
+| outer + inner | 8 | 0.21 | 3.68 | same selection |
+
+- `max_inner_threads` speeds the selection up 2.44 times on 4 threads and 2.80 times on 8 threads.
+- `max_outer_threads` alone gains 9 to 11 % (1.09 on 4 and 1.11 on 8 threads), because the dummy draws before the
+  experiments stay on the inner budget.
+- Both options together are the fastest setting, with 3.00 on 4 threads and 3.68 on 8 threads.
+- Every threaded run selects the same variables as the serial run.
+
+### Part 2 — Trial Workers
+
+| Workers | Time [s] | Speed-up | Mean FDP | Mean TPP |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 27.20 | 1.00 | 0.000 | 0.933 |
+| 4 | 7.55 | 3.60 | 0.000 | 0.933 |
+| 8 | 4.68 | 5.81 | 0.000 | 0.933 |
+
+- 4 worker processes run the 24 trials 3.60 times and 8 workers 5.81 times as fast as one worker.
+- The mean FDP of 0.000 and the mean TPP of 0.933 are the same on every worker count.
+
+### Across the Languages
+
+- In Part 1 Python and R gain less than C++ from the inner budget. On 8 threads `max_inner_threads` reaches 3.57 in
+  C++, 2.80 in Python and 2.61 in R, and both options together reach 4.12, 3.68 and 3.56. `max_outer_threads` alone
+  stays between 1.07 and 1.13 in all three.
+- In Part 2 Python and R gain more. 8 trial workers reach 4.24 in C++, 5.81 in Python and 5.79 in R.

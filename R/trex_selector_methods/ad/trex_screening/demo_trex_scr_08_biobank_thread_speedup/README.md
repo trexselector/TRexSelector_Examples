@@ -75,8 +75,7 @@ With one worker the trials run in the main R process.
 - The selector standardizes $\boldsymbol{X}$ in place and restores it up to rounding, so every timed run of Part 1
    gets a fresh copy `X + 0`.
 
-One selection of five phenotypes takes about 5 s at 1 thread in C++ and about 5.5 s here (measured under load), so eight
-threads have work to share.
+One selection of five phenotypes takes 4.80 s at 1 thread (Part 1 of the results), so eight threads have work to share.
 A single phenotype, the size of demo 04's first part, takes 0.3 to 1 s and is too short to time cleanly.
 
 ---
@@ -97,7 +96,44 @@ The tables go to the console and to `simulation_results/data/biobank_thread_spee
 
 ## Results
 
-The timings follow from a run on an idle machine and are added after it.
+The timings come from a run on library commit a4c623c8 (C++ 1.1.0, R 2.1.0, Python 1.1.0) on an idle machine with 8
+performance cores.
+
+### Part 1 — One Selection of Five Phenotypes
+
+| Option | Threads | Time [s] | Speed-up | Selection |
+| --- | ---: | ---: | ---: | --- |
+| serial | 1 | 4.80 | 1.00 | reference |
+| `max_inner_threads` | 4 | 1.92 | 2.50 | same selection |
+| `max_inner_threads` | 8 | 1.43 | 3.36 | same selection |
+| `max_outer_threads` | 4 | 4.30 | 1.12 | same selection |
+| `max_outer_threads` | 8 | 4.25 | 1.13 | same selection |
+| outer + inner | 4 | 1.37 | 3.51 | same selection |
+| outer + inner | 8 | 0.87 | 5.55 | same selection |
+
+- `max_inner_threads` speeds the selection up 2.50 times on 4 threads and 3.36 times on 8 threads.
+- `max_outer_threads` alone gains 12 to 13 % (1.12 on 4 and 1.13 on 8 threads), because the draws before the
+   experiments stay serial.
+- Both options together are the fastest setting, with 3.51 on 4 threads and 5.55 on 8 threads.
+- Every threaded run takes the same routes and selects the same variables as the serial run. All five phenotypes
+   take the T-Rex fallback.
+
+### Part 2 — Trial Workers
+
+| Workers | Time [s] | Speed-up | Mean FDP | Mean TPP |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 112.15 | 1.00 | 0.033 | 0.993 |
+| 4 | 31.02 | 3.61 | 0.033 | 0.993 |
+| 8 | 17.20 | 6.52 | 0.033 | 0.993 |
+
+- 4 worker processes run the 24 trials 3.61 times and 8 workers 6.52 times as fast as one worker.
+- The mean FDP of 0.033 and the mean TPP of 0.993 are the same on every worker count.
+
+### Across the Languages
+
+- In Part 1 Python and R gain more than C++ from both options together. On 8 threads they reach 4.46 in C++, 5.67
+   in Python and 5.55 in R, and `max_inner_threads` alone reaches 3.31, 3.98 and 3.36.
+- In Part 2 the three agree. 8 workers reach 6.75 in C++, 6.75 in Python and 6.52 in R.
 
 ---
 
